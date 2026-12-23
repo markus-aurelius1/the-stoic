@@ -5,12 +5,16 @@ import { once } from "node:events";
 process.argv[2] = "0";
 const { server } = await import("../server.mjs");
 if (!server.listening) await once(server, "listening");
-const browser = await chromium.launch({ channel: "msedge", headless: true });
+// Hosted Windows runners turn OS animations off. SVG images read that setting
+// from the browser, not from page emulation, so it has to be set at launch.
+const browser = await chromium.launch({
+  channel: "msedge",
+  headless: true,
+  args: ["--force-prefers-no-reduced-motion"],
+});
 try {
   const page = await browser.newPage({
     viewport: { width: 1440, height: 900 },
-    // Hosted Windows runners turn OS animations off.
-    reducedMotion: "no-preference",
   });
   page.setDefaultTimeout(12000);
   const errors = [];
