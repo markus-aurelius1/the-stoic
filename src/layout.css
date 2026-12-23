@@ -1,0 +1,584 @@
+@media (max-width: 1120px) {
+  .topbar nav {
+    gap: 0;
+  }
+  .topbar nav button {
+    font-size: 13px;
+    padding: 10px;
+  }
+  .topbar {
+    grid-template-columns: auto 1fr auto;
+    justify-items: center;
+    padding: 0 15px;
+  }
+  .brand {
+    gap: 5px;
+  }
+  .front .compact {
+    --clock: 66px;
+  }
+}
+@media (max-width: 970px) {
+  .topbar nav button {
+    padding: 9px;
+  }
+  .topbar nav button svg {
+    display: block;
+  }
+  .topbar nav button:not(.active) span {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .topbar nav button:hover span {
+    clip-path: none;
+    width: auto;
+    height: auto;
+    top: 60px;
+    background: #342851;
+    border-radius: 12px;
+    padding: 5px 10px;
+    z-index: 3;
+  }
+  .topbar nav {
+    gap: 7px;
+  }
+  .studiofoot {
+    display: flex;
+    justify-content: center;
+  }
+  .hero .scenelabel,
+  .hero .daytotal {
+    display: none;
+  }
+  .front {
+    grid-template-columns: 1fr !important;
+  }
+  .front .stats {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+  .front .stats button {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .front .stats strong {
+    font-size: 18px;
+  }
+  .front .compact {
+    --clock: 76px;
+  }
+  .dashboard {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 730px) {
+  .app {
+    --nav: 64px;
+    --gap: 18px;
+  }
+  .topbar {
+    display: flex;
+    justify-content: space-between;
+    padding-inline: 12px;
+  }
+  .topbar nav {
+    display: none;
+  }
+  .tools {
+    gap: 1px;
+  }
+  .brand button:not(.icon) {
+    font-size: 18px;
+  }
+  .brand img {
+    width: 33px;
+  }
+  .studio .context button + button:before {
+    left: -9px;
+  }
+  .studio .context {
+    max-width: 96%;
+  }
+  .studio .context button {
+    flex-shrink: 1;
+  }
+  .studio .context button span {
+    max-width: 26vw;
+  }
+  .studio .context button svg {
+    width: 15px;
+  }
+  .studio .context button svg:last-child {
+    width: 12px;
+  }
+  .studio {
+    --clock: min(28vw, 22dvh);
+  }
+  .studiofoot .dock button {
+    flex-direction: column;
+    gap: 5px;
+    font-size: 11px;
+    padding: 8px 12px;
+  }
+  .studiofoot .dock {
+    border-radius: 24px;
+  }
+  .studio .daytotal {
+    display: flex;
+    position: absolute;
+    bottom: 80px;
+  }
+  .studio {
+    padding-bottom: 23dvh;
+  }
+  .studio .dock {
+    margin-bottom: 0;
+  }
+  .studiofoot {
+    bottom: 3.6dvh;
+  }
+  .studio .context {
+    margin-top: 18px;
+  }
+  .studio blockquote {
+    font-size: 12px;
+    max-width: 82%;
+  }
+  .studio .modes button {
+    padding: 9px 11px;
+    font-size: 13px;
+    min-width: 0;
+  }
+  .studio .modes .icon {
+    width: 30px;
+    margin: 0;
+  }
+  .studio .rounds {
+    margin-top: 32px;
+  }
+  .studio .digits {
+    margin: 12px 0 20px;
+  }
+  .studio .context button {
+    padding: 9px 10px;
+    gap: 5px;
+    font-size: 12px;
+  }
+  .studio .controls .primary {
+    height: 48px;
+    padding-inline: 25px;
+  }
+  .studio .controls .icon {
+    width: 43px;
+    height: 43px;
+  }
+  .studio .controls {
+    gap: 9px;
+  }
+  .studio .timerbody > .bar {
+    width: 60%;
+  }
+  main {
+    width: calc(100% - 20px) !important;
+    padding: 20px 16px 60px !important;
+    border-radius: 23px !important;
+  }
+  .pagehead h1 {
+    font-size: 21px;
+  }
+  .pagehead button {
+    font-size: 12px;
+    padding: 9px;
+  }
+  .librarylink {
+    display: none;
+  }
+  .pair,
+  .board:not(.schedule) {
+    grid-template-columns: 1fr;
+  }
+  .front .stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .front .compact {
+    padding: 14px;
+    --clock: min(17vw, 80px);
+  }
+  .compact .timerbody {
+    align-items: center;
+  }
+  .compact .heroicons {
+    position: relative;
+    top: auto;
+    right: auto;
+    justify-content: center;
+    width: fit-content;
+    margin: auto auto 10px;
+  }
+  .compact .modes button {
+    padding: 8px;
+  }
+  .tabs button {
+    font-size: 12px;
+    padding: 8px 10px;
+  }
+  .tabs {
+    gap: 0;
+  }
+  .swatches {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  dialog article {
+    padding: 0 17px 20px;
+  }
+  dialog .two {
+    gap: 10px;
+  }
+  dialog input,
+  dialog select {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+  dialog select {
+    padding-right: 23px;
+    background-position: right 6px center;
+  }
+  .task:not(.taskcard),
+  .entry {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .task:not(.taskcard) .taskname,
+  .entry .taskname {
+    flex-basis: calc(100% - 30px);
+  }
+  .task:not(.taskcard) .taskplay {
+    margin-left: 0;
+  }
+  .task:not(.taskcard) .tag {
+    flex-shrink: 1;
+  }
+  .task .moves .icon {
+    width: 26px;
+  }
+  .compact .context button + button:before {
+    left: -8px;
+  }
+  .compact .context {
+    max-width: 100%;
+  }
+  .compact .context button {
+    gap: 4px;
+  }
+  .compact .context button svg:last-child {
+    display: none;
+  }
+  .compact .context span {
+    max-width: 26vw;
+  }
+  .report > .screen:first-child .tabs {
+    order: -1;
+  }
+  .report > .screen:first-child .spacer {
+    display: none;
+  }
+  .report > .screen:first-child {
+    gap: 6px;
+  }
+  .report > .screen:first-child button {
+    padding-inline: 9px;
+  }
+  .report > .screen:first-child select {
+    font-size: 12px;
+  }
+  .planner > .row:first-child,
+  .cal > .row:first-child {
+    gap: 8px;
+  }
+  .planner > .row:first-child .primary,
+  .cal > .row:first-child .primary {
+    font-size: 12px;
+    padding: 10px 12px;
+  }
+  .task:not(.taskcard) .tag,
+  .entry .tag {
+    margin-left: 25px;
+    max-width: 42%;
+  }
+  .task .estimate {
+    margin-left: auto;
+  }
+  .task .moves {
+    opacity: 1;
+  }
+  .entry b {
+    margin-left: auto;
+  }
+  .taskfoot .starter {
+    flex-wrap: wrap;
+  }
+  .month button {
+    min-height: 56px;
+    padding: 3px;
+    font-size: 12px;
+  }
+  .month button small {
+    font-size: 9px;
+  }
+  .month i {
+    width: 5px;
+    height: 5px;
+  }
+  .month {
+    gap: 2px;
+  }
+  .metrics {
+    grid-template-columns: 1fr 1fr;
+  }
+  .report .reporthero {
+    grid-template-columns: 1fr;
+  }
+  .reporthero .metrics {
+    grid-template-columns: 1fr 1fr;
+  }
+  .cal .dayline {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .cal .dayline .timeline {
+    margin-block: 2px 10px;
+  }
+  .cal .dayline:not(:last-of-type) .timeline .row {
+    display: none;
+  }
+  .report .historyhead {
+    gap: 8px;
+  }
+  .habitdays .spacer {
+    flex-basis: 100%;
+  }
+  .habitdays button {
+    padding: 9px 11px;
+  }
+  .float {
+    min-width: max-content;
+  }
+}
+@media (max-width: 430px) {
+  .studiofoot .dock button {
+    padding: 8px 9px;
+  }
+  .studio .modes button {
+    font-size: 12px;
+    padding: 8px 9px;
+  }
+  .studio .context button {
+    gap: 4px;
+  }
+  .tabs button {
+    font-size: 11px;
+    padding: 8px;
+  }
+  .front .stats button {
+    gap: 6px;
+  }
+  .habitdays {
+    gap: 4px;
+  }
+  .dialoghead h2 {
+    font-size: 18px;
+  }
+  .brand button:not(.icon) {
+    font-size: 16px;
+  }
+  .mixer button {
+    padding: 3px;
+    font-size: 12px;
+  }
+  .compact .controls .primary {
+    padding-inline: 14px;
+  }
+  .task:not(.taskcard) .tag {
+    margin-left: 0;
+    max-width: 30%;
+  }
+}
+@media (max-width: 370px) {
+  .brand img,
+  .entry .tag i {
+    display: none;
+  }
+  .compact .modes button {
+    padding: 6px;
+    font-size: 11px;
+  }
+  .hero .controls .primary {
+    padding-inline: 12px;
+  }
+  .studiofoot .dock button {
+    padding: 7px;
+  }
+  .studio .context button span {
+    max-width: 24vw;
+  }
+  .studio .context button svg:last-child {
+    display: none;
+  }
+  .studio .context button + button:before {
+    left: -7px;
+  }
+  .studio .context button {
+    padding-inline: 7px;
+  }
+}
+@media (max-height: 710px) and (max-width: 970px) {
+  .studio .daytotal {
+    display: none;
+  }
+}
+@media (max-height: 610px) {
+  .app {
+    --nav: 54px;
+  }
+  .studio {
+    --clock: min(19dvh, 22vw);
+    padding: 14px 0 100px;
+  }
+  .studio .rounds {
+    margin-top: 9px;
+  }
+  .studio .context {
+    margin-top: 12px;
+  }
+  .studio .digits {
+    margin: 5px 0 10px;
+  }
+  .studio .studiofoot {
+    bottom: 10px;
+  }
+  :fullscreen .studio {
+    --clock: 23dvh;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *:before,
+  *:after {
+    transition: none !important;
+    animation: none !important;
+  }
+  .weather,
+  .leaves {
+    display: none;
+  }
+}
+.still *,
+.still *:before,
+.still *:after {
+  animation: none !important;
+  transition: none !important;
+}
+.still .leaves {
+  display: none;
+}
+@media (min-width: 731px) and (max-height: 710px) {
+  .studio .modes {
+    margin-top: 0;
+  }
+  .studio .rounds {
+    margin-top: 15px;
+  }
+  .studio .context {
+    margin-top: 15px;
+  }
+}
+@media print {
+  @page {
+    margin: 14mm;
+  }
+  .app {
+    --bg: white !important;
+    --card: white !important;
+    --ink: #161f19 !important;
+    --muted: #484b44 !important;
+    --line: #dadbd4 !important;
+    --tint: #e1e9dc !important;
+    --accent: #315944 !important;
+    --soft: #f4f4f4 !important;
+    print-color-adjust: exact;
+  }
+  .topbar,
+  .environment,
+  .pagehead > .row,
+  .tip,
+  .tools,
+  .screen,
+  .hamburger,
+  .toast,
+  .float,
+  .tabs,
+  .report select,
+  dialog {
+    display: none !important;
+  }
+  .print {
+    display: block;
+  }
+  main {
+    width: auto !important;
+    box-shadow: none;
+    margin: 0;
+    padding: 0;
+  }
+  .report [hidden] {
+    display: block !important;
+  }
+  .report .pair[hidden] {
+    display: grid !important;
+  }
+  .report {
+    gap: 12px;
+  }
+  h1:before {
+    content: "The Stoic · ";
+  }
+  .panel {
+    break-inside: avoid;
+    box-shadow: none;
+    padding: 13px !important;
+  }
+  .metrics {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .report .pair {
+    grid-template-columns: 1fr 1fr;
+  }
+  .slices {
+    max-height: none;
+  }
+  .chart,
+  .heatmonths,
+  .consistency,
+  .heat {
+    min-width: 0 !important;
+  }
+  .chart .barcol:nth-child(2n) small {
+    display: none;
+  }
+  .graph {
+    overflow: visible;
+  }
+  .report .panel:last-child {
+    break-inside: auto;
+  }
+  .report .barcol small {
+    display: none;
+  }
+  .print p {
+    font-size: 11px;
+  }
+}

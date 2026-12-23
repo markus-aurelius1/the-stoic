@@ -1,0 +1,1164 @@
+import { useRef, useState } from "react";
+import { Play, Plus, Copy, Scissors } from "lucide-react";
+import {
+  add,
+  day,
+  midnight,
+  time,
+  local,
+  format,
+  week,
+  weekday,
+  dates,
+  daily,
+  kinds,
+  blank,
+  uid,
+  title,
+  metadata,
+  total,
+  focus,
+  inRange,
+  duration,
+  MIN,
+  HOUR,
+  subjectName,
+  type Entry,
+  projectOf,
+  newTask,
+  clip,
+  tagsOf,
+} from "./model";
+import {
+  Dialog,
+  Footer,
+  Field,
+  Choice,
+  Subjects,
+  Tag,
+  Tabs,
+  Pager,
+  Icon,
+  Empty,
+  useApp,
+  Check as Toggle,
+} from "./ui";
+export function newEntry(date = day()): Entry {
+  const end =
+    date === day()
+      ? Math.floor(Date.now() / MIN) * MIN
+      : midnight(date) + 12 * HOUR;
+  return { ...blank, start: end - 25 * MIN, end, id: uid(), group: uid() };
+}
+import { available, merge, conflicts, freeSlot } from "./management";
+import { context, More } from "./Manager";
+export function EntryEditor({ entry }: { entry: Entry }) {
+  const { d, save, open, toast } = useApp(),
+    [x, set] = useState(entry),
+    [split, cut] = useState(false),
+    [point, at] = useState(Math.floor((entry.start + entry.end) / 2)),
+    edit = d.entries.some((a) => a.id === x.id);
+  const patch = (p: Partial<Entry>) => set({ ...x, ...p });
+  const { rows } = useApp(),
+    overlap = conflicts(rows, x);
+  const moveTo = (date: string) => {
+    if (!date || !Number.isFinite(x.start)) return;
+    const start = Date.parse(date + local(x.start).slice(10));
+    if (Number.isFinite(start))
+      patch({ start, end: start + (x.end - x.start) });
+  };
+  const dateInput = (name: string, t: number, on: (n: number) => void) => (
+    <Field
+      name={name}
+      type="datetime-local"
+      value={Number.isFinite(t) ? local(t) : ""}
+      step="0.001"
+      required
+      on={(v) => on(Date.parse(v))}
+    />
+  );
+  return (
+    <Dialog name={edit ? "Edit entry" : "Add time entry"} wide>
+      <form
+        onSubmit={async (e) => {
+          e.preventDefault();
+          if (!(x.start < x.end))
+            return toast("End time must be after the start.");
+          if (overlap.length)
+            return toast("Resolve the overlap before saving.");
+          if (x.end > Date.now())
+            return toast(
+              "Only elapsed time can be logged. Schedule future work in Tasks.",
+            );
+          if (split && !(point > x.start && point < x.end))
+            return toast("Choose a time inside this entry.");
+          if (
+            await save(
+              (v) => {
+                v.entries = v.entries.filter((a) => a.id !== x.id);
+                v.entries.push({ ...x, end: split ? point : x.end });
+                if (split)
+                  v.entries.push({
+                    ...x,
+                    start: point,
+                    id: uid(),
+                    group: uid(),
+                  });
+              },
+              split ? "Entry split" : "Time saved",
+              true,
+            )
+          )
+            open(null);
+        }}
+      >
+        <div className="two">
+          <Field
+            name="Title"
+            value={x.title || ""}
+            on={(title) => patch({ title })}
+            placeholder="Session title"
+          />
+          <label>
+            Project
+            <select
+              value={projectOf(d, x)}
+              onChange={(e) => patch({ project: e.target.value })}
+            >
+              <option value="">No project</option>
+              {d.projects.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+        <Field
+          name="Description"
+          value={x.description}
+          on={(description) => patch({ description })}
+          placeholder="What did you work on?"
+        />
+        <div className="two">
+          <label>
+            Subject
+            <Subjects
+              all
+              value={x.subject}
+              pick={(subject) =>
+                patch({ subject, task: "", project: undefined })
+              }
+            />
+          </label>
+          <Choice
+            name="Category"
+            value={x.kind}
+            items={kinds}
+            on={(kind) => patch({ kind: kind as Entry["kind"] })}
+          />
+        </div>
+        <label>
+          Task
+          <select
+            value={x.task}
+            onChange={(e) => {
+              let t = d.tasks.find((t) => t.id === e.target.value);
+              patch({
+                task: t?.id || "",
+                subject: t?.subject ?? x.subject,
+                project: undefined,
+              });
+            }}
+          >
+            <option value="">No task</option>
+            {d.tasks.map((t) => (
+              <option key={t.id} value={t.id}>
+                {t.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <div className="two">
+          <Field
+            name="Move to date"
+            type="date"
+            value={Number.isFinite(x.start) ? day(x.start) : ""}
+            on={moveTo}
+          />
+          <Field
+            name="Duration (minutes)"
+            type="number"
+            step="any"
+            min="0.00001"
+            value={
+              x.end > x.start
+                ? Number(((x.end - x.start) / MIN).toFixed(6))
+                : ""
+            }
+            on={(v) => patch({ end: x.start + Math.round(+v * MIN) })}
+          />
+          {dateInput("Start", x.start, (start) => patch({ start }))}
+          {dateInput("End", x.end, (end) => patch({ end }))}
+        </div>
+        {!!overlap.length && (
+          <div className="warningBox stack">
+            <strong>
+              Overlaps {title(d, overlap[0])} · {time(overlap[0].start)} –{" "}
+              {time(overlap[0].end)}
+              {overlap.length > 1
+                ? " and " + (overlap.length - 1) + " more"
+                : ""}
+            </strong>
+            <button
+              type="button"
+              onClick={() => {
+                try {
+                  patch(freeSlot(rows, x));
+                } catch {
+                  toast("No earlier slot for this duration.");
+                }
+              }}
+            >
+              Fit in previous free time
+            </button>
+          </div>
+        )}
+        <small>
+          {Intl.DateTimeFormat().resolvedOptions().timeZone} ·{" "}
+          {x.end > x.start ? duration(x.end - x.start) : "Check times"}
+        </small>
+        <Field
+          name="Tags"
+          value={x.tags}
+          placeholder="Separate with commas"
+          on={(tags) => patch({ tags })}
+        />
+        <div className="row wrap">
+          {d.tags
+            .filter((t) => !t.archived)
+            .map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                className={tagsOf(x.tags).includes(t.name) ? "selected" : ""}
+                onClick={() =>
+                  patch({
+                    tags: (tagsOf(x.tags).includes(t.name)
+                      ? tagsOf(x.tags).filter((a) => a !== t.name)
+                      : [...tagsOf(x.tags), t.name]
+                    ).join(", "),
+                  })
+                }
+              >
+                {t.name}
+              </button>
+            ))}
+        </div>
+        <label>
+          Notes
+          <textarea
+            value={x.notes}
+            onChange={(e) => patch({ notes: e.target.value })}
+          />
+        </label>
+        {edit && (
+          <div className="row wrap">
+            <button
+              type="button"
+              onClick={() => {
+                if (!split) at(Math.floor((x.start + x.end) / 2));
+                cut(!split);
+              }}
+            >
+              <Scissors />
+              {split ? "Cancel split" : "Split"}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                const end = Date.now();
+                open({
+                  type: "entry",
+                  entry: {
+                    ...x,
+                    id: uid(),
+                    group: uid(),
+                    start: end - (x.end - x.start),
+                    end,
+                    archived: false,
+                  },
+                });
+              }}
+            >
+              <Copy />
+              Duplicate
+            </button>
+          </div>
+        )}
+        {split && dateInput("Split at", point, at)}
+        <Footer
+          label={split ? "Save split" : "Save entry"}
+          remove={
+            edit
+              ? () =>
+                  open({ type: "delete", collection: "entries", ids: [x.id] })
+              : undefined
+          }
+        />
+      </form>
+    </Dialog>
+  );
+}
+export function EntryList({
+  rows,
+  bulk = false,
+}: {
+  rows: Entry[];
+  bulk?: boolean;
+}) {
+  const { d, open, save, start } = useApp(),
+    [n, more] = useState(60),
+    [ids, select] = useState<string[]>([]),
+    [kind, category] = useState(""),
+    [subject, pick] = useState("*"),
+    [sort, order] = useState("Newest"),
+    [tags, tag] = useState(""),
+    [tagMode, setTagMode] = useState("Add"),
+    anchor = useRef(""),
+    [days, shift] = useState(0),
+    [task, assign] = useState("*"),
+    [project, group] = useState("*");
+  const list = rows
+      .slice()
+      .sort((a, b) =>
+        sort === "Oldest"
+          ? a.start - b.start
+          : sort === "Longest"
+            ? b.end - b.start - (a.end - a.start)
+            : b.start - a.start,
+      ),
+    originals = new Map(d.entries.map((e) => [e.id, e])),
+    keys = [
+      ...new Set(list.filter((x) => originals.has(x.id)).map((x) => x.id)),
+    ],
+    checked = new Set(ids),
+    valid = keys.filter((x) => checked.has(x)),
+    selected = new Set(valid);
+  return (
+    <div className="entries">
+      {bulk && (
+        <div className="row wrap line">
+          <button
+            disabled={!keys.length}
+            onClick={() => select(keys.length === valid.length ? [] : keys)}
+          >
+            {keys.length && keys.length === valid.length
+              ? "Deselect all"
+              : "Select all"}
+          </button>
+          <select
+            aria-label="Sort entries"
+            value={sort}
+            onChange={(e) => order(e.target.value)}
+          >
+            {["Newest", "Oldest", "Longest"].map((x) => (
+              <option key={x}>{x}</option>
+            ))}
+          </select>
+          <button
+            className="plain"
+            onClick={() => open({ type: "manage", collection: "tags" })}
+          >
+            Manage tags
+          </button>
+        </div>
+      )}
+      {bulk && !!valid.length && (
+        <div className="row wrap line">
+          <strong>{valid.length} selected</strong>
+          <select
+            aria-label="Bulk subject"
+            value={subject}
+            onChange={(e) => pick(e.target.value)}
+          >
+            <option value="*">Keep subjects</option>
+            <option value="">General</option>
+            {d.subjects.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.name}
+              </option>
+            ))}
+          </select>
+          <select
+            aria-label="Bulk category"
+            value={kind}
+            onChange={(e) => category(e.target.value)}
+          >
+            <option value="">Keep categories</option>
+            {kinds.map((k) => (
+              <option key={k}>{k}</option>
+            ))}
+          </select>
+          <select
+            aria-label="Bulk project"
+            value={project}
+            onChange={(e) => group(e.target.value)}
+          >
+            <option value="*">Keep project</option>
+            <option value="">No project</option>
+            {d.projects.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.name}
+              </option>
+            ))}
+          </select>
+          <select
+            aria-label="Bulk task"
+            value={task}
+            onChange={(e) => assign(e.target.value)}
+          >
+            <option value="*">Keep task</option>
+            <option value="">No task</option>
+            {d.tasks.map((t) => (
+              <option key={t.id} value={t.id}>
+                {t.name}
+              </option>
+            ))}
+          </select>
+          <select
+            aria-label="Bulk tag action"
+            value={tagMode}
+            onChange={(e) => setTagMode(e.target.value)}
+          >
+            {["Add", "Remove", "Replace", "Clear"].map((x) => (
+              <option key={x} value={x}>
+                {x} tags
+              </option>
+            ))}
+          </select>
+          {tagMode !== "Clear" && (
+            <input
+              placeholder={tagMode + " tags"}
+              value={tags}
+              onChange={(e) => tag(e.target.value)}
+            />
+          )}
+          <Field
+            name="Shift days"
+            type="number"
+            value={days || ""}
+            on={(v) => shift(Math.trunc(+v))}
+          />
+          <button
+            disabled={
+              !kind &&
+              subject === "*" &&
+              !days &&
+              !tags.trim() &&
+              tagMode !== "Clear" &&
+              task === "*" &&
+              project === "*"
+            }
+            onClick={async () => {
+              if (
+                await save(
+                  (v) =>
+                    v.entries.forEach((x) => {
+                      if (selected.has(x.id)) {
+                        if (kind) x.kind = kind as Entry["kind"];
+                        if (subject !== "*") {
+                          x.subject = subject;
+                          x.task = "";
+                        }
+                        if (subject !== "*") delete x.project;
+                        if (task !== "*") {
+                          x.task = task;
+                          if (task) {
+                            x.subject = v.tasks.find(
+                              (t) => t.id === task,
+                            )!.subject;
+                            delete x.project;
+                          }
+                        }
+                        if (project !== "*") x.project = project;
+                        if (tagMode === "Clear") x.tags = "";
+                        else if (tags.trim()) {
+                          const names = new Set(tagsOf(tags));
+                          x.tags = (
+                            tagMode === "Replace"
+                              ? [...names]
+                              : tagMode === "Remove"
+                                ? tagsOf(x.tags).filter((t) => !names.has(t))
+                                : tagsOf(x.tags + "," + tags)
+                          ).join(", ");
+                        }
+                        if (days) {
+                          const date = new Date(x.start);
+                          date.setDate(date.getDate() + days);
+                          x.end += +date - x.start;
+                          x.start = +date;
+                          if (x.end > Date.now())
+                            throw Error(
+                              "Cannot move tracked time into the future.",
+                            );
+                        }
+                      }
+                    }),
+                  "Entries updated",
+                  true,
+                )
+              ) {
+                select([]);
+                tag("");
+                setTagMode("Add");
+                shift(0);
+                pick("*");
+                assign("*");
+                group("*");
+                category("");
+              }
+            }}
+          >
+            Apply
+          </button>
+          <button
+            disabled={valid.length < 2}
+            onClick={async () => {
+              if (await save((v) => merge(v, valid), "Entries merged", true))
+                select([]);
+            }}
+          >
+            Merge
+          </button>
+          <button
+            onClick={async () => {
+              const archive = !valid.every((id) => originals.get(id)?.archived);
+              if (
+                await save(
+                  (v) => {
+                    for (const x of v.entries)
+                      if (selected.has(x.id)) x.archived = archive;
+                  },
+                  archive
+                    ? "Archived · Time still counts in reports"
+                    : "Entries restored",
+                  true,
+                )
+              )
+                select([]);
+            }}
+          >
+            {valid.every((id) => originals.get(id)?.archived)
+              ? "Restore"
+              : "Archive"}
+          </button>
+          <button
+            className="danger"
+            onClick={() =>
+              open({ type: "delete", collection: "entries", ids: valid })
+            }
+          >
+            Delete
+          </button>
+          <button onClick={() => select([])}>Clear</button>
+        </div>
+      )}
+      {list.slice(0, n).map((x, i) => {
+        const original = originals.get(x.id);
+        return (
+          <div
+            key={x.id + "-" + x.start + "-" + i}
+            className="row line entry"
+            onContextMenu={(e) => original && context(e, open, "entries", x.id)}
+          >
+            {bulk && original && (
+              <input
+                aria-label="Select entry"
+                type="checkbox"
+                checked={checked.has(x.id)}
+                onChange={(e) => {
+                  const a = keys.indexOf(anchor.current),
+                    b = keys.indexOf(x.id);
+                  const range =
+                    a >= 0 && (e.nativeEvent as MouseEvent).shiftKey
+                      ? keys.slice(Math.min(a, b), Math.max(a, b) + 1)
+                      : [x.id];
+                  const next = new Set(valid);
+                  for (const id of range)
+                    if (e.target.checked) next.add(id);
+                    else next.delete(id);
+                  select([...next]);
+                  anchor.current = x.id;
+                }}
+              />
+            )}
+            <button
+              className="taskname"
+              onClick={() =>
+                open(
+                  original
+                    ? { type: "entry", entry: original }
+                    : { type: "notes" },
+                )
+              }
+            >
+              <span>{title(d, x)}</span>
+              <small>
+                {format(day(x.start))} · {time(x.start)} – {time(x.end)} ·{" "}
+                {d.projects.find((p) => p.id === projectOf(d, x))?.name}{" "}
+                {x.kind}{" "}
+                {!original ? " · Active" : x.archived ? " · Archived" : ""}{" "}
+                {x.tags}
+              </small>
+            </button>
+            <Tag id={x.subject} />
+            {original && <More k="entries" id={x.id} />}
+            <b>{duration(x.end - x.start)}</b>
+            {original && (
+              <Icon
+                i={Play}
+                label="Resume activity"
+                act={() => {
+                  open(null);
+                  start({ ...metadata(x), mode: "Stopwatch" });
+                }}
+              />
+            )}
+          </div>
+        );
+      })}
+      {!list.length && <Empty>No recorded sessions in this view.</Empty>}
+      {list.length > n && (
+        <button onClick={() => more(n + 60)}>Show more</button>
+      )}
+    </div>
+  );
+}
+export function Log() {
+  const { d, rows, open } = useApp(),
+    [q, query] = useState(""),
+    [subject, pick] = useState(""),
+    [kind, category] = useState(""),
+    [from, setFrom] = useState(""),
+    [to, setTo] = useState(""),
+    [status, show] = useState("Active");
+  const tasks = new Map(d.tasks.map((t) => [t.id, t]));
+  const text = q.trim().toLowerCase();
+  const items = rows.filter(
+    (e) =>
+      (status === "All" || !!e.archived === (status === "Archived")) &&
+      (!subject || subject === e.subject) &&
+      (!kind || kind === e.kind) &&
+      (!from || e.end > midnight(from)) &&
+      (!to || e.start < midnight(add(to, 1))) &&
+      (!text ||
+        [
+          e.title,
+          e.description,
+          e.notes,
+          e.tags,
+          subjectName(d, e.subject),
+          tasks.get(e.task)?.topic,
+          tasks.get(e.task)?.name,
+          d.projects.find((p) => p.id === projectOf(d, e))?.name,
+        ]
+          .join(" ")
+          .toLowerCase()
+          .includes(text)),
+  );
+  const ranged = clip(
+    items,
+    from ? midnight(from) : 0,
+    to ? midnight(add(to, 1)) : Infinity,
+  );
+  return (
+    <div className="stack log">
+      <div className="row wrap">
+        <input
+          className="search"
+          placeholder="Search notes, tasks, tags…"
+          aria-label="Search time entries"
+          value={q}
+          onChange={(e) => query(e.target.value)}
+        />
+        <Subjects value={subject} pick={pick} all label="All subjects" />
+        <select
+          aria-label="Category"
+          value={kind}
+          onChange={(e) => category(e.target.value)}
+        >
+          <option value="">All activities</option>
+          {kinds.map((k) => (
+            <option key={k}>{k}</option>
+          ))}
+        </select>
+        <select
+          aria-label="Entry status"
+          value={status}
+          onChange={(e) => show(e.target.value)}
+        >
+          {["Active", "Archived", "All"].map((x) => (
+            <option key={x}>{x}</option>
+          ))}
+        </select>
+        <span className="spacer" />
+        <button className="primary" onClick={() => open({ type: "entry" })}>
+          <Plus />
+          Add time
+        </button>
+      </div>
+      <div className="panel">
+        <div className="row wrap">
+          <Field name="From" type="date" value={from} on={setFrom} />
+          <Field name="Through" type="date" value={to} on={setTo} />
+          <span className="spacer" />
+          <b>{duration(total(focus(ranged)))} focus</b> ·{" "}
+          {duration(total(ranged))} tracked
+        </div>
+        <div className="row wrap logperiod">
+          {["Today", "This week", "This month", "All time"].map((v, i) => (
+            <button
+              key={v}
+              className="plain"
+              onClick={() => {
+                setFrom([day(), week(day()), day().slice(0, 7) + "-01", ""][i]);
+                setTo(i === 3 ? "" : day());
+              }}
+            >
+              {v}
+            </button>
+          ))}
+          <span className="spacer" />
+          <small>Totals within dates · Edits affect full entries</small>
+        </div>
+        {from && to && from > to ? (
+          <p>Choose an end date on or after the start.</p>
+        ) : (
+          <EntryList rows={ranged} bulk />
+        )}
+      </div>
+    </div>
+  );
+}
+export function Timeline({
+  date,
+  rows,
+  planned = true,
+  subject = "",
+}: {
+  date: string;
+  rows: Entry[];
+  planned?: boolean;
+  subject?: string;
+}) {
+  const { d, open } = useApp(),
+    a = midnight(date),
+    b = midnight(add(date, 1)),
+    span = b - a;
+  const blocks = planned
+    ? d.tasks.filter(
+        (t) =>
+          available(d, t) &&
+          (!subject || t.subject === subject) &&
+          t.due === date &&
+          t.at,
+      )
+    : [];
+  const style = (start: number, end: number) => ({
+    left: ((start - a) / span) * 100 + "%",
+    width: (Math.min(b - start, end - start) / span) * 100 + "%",
+  });
+  return (
+    <div className="timeline">
+      {planned && !!blocks.length && (
+        <div className="track plan">
+          {blocks.map((t) => {
+            let start = Date.parse(date + "T" + t.at);
+            return (
+              <button
+                key={t.id}
+                style={style(start, start + t.estimate * MIN)}
+                draggable
+                onDragStart={(e) => e.dataTransfer.setData("stoic-plan", t.id)}
+                aria-label={"Planned · " + t.name + " " + t.at}
+                onClick={() => open({ type: "task", task: t })}
+              />
+            );
+          })}
+        </div>
+      )}
+      <div className="track">
+        {rows.map((x) => (
+          <button
+            key={x.id}
+            draggable={d.timer?.id !== x.group}
+            onDragStart={(e) => e.dataTransfer.setData("stoic-entry", x.id)}
+            aria-label={
+              title(d, x) + " · " + time(x.start) + " – " + time(x.end)
+            }
+            style={{
+              ...style(x.start, x.end),
+              background:
+                x.kind === "Focus"
+                  ? d.subjects.find((s) => s.id === x.subject)?.color ||
+                    "var(--accent)"
+                  : "#b59369",
+            }}
+            onClick={() => {
+              const entry = d.entries.find((e) => e.id === x.id);
+              open(entry ? { type: "entry", entry } : { type: "notes" });
+            }}
+          />
+        ))}
+      </div>
+      <div className="row between">
+        {Array.from({ length: 5 }, (_, i) => (
+          <small key={i}>{i === 4 ? "24:00" : time(a + (span * i) / 4)}</small>
+        ))}
+      </div>
+    </div>
+  );
+}
+export function YearGrid({ year, rows }: { year: string; rows: Entry[] }) {
+  const { open } = useApp(),
+    map = daily(rows),
+    start = year + "-01-01",
+    days = dates(start, year + "-12-31"),
+    max = Math.max(HOUR, ...days.map((k) => total(map[k] || [])));
+  return (
+    <div className="scroll">
+      <div className="heatmonths">
+        {Array.from({ length: 12 }, (_, i) => (
+          <small key={i}>
+            {format(year + "-" + String(i + 1).padStart(2, "0") + "-01", {
+              month: "short",
+            })}
+          </small>
+        ))}
+      </div>
+      <div className="heat year">
+        {days.map((k, i) => {
+          const r = map[k] || [],
+            n = total(r);
+          return (
+            <button
+              key={k}
+              style={{
+                gridColumn: Math.floor((i + weekday(start)) / 7) + 1,
+                gridRow: weekday(k) + 1,
+                background:
+                  "color-mix(in srgb, var(--accent) " +
+                  (n ? Math.round(20 + (80 * n) / max) : 0) +
+                  "%, var(--soft))",
+              }}
+              aria-label={format(k) + " · " + duration(n)}
+              onClick={() =>
+                open({ type: "sessions", date: k, rows: r, text: format(k) })
+              }
+            />
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+export function Calendar() {
+  const { d, rows, today, open, now, save } = useApp(),
+    [view, change] = useState("Week"),
+    [date, pick] = useState(today),
+    [subject, filter] = useState(""),
+    [plan, show] = useState(true);
+  const month = date.slice(0, 7) + "-01",
+    year = date.slice(0, 4),
+    a =
+      view === "Month"
+        ? week(month)
+        : view === "Year"
+          ? year + "-01-01"
+          : view === "Day"
+            ? date
+            : week(date),
+    b =
+      view === "Year"
+        ? year + "-12-31"
+        : view === "Month"
+          ? add(a, 41)
+          : view === "Day"
+            ? a
+            : add(a, 6);
+  const days = dates(a, b),
+    selected = inRange(
+      rows.filter((x) => !subject || x.subject === subject),
+      a,
+      b,
+    ),
+    map = daily(selected);
+  const move = (n: number) => {
+    const x = new Date(midnight(month));
+    x.setMonth(x.getMonth() + n * (view === "Year" ? 12 : 1));
+    pick(
+      ["Month", "Year"].includes(view) ? day(+x) : add(date, n * days.length),
+    );
+  };
+  const moveBlock = (e: React.DragEvent, date: string) => {
+    e.preventDefault();
+    const id = e.dataTransfer.getData("stoic-entry"),
+      task = e.dataTransfer.getData("stoic-plan");
+    if (!id && !task) return;
+    void save(
+      (v) => {
+        if (task) {
+          const plan = v.tasks.find((t) => t.id === task);
+          if (!plan) throw Error("This plan has changed.");
+          plan.due = date;
+          plan.starter = false;
+          if (plan.remind) plan.remind = date + plan.remind.slice(10);
+        } else {
+          const entry = v.entries.find((x) => x.id === id);
+          if (!entry)
+            throw Error("Stop the active timer before moving this entry.");
+          const start = Date.parse(date + local(entry.start).slice(10));
+          entry.end += start - entry.start;
+          entry.start = start;
+          if (entry.end > Date.now())
+            throw Error("Tracked time cannot be moved to the future.");
+        }
+      },
+      task ? "Plan moved" : "Entry moved",
+      true,
+    );
+  };
+  const openDay = (k: string) => {
+    pick(k);
+    change("Day");
+  };
+  const gaps = () => {
+    let pos = midnight(date),
+      end = Math.min(now, midnight(add(date, 1))),
+      ans = [];
+    for (const e of [
+      ...inRange(rows, date).sort((x, y) => x.start - y.start),
+      { start: end, end },
+    ]) {
+      if (e.start - pos >= MIN) ans.push({ start: pos, end: e.start });
+      pos = e.end;
+    }
+    return ans;
+  };
+  return (
+    <div className="stack cal">
+      <div className="row wrap between">
+        <Tabs
+          options={["Day", "Week", "Month", "Year", "Timesheet"]}
+          value={view}
+          pick={change}
+        />
+        <button
+          onClick={() =>
+            open({
+              type: "task",
+              task: { ...newTask(date, subject), at: "09:00", event: true },
+            })
+          }
+        >
+          <Plus />
+          Add event
+        </button>
+        <button
+          className="primary"
+          onClick={() =>
+            open({ type: "entry", date: date > today ? today : date })
+          }
+        >
+          <Plus />
+          Add time
+        </button>
+      </div>
+      <div className="row wrap between">
+        <Pager
+          date={date}
+          pick={pick}
+          move={move}
+          label={
+            view === "Year"
+              ? year
+              : view === "Month"
+                ? format(date, { month: "long", year: "numeric" })
+                : view === "Day"
+                  ? undefined
+                  : format(a) + " – " + format(b)
+          }
+        />
+        <Subjects all value={subject} pick={filter} label="All subjects" />
+      </div>
+      <div className="panel">
+        {view === "Year" ? (
+          <>
+            <h2>Focused study</h2>
+            <YearGrid year={year} rows={focus(selected)} />
+          </>
+        ) : view === "Month" ? (
+          <div className="month">
+            {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((x) => (
+              <small key={x}>{x}</small>
+            ))}
+            {days.map((k) => {
+              let r = map[k] || [],
+                n = total(focus(r));
+              return (
+                <button
+                  className={
+                    (k === today ? "selected " : "") +
+                    (month.slice(0, 7) !== k.slice(0, 7) ? "muted" : "")
+                  }
+                  key={k}
+                  aria-label={format(k) + " · " + duration(n)}
+                  onClick={() => openDay(k)}
+                  style={{
+                    background: n
+                      ? "color-mix(in srgb,var(--tint),var(--accent) " +
+                        Math.min(45, (n / HOUR) * 6) +
+                        "%)"
+                      : undefined,
+                  }}
+                >
+                  {Number(k.slice(-2))}
+                  <small>{n ? duration(n) : ""}</small>
+                  <span>
+                    {r.slice(0, 4).map((x) => (
+                      <i
+                        key={x.id}
+                        style={{
+                          background:
+                            d.subjects.find((s) => s.id === x.subject)?.color ||
+                            "var(--accent)",
+                        }}
+                      />
+                    ))}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        ) : view === "Timesheet" ? (
+          <div className="scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Focus</th>
+                  {days.map((k) => (
+                    <th key={k}>{format(k)}</th>
+                  ))}
+                  <th>Total</th>
+                </tr>
+              </thead>
+              <tbody>
+                {["", ...d.subjects.map((s) => s.id), "*"]
+                  .filter((id) => !subject || id === subject || id === "*")
+                  .map((id) => (
+                    <tr key={id}>
+                      <th>{id === "*" ? "Total" : <Tag id={id} />}</th>
+                      {[...days, ""].map((k) => {
+                        const r = focus(k ? map[k] || [] : selected).filter(
+                          (x) => id === "*" || x.subject === id,
+                        );
+                        return (
+                          <td key={k}>
+                            <button
+                              className={total(r) ? "filled" : ""}
+                              onClick={() =>
+                                open({ type: "sessions", rows: r })
+                              }
+                            >
+                              {duration(total(r))}
+                            </button>
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <>
+            <div className="row between wrap">
+              <h2>{duration(total(focus(selected)))} focused</h2>
+              <Toggle name="Show planned blocks" value={plan} on={show} />
+            </div>
+            {days.map((k) => (
+              <section
+                className={"dayline " + (k === today ? "current" : "")}
+                onDragOver={(e) => e.preventDefault()}
+                onDrop={(e) => moveBlock(e, k)}
+                key={k}
+              >
+                <button className="plain daypick" onClick={() => openDay(k)}>
+                  <strong>{+k.slice(-2)}</strong>
+                  <span>
+                    {format(k, { weekday: "short" })},{" "}
+                    {format(k, { month: "short" })}
+                    <small>{duration(total(focus(map[k] || [])))}</small>
+                  </span>
+                </button>
+                <Timeline
+                  date={k}
+                  rows={map[k] || []}
+                  planned={plan}
+                  subject={subject}
+                />
+              </section>
+            ))}
+            <small>
+              Dashed blocks show plans. Filled blocks show tracked time. Drag a
+              block to another day to move its start date.
+            </small>
+            {view === "Day" && (
+              <>
+                <h3>Entries</h3>
+                <EntryList rows={selected} />
+                <div className="row wrap line">
+                  {plan &&
+                    d.tasks
+                      .filter(
+                        (t) =>
+                          available(d, t) &&
+                          (!subject || t.subject === subject) &&
+                          t.due === date,
+                      )
+                      .map((t) => (
+                        <button
+                          key={t.id}
+                          onClick={() => open({ type: "task", task: t })}
+                        >
+                          {t.at} {t.name}
+                        </button>
+                      ))}
+                </div>
+                <details>
+                  <summary>Untracked time</summary>
+                  <div className="row wrap line">
+                    {gaps().map((x) => (
+                      <button
+                        key={x.start}
+                        onClick={() =>
+                          open({
+                            type: "entry",
+                            entry: { ...newEntry(), ...x },
+                          })
+                        }
+                      >
+                        {time(x.start)} – {time(x.end)}
+                      </button>
+                    ))}
+                  </div>
+                </details>
+              </>
+            )}
+          </>
+        )}
+      </div>
+    </div>
+  );
+}

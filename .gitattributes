@@ -1,0 +1,8 @@
+* text=auto eol=lf
+*.cmd text eol=crlf
+# Catalogued by size and SHA-256. Never rewrite these bytes.
+public/** -text
+*.mp3 binary
+*.webp binary
+*.png binary
+*.jpg binary

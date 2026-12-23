@@ -1,0 +1,207 @@
+.dataPane {
+  border: 0;
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+}
+.dataPane section {
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+}
+.dataPane h3,
+.dataPane p,
+.warningBox p {
+  margin: 0;
+}
+.dataPane small,
+.dataPane b {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.dataPane select.spacer,
+.dataPane input.spacer {
+  min-width: min(190px, 100%);
+}
+.dataPane details button {
+  margin: 8px 8px 0 0;
+  padding: 10px 14px;
+}
+.summaryBox,
+.warningBox,
+.bulkbar,
+.notice {
+  border-radius: 18px;
+  padding: 16px;
+  background: var(--soft);
+}
+.summaryBox {
+  background: linear-gradient(110deg, var(--tint), var(--soft));
+  gap: 16px;
+}
+.summaryBox > svg {
+  color: var(--accent);
+}
+.summaryBox button,
+.bulkbar button,
+.bulkbar input,
+.bulkbar select,
+.warningBox button:not(.selected, .destructive) {
+  background: var(--card);
+}
+.bulkbar {
+  margin: 8px 0;
+}
+.warningBox {
+  border: 1px solid color-mix(in srgb, #d35058 28%, var(--line));
+}
+.warningBox h3 {
+  margin: 0;
+}
+.destructive {
+  background: #af354a;
+  color: white;
+}
+.destructive:hover {
+  background: #972436;
+}
+.resetGrid,
+.actionGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+  margin-top: 14px;
+}
+.resetGrid button,
+.actionGrid button {
+  border-radius: 14px;
+  min-height: 48px;
+  justify-content: space-between;
+  text-align: left;
+}
+.actionGrid button {
+  justify-content: flex-start;
+  gap: 12px;
+}
+.resetGrid button:last-child,
+.actionGrid .danger {
+  background: color-mix(in srgb, #c94755 10%, var(--card));
+  color: color-mix(in srgb, #c94755 82%, var(--ink));
+}
+.resetGrid button:last-child {
+  grid-column: 1/-1;
+}
+.recordRow > svg,
+.library [draggable="true"] {
+  cursor: grab;
+}
+.recordRow > svg {
+  color: var(--muted);
+}
+.recordRow:has(input:checked),
+.task:has(input:checked),
+.entry:has(input:checked) {
+  background: color-mix(in srgb, var(--tint) 60%, transparent);
+}
+.taskname span {
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+.entry > .icon.moreButton,
+.task > .moreButton,
+.recordRow > .moreButton {
+  background: none;
+  color: var(--muted);
+}
+.toast button,
+.notice button {
+  pointer-events: auto;
+  padding: 5px 11px;
+  margin-left: 8px;
+}
+.notice {
+  position: sticky;
+  bottom: 4px;
+  z-index: 6;
+  margin-top: 10px;
+  box-shadow: var(--shadow);
+  background: var(--ink);
+  color: var(--card);
+  font-size: 13px;
+}
+.notice button,
+.toast button {
+  color: var(--ink);
+}
+.dataPane .row input[type="checkbox"],
+.entry input[type="checkbox"],
+.task input[type="checkbox"] {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  accent-color: var(--accent);
+  margin: 0;
+}
+dialog input[type="color"] {
+  min-height: 38px;
+}
+@media (max-width: 640px) {
+  .resetGrid {
+    grid-template-columns: 1fr;
+  }
+  .dataPane .spacer {
+    min-width: 115px;
+  }
+  .entry,
+  .task {
+    gap: 6px;
+  }
+  .task .tag,
+  .entry .tag {
+    max-width: 20%;
+  }
+  .bulkbar input,
+  .bulkbar select {
+    max-width: 100%;
+  }
+  .entry .moreButton,
+  .task .moreButton {
+    width: 25px;
+  }
+  .dataPane .recordRow {
+    gap: 7px;
+  }
+  .library.panel {
+    padding: 10px;
+  }
+  .library section > .line:not(:first-child) {
+    padding-inline: 0;
+  }
+}
+dialog .inlineRename {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-direction: row;
+  flex-wrap: wrap;
+}
+.inlineRename input {
+  flex: auto;
+  width: 130px;
+}
+.recordRow button.icon {
+  flex: none;
+}
+.dataPane > section > details > summary {
+  font-weight: 600;
+}
+.dialoghead h2 {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 600px) {
+  dialog .inlineRename input {
+    width: 100%;
+  }
+  .dataPane .recordRow > .spacer {
+    min-width: 0;
+  }
+}

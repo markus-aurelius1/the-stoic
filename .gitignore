@@ -1,0 +1,12 @@
+node_modules/
+dist/
+tmp/
+release/
+*.log
+*.exe
+*.tsbuildinfo
+.env
+.env.*
+# Local scratch captures. Published screenshots live in docs/screenshots.
+previews/
+desktop/verified-playback.log.txt

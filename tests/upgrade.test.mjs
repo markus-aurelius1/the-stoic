@@ -1,0 +1,307 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import "fake-indexeddb/auto";
+import {
+  load,
+  change,
+  readBackup,
+  exportBackup,
+  exportArchive,
+  historyFor,
+  environmentFiles,
+  checkpoint,
+  backups,
+  snapshot,
+  cleanupDeferred,
+} from "../src/store.ts";
+import {
+  initial,
+  verify,
+  begin,
+  complete,
+  reschedule,
+  uid,
+  blank,
+  MIN,
+  HOUR,
+} from "../src/model.ts";
+import {
+  removeRows,
+  restoreBins,
+  restoreItem,
+  merge,
+  resetData,
+  duplicateSelection,
+  validateExtras,
+} from "../src/management.ts";
+const at = Date.parse("2025-01-31T12:00Z");
+const fresh = async () =>
+  change(await load(), (v) => resetData(v, "factory"), { reset: "factory" });
+const row = (n = 0) => ({
+  ...blank,
+  id: uid(),
+  group: uid(),
+  start: at + n * MIN,
+  end: at + (n + 1) * MIN,
+});
+test("monthly recurrences keep month-end anchor, reminder lead time and final occurrence", () => {
+  const d = initial(),
+    t = d.tasks[0];
+  Object.assign(t, {
+    due: "2024-01-31",
+    repeat: "Monthly",
+    repeatUntil: "2024-03-31",
+    remind: "2024-01-30T08:20",
+  });
+  complete(d, t.id, at);
+  const next = d.tasks.at(-1);
+  assert.equal(next.due, "2024-02-29");
+  assert.equal(next.remind, "2024-02-28T08:20");
+  complete(d, next.id, at);
+  const march = d.tasks.at(-1);
+  assert.equal(march.due, "2024-03-31");
+  assert.equal(march.remind, "2024-03-30T08:20");
+  complete(d, march.id, at);
+  assert.equal(march.next, "");
+  verify(d);
+  reschedule(march, "2024-03-17");
+  assert.equal(march.remind, "2024-03-16T08:20");
+  assert.equal(march.monthDay, undefined);
+  march.next = t.id;
+  assert.throws(() => verify(d), /loop/);
+});
+test("weekdays skip weekends and copying related tasks builds a separate hierarchy", () => {
+  const d = initial(),
+    [parent, child] = d.tasks;
+  child.parent = parent.id;
+  Object.assign(parent, {
+    due: "2025-01-31",
+    repeat: "Weekdays",
+    remind: "2025-01-30T09:00",
+  });
+  complete(d, parent.id, at);
+  assert.equal(d.tasks.at(-1).due, "2025-02-03");
+  assert.equal(d.tasks.at(-1).remind, "2025-02-02T09:00");
+  duplicateSelection(d, "tasks", [child.id, parent.id]);
+  verify(d);
+  assert.equal(d.tasks.at(-2).parent, d.tasks.at(-1).id);
+  assert.equal(d.tasks.at(-1).next, "");
+});
+for (const parentFirst of [true, false])
+  for (const restoreParent of [true, false]) {
+    test(
+      "independent trash groups reconnect in either order " +
+        parentFirst +
+        " " +
+        restoreParent,
+      () => {
+        const d = initial(),
+          t = d.tasks[0],
+          subject = t.subject;
+        const removeSubject = () => removeRows(d, "subjects", [subject]),
+          removeTask = () => removeRows(d, "tasks", [t.id]);
+        if (parentFirst) {
+          removeSubject();
+          removeTask();
+        } else {
+          removeTask();
+          removeSubject();
+        }
+        const id = d.trash.find(
+          (b) =>
+            b.items[0].collection === (restoreParent ? "subjects" : "tasks"),
+        ).id;
+        restoreBins(d, [id]);
+        verify(d);
+        restoreBins(d, [d.trash[0].id]);
+        verify(d);
+        assert.equal(d.tasks.find((x) => x.id === t.id).subject, subject);
+      },
+    );
+  }
+test("selective restore reconnects linked tasks but never overwrites a later manual decision", () => {
+  const d = initial(),
+    t = d.tasks[0],
+    s = t.subject,
+    x = { ...row(), subject: s, task: t.id };
+  d.entries.push(x);
+  removeRows(d, "subjects", [s], "cascade");
+  const id = d.trash[0].id;
+  restoreItem(d, id, "entries", x.id);
+  verify(d);
+  assert.equal(d.entries[0].task, "");
+  assert.equal(d.entries[0].subject, "");
+  d.entries[0].subject = d.subjects[0].id;
+  restoreBins(d, [id]);
+  verify(d);
+  assert.equal(d.entries[0].task, t.id);
+  assert.notEqual(d.entries[0].subject, s);
+});
+test("adjacent explicit and inherited assignments merge by effective project", () => {
+  const d = initial();
+  d.projects.push({
+    id: "p",
+    name: "Project",
+    exam: "",
+    archived: false,
+    target: 4,
+  });
+  d.subjects[0].project = "p";
+  d.entries = [row(), row(1)].map((x) => ({ ...x, subject: d.subjects[0].id }));
+  d.entries[1].project = "p";
+  merge(
+    d,
+    d.entries.map((x) => x.id),
+  );
+  verify(d);
+  assert.equal(d.entries.length, 1);
+  assert.equal(d.entries[0].end, at + 2 * MIN);
+});
+test("binary and JSON backups validate media and retain an interrupted timer", async () => {
+  const a = await fresh(),
+    bytes = new Uint8Array(4194310);
+  bytes.set([1, 2, 3, 4], 4194306);
+  const f = new File([bytes], "café.wav", { type: "audio/wav" }),
+    key = "file:song";
+  const data = await change(
+    a,
+    (v) => {
+      v.playlists.push({
+        id: "abc",
+        name: "Music",
+        tracks: [key],
+        local: [{ key, files: "song", name: f.name }],
+      });
+      begin(v, at);
+    },
+    { media: [["environment:song", { song: f }]] },
+  );
+  const archive = await exportArchive(data),
+    copy = await readBackup(archive);
+  assert.equal(copy.data.timer.id, data.timer.id);
+  assert.equal(copy.media[0][1].song.name, f.name);
+  assert.deepEqual(
+    new Uint8Array(await copy.media[0][1].song.arrayBuffer()),
+    bytes,
+  );
+  await assert.rejects(readBackup(archive.slice(0, -1)), /Incomplete/);
+  await assert.rejects(readBackup(new Blob([archive, "x"])), /trailing/);
+  await assert.rejects(
+    readBackup(new Blob([archive.slice(0, -1), "x"])),
+    /checksum/,
+  );
+  await assert.rejects(
+    readBackup(new Blob([archive.slice(0, 122), "x", archive.slice(123)])),
+    /checksum/,
+  );
+  await assert.rejects(
+    change(data, () => {}, { restore: copy }),
+    /timer/,
+  );
+  const b = await change(data, (v) => {
+    v.timer = null;
+  });
+  const c = await change(b, () => {}, { restore: copy });
+  assert.equal(c.timer.id, data.timer.id);
+  const e = await change(c, (v) => {
+    v.timer = null;
+    v.playlists = [];
+  });
+  assert.equal(await environmentFiles("song"), undefined);
+  const json = await readBackup(new Blob([await exportBackup(e)]));
+  assert.equal(json.data.timer, null);
+});
+test("periodic snapshots capture edits without touching revision or undo", async () => {
+  const a = await fresh(),
+    b = await change(a, (v) => {
+      v.settings.name = "Checkpoint";
+    });
+  const time = Date.now() + 2 * HOUR;
+  assert.equal(await checkpoint(time), true);
+  assert.equal(await checkpoint(time + HOUR), false);
+  const c = await load();
+  assert.equal(c.rev, b.rev);
+  assert.equal(historyFor(c).past.length, 1);
+  assert.equal(
+    (await snapshot((await backups())[0])).data.settings.name,
+    "Checkpoint",
+  );
+});
+test("pending cache cleanup retries after interruption and leaves unrelated caches alone", async () => {
+  const a = await fresh(),
+    removed = [];
+  globalThis.caches = {
+    keys: async () => {
+      throw Error("interrupted");
+    },
+  };
+  try {
+    await load();
+    assert.equal(cleanupDeferred, true);
+    globalThis.caches = {
+      keys: async () => ["wallpaper-art", "field-recordings-a", "unrelated"],
+      delete: async (key) => removed.push(key),
+    };
+    const b = await load();
+    assert.equal(b.rev, a.rev);
+    assert.equal(cleanupDeferred, false);
+    await load();
+    assert.deepEqual(removed, ["wallpaper-art", "field-recordings-a"]);
+  } finally {
+    delete globalThis.caches;
+  }
+});
+test("sound reset strips attached music, preserves artwork and retains the pre-reset snapshot", async () => {
+  const a = await fresh(),
+    song = new File(["a"], "song.wav"),
+    art = new File(["b"], "art.webp");
+  const b = await change(
+    a,
+    (d) => {
+      d.wallpapers.saved.push({
+        name: "Desk",
+        files: "desk",
+        scene: "custom",
+        look: d.wallpapers.look,
+        levels: { Rain: 0.2 },
+        master: 1,
+        music: "",
+        musicVolume: 0.5,
+        motion: false,
+      });
+    },
+    { media: [["environment:desk", { song, art }]] },
+  );
+  const c = await change(b, (v) => resetData(v, "sound"), { reset: "sound" }),
+    saved = await environmentFiles(c.wallpapers.saved[0].files);
+  assert.equal(await saved.art.text(), "b");
+  assert.equal(saved.song, undefined);
+  assert.equal(await environmentFiles("desk"), undefined);
+  assert.equal(
+    await (await snapshot((await backups())[0])).media[0][1].song.text(),
+    "a",
+  );
+});
+test("invalid playlist file references and repeated track keys are rejected", () => {
+  const d = initial();
+  d.playlists.push({ id: "abc", name: "Test", tracks: ["file:a"] });
+  assert.throws(() => validateExtras(d), /playlist/);
+  d.playlists[0].tracks = ["x", "x"];
+  assert.throws(() => validateExtras(d), /playlist/);
+});
+
+import { reportingPeriod } from "../src/analysis.ts";
+import { midnight, clip } from "../src/model.ts";
+test("report ranges exclude calendar days before reset, and reversed log filters never count negative time", () => {
+  const cutoff = midnight("2025-02-20") + 3 * HOUR;
+  assert.deepEqual(reportingPeriod("2025-02-01", "2025-02-25", cutoff), {
+    from: "2025-02-20",
+    to: "2025-02-25",
+    beforeCutoff: false,
+  });
+  assert.equal(
+    reportingPeriod("2025-01-01", "2025-01-31", cutoff).beforeCutoff,
+    true,
+  );
+  assert.deepEqual(clip([row()], at + 2000, at + 1000), []);
+});

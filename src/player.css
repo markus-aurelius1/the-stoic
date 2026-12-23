@@ -1,0 +1,345 @@
+.yt-panel {
+  position: fixed;
+  z-index: 50;
+  top: var(--player-y);
+  left: var(--player-x);
+  width: var(--player-width);
+  container-type: inline-size;
+  border-radius: 18px;
+  background: linear-gradient(145deg, #302a47, #171526 85%);
+  color: #f8f6ff;
+  color-scheme: dark;
+  box-shadow:
+    0 0 0 1px #ffffff38,
+    0 5px 14px #1311242b,
+    0 20px 52px #0f0c2280;
+  font-size: 12px;
+  line-height: 1.3;
+}
+.yt-head,
+.yt-foot {
+  display: flex;
+  align-items: center;
+  padding-inline: 6px;
+  gap: 2px;
+}
+.yt-head {
+  height: 42px;
+}
+.yt-foot {
+  height: 36px;
+  color: #d8d3eb;
+}
+.yt-panel :is(button, a, select) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 30px;
+  height: 30px;
+  font-size: 12px;
+  font-weight: 550;
+  border-radius: 9px;
+  padding: 0 6px;
+  background: none;
+  color: inherit;
+  text-decoration: none;
+  white-space: nowrap;
+  flex: none;
+}
+.yt-panel :is(button:enabled, a, select):hover {
+  background: #ffffff16;
+  color: #fff;
+}
+.yt-panel :focus-visible {
+  outline: 2px solid #ded3ff;
+  outline-offset: -2px;
+}
+.yt-panel svg {
+  width: 16px;
+  height: 16px;
+}
+.yt-head button.yt-move {
+  flex: 1;
+  min-width: 0;
+  padding: 0 4px;
+  cursor: grab;
+  justify-content: flex-start;
+  font-size: 13px;
+}
+.yt-panel .yt-move:disabled {
+  cursor: default;
+  opacity: 1;
+  padding-left: 10px;
+}
+.yt-panel .yt-move:active {
+  cursor: grabbing;
+  transform: none;
+}
+.yt-panel :is(.yt-move, .yt-size) {
+  touch-action: none;
+  user-select: none;
+}
+.yt-panel :is(.yt-move, .yt-size) > * {
+  pointer-events: none;
+}
+/* While our handle owns a drag, prevent Chromium from routing its
+   pointerup to the cross-origin frame as the frame changes size. */
+.yt-panel:has(:is(.yt-move, .yt-size):active) .yt-screen iframe {
+  pointer-events: none;
+}
+.yt-move svg,
+.yt-size svg {
+  color: #b3abc9;
+}
+.yt-move :is(strong, span) {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.yt-move [role="alert"] {
+  font-size: 11px;
+  color: #ffcebb;
+}
+.yt-head .yt-stations {
+  padding-inline: 9px;
+  background: #c8b0ff21;
+  color: #e7ddff;
+}
+.yt-head .yt-pop {
+  color: #e4daff;
+}
+.app.pip.pip-strip {
+  min-height: 0;
+  height: 56px;
+  flex: none;
+}
+.pip-strip .miniContent {
+  padding: 4px;
+  box-shadow: none;
+}
+.radio-window .yt-panel {
+  inset: 0;
+  width: 100%;
+  border-radius: 0;
+  display: flex;
+  flex-direction: column;
+  font-family: Inter, system-ui, sans-serif;
+}
+.radio-window .yt-screen {
+  flex: 1;
+  aspect-ratio: auto;
+}
+.yt-slot {
+  pointer-events: none;
+}
+.desktop-radio.with-timer .yt-panel {
+  bottom: 56px;
+}
+.desktop-radio .pip-strip {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+}
+.radio-window :is(.yt-head, .yt-foot) {
+  flex: none;
+}
+.radio-window .yt-pop {
+  background: #c8b0ff21;
+  padding-inline: 10px;
+}
+@media (max-height: 277px) {
+  .radio-window .yt-foot {
+    display: none;
+  }
+}
+@media (max-height: 241px) {
+  .radio-window .yt-head {
+    display: none;
+  }
+}
+@media (max-height: 199px), (max-width: 199px) {
+  .radio-window .yt-panel {
+    display: none;
+  }
+  .radio-window::after {
+    display: grid;
+    place-items: center;
+    height: 100dvh;
+    font: 13px system-ui;
+    text-align: center;
+    content: "Enlarge the window to resume YouTube";
+  }
+}
+@container (max-width:315px) {
+  .yt-pop span {
+    display: none;
+  }
+}
+.yt-screen {
+  width: 100%;
+  aspect-ratio: 16/9;
+  min-height: 200px;
+  background: #101014;
+}
+.yt-screen iframe {
+  display: block;
+  border: 0;
+  width: 100%;
+  height: 100%;
+}
+.yt-screen:empty {
+  display: grid;
+  place-items: center;
+}
+.yt-screen:empty::after {
+  content: attr(data-message);
+  color: #d8d3eb;
+  max-width: 24ch;
+  text-align: center;
+  line-height: 1.6;
+}
+.yt-foot > :first-child {
+  margin-right: auto;
+}
+.yt-foot > span {
+  padding-left: 9px;
+}
+.yt-source {
+  position: relative;
+  min-width: 0;
+}
+.yt-source select {
+  max-width: 100%;
+  appearance: none;
+  display: block;
+  padding: 0 23px 0 8px;
+  text-overflow: ellipsis;
+}
+.yt-source option {
+  background: #272139;
+  color: white;
+}
+.yt-source svg {
+  pointer-events: none;
+  position: absolute;
+  top: 8px;
+  right: 6px;
+  width: 13px;
+  height: 13px;
+}
+.yt-channel img {
+  width: 21px;
+  height: 21px;
+  object-fit: cover;
+  border-radius: 50%;
+}
+.yt-foot .yt-login {
+  color: #e4daff;
+}
+.yt-foot .yt-size {
+  cursor: nwse-resize;
+  margin-right: -3px;
+}
+@container (max-width:340px) {
+  .yt-foot .yt-channel,
+  .yt-head .yt-stations span {
+    display: none;
+  }
+}
+@container (max-width:298px) {
+  .yt-login svg {
+    display: none;
+  }
+  .yt-panel :is(button, a, select) {
+    font-size: 11px;
+  }
+}
+.radio-shade {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  background: #21193166;
+  backdrop-filter: blur(5px);
+}
+/* Move only the shell while picking a station or editing a dialog.
+   Reparenting the iframe would restart the stream. */
+.app:has(> .yt-panel):has(> dialog[open]) {
+  --dock-width: clamp(210px, 34vw, 350px);
+}
+.app:has(> dialog[open]) > .yt-panel {
+  width: var(--dock-width);
+  inset: calc(50dvh - 139px) 12px auto auto;
+}
+.app:has(> .yt-panel) > dialog[open] {
+  position: fixed;
+  inset: 0 calc(var(--dock-width) + 24px) 0 0;
+  z-index: 40;
+  max-width: calc(100vw - var(--dock-width) - 44px);
+  overflow: auto;
+}
+@media (min-width: 941px) and (max-width: 1350px), (max-height: 599px) {
+  .app:has(> .yt-panel) :is(.station-list, .saved-list, .layers, .scapes) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .app:has(> .yt-panel) .scapes {
+    height: auto;
+    grid-auto-rows: 185px;
+    grid-template-rows: none;
+  }
+}
+@media (max-width: 940px) and (min-height: 600px), (max-width: 539px) {
+  .app:has(> dialog[open]) > .yt-panel {
+    width: min(350px, calc(100vw - 16px));
+    inset: 8px 0 auto;
+    margin: auto;
+  }
+  .app:has(> .yt-panel) > dialog[open] {
+    inset: 294px 0 0;
+    max-height: calc(100dvh - 302px);
+    max-width: 95vw;
+  }
+  .app:has(> .yt-panel) dialog:has(.sound-shell) article {
+    height: clamp(300px, 100dvh - 302px, 700px);
+  }
+}
+@media (min-width: 760px) and (max-width: 1400px),
+  (min-width: 540px) and (max-height: 599px) {
+  .app:has(> .yt-panel) .studio .timerbody {
+    padding-right: clamp(144px, calc(600px - 36vw), 310px);
+    --clock: min(22dvh, 16vw, 200px);
+  }
+}
+@media (min-width: 540px) and (max-width: 940px) and (max-height: 599px) {
+  .app:has(> .yt-panel) .studio .timerbody {
+    padding-right: min(310px, 48vw);
+    --clock: min(18dvh, 15vw);
+  }
+  .app:has(> .yt-panel) :is(.station-list, .saved-list, .sound-settings) {
+    grid-template-columns: 1fr;
+  }
+  .app:has(> .yt-panel) .sound-tabs {
+    gap: 4px;
+    justify-content: space-between;
+  }
+  .app:has(> .yt-panel) .sound-tabs button:not(.icon) svg {
+    display: none;
+  }
+}
+@media (max-width: 759px) and (min-height: 600px) {
+  .app:has(> .yt-panel) .studio {
+    padding-top: 300px;
+    padding-bottom: 150px;
+    --clock: min(22vw, 12dvh);
+  }
+  .app:has(> .yt-panel) .studio :is(.rounds, .context) {
+    margin-top: 12px;
+  }
+  .app:has(> .yt-panel) .studio blockquote {
+    display: none;
+  }
+  .app:has(> .yt-panel) .studio .digits {
+    margin: 7px 0 12px;
+  }
+}

@@ -1,0 +1,27 @@
+// Runs the browser suites that need no internet. Build first.
+import { spawnSync } from "node:child_process";
+
+const suites = [
+  "accessibility-browser.mjs",
+  "workspace-browser.mjs",
+  "management-browser.mjs",
+  "recovery-browser.mjs",
+  "playlist-browser.mjs",
+  "wallpapers-browser.mjs",
+  "studio-browser.mjs",
+  "browser-backup.mjs",
+  "fullscreen.mjs",
+];
+const failed = suites.filter((name) => {
+  console.log("\n== " + name);
+  const run = spawnSync(process.execPath, ["tests/" + name], {
+    stdio: "inherit",
+    timeout: 300_000,
+  });
+  return run.status !== 0;
+});
+if (failed.length) {
+  console.error("\nFailed: " + failed.join(", "));
+  process.exit(1);
+}
+console.log("\nAll browser suites passed.");

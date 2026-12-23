@@ -1,0 +1,1061 @@
+import { useState } from "react";
+import {
+  Plus,
+  Play,
+  Check,
+  Star,
+  Archive,
+  ArchiveRestore,
+  Folder,
+  BookOpen,
+  Flag,
+  ArrowUp,
+  ArrowDown,
+} from "lucide-react";
+import {
+  uid,
+  day,
+  complete,
+  reschedule,
+  add,
+  focus,
+  format,
+  duration,
+  MIN,
+  total,
+  newTask,
+  projectOf,
+  taskName,
+  week,
+  type Task,
+  type Subject,
+  type Project,
+} from "./model";
+import {
+  useApp,
+  Dialog,
+  Icon,
+  Tabs,
+  Field,
+  Subjects,
+  Choice,
+  Footer,
+  Tag,
+  Empty,
+  icons,
+  SubjectIcon,
+  Pager,
+  Check as Toggle,
+} from "./ui";
+import { available, removeRows, reorder } from "./management";
+import { Bulk, More, context } from "./Manager";
+export { available };
+export const dueToday = (tasks: Task[], today: string) =>
+  tasks.filter((t) =>
+    t.done ? day(t.done) === today : t.due && t.due <= today,
+  );
+// Rows are immutable between application revisions. Build totals once per frame.
+const timeByTask = new WeakMap<
+  import("./model").Entry[],
+  Map<string, number>
+>();
+function trackedByTask(rows: import("./model").Entry[], id: string) {
+  let totals = timeByTask.get(rows);
+  if (!totals) {
+    totals = new Map();
+    for (const e of rows)
+      if (e.kind === "Focus" && e.task)
+        totals.set(e.task, (totals.get(e.task) || 0) + e.end - e.start);
+    timeByTask.set(rows, totals);
+  }
+  return totals.get(id) || 0;
+}
+export function TaskRow({
+  t,
+  compact = false,
+  card = false,
+  selected,
+  select,
+}: {
+  t: Task;
+  compact?: boolean;
+  card?: boolean;
+  selected?: boolean;
+  select?: () => void;
+}) {
+  const { d, open, save, start, rows, today } = useApp(),
+    tracked = trackedByTask(rows, t.id),
+    parent = taskName(d, t.parent);
+  const move = (by: number) =>
+    save((v) => {
+      let i = v.tasks.findIndex((x) => x.id === t.id);
+      if (i >= 0)
+        v.tasks.splice(Math.max(i + by, 0), 0, ...v.tasks.splice(i, 1));
+    });
+  return (
+    <div
+      draggable
+      onContextMenu={(e) => context(e, open, "tasks", t.id)}
+      onDragStart={(e) => e.dataTransfer.setData("text/plain", t.id)}
+      onDragOver={(e) => e.preventDefault()}
+      onDrop={(e) => {
+        if (card) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const id = e.dataTransfer.getData("text/plain");
+        save((v) => {
+          let i = v.tasks.findIndex((x) => x.id === id),
+            j = v.tasks.findIndex((x) => x.id === t.id);
+          if (i >= 0 && j >= 0) v.tasks.splice(j, 0, ...v.tasks.splice(i, 1));
+        });
+      }}
+      className={
+        "task row " +
+        (t.done ? "done " : "") +
+        (card ? "taskcard " : "") +
+        (parent ? "child" : "")
+      }
+    >
+      {select && (
+        <input
+          type="checkbox"
+          checked={!!selected}
+          aria-label={"Select " + t.name}
+          onChange={select}
+        />
+      )}
+      <button
+        className="tick"
+        aria-label={(t.done ? "Reopen " : "Complete ") + t.name}
+        onClick={() =>
+          save(
+            (v) => {
+              if (v.tasks.find((x) => x.id === t.id)?.done === t.done)
+                complete(v, t.id, Date.now());
+            },
+            t.done ? "Task reopened" : "Task completed",
+          )
+        }
+      >
+        {!!t.done && <Check size={14} />}
+      </button>
+      <button
+        className="taskname"
+        onClick={() => open({ type: "task", task: t })}
+      >
+        <span>
+          {t.priority === "High" && (
+            <Flag size={13} color="#c56944" fill="#c56944" />
+          )}{" "}
+          {t.name}
+        </span>
+        {(!compact || parent || t.due !== today || t.at) && (
+          <small>
+            {[
+              parent,
+              t.event ? "Event" : "",
+              t.topic,
+              t.done
+                ? "Completed " + format(day(t.done))
+                : t.due
+                  ? (t.due === today ? "Today" : format(t.due)) + " " + t.at
+                  : "Inbox",
+              t.repeat !== "Never" ? t.repeat : "",
+            ]
+              .filter(Boolean)
+              .join(" · ")}
+          </small>
+        )}
+      </button>
+      {!compact && !card && <More k="tasks" id={t.id} />}
+      {t.subject && <Tag id={t.subject} />}
+      <small className="estimate">
+        {!!tracked && duration(tracked) + " / "}
+        {duration(t.estimate * MIN)}
+      </small>
+      {!compact && !card && (
+        <div className="row moves">
+          <Icon i={ArrowUp} label="Move up" act={() => move(-1)} />
+          <Icon i={ArrowDown} label="Move down" act={() => move(1)} />
+          <Icon
+            i={Plus}
+            label="New subtask"
+            act={() =>
+              open({
+                type: "task",
+                task: {
+                  ...newTask(t.due, t.subject),
+                  parent: t.id,
+                  topic: t.topic,
+                },
+              })
+            }
+          />
+        </div>
+      )}
+      <Icon
+        i={Play}
+        cls="taskplay"
+        label={"Start " + t.name}
+        size={15}
+        act={() =>
+          start({
+            task: t.id,
+            subject: t.subject,
+            description: "",
+            notes: "",
+            tags: "",
+            kind: "Focus",
+            round: 1,
+          })
+        }
+      />
+    </div>
+  );
+}
+export function Starter() {
+  const { d, save } = useApp();
+  return d.tasks.some((t) => t.starter) ? (
+    <div className="row starter">
+      <span>Starter plan</span>
+      <button
+        onClick={() =>
+          save((v) => v.tasks.forEach((t) => (t.starter = false)), "Plan kept")
+        }
+      >
+        Keep
+      </button>
+      <button
+        onClick={() =>
+          save(
+            (v) => {
+              const ids = v.tasks
+                .filter(
+                  (t) =>
+                    t.starter &&
+                    t.id !== v.draft.task &&
+                    t.id !== v.timer?.task &&
+                    !v.tasks.some((a) => a.parent === t.id) &&
+                    !v.entries.some((e) => e.task === t.id),
+                )
+                .map((t) => t.id);
+              if (ids.length) removeRows(v, "tasks", ids);
+            },
+            "Unused starter tasks cleared",
+            true,
+          )
+        }
+      >
+        Clear unused
+      </button>
+    </div>
+  ) : null;
+}
+export function TaskEditor({ task }: { task: Task }) {
+  const { d, save, open, toast } = useApp(),
+    [t, update] = useState(task),
+    edit = d.tasks.some((x) => x.id === t.id);
+  const field = (p: Partial<Task>) => update({ ...t, ...p });
+  function allowed(x: Task) {
+    const seen = new Set([t.id]);
+    let a: Task | undefined = x;
+    while (a) {
+      if (seen.has(a.id)) return false;
+      seen.add(a.id);
+      const p: string = a.parent;
+      a = d.tasks.find((y) => y.id === p);
+    }
+    return true;
+  }
+  return (
+    <Dialog name={edit ? "Edit task" : t.parent ? "New subtask" : "New task"}>
+      <form
+        onSubmit={async (e) => {
+          e.preventDefault();
+          if ((t.event || t.at) && !t.due)
+            return toast("Choose a date for scheduled work.");
+          if (t.event && !t.at)
+            return toast("Choose a start time for this event.");
+          if (!t.name.trim()) return toast("Enter a task name.");
+          if (
+            await save(
+              (v) => {
+                const item = { ...t, name: t.name.trim(), starter: false };
+                if (edit)
+                  v.tasks = v.tasks.map((x) => (x.id === t.id ? item : x));
+                else v.tasks.push(item);
+                if (v.draft.task === t.id) {
+                  v.draft.subject = t.subject;
+                  delete v.draft.project;
+                }
+                if (v.timer?.task === t.id) {
+                  v.timer.subject = t.subject;
+                  delete v.timer.project;
+                }
+              },
+              edit ? "Task updated" : "Task added",
+            )
+          )
+            open(null);
+        }}
+      >
+        <Field
+          name={t.event ? "Event" : "Task"}
+          value={t.name}
+          autoFocus
+          required
+          placeholder="What will you work on?"
+          on={(name) => field({ name })}
+        />
+        <div className="two">
+          <label>
+            Subject
+            <Subjects
+              value={t.subject}
+              pick={(subject) => field({ subject })}
+            />
+          </label>
+          <Field
+            list="topic-list"
+            name="Topic"
+            value={t.topic}
+            on={(topic) => field({ topic })}
+          />
+          <Field
+            name="Due date"
+            type="date"
+            value={t.due}
+            on={(due) => {
+              const next = { ...t };
+              reschedule(next, due);
+              update(next);
+            }}
+          />
+          <Field
+            name="Start time"
+            type="time"
+            value={t.at}
+            on={(at) => field({ at, due: t.due || day() })}
+          />
+          <Field
+            name="Estimate (minutes)"
+            type="number"
+            value={t.estimate || ""}
+            min={1}
+            max={1440}
+            required
+            on={(v) => field({ estimate: +v })}
+          />
+          <Choice
+            name="Priority"
+            items={["High", "Normal", "Low"]}
+            value={t.priority}
+            on={(priority) => field({ priority: priority as Task["priority"] })}
+          />
+          <Choice
+            name="Repeat"
+            items={["Never", "Daily", "Weekdays", "Weekly", "Monthly"]}
+            value={t.repeat}
+            on={(repeat) =>
+              field({
+                repeat: repeat as Task["repeat"],
+                monthDay: undefined,
+                repeatUntil: repeat === "Never" ? undefined : t.repeatUntil,
+              })
+            }
+          />
+          {t.repeat !== "Never" && (
+            <Field
+              name="Repeat until (optional)"
+              type="date"
+              value={t.repeatUntil || ""}
+              on={(repeatUntil) => field({ repeatUntil })}
+            />
+          )}
+          <Field
+            name="In-app reminder"
+            type="datetime-local"
+            value={t.remind}
+            on={(remind) => field({ remind })}
+          />
+        </div>
+        <datalist id="topic-list">
+          {d.topics
+            .filter((x) => !x.archived)
+            .map((x) => (
+              <option key={x.id}>{x.name}</option>
+            ))}
+        </datalist>
+        <Toggle
+          name="Calendar event"
+          value={!!t.event}
+          on={(event) => field({ event })}
+        />
+        <label>
+          Parent task
+          <select
+            value={t.parent}
+            onChange={(e) => field({ parent: e.target.value })}
+          >
+            <option value="">None</option>
+            {d.tasks.filter(allowed).map((a) => (
+              <option value={a.id} key={a.id}>
+                {a.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        {edit && (
+          <button
+            type="button"
+            className="plain"
+            onClick={() =>
+              open({
+                type: "task",
+                task: { ...newTask(t.due, t.subject), parent: t.id },
+              })
+            }
+          >
+            <Plus />
+            Add subtask
+          </button>
+        )}
+        <Footer
+          label={edit ? "Save changes" : "Add task"}
+          remove={
+            edit
+              ? () => open({ type: "delete", collection: "tasks", ids: [t.id] })
+              : undefined
+          }
+        />
+      </form>
+    </Dialog>
+  );
+}
+export function LibraryEditor({ s, p }: { s?: Subject; p?: Project }) {
+  const { d, open, save, toast } = useApp();
+  const [a, setA] = useState(
+    s ||
+      p || {
+        id: uid(),
+        name: "",
+        target: 0,
+        archived: false,
+        exam: "",
+        project: "",
+        icon: "Book",
+        color: "#527c65",
+        description: "",
+        fav: false,
+      },
+  );
+  const sub = !!s || !p,
+    kind = sub ? "subject" : "project",
+    edit = (sub ? d.subjects : d.projects).some((x) => x.id === a.id);
+  const put = (patch: Partial<Project & Subject>) => setA({ ...a, ...patch });
+  return (
+    <Dialog name={(edit ? "Edit " : "New ") + kind}>
+      <form
+        onSubmit={async (e) => {
+          e.preventDefault();
+          if (!a.name.trim()) return toast("A name is required.");
+          if (
+            await save((v) => {
+              if (sub) {
+                const i = v.subjects.findIndex((x) => x.id === a.id);
+                v.subjects[i < 0 ? v.subjects.length : i] = a as Subject;
+              } else {
+                const i = v.projects.findIndex((x) => x.id === a.id);
+                v.projects[i < 0 ? v.projects.length : i] = a as Project;
+              }
+            }, "Saved")
+          )
+            open(null);
+        }}
+      >
+        <Field
+          name={sub ? "Subject name" : "Project or exam"}
+          value={a.name}
+          required
+          autoFocus
+          on={(name) => put({ name })}
+        />
+        <Field
+          name="Description"
+          value={a.description || ""}
+          on={(description) => put({ description })}
+        />
+        {"project" in a && (
+          <>
+            <label>
+              Project
+              <select
+                value={a.project}
+                onChange={(e) => put({ project: e.target.value })}
+              >
+                <option value="">No project</option>
+                {d.projects.map((x) => (
+                  <option value={x.id} key={x.id}>
+                    {x.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <Toggle
+              name="Favorite subject"
+              value={a.fav}
+              on={(fav) => put({ fav })}
+            />
+          </>
+        )}
+        <div className="row wrap">
+          {Object.entries(icons).map(([k, I]) => (
+            <Icon
+              key={k}
+              i={I}
+              label={k}
+              act={() => put({ icon: k })}
+              cls={a.icon === k ? "selected" : ""}
+            />
+          ))}
+          <input
+            type="color"
+            aria-label={sub ? "Subject color" : "Project color"}
+            value={a.color || "#527c65"}
+            onChange={(e) => put({ color: e.target.value })}
+          />
+        </div>
+        {!sub && "exam" in a && (
+          <Field
+            name="Exam or milestone date"
+            type="date"
+            value={a.exam}
+            on={(exam) => put({ exam })}
+          />
+        )}
+        <Field
+          name="Study target in hours (0 disables)"
+          type="number"
+          value={a.target}
+          min={0}
+          step={0.25}
+          on={(x) => put({ target: +x })}
+        />
+        {edit && (
+          <Toggle
+            name="Archived"
+            value={a.archived}
+            on={(archived) => put({ archived })}
+          />
+        )}
+        {edit && (
+          <div className="row wrap">
+            <button
+              type="button"
+              onClick={() =>
+                open({
+                  type: "actions",
+                  collection: sub ? "subjects" : "projects",
+                  id: a.id,
+                })
+              }
+            >
+              More actions
+            </button>
+            {sub && (
+              <button
+                type="button"
+                onClick={() =>
+                  open({
+                    type: "delete",
+                    collection: "subjects",
+                    ids: [a.id],
+                    transfer: true,
+                  })
+                }
+              >
+                Merge into…
+              </button>
+            )}
+          </div>
+        )}
+        <Footer
+          remove={
+            edit
+              ? () =>
+                  open({
+                    type: "delete",
+                    collection: sub ? "subjects" : "projects",
+                    ids: [a.id],
+                  })
+              : undefined
+          }
+        />
+      </form>
+    </Dialog>
+  );
+}
+export function Library() {
+  const { d, open, save, today, rows } = useApp();
+  function drag(k: "projects" | "subjects", id: string) {
+    return {
+      draggable: !!id,
+      onContextMenu: (e: React.MouseEvent) => {
+        if (id) context(e, open, k, id);
+      },
+      onDragStart: (e: React.DragEvent) => e.dataTransfer.setData(k, id),
+      onDragOver: (e: React.DragEvent) => e.preventDefault(),
+      onDrop: (e: React.DragEvent) => {
+        e.preventDefault();
+        const subject = e.dataTransfer.getData("subjects"),
+          project = e.dataTransfer.getData("projects");
+        if (!subject && !project) return;
+        save((v) => {
+          const s = v.subjects.find((r) => r.id === subject);
+          if (s) {
+            s.project =
+              k === "projects"
+                ? id
+                : v.subjects.find((r) => r.id === id)!.project;
+            if (k === "subjects") reorder(v, k, s.id, id);
+          } else if (project && k === "projects" && id)
+            reorder(v, k, project, id);
+        }, "Order saved");
+      },
+    };
+  }
+  return (
+    <div className="panel library">
+      <div className="row between wrap">
+        <h2>{d.settings.workspace}</h2>
+        <div className="row wrap">
+          <button
+            onClick={() => open({ type: "manage", collection: "subjects" })}
+          >
+            Manage &amp; select
+          </button>
+          <button onClick={() => open({ type: "project" })}>
+            <Plus />
+            Project or exam
+          </button>
+          <button onClick={() => open({ type: "subject" })}>
+            <Plus />
+            Subject
+          </button>
+        </div>
+      </div>
+      {[...d.projects, null].map((p) => (
+        <section key={p?.id || "general"}>
+          <div className="row line wrap" {...drag("projects", p?.id || "")}>
+            {p ? (
+              <>
+                {p.icon && Object.hasOwn(icons, p.icon) ? (
+                  (() => {
+                    const I = icons[p.icon];
+                    return <I color={p.color} />;
+                  })()
+                ) : (
+                  <Folder color={p.color} />
+                )}
+                <More k="projects" id={p.id} />
+                <button
+                  className="plain"
+                  onClick={() => open({ type: "project", project: p })}
+                >
+                  {p.name} {p.archived && "· Archived"}
+                </button>
+                <button
+                  className="plain"
+                  onClick={() => open({ type: "projectDetail", project: p })}
+                >
+                  {duration(
+                    total(focus(rows).filter((e) => projectOf(d, e) === p.id)),
+                  )}{" "}
+                  focus
+                </button>
+                {p.exam && (
+                  <small>
+                    {format(p.exam)} ·{" "}
+                    {Math.abs(
+                      Math.round(
+                        (Date.parse(p.exam) - Date.parse(today)) / 86400000,
+                      ),
+                    )}{" "}
+                    days {p.exam < today ? "ago" : "left"}
+                  </small>
+                )}
+              </>
+            ) : (
+              <b>
+                <BookOpen size={17} /> Independent subjects
+              </b>
+            )}
+          </div>
+          {d.subjects
+            .filter((x) => x.project === (p?.id || ""))
+            .map((s) => (
+              <div
+                className="row line wrap"
+                key={s.id}
+                {...drag("subjects", s.id)}
+              >
+                <SubjectIcon s={s} size={22} />
+                <button
+                  className="plain"
+                  onClick={() => open({ type: "subject", subject: s })}
+                >
+                  {s.name} {s.archived && "· Archived"}
+                </button>
+                <span className="spacer" />
+                <button
+                  className="plain"
+                  onClick={() => open({ type: "subjectDetail", subject: s })}
+                >
+                  {d.tasks.filter((t) => t.subject === s.id && !t.done).length}{" "}
+                  open ·{" "}
+                  {duration(
+                    total(focus(rows).filter((e) => e.subject === s.id)),
+                  )}
+                </button>
+                <More k="subjects" id={s.id} />
+                <Icon
+                  i={Star}
+                  cls={s.fav ? "selected" : ""}
+                  label="Favorite"
+                  act={() =>
+                    save(
+                      (v) =>
+                        (v.subjects.find((x) => x.id === s.id)!.fav = !s.fav),
+                    )
+                  }
+                />
+                <Icon
+                  i={s.archived ? ArchiveRestore : Archive}
+                  label={s.archived ? "Restore" : "Archive"}
+                  act={() =>
+                    save(
+                      (v) =>
+                        (v.subjects.find((x) => x.id === s.id)!.archived =
+                          !s.archived),
+                    )
+                  }
+                />
+              </div>
+            ))}
+        </section>
+      ))}
+    </div>
+  );
+}
+export function Planner() {
+  const { d, open, today, save, toast } = useApp(),
+    [view, setView] = useState("List"),
+    [filter, setFilter] = useState("All"),
+    [date, setDate] = useState(today),
+    [subject, pick] = useState(""),
+    [q, setQ] = useState(""),
+    [priority, prioritize] = useState("Any priority"),
+    [name, setName] = useState(""),
+    [selection, select] = useState<string[]>([]),
+    [sort, order] = useState("Manual");
+  const items = d.tasks
+    .filter(
+      (t) =>
+        available(d, t) &&
+        (!subject || t.subject === subject) &&
+        (priority === "Any priority" || t.priority === priority) &&
+        (t.name + " " + t.topic).toLowerCase().includes(q.toLowerCase()),
+    )
+    .filter((t) =>
+      filter === "Completed"
+        ? t.done
+        : filter === "Today"
+          ? dueToday([t], today).length
+          : filter === "Inbox"
+            ? !t.done && !t.due
+            : filter === "Upcoming"
+              ? !t.done && t.due > today
+              : view === "Board" || !t.done,
+    );
+  if (sort === "Due date")
+    items.sort((a, b) => (a.due || "z").localeCompare(b.due || "z"));
+  if (sort === "A–Z") items.sort((a, b) => a.name.localeCompare(b.name));
+  const selected = new Set(selection),
+    valid = items.filter((x) => selected.has(x.id)).map((x) => x.id);
+  const nested: Task[] = [];
+  const ids = new Set(items.map((x) => x.id)),
+    children = new Map<string, Task[]>();
+  for (const t of items) {
+    const key = ids.has(t.parent) ? t.parent : "";
+    if (!children.has(key)) children.set(key, []);
+    children.get(key)!.push(t);
+  }
+  const pending = [...(children.get("") || [])].reverse();
+  while (pending.length) {
+    const next = pending.pop()!;
+    nested.push(next);
+    pending.push(...(children.get(next.id) || []).slice().reverse());
+  }
+  const create = (
+    due = filter === "Inbox"
+      ? ""
+      : filter === "Upcoming"
+        ? add(today, 1)
+        : today,
+  ) => open({ type: "task", task: newTask(due, subject) });
+  function drop(id: string, column: string) {
+    save((v) => {
+      const t = v.tasks.find((t) => t.id === id);
+      if (!t) return;
+      t.starter = false;
+      if (view === "Calendar") {
+        reschedule(t, column);
+      } else {
+        if (!!t.done !== (column === "Done")) complete(v, t.id, Date.now());
+        t.progress = column === "In progress";
+      }
+    });
+  }
+  return (
+    <div className="stack planner">
+      <div className="row between wrap">
+        <Tabs
+          options={["List", "Board", "Calendar", "Projects"]}
+          value={view}
+          pick={(x) => {
+            setView(x);
+            setFilter("All");
+          }}
+        />
+        <button className="primary" onClick={() => create()}>
+          <Plus />
+          Add task
+        </button>
+      </div>
+      {view === "Projects" ? (
+        <Library />
+      ) : (
+        <>
+          <div className="row wrap taskfilters">
+            <Tabs
+              options={["All", "Inbox", "Today", "Upcoming", "Completed"]}
+              value={filter}
+              pick={setFilter}
+            />
+            <Subjects value={subject} label="All subjects" pick={pick} />
+            <select
+              aria-label="Priority"
+              value={priority}
+              onChange={(e) => prioritize(e.target.value)}
+            >
+              {["Any priority", "High", "Normal", "Low"].map((x) => (
+                <option key={x}>{x}</option>
+              ))}
+            </select>
+            <input
+              className="search"
+              aria-label="Search tasks"
+              placeholder="Search tasks…"
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+            />
+          </div>
+          <div className="row wrap">
+            <button
+              onClick={() => open({ type: "manage", collection: "tasks" })}
+            >
+              Manage &amp; archive
+            </button>
+            <button
+              onClick={() => open({ type: "manage", collection: "topics" })}
+            >
+              Topics
+            </button>
+            <select
+              aria-label="Task order"
+              value={sort}
+              onChange={(e) => order(e.target.value)}
+            >
+              {["Manual", "Due date", "A–Z"].map((x) => (
+                <option key={x}>{x}</option>
+              ))}
+            </select>
+            {view === "List" && (
+              <button
+                disabled={!items.length}
+                onClick={() =>
+                  select(
+                    valid.length === items.length ? [] : items.map((x) => x.id),
+                  )
+                }
+              >
+                {items.length && valid.length === items.length
+                  ? "Deselect all"
+                  : "Select all"}
+              </button>
+            )}
+          </div>
+          {view === "List" && !!valid.length && (
+            <Bulk k="tasks" ids={valid} clear={() => select([])} />
+          )}
+          <details>
+            <summary>
+              Saved views {d.views.length > 0 && "· " + d.views.length}
+            </summary>
+            <div className="row wrap line">
+              <input
+                placeholder="Name these filters"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+              />
+              <button
+                onClick={() => {
+                  if (!name.trim()) return toast("Name your view first.");
+                  if (d.views.some((x) => x.name === name))
+                    return toast(
+                      "Choose another name or edit this view in Manage records.",
+                    );
+                  save(
+                    (v) => {
+                      v.views = v.views.filter((x) => x.name !== name);
+                      v.views.push({ name, subject, q, priority });
+                    },
+                    "Filters saved",
+                    true,
+                  );
+                  setName("");
+                }}
+              >
+                Save filters
+              </button>
+              {d.views
+                .filter((x) => !x.archived)
+                .map((x) => (
+                  <div className="row" key={x.name}>
+                    <button
+                      onClick={() => {
+                        pick(x.subject);
+                        prioritize(x.priority);
+                        setQ(x.q);
+                      }}
+                    >
+                      {x.name}
+                    </button>
+                    <button
+                      onClick={() =>
+                        save(
+                          (v) => removeRows(v, "views", [x.name]),
+                          "Moved to Trash",
+                          true,
+                        )
+                      }
+                    >
+                      Remove
+                    </button>
+                  </div>
+                ))}
+            </div>
+          </details>
+          {view === "List" ? (
+            <div className="panel tasklist">
+              {nested.length ? (
+                nested.map((t) => (
+                  <TaskRow
+                    key={t.id}
+                    t={t}
+                    selected={selected.has(t.id)}
+                    select={() =>
+                      select(
+                        selected.has(t.id)
+                          ? selection.filter((x) => x !== t.id)
+                          : [...selection, t.id],
+                      )
+                    }
+                  />
+                ))
+              ) : (
+                <Empty act={() => create()} label="Add task">
+                  No tasks in this view.
+                </Empty>
+              )}
+              <Starter />
+            </div>
+          ) : (
+            <>
+              {view === "Calendar" && (
+                <Pager
+                  date={date}
+                  pick={setDate}
+                  move={(n) => setDate(add(date, n * 7))}
+                  label={
+                    format(week(date)) + " – " + format(add(week(date), 6))
+                  }
+                />
+              )}
+              <div
+                className={"board " + (view === "Calendar" ? "schedule" : "")}
+              >
+                {(view === "Calendar"
+                  ? Array.from({ length: 7 }, (_, i) => add(week(date), i))
+                  : ["To do", "In progress", "Done"]
+                ).map((c) => (
+                  <div
+                    className={"column " + (c === today ? "current" : "")}
+                    key={c}
+                    onDrop={(e) => {
+                      e.preventDefault();
+                      drop(e.dataTransfer.getData("text/plain"), c);
+                    }}
+                    onDragOver={(e) => e.preventDefault()}
+                  >
+                    <div className="row between">
+                      <b>
+                        {view === "Calendar"
+                          ? format(c, { weekday: "short", day: "numeric" })
+                          : c}
+                      </b>
+                      {view !== "Calendar" && (
+                        <small>
+                          {
+                            items.filter(
+                              (t) =>
+                                (t.done
+                                  ? "Done"
+                                  : t.progress
+                                    ? "In progress"
+                                    : "To do") === c,
+                            ).length
+                          }
+                        </small>
+                      )}
+                      {view === "Calendar" && (
+                        <Icon
+                          i={Plus}
+                          label="Plan task"
+                          act={() => create(c)}
+                        />
+                      )}
+                    </div>
+                    {items
+                      .filter((t) =>
+                        view === "Calendar"
+                          ? t.due === c
+                          : (t.done
+                              ? "Done"
+                              : t.progress
+                                ? "In progress"
+                                : "To do") === c,
+                      )
+                      .map((t) => (
+                        <TaskRow key={t.id} t={t} card />
+                      ))}
+                  </div>
+                ))}
+              </div>
+            </>
+          )}
+        </>
+      )}
+    </div>
+  );
+}

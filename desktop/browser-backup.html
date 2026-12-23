@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>The Stoic · Browser backup</title>
+  <style>
+    body {
+      font:
+        17px/1.6 system-ui,
+        sans-serif;
+      background: #211d36;
+      color: #f7f5ff;
+      margin: 14vh auto;
+      padding: 0 28px;
+      max-width: 510px;
+    }
+    h1 {
+      font-size: 32px;
+      letter-spacing: -0.03em;
+    }
+    p {
+      color: #d2cee2;
+    }
+    button {
+      border: none;
+      background: #e0d4ff;
+      color: #302142;
+      font: inherit;
+      font-weight: 600;
+      border-radius: 32px;
+      padding: 10px 20px;
+      cursor: pointer;
+    }
+  </style>
+  <main>
+    <h1>Bring your workspace to The Stoic</h1>
+    <p>
+      Save a copy from this browser. In the Windows app, open Settings → Data
+      &amp; Storage → Restore JSON backup and choose the saved file.
+    </p>
+    <p>
+      Your original data stays in this browser. Imported files are included when
+      available.
+    </p>
+    <button>Download browser backup</button>
+    <p role="status"></p>
+  </main>
+  <script>
+    const tell = (message) =>
+      (document.querySelector("[role=status]").textContent = message);
+    document.querySelector("button").onclick = async () => {
+      try {
+        if (
+          !(await indexedDB.databases()).some((x) => x.name === "the-stoic")
+        ) {
+          tell(
+            "No workspace found in this profile. Open this link in the browser profile you used for The Stoic by requesting the backup again with that browser as your default.",
+          );
+          return;
+        }
+        const request = indexedDB.open("the-stoic");
+        request.onerror = () => tell("This workspace could not be opened.");
+        request.onsuccess = () => {
+          const db = request.result;
+          const hasMedia = db.objectStoreNames.contains("media");
+          const tx = db.transaction(hasMedia ? ["state", "media"] : ["state"]);
+          const data = tx.objectStore("state").get("main");
+          const keys = hasMedia ? tx.objectStore("media").getAllKeys() : null;
+          const values = hasMedia ? tx.objectStore("media").getAll() : null;
+          tx.onabort = () => tell("Unable to read your workspace.");
+          tx.oncomplete = async () => {
+            try {
+              if (!data.result) return tell("This workspace is empty.");
+              const state = data.result,
+                media = [];
+              const needed = new Set(["scene"]);
+              for (const x of [
+                ...(state.photos || []),
+                ...(state.playlists || []),
+                ...(state.wallpapers?.saved || []),
+                ...(state.trash || []).flatMap((b) =>
+                  b.items.map((i) => i.value),
+                ),
+              ]) {
+                if (x.files) needed.add("environment:" + x.files);
+                for (const t of x.local || [])
+                  needed.add("environment:" + t.files);
+              }
+              async function encode(file) {
+                if (!file) return;
+                const bytes = new Uint8Array(await file.arrayBuffer());
+                let raw = "";
+                for (let i = 0; i < bytes.length; i += 32768)
+                  raw += String.fromCharCode(...bytes.subarray(i, i + 32768));
+                return {
+                  name: file.name,
+                  type: file.type,
+                  modified: file.lastModified,
+                  size: file.size,
+                  base64: btoa(raw),
+                };
+              }
+              for (const [i, key] of (keys?.result || []).entries()) {
+                if (!needed.has(key)) continue;
+                const item = values.result[i];
+                media.push({
+                  key,
+                  art: await encode(key === "scene" ? item : item.art),
+                  song: await encode(item.song),
+                });
+              }
+              const a = document.createElement("a");
+              const bundle = {
+                format: "the-stoic/1",
+                data: state,
+                media,
+                layout: localStorage.getItem("stoic.youtube.layout"),
+              };
+              a.href = URL.createObjectURL(
+                new Blob([JSON.stringify(bundle)], {
+                  type: "application/json",
+                }),
+              );
+              a.download = "the-stoic-browser-backup.json";
+              a.click();
+              setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+              tell(
+                "Return to The Stoic and select the backup you just downloaded.",
+              );
+            } catch {
+              tell(
+                "Use Download full backup in the browser version of The Stoic.",
+              );
+            }
+          };
+          db.close();
+        };
+      } catch {
+        tell("Use Download full backup in the browser version of The Stoic.");
+      }
+    };
+  </script>
+</html>

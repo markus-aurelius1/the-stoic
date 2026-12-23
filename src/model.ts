@@ -1,0 +1,801 @@
+import artwork from "./wallpapers.json" with { type: "json" };
+import { z } from "zod";
+export const MIN = 60000,
+  HOUR = 60 * MIN;
+export const uid = () => crypto.randomUUID();
+export const pad = (n: number) => String(n).padStart(2, "0");
+export function day(t = Date.now()) {
+  const d = new Date(t);
+  return [
+    String(d.getFullYear()).padStart(4, "0"),
+    pad(d.getMonth() + 1),
+    pad(d.getDate()),
+  ].join("-");
+}
+export const midnight = (d: string) => new Date(d + "T00:00").getTime();
+export function add(d: string, n: number) {
+  const x = new Date(d + "T12:00");
+  x.setDate(x.getDate() + n);
+  return day(+x);
+}
+export function dates(a: string, b: string) {
+  const result = [];
+  for (let d = a; d <= b && d.length === 10; d = add(d, 1)) result.push(d);
+  return result;
+}
+export const weekday = (d: string) => (new Date(midnight(d)).getDay() + 6) % 7;
+export const week = (d: string) => add(d, -weekday(d));
+export const format = (
+  d: string,
+  opts: Intl.DateTimeFormatOptions = { month: "short", day: "numeric" },
+) => new Date(midnight(d)).toLocaleDateString("en-US", opts);
+export const time = (t: number) => new Date(t).toTimeString().slice(0, 5);
+export const local = (t: number) =>
+  day(t) +
+  "T" +
+  new Date(t).toTimeString().slice(0, 8) +
+  "." +
+  String(t % 1000).padStart(3, "0");
+export function duration(ms: number) {
+  let m = Math.floor(ms / MIN);
+  return m >= 60
+    ? Math.floor(m / 60) + "h" + (m % 60 ? " " + (m % 60) + "m" : "")
+    : m
+      ? m + "m"
+      : ms > 0
+        ? ms < 1000
+          ? "<1s"
+          : Math.floor(ms / 1000) + "s"
+        : "0m";
+}
+export function clock(ms: number, ceil = false) {
+  const s = Math.max(0, (ceil ? Math.ceil : Math.floor)(ms / 1000));
+  return (
+    (s >= 3600 ? pad(Math.floor(s / 3600)) + ":" : "") +
+    pad(Math.floor(s / 60) % 60) +
+    ":" +
+    pad(s % 60)
+  );
+}
+export const share = (n: number, total: number) =>
+  n > 0 && n * 100 < total
+    ? "<1"
+    : n < total && n * 100 > total * 99
+      ? ">99"
+      : percent(n, total);
+export const percent = (n: number, total: number) =>
+  total ? Math.round((n / total) * 100) : 0;
+export const modes = [
+  "Pomodoro",
+  "Stopwatch",
+  "Countdown",
+  "Deep work",
+  "Flowtime",
+  "Exam",
+] as const;
+export const kinds = ["Focus", "Break", "Distraction", "Personal"] as const;
+export const themes = ["Light", "Dark", "OLED", "Pastel", "Cozy", "Minimal"];
+export const scenes = Object.fromEntries(
+  artwork.items.map((w) => [w.id, w.name]),
+);
+const str = z.string(),
+  num = z.number().nonnegative(),
+  bool = z.boolean(),
+  id = str.min(1),
+  date = z.union([z.iso.date(), z.literal("")]);
+const optionalArchive = { archived: bool.optional() };
+const label = z.object({
+  id,
+  name: id,
+  archived: bool,
+  target: num,
+  description: str.optional(),
+});
+const subject = label.extend({
+  icon: str,
+  color: z.string().regex(/^#[a-f0-9]{6}$/i),
+  project: str,
+  fav: bool,
+});
+const project = label.extend({
+  exam: date,
+  color: str.regex(/^#[a-f0-9]{6}$/i).optional(),
+  icon: str.optional(),
+});
+const task = z.object({
+  ...optionalArchive,
+  event: bool.optional(),
+  id,
+  name: id,
+  subject: str,
+  topic: str,
+  parent: str,
+  due: date,
+  at: str.regex(/^$|^(?:[01]\d|2[0-3]):[0-5]\d$/),
+  estimate: num,
+  priority: z.enum(["High", "Normal", "Low"]),
+  repeat: z.enum(["Never", "Daily", "Weekdays", "Weekly", "Monthly"]),
+  repeatUntil: date.optional(),
+  monthDay: z.number().int().min(1).max(31).optional(),
+  done: num,
+  progress: bool,
+  remind: str,
+  starter: bool,
+  next: str,
+});
+const meta = z.object({
+  title: str.optional(),
+  project: str.optional(),
+  subject: str,
+  task: str,
+  description: str,
+  notes: str,
+  tags: str,
+  kind: z.enum(kinds),
+});
+const times = z.object({ start: num, end: num });
+const entry = meta.extend({
+  ...optionalArchive,
+  id,
+  group: id,
+  ...times.shape,
+});
+const config = z.object({
+  mode: z.enum(modes),
+  minutes: num.min(1).max(1440),
+  short: num.min(1).max(240),
+  long: num.min(1).max(240),
+  rounds: num.min(1),
+  round: num,
+});
+const draft = meta.extend(config.shape);
+const timer = draft.extend({
+  id,
+  from: num,
+  parts: z.array(times),
+  limit: num,
+});
+const mix = z.record(str, num.max(1));
+const station = z.object({ name: id, url: id, ...optionalArchive });
+const studio = z.object({
+  master: num.max(1).optional(),
+  musicVolume: num.max(1).optional(),
+  resume: z.object({ id, key: id }).optional(),
+  favourites: z.array(str),
+  recent: z.array(str),
+  stations: z.array(station),
+  focus: str,
+  breakAmbience: z.enum(["Continue", "Quieter", "Pause"]),
+  breakMusic: z.enum(["Continue", "Pause"]),
+  bell: z.enum(["Glass", "Dawn", "Wood"]),
+});
+const studioDefaults: z.infer<typeof studio> = {
+  favourites: [],
+  recent: [],
+  stations: [],
+  focus: "",
+  breakAmbience: "Continue",
+  breakMusic: "Continue",
+  bell: "Glass",
+};
+export const lookSchema = z.object({
+  fit: z.enum(["Fill", "Fit", "Stretch"]).default("Fill"),
+  x: num.max(100).default(50),
+  y: num.max(100).default(50),
+  brightness: num.max(160).default(100),
+  contrast: num.max(160).default(100),
+  saturation: num.max(200).default(100),
+  dim: num.max(90).default(12),
+  blur: num.max(24).default(0),
+  accent: bool.default(true),
+});
+export type Look = z.infer<typeof lookSchema>;
+const wallpapers = z.object({
+  photo: str.optional(),
+  look: lookSchema.prefault({}),
+  liked: z.array(str).default([]),
+  recent: z.array(str).default([]),
+  rotation: z
+    .enum(["Off", "Interval", "Time of day", "New session"])
+    .default("Off"),
+  minutes: num.min(1).default(30),
+  pool: str.default("All"),
+  saved: z
+    .array(
+      z.object({
+        name: id,
+        ...optionalArchive,
+        scene: id,
+        files: id.optional(),
+        look: lookSchema,
+        levels: mix,
+        master: num.max(1),
+        music: str,
+        musicVolume: num.max(1),
+        motion: bool,
+      }),
+    )
+    .default([]),
+});
+const settings = z.object({
+  accent: str.regex(/^#[a-f0-9]{6}$/i).optional(),
+  name: str,
+  workspace: str,
+  theme: str,
+  scene: str,
+  flip: bool,
+  quotes: bool,
+  companion: bool,
+  motion: bool,
+  game: bool,
+  collapsed: bool,
+  goal: num,
+  weekly: num,
+  monthly: num,
+  yearly: num,
+  rest: z.array(num),
+  hidden: z.array(str),
+  reminder: num,
+  idle: num,
+  chime: bool,
+  challenge: num,
+});
+const named = z.object({ name: id, ...optionalArchive });
+const identity = named.extend({ id });
+const habit = identity.extend({ days: z.array(z.iso.date()) });
+const preset = config.extend(named.shape);
+const savedMix = named.extend({ levels: mix });
+const view = named.extend({ subject: str, q: str, priority: str });
+const goal = identity.extend({
+  subject: str,
+  target: num.positive(),
+  from: date,
+  due: date,
+  milestone: bool,
+});
+const profile = identity.extend({ settings });
+const playlist = identity.extend({
+  tracks: z.array(id),
+  repeat: bool.optional(),
+  seconds: num.int().max(86400).optional(),
+  local: z.array(z.object({ key: id, files: id, name: id })).optional(),
+});
+const photo = identity.extend({ files: id });
+export const records = {
+  projects: project,
+  subjects: subject,
+  tasks: task,
+  entries: entry,
+  habits: habit,
+  presets: preset,
+  mixes: savedMix,
+  views: view,
+  stations: station,
+  environments: wallpapers.shape.saved.unwrap().element,
+  topics: identity,
+  tags: identity,
+  goals: goal,
+  profiles: profile,
+  playlists: playlist,
+  photos: photo,
+};
+export type Collection = keyof typeof records;
+const collection = z.enum(
+  Object.keys(records) as [Collection, ...Collection[]],
+);
+const removed = z
+  .object({
+    collection,
+    index: num.int(),
+    value: z.unknown(),
+  })
+  .transform((item, ctx) => {
+    const result = records[item.collection].safeParse(item.value);
+    if (result.success) return { ...item, value: result.data };
+    ctx.addIssue({ code: "custom", message: "Invalid Trash item" });
+    return z.NEVER;
+  });
+const link = z.object({
+  collection,
+  key: str,
+  field: z.enum([
+    "subject",
+    "task",
+    "parent",
+    "next",
+    "project",
+    "tags",
+    "topic",
+    "description",
+    "music",
+  ]),
+  before: str,
+  after: str,
+});
+const bin = z.object({
+  id,
+  at: num,
+  name: id,
+  items: z.array(removed).min(1),
+  links: z.array(link),
+  favourites: z.array(str).optional(),
+  playlistLinks: z
+    .array(z.object({ id, before: z.array(id), after: z.array(id) }))
+    .optional(),
+  focusKey: str.optional(),
+});
+export const schema = z.object({
+  trash: z.array(bin).default([]),
+  retention: z
+    .union([z.literal(0), z.literal(7), z.literal(30), z.literal(90)])
+    .default(0),
+  analyticsSince: num.default(0),
+  streakSince: num.default(0),
+  topics: z.array(identity).default([]),
+  tags: z.array(identity).default([]),
+  goals: z.array(goal).default([]),
+  profiles: z.array(profile).default([]),
+  playlists: z.array(playlist).default([]),
+  photos: z.array(photo).default([]),
+  version: z.literal(2),
+  rev: num,
+  subjects: z.array(subject),
+  projects: z.array(project),
+  tasks: z.array(task),
+  entries: z.array(entry),
+  timer: timer.nullable(),
+  draft,
+  settings,
+  habits: z.array(habit),
+  presets: z.array(preset),
+  mixes: z.array(savedMix),
+  wallpapers: wallpapers.prefault({}),
+  studio: studio.default(() => structuredClone(studioDefaults)),
+  views: z.array(view),
+  journal: z.record(str, str),
+});
+export type Data = z.infer<typeof schema>;
+export type Subject = z.infer<typeof subject>;
+export type Project = z.infer<typeof project>;
+export type Task = z.infer<typeof task>;
+export type Entry = z.infer<typeof entry>;
+export type Draft = z.infer<typeof draft>;
+export type Timer = z.infer<typeof timer>;
+export type Settings = Data["settings"];
+export type Meta = z.infer<typeof meta>;
+export const blank: Meta = {
+  subject: "",
+  task: "",
+  kind: "Focus",
+  description: "",
+  notes: "",
+  tags: "",
+};
+export const newTask = (due = day(), subject = ""): Task => ({
+  id: uid(),
+  name: "",
+  subject,
+  topic: "",
+  parent: "",
+  due,
+  at: "",
+  estimate: 25,
+  priority: "Normal",
+  repeat: "Never",
+  done: 0,
+  progress: false,
+  remind: "",
+  starter: false,
+  next: "",
+});
+export function initial(): Data {
+  const subjects = ["Mathematics", "Physics", "Literature", "Biology"].map(
+    (name, i) => ({
+      id: uid(),
+      name,
+      color: ["#537bc6", "#9071c8", "#c87b44", "#42896c"][i],
+      icon: ["Calculator", "Atom", "Book", "Leaf"][i],
+      project: "",
+      fav: false,
+      archived: false,
+      target: 0,
+    }),
+  );
+  return {
+    trash: [],
+    retention: 0,
+    analyticsSince: 0,
+    streakSince: 0,
+    topics: [],
+    tags: [],
+    goals: [],
+    profiles: [],
+    playlists: [],
+    photos: [],
+    version: 2,
+    rev: 0,
+    timer: null,
+    draft: {
+      ...blank,
+      mode: "Pomodoro",
+      minutes: 25,
+      short: 5,
+      long: 15,
+      round: 1,
+      rounds: 4,
+    },
+    entries: [],
+    subjects,
+    projects: [],
+    habits: [],
+    presets: [],
+    mixes: [],
+    wallpapers: wallpapers.parse({}),
+    studio: structuredClone(studioDefaults),
+    views: [],
+    journal: {},
+    tasks: [
+      "Practice integration problems",
+      "Review thermodynamics notes",
+      "Read Meditations · Book II",
+      "Revise cell structure",
+    ].map((name, i) => ({
+      ...newTask(day(), subjects[i].id),
+      name,
+      estimate: [45, 30, 25, 20][i],
+      starter: true,
+    })),
+    settings: {
+      workspace: "Personal",
+      name: "",
+      theme: "Light",
+      scene: "twilight",
+      flip: false,
+      quotes: false,
+      companion: false,
+      motion: true,
+      game: true,
+      collapsed: false,
+      goal: 4,
+      weekly: 24,
+      monthly: 100,
+      yearly: 1200,
+      rest: [],
+      hidden: [],
+      reminder: 120,
+      idle: 0,
+      chime: true,
+      challenge: 0,
+    },
+  };
+}
+export const total = (rows: { start: number; end: number }[]) =>
+  rows.reduce((n, x) => n + x.end - x.start, 0);
+export const focus = (rows: Entry[]) => rows.filter((x) => x.kind === "Focus");
+export const count = (rows: Entry[]) => new Set(rows.map((x) => x.group)).size;
+export const endAt = (t: Timer) =>
+  t.limit ? t.from + t.limit - total(t.parts) : Infinity;
+export function parts(t: Timer, now: number) {
+  return t.from && now > t.from
+    ? [...t.parts, { start: t.from, end: Math.min(now, endAt(t)) }]
+    : t.parts;
+}
+export function elapsed(t: Timer, now: number) {
+  return total(parts(t, now));
+}
+export const limit = (d: Draft) =>
+  ["Stopwatch", "Flowtime"].includes(d.mode) ? 0 : d.minutes * MIN;
+export function display(d: Data, now: number) {
+  const t = d.timer,
+    l = t ? t.limit : limit(d.draft),
+    used = t ? elapsed(t, now) : 0;
+  return clock(l ? l - used : used, !!l);
+}
+export function live(d: Data, now: number): Entry[] {
+  const t = d.timer;
+  if (!t) return [];
+  return parts(t, now).map((p, i) => ({
+    ...metadata(t),
+    ...p,
+    id: t.id + "-" + i,
+    group: t.id,
+  }));
+}
+export function metadata(t: Meta): Meta {
+  const { subject, task, kind, notes, description, tags } = t;
+  return {
+    subject,
+    task,
+    kind,
+    notes,
+    description,
+    tags,
+    ...(t.title ? { title: t.title } : {}),
+    ...(t.project !== undefined ? { project: t.project } : {}),
+  };
+}
+export function finish(d: Data, now: number) {
+  if (d.timer) {
+    d.entries.push(...live(d, now));
+    d.timer = null;
+  }
+}
+export function begin(d: Data, now: number, change: Partial<Draft> = {}) {
+  finish(d, now);
+  d.draft = {
+    ...d.draft,
+    ...("subject" in change ? { project: undefined, title: "" } : {}),
+    ...change,
+  };
+  const l = limit(d.draft);
+  if (l === 0 && !["Stopwatch", "Flowtime"].includes(d.draft.mode))
+    throw Error("Choose a positive duration.");
+  d.timer = { ...d.draft, limit: l, id: uid(), parts: [], from: now };
+  const task = d.tasks.find((x) => x.id === d.draft.task);
+  if (task && !task.done) {
+    task.progress = true;
+    task.starter = false;
+  }
+}
+export function toggle(d: Data, now: number) {
+  const t = d.timer;
+  if (!t) return begin(d, now);
+  if (t.from) {
+    t.parts = parts(t, now);
+    t.from = 0;
+  } else t.from = now;
+}
+// Preserve a reminder's calendar offset across DST, weekends and variable month lengths.
+export function reschedule(t: Task, due: string) {
+  const offset =
+    t.due && due ? (Date.parse(due) - Date.parse(t.due)) / 86400000 : 0;
+  if (t.remind && due)
+    t.remind =
+      (t.due ? add(t.remind.slice(0, 10), offset) : due) + t.remind.slice(10);
+  if (t.due !== due) delete t.monthDay;
+  t.due = due;
+}
+export function complete(d: Data, id: string, now: number) {
+  const t = d.tasks.find((x) => x.id === id);
+  if (!t) return;
+  t.starter = false;
+  if (t.done) {
+    t.done = 0;
+    return;
+  }
+  t.done = now;
+  t.progress = false;
+  if (t.repeat !== "Never" && !d.tasks.some((x) => x.id === t.next)) {
+    const origin = t.due || day(now);
+    let due = add(origin, t.repeat === "Weekly" ? 7 : 1);
+    if (t.repeat === "Weekdays") while (weekday(due) >= 5) due = add(due, 1);
+    const anchor = t.monthDay || Number(origin.slice(-2));
+    if (t.repeat === "Monthly") {
+      const nextMonth = add(origin.slice(0, 8) + "01", 32).slice(0, 8) + "01";
+      const last = add(add(nextMonth, 32).slice(0, 8) + "01", -1);
+      due =
+        nextMonth.slice(0, 8) + pad(Math.min(anchor, Number(last.slice(-2))));
+    }
+    if (t.repeatUntil && due > t.repeatUntil) return;
+    t.next = uid();
+    const next = { ...t, id: t.next, next: "", done: 0, due: origin };
+    reschedule(next, due);
+    if (t.repeat === "Monthly") next.monthDay = anchor;
+    d.tasks.push(next);
+  }
+}
+export const inRange = (rows: Entry[], a: string, b = a) =>
+  clip(rows, midnight(a), midnight(add(b, 1)));
+export function clip(rows: Entry[], start: number, end: number) {
+  if (!(start < end)) return [];
+  return rows
+    .filter((x) => x.start < end && x.end > start)
+    .map((x) => ({
+      ...x,
+      start: Math.max(x.start, start),
+      end: Math.min(x.end, end),
+    }));
+}
+export function daily(rows: Entry[]) {
+  const map: Record<string, Entry[]> = {};
+  for (const e of rows) {
+    for (let start = e.start; start < e.end;) {
+      let key = day(start),
+        end = Math.min(midnight(add(key, 1)), e.end);
+      (map[key] ??= []).push({ ...e, start, end });
+      start = end;
+    }
+  }
+  return map;
+}
+export function streak(
+  map: Record<string, Entry[]>,
+  d: string,
+  rest: number[],
+) {
+  const keys = Object.keys(map)
+    .filter((k) => total(map[k]) >= MIN && k <= d)
+    .sort();
+  let current = 0,
+    best = 0;
+  if (keys.length)
+    for (const k of dates(keys[0], d)) {
+      if (total(map[k] || []) >= MIN) best = Math.max(best, ++current);
+      else if (k !== d && !rest.includes(weekday(k))) current = 0;
+    }
+  return { current, best };
+}
+export const activeSubjects = (d: Data) =>
+  d.subjects
+    .filter(
+      (s) =>
+        !s.archived &&
+        !d.projects.some((p) => p.archived && p.id === s.project),
+    )
+    .sort((a, b) => Number(b.fav) - Number(a.fav));
+export const taskName = (d: Data, id: string) =>
+  d.tasks.find((x) => x.id === id)?.name;
+export const subjectName = (d: Data, id: string) =>
+  d.subjects.find((x) => x.id === id)?.name || "General";
+export const title = (d: Data, t: Meta) =>
+  t.title ||
+  t.description ||
+  taskName(d, t.task) ||
+  subjectName(d, t.subject) + " · " + t.kind;
+export type RecordRow = z.infer<(typeof records)[Collection]>;
+export const keyOf = (x: RecordRow) =>
+  "id" in x ? x.id : "url" in x ? x.url : x.name;
+export function collectionRows(d: Data, k: Collection): RecordRow[] {
+  return k === "stations"
+    ? d.studio.stations
+    : k === "environments"
+      ? d.wallpapers.saved
+      : d[k];
+}
+export const tagsOf = (s: string) => [
+  ...new Set(
+    s
+      .split(",")
+      .map((x) => x.trim())
+      .filter(Boolean),
+  ),
+];
+export function syncLabels(d: Data) {
+  for (const k of ["topics", "tags"] as const) {
+    const seen = new Set(d[k].map((x) => x.name));
+    const add = (name: string) => {
+      if (name && !seen.has(name)) {
+        seen.add(name);
+        d[k].push({ id: uid(), name });
+      }
+    };
+    if (k === "topics") for (const t of d.tasks) add(t.topic.trim());
+    else
+      for (const e of [...d.entries, d.draft, ...(d.timer ? [d.timer] : [])])
+        for (const tag of tagsOf(e.tags)) add(tag);
+  }
+}
+export const projectOf = (d: Data, e: Meta) =>
+  e.project ?? (d.subjects.find((s) => s.id === e.subject)?.project || "");
+export function verify(d: Data, now = Date.now()) {
+  for (const k of Object.keys(records) as Collection[]) {
+    const items = collectionRows(d, k);
+    if (new Set(items.map(keyOf)).size !== items.length)
+      throw Error("Duplicate IDs or names in " + k + ".");
+  }
+  const subjects = new Set(d.subjects.map((s) => s.id)),
+    projects = new Set(d.projects.map((p) => p.id)),
+    tasks = new Set(d.tasks.map((t) => t.id));
+  for (const r of [
+    ...d.entries,
+    d.draft,
+    ...(d.timer ? [d.timer] : []),
+    ...d.tasks,
+    ...d.views,
+    ...d.goals,
+  ]) {
+    if (r.subject && !subjects.has(r.subject))
+      throw Error("Missing subject. Refresh your selection.");
+    if ("task" in r && r.task && !tasks.has(r.task))
+      throw Error("Missing task. Refresh your selection.");
+    if ("project" in r && r.project && !projects.has(r.project))
+      throw Error("Missing project.");
+  }
+  for (const s of d.subjects)
+    if (s.project && !projects.has(s.project))
+      throw Error("Missing subject project.");
+  for (const t of d.tasks)
+    if ((t.parent && !tasks.has(t.parent)) || (t.next && !tasks.has(t.next)))
+      throw Error("Missing linked task.");
+  for (const t of d.tasks)
+    if (t.repeat !== "Never" && t.repeatUntil && t.due > t.repeatUntil)
+      throw Error("Repeat end must be on or after the due date.");
+  for (const g of d.goals)
+    if (g.due && g.from > g.due) throw Error("Goal ends before its start.");
+  if (new Set(d.trash.map((x) => x.id)).size !== d.trash.length)
+    throw Error("Duplicate Trash IDs.");
+  for (const field of ["parent", "next"] as const) {
+    const parents = new Map(d.tasks.map((t) => [t.id, t[field]]));
+    const visited = new Set<string>();
+    for (const task of d.tasks) {
+      let id = task.id;
+      const path = new Set<string>();
+      while (id && !visited.has(id)) {
+        if (path.has(id))
+          throw Error(
+            field === "parent"
+              ? "A task cannot be its own ancestor."
+              : "Recurring tasks cannot form a loop.",
+          );
+        path.add(id);
+        id = parents.get(id) || "";
+      }
+      for (const id of path) visited.add(id);
+    }
+  }
+
+  if (d.timer) {
+    const t = d.timer;
+    if (
+      !Number.isSafeInteger(t.from) ||
+      t.from > 253402214400000 ||
+      t.parts.some(
+        (p, i) => p.end <= p.start || (i > 0 && p.start < t.parts[i - 1].end),
+      ) ||
+      t.limit !== limit(t) ||
+      !Number.isSafeInteger(t.limit) ||
+      d.entries.some((e) => e.group === t.id) ||
+      (t.limit > 0 && total(t.parts) > t.limit)
+    )
+      throw Error("Invalid timer data.");
+  }
+  const rows = [...d.entries, ...live(d, now)].sort(
+    (a, b) => a.start - b.start,
+  );
+  let last = 0;
+  for (const x of rows) {
+    if (
+      x.start >= x.end ||
+      !Number.isSafeInteger(x.start) ||
+      !Number.isSafeInteger(x.end) ||
+      x.end > 253402214400000
+    )
+      throw Error("End time must be after the start.");
+    if (x.start < last)
+      throw Error(
+        "That time overlaps another activity. Edit the existing entry first.",
+      );
+    last = x.end;
+  }
+  if (
+    d.timer?.from &&
+    (d.entries.some((x) => x.end > d.timer!.from) ||
+      d.timer.parts.some((x) => x.end > d.timer!.from))
+  )
+    throw Error(
+      "Clock or entry conflict. Check your system time before tracking.",
+    );
+  if (
+    !Object.hasOwn(scenes, d.settings.scene) &&
+    d.settings.scene !== "custom" &&
+    d.settings.scene !== "rome"
+  )
+    throw Error("Unknown environment.");
+}
+export function restoreData(value: unknown) {
+  if (
+    value &&
+    typeof value === "object" &&
+    "version" in value &&
+    value.version === 1
+  )
+    value = { ...value, version: 2, journal: {}, views: [] };
+  const d = schema.parse(value);
+  // Older builds left recurrence pointers behind when the successor was deleted.
+  const tasks = new Set(d.tasks.map((x) => x.id));
+  for (const t of d.tasks) if (t.next && !tasks.has(t.next)) t.next = "";
+  syncLabels(d);
+  verify(d);
+
+  return d;
+}
