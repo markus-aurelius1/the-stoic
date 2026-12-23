@@ -59,3 +59,7 @@ foreach ($stage in @('--edit','--undo','--redo')) {
 - Workspace backups include saved files, Trash and preferences. Local snapshots and the edit history stay on the originating device. The JSON exporter still materializes base64. Use the binary archive for larger libraries. Both formats need adequate free storage.
 - App-owned records and media commit together in IndexedDB. Browser cache and player-placement cleanup run separately with a retry marker. The installed shell and built-in assets are retained. Third-party sign-ins and independent files are outside workspace reset.
 - Built-in media remains read-only. Save a temporary queue as a playlist to keep its files. The app remembers the last playing playlist track and starts quietly on launch. Provider availability, autoplay permission and YouTube visibility rules can affect playback. Live tests check embed readiness, not every second of a broadcast.
+
+## Known flaky check
+
+The native radio run (`tmp\Verify.exe` with no arguments) depends on live YouTube and on window focus. It sometimes stops with "YouTube is taking too long" or "Not docked". Rerun it, and do not use the desktop while it runs. The `--management` stages do not use the network.
