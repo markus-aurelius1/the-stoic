@@ -4,7 +4,7 @@ Thank you for helping. Small, focused pull requests are easiest to review.
 
 ## Set up
 
-You need Node.js 22.18 or newer. Browser tests also need Microsoft Edge (or set `STOIC_BROWSER` to another installed Playwright Chromium channel, such as `chrome`).
+You need Node.js 24 or newer. On Node 22 the storage tests fail, because copying a file into the test database drops its name. Browser tests also need Microsoft Edge (or set `STOIC_BROWSER` to another installed Playwright Chromium channel, such as `chrome`).
 
 ```powershell
 npm ci

@@ -21,7 +21,26 @@ try {
   const button = (name) =>
     page.getByRole("button", { name, exact: true }).first();
   const click = (name) => button(name).click();
-  const wait = (fn) => page.waitForFunction(fn, undefined, { timeout: 18000 });
+  // Hosted runners decode audio far slower than a desktop machine.
+  const timeout = process.env.CI ? 60_000 : 18_000;
+  const wait = async (fn) => {
+    try {
+      await page.waitForFunction(fn, undefined, { timeout });
+    } catch (error) {
+      console.log(
+        "Audio state:",
+        await page.evaluate(() => ({
+          layers: window.layers,
+          music: window.music,
+          peak: window.peak?.(),
+          notices: [...document.querySelectorAll(".audio-notice")].map(
+            (el) => el.textContent,
+          ),
+        })),
+      );
+      throw error;
+    }
+  };
   await page.addInitScript(() => {
     window.layers = 0;
     window.started = 0;

@@ -48,6 +48,8 @@ Open <http://127.0.0.1:4180>. On Windows you can double-click **Open The Stoic.c
 
 ### From source
 
+Development needs Node.js 24 or newer.
+
 ```powershell
 git clone <repository-url> the-stoic
 cd the-stoic

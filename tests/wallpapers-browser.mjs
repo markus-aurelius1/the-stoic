@@ -9,6 +9,8 @@ const browser = await chromium.launch({ channel: "msedge", headless: true });
 try {
   const page = await browser.newPage({
     viewport: { width: 1440, height: 900 },
+    // Hosted Windows runners turn OS animations off.
+    reducedMotion: "no-preference",
   });
   page.setDefaultTimeout(12000);
   const errors = [];
