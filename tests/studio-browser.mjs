@@ -188,7 +188,13 @@ try {
     await click("Sound Studio");
     await click("Saved");
     await page.getByText("Reading", { exact: true }).click();
-    await wait(() => window.layers === 4 && window.peak?.() > 0.001);
+    // "Reading" is the saved Rainy Library mix. A crossfade to another take adds
+    // a source for a few seconds, so require at least one source per layer.
+    await page.waitForFunction(
+      (n) => window.layers >= n && window.peak?.() > 0.001,
+      Object.keys(scapes[0].levels).length,
+      { timeout },
+    );
     await click("Favourites");
     assert(await button("Play Kyoto Café").isVisible());
     await click("Radio");
