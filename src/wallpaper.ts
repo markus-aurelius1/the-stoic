@@ -20,6 +20,7 @@ export type Wall = {
   medium: number;
   hash: string;
   starter: boolean;
+  painted?: boolean;
 };
 export const walls: Wall[] = catalog.items;
 export const groups = catalog.groups;

@@ -112,10 +112,18 @@ import {
   Library,
   available,
 } from "./planner";
-import { EntryEditor, Log, Calendar, EntryList, newEntry } from "./history";
+import {
+  EntryEditor,
+  Log,
+  Calendar,
+  EntryList,
+  SessionDetails,
+  newEntry,
+} from "./history";
 import { Reports } from "./reports";
 import { unlock, chime } from "./sound";
 import { SoundStudio, SoundControls } from "./SoundStudio";
+import { Snowfall } from "./Snowfall";
 import { useStudyWindow } from "./useStudyWindow";
 import { desktopBridge, miniState } from "./miniState";
 
@@ -679,6 +687,8 @@ function Modals({ m }: { m: Modal }) {
       );
     case "entry":
       return <EntryEditor entry={m.entry || newEntry(m.date)} />;
+    case "session":
+      return <SessionDetails ids={m.ids || []} />;
     case "sessions":
       return (
         <Dialog name={m.text || "Recorded sessions"} wide>
@@ -1551,6 +1561,15 @@ function App({ initial }: { initial: Data }) {
       >
         <SoundStudio menuOpen={mobile}>
           <Environment />
+          <Snowfall
+            overlay
+            active={s.motion && d.wallpapers.snow}
+            dark={
+              page === "Focus Studio" ||
+              s.theme === "Dark" ||
+              s.theme === "OLED"
+            }
+          />
           <Tooltips key={page} />
           <Navigation menu={mobile} close={menu} />
           {page === "Focus Studio" ? (

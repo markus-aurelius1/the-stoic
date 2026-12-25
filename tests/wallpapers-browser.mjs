@@ -39,20 +39,35 @@ try {
   };
   await art.waitFor();
   await shot("focus");
-  await page.addStyleTag({
-    content: ".wall-effect,.wall-steam{display:none!important}",
-  });
-  const friend = page.locator(".wall-friend").first();
-  const clip = await friend.boundingBox();
-  const before = await page.screenshot({ clip });
-  await wait(1130);
-  assert(
-    !before.equals(await page.screenshot({ clip })),
-    "character must animate",
-  );
-  await page.evaluate(() =>
-    document.querySelector("style:last-of-type")?.remove(),
-  );
+  const firstArt = page.locator(".app > .environment .wall-art").last();
+  const isFirstPainted =
+    (await firstArt.getAttribute("data-painted")) === "true";
+  if (isFirstPainted) {
+    assert(
+      await page.locator(".app > .environment .wall-effect").count(),
+      "painted wallpaper must render animated effects",
+    );
+    assert.equal(
+      await page.locator(".app > .environment .wall-friend").count(),
+      0,
+      "painted wallpaper must not show legacy SVG character overlay",
+    );
+  } else {
+    await page.addStyleTag({
+      content: ".wall-effect,.wall-steam{display:none!important}",
+    });
+    const friend = page.locator(".wall-friend").first();
+    const clip = await friend.boundingBox();
+    const before = await page.screenshot({ clip });
+    await wait(1130);
+    assert(
+      !before.equals(await page.screenshot({ clip })),
+      "character must animate",
+    );
+    await page.evaluate(() =>
+      document.querySelector("style:last-of-type")?.remove(),
+    );
+  }
   await click("Wallpapers");
   await shot("gallery");
   await click("Favourite Rainy Library");
@@ -63,18 +78,19 @@ try {
   await click("Apply wallpaper");
   await page.waitForFunction(() =>
     document
-      .querySelector(".environment .wall-friend")
-      ?.src.includes("library"),
+      .querySelector(".environment .wall-art")
+      ?.getAttribute("data-wall") === "library",
   );
   await wait(750);
-  assert.equal(await art.evaluate((img) => img.naturalWidth), 5120);
+  assert.equal(await art.evaluate((img) => img.naturalWidth), 3840);
   await click("Exit fullscreen");
   await click("Wallpapers");
   await click("Adjust");
   await shot("tune");
   await page.getByRole("switch", { name: "Motion" }).click();
-  await page.waitForSelector(".wall-friend[src$='-still.svg']");
+  await page.waitForSelector(".environment .wall-art:not(.is-motion)");
   await page.getByRole("switch", { name: "Motion" }).click();
+  await page.waitForSelector(".environment .wall-art.is-motion");
   await click("Fit");
   await click("Fill");
   await page
@@ -104,7 +120,7 @@ try {
         const a = document.querySelectorAll(".app > .environment .wall-base");
         return a.length === 1 && a[0].naturalWidth === width;
       },
-      w > 2880 ? 5120 : 2880,
+      w > 2880 ? 3840 : 2880,
     );
     await shot("view" + w, 960);
     const dim = await art.evaluate((img) => [
@@ -114,7 +130,7 @@ try {
       img.clientHeight,
     ]);
     console.log(w, dim);
-    assert.equal(dim[0], w > 2880 ? 5120 : 2880);
+    assert.equal(dim[0], w > 2880 ? 3840 : 2880);
     assert(Math.abs(dim[2] / dim[3] - 16 / 9) < 0.003);
   }
   await page.setViewportSize({ width: 1366, height: 768 });
@@ -129,22 +145,22 @@ try {
   await art.waitFor();
   await wait(750);
   assert.equal(
-    await page.locator(".wall-friend").first().getAttribute("src"),
-    "/walls/stars-live.svg",
+    await page.locator(".wall-art").first().getAttribute("data-wall"),
+    "stars",
   );
   await click("Wallpapers");
   await click("Favourites");
   await click("Preview Rainy Library");
   await click("Apply wallpaper");
   await page.waitForFunction(() => {
-    const layers = document.querySelectorAll(
-      ".app > .environment .wall-friend",
+    const layers = document.querySelectorAll(".app > .environment .wall-art");
+    return (
+      layers.length === 1 && layers[0].getAttribute("data-wall") === "library"
     );
-    return layers.length === 1 && layers[0].src.endsWith("/library-live.svg");
   });
   assert.equal(
-    await page.locator(".wall-friend").first().getAttribute("src"),
-    "/walls/library-live.svg",
+    await page.locator(".wall-art").first().getAttribute("data-wall"),
+    "library",
   );
   await page.context().setOffline(false);
   await click("Wallpapers");
@@ -161,7 +177,7 @@ try {
   await page.waitForSelector(".app > .environment .wall-surface > img", {
     state: "detached",
   });
-  await page.waitForSelector(".app > .environment .wall-friend");
+  await page.waitForSelector(".app > .environment .wall-art");
   await click("Wallpapers");
   await click("Environments");
   await page
@@ -178,7 +194,7 @@ try {
   await page.getByLabel("Rotate through").selectOption("Favourites");
   await click("Close");
   await click("Start focus");
-  await page.waitForSelector(".environment img[src$='library-live.svg']");
+  await page.waitForSelector(".environment .wall-art[data-wall='library']");
   await page.setViewportSize({ width: 412, height: 840 });
   await click("Wallpapers");
   await shot("mobile", 412);

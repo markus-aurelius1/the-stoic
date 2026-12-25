@@ -3,10 +3,21 @@
 .wall-tint,
 .wall-art,
 .wall-effect,
+.wall-snow,
 .wall-preview .wall-stage {
   position: absolute;
   inset: 0;
   overflow: hidden;
+}
+.wall-snow {
+  pointer-events: none;
+  z-index: 2;
+}
+.app-snow {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 40;
 }
 .wall-surface {
   container-type: size;
@@ -36,6 +47,21 @@
   inset: 0;
   width: 100%;
   height: 100%;
+}
+.wall-art[data-painted="true"] .wall-base {
+  will-change: transform;
+}
+.wall-art[data-painted="true"].is-motion .wall-base {
+  animation: wall-drift 20s ease-in-out infinite;
+}
+@keyframes wall-drift {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.022) translate(-0.25%, -0.2%);
+  }
 }
 .wall-tint {
   background: #110c20;
@@ -200,10 +226,15 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .wall-effect {
+  .wall-effect,
+  .wall-snow,
+  .app-snow {
     display: none;
   }
   .wall-surface > * {
+    animation: none;
+  }
+  .wall-art[data-painted="true"].is-motion .wall-base {
     animation: none;
   }
 }
@@ -580,18 +611,16 @@ dialog.wall-preview {
 }
 .wall-effect.rain.library {
   clip-path: polygon(
-    21% 74%,
-    21% 37%,
-    23% 27%,
-    29% 17%,
-    38% 10%,
-    62% 10%,
-    71% 17%,
-    77% 27%,
-    79% 37%,
-    79% 59%,
-    70% 58%,
-    70% 74%
+    28% 79%,
+    28% 35%,
+    30% 24%,
+    35% 15%,
+    43% 9%,
+    57% 9%,
+    65% 15%,
+    70% 24%,
+    72% 35%,
+    72% 79%
   );
 }
 .wall-effect.rain.cafe {
@@ -599,19 +628,25 @@ dialog.wall-preview {
 }
 .wall-steam {
   position: absolute;
-  left: 65%;
-  top: 79%;
+  left: 84.3%;
+  top: 75.5%;
   width: 3%;
   height: 6%;
   pointer-events: none;
 }
 .wall-steam.library {
-  left: 28%;
-  top: 76%;
+  left: 33.8%;
+  top: 72.5%;
 }
 .wall-steam.kyoto {
-  left: 33%;
-  top: 79%;
+  left: 66.2%;
+  top: 71.5%;
+}
+.wall-steam.cabin {
+  left: 24.8%;
+  top: 34.5%;
+  width: 3.5%;
+  height: 9%;
 }
 .wall-steam.cafe {
   left: 62%;

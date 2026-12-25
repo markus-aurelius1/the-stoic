@@ -36,7 +36,16 @@ import {
   type Entry,
   type Data,
 } from "./model";
-import { groups, hours, insights, period, reportingPeriod } from "./analysis";
+import {
+  completed,
+  groups,
+  hours,
+  insights,
+  order,
+  period,
+  reportingPeriod,
+  sessions as joined,
+} from "./analysis";
 import { EntryList, YearGrid, Timeline } from "./history";
 export function download(
   name: string,
@@ -839,10 +848,10 @@ export function Reports() {
               <EntryList rows={r} bulk />
             </div>
             <div className="print">
-              {r.map((x) => (
-                <p key={x.id}>
-                  {day(x.start)} · {time(x.start)} – {time(x.end)} ·{" "}
-                  {title(d, x)} · {x.kind} · {duration(x.end - x.start)}
+              {order(joined(completed(r, d)), "Oldest").map((s) => (
+                <p key={s.key}>
+                  {day(s.start)} · {time(s.start)} – {time(s.end)} ·{" "}
+                  {title(d, s.first)} · {s.first.kind} · {duration(s.n)}
                 </p>
               ))}
             </div>

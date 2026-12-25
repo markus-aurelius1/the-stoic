@@ -290,8 +290,49 @@ test("invalid playlist file references and repeated track keys are rejected", ()
   assert.throws(() => validateExtras(d), /playlist/);
 });
 
-import { reportingPeriod } from "../src/analysis.ts";
-import { midnight, clip } from "../src/model.ts";
+import { reportingPeriod, groups } from "../src/analysis.ts";
+import {
+  midnight,
+  clip,
+  restoreData,
+  total,
+  count,
+  toggle,
+  finish,
+} from "../src/model.ts";
+test("v1 and v2 fixtures with a three-segment session restore unchanged", () => {
+  const d = initial();
+  begin(d, at, { mode: "Stopwatch", subject: d.subjects[0].id });
+  toggle(d, at + 5 * MIN);
+  toggle(d, at + 10 * MIN);
+  toggle(d, at + 15 * MIN);
+  toggle(d, at + 20 * MIN);
+  finish(d, at + 35 * MIN);
+  d.entries.push(row(60));
+  const v2 = JSON.parse(JSON.stringify(d)),
+    { journal, views, ...rest } = v2,
+    v1 = { ...rest, version: 1 },
+    summary = (x) =>
+      groups(x.entries, (e) => e.group).map((g) => [
+        g.key,
+        g.items.length,
+        g.n,
+      ]);
+  assert.equal(d.entries.length, 4);
+  for (const fixture of [v1, v2]) {
+    const r = restoreData(JSON.parse(JSON.stringify(fixture)));
+    assert.equal(r.version, 2);
+    assert.deepEqual(r.entries, v2.entries);
+    assert.deepEqual(summary(r), summary(v2));
+    assert.equal(count(r.entries), 2);
+    assert.equal(total(r.entries), 25 * MIN + MIN);
+  }
+  assert.deepEqual(
+    summary(v2).find((g) => g[1] === 3),
+    [v2.entries[0].group, 3, 25 * MIN],
+  );
+});
+
 test("report ranges exclude calendar days before reset, and reversed log filters never count negative time", () => {
   const cutoff = midnight("2025-02-20") + 3 * HOUR;
   assert.deepEqual(reportingPeriod("2025-02-01", "2025-02-25", cutoff), {

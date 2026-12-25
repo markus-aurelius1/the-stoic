@@ -24,6 +24,7 @@ import {
   ArrowLeft,
 } from "lucide-react";
 import { useApp, useAppDialog, Check as Toggle } from "./ui";
+import { Snowfall } from "./Snowfall";
 import { removeRows } from "./management";
 import { background, environmentFiles } from "./store";
 import { scapes } from "./library";
@@ -109,11 +110,13 @@ function Illustration({
   look,
   motion,
   url,
+  snow = false,
 }: {
   w: Wall;
   look: Look;
   motion: boolean;
   url: string;
+  snow?: boolean;
 }) {
   const fit = look.fit === "Fit" ? "min" : "max";
   const sizing: CSSProperties =
@@ -125,6 +128,7 @@ function Illustration({
       <div
         className={
           "wall-art" +
+          (motion ? " is-motion" : "") +
           (look.fit === "Fill" && look.x === 50
             ? w.x > 800
               ? " bias-right"
@@ -132,6 +136,8 @@ function Illustration({
             : "") +
           (look.fit === "Fill" && look.y === 50 ? " bias-bottom" : "")
         }
+        data-wall={w.id}
+        data-painted={w.painted ? "true" : undefined}
         style={
           {
             ...sizing,
@@ -145,25 +151,29 @@ function Illustration({
         }
       >
         <img src={url} alt="" className="wall-base" />
-        {motion && ["twilight", "library", "kyoto", "cafe"].includes(w.id) && (
-          <div className={"wall-steam " + w.id}>
-            <i />
-            <i />
-            <i />
-          </div>
+        {motion &&
+          ["twilight", "library", "kyoto", "cafe", "cabin"].includes(w.id) && (
+            <div className={"wall-steam " + w.id}>
+              <i />
+              <i />
+              <i />
+            </div>
+          )}
+        {!w.painted && (
+          <img
+            className="wall-friend"
+            src={"/walls/" + w.id + (motion ? "-live" : "-still") + ".svg"}
+            alt=""
+            style={{
+              width: w.size * 20 + "%",
+              height: (w.size * 280) / 9 + "%",
+              left: (w.x - w.size * 160) / 16 + "%",
+              top: (w.y - w.size * 260) / 9 + "%",
+            }}
+          />
         )}
-        <img
-          className="wall-friend"
-          src={"/walls/" + w.id + (motion ? "-live" : "-still") + ".svg"}
-          alt=""
-          style={{
-            width: w.size * 20 + "%",
-            height: (w.size * 280) / 9 + "%",
-            left: (w.x - w.size * 160) / 16 + "%",
-            top: (w.y - w.size * 260) / 9 + "%",
-          }}
-        />
-        {motion && (
+        {motion && w.effect === "snow" && !snow && <Snowfall active dark />}
+        {motion && w.effect !== "snow" && (
           <div className={"wall-effect " + w.effect + " " + w.id}>
             {Array.from(
               {
@@ -222,12 +232,14 @@ function Surface({
   look,
   motion = false,
   preview = false,
+  snow = false,
   onReady,
 }: {
   id: string;
   look: Look;
   motion?: boolean;
   preview?: boolean;
+  snow?: boolean;
   onReady?: (id: string) => void;
 }) {
   const root = useRef<HTMLDivElement>(null),
@@ -284,11 +296,12 @@ function Surface({
           if (!video) {
             const img = new Image();
             img.src = url;
+            const target = fallback ? walls[0] : wall;
             const actor = new Image();
-            if (id !== "custom")
+            if (id !== "custom" && !target.painted)
               actor.src =
                 "/walls/" +
-                (fallback ? walls[0] : wall).id +
+                target.id +
                 (motion ? "-live" : "-still") +
                 ".svg";
             await Promise.all([
@@ -357,6 +370,7 @@ function Surface({
             url={f.url}
             motion={motion}
             look={look}
+            snow={snow}
           />
         ) : f.video ? (
           <video
@@ -410,7 +424,7 @@ export function Environment({ embedded = false }: { embedded?: boolean }) {
   return (
     <div aria-hidden className={"environment " + (embedded ? "embedded " : "")}>
       {!embedded && <Rotation />}
-      <Surface id={s.scene} look={look} motion={s.motion} />
+      <Surface id={s.scene} look={look} motion={s.motion} snow={d.wallpapers.snow} />
     </div>
   );
 }
@@ -648,7 +662,7 @@ function Tune({ look, adjust }: { look: Look; adjust: (l: Look) => void }) {
     <div className="wall-scroll wall-tune">
       <div>
         <div className="wall-sample">
-          <Surface id={s.scene} look={look} motion={s.motion} />
+          <Surface id={s.scene} look={look} motion={s.motion} snow={d.wallpapers.snow} />
         </div>
         <div className="row between">
           <h3>Timer</h3>
@@ -681,6 +695,11 @@ function Tune({ look, adjust }: { look: Look; adjust: (l: Look) => void }) {
             name="Match accents"
             value={look.accent}
             on={(accent) => adjust({ ...look, accent })}
+          />
+          <Toggle
+            name="Snowfall"
+            value={p.snow}
+            on={(snow) => change({ snow })}
           />
         </div>
         <h3>Automatic rotation</h3>

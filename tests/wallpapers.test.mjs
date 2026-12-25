@@ -15,7 +15,7 @@ test("Original wallpapers decode at every tier with unique visuals and animated 
     assert(!hashes.has(wall.hash));
     hashes.add(wall.hash);
     for (const [suffix, width, height, bytes] of [
-      ["", 5120, 2880, wall.bytes],
+      ["", wall.w, wall.h, wall.bytes],
       ["-m", 2880, 1620, wall.medium],
       ["-t", 800, 450],
     ]) {

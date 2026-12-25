@@ -156,6 +156,69 @@ main {
 .entry + .entry {
   border-top: 1px solid var(--line);
 }
+.sessionGroup + .sessionGroup {
+  border-top: 1px solid var(--line);
+}
+.sessionGroup > summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: auto;
+  min-height: 50px;
+  padding: 10px 4px;
+  list-style: none;
+  border-radius: 13px;
+  font-family: Manrope, Inter, sans-serif;
+  font-size: 14px;
+  color: var(--ink);
+}
+.sessionGroup > summary::-webkit-details-marker {
+  display: none;
+}
+.sessionGroup > summary:before {
+  content: "";
+  flex: none;
+  width: 6px;
+  height: 6px;
+  margin: 0 3px 0 4px;
+  border: solid var(--muted);
+  border-width: 0 1.6px 1.6px 0;
+  transform: rotate(-45deg);
+  transition: transform 0.18s;
+}
+.sessionGroup[open] > summary:before {
+  transform: rotate(45deg) translate(-2px, -1px);
+}
+.sessionGroup > summary:hover {
+  color: var(--ink);
+  background: var(--soft);
+}
+.sessionGroup > summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.sessionGroup > summary .tag {
+  max-width: 45%;
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--ink);
+}
+.sessionGroup > summary small {
+  font-family: Inter, sans-serif;
+  white-space: nowrap;
+}
+.sessionGroup > summary b {
+  margin-left: auto;
+  font-weight: 720;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.sessionGroup > .entry {
+  margin-left: 22px;
+}
+.sessionGroup[open] {
+  padding-bottom: 6px;
+}
 .tick {
   width: 19px;
   height: 19px;

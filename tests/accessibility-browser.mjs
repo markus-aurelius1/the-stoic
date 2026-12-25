@@ -92,6 +92,8 @@ try {
         .getByRole("button", { name, exact: true })
         .filter({ visible: true })
         .first();
+    // The app renders after IndexedDB loads, and isVisible() does not wait.
+    await button("Open sidebar").waitFor();
     const record = async (where) => {
       await page.waitForTimeout(250);
       for (const problem of await page.evaluate(audit))

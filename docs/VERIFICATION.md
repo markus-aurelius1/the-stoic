@@ -21,6 +21,10 @@ The desktop application and web app share the React workspace. Verification uses
 | Planning and follow-up       | Reminder offset was lost. Earlier reflections and check-ins were inaccessible.                                            | Weekday and monthly repeats with end dates, bulk complete, reopen, duplicate nested tasks, and browse history.                                                              | Month-end, leap year, cycle, weekend, reflection undo, habit dates and bulk completion checks                                                      |
 | Reporting                    | Days before an analytics reset still depressed averages.                                                                  | Clip the report calendar, filter by tag, project and task, edit tags in batches.                                                                                            | Cutoff, reversed dates, effective project merge, filtered total, CSV and JSON checks                                                               |
 
+## Session view
+
+A paused session is stored as several active segments that share a session ID (`group`). The stored shape is unchanged, so there is no schema change and no migration. Lists combine segments through `sessions()` in `src/analysis.ts`, which counts pauses and sums active time, and `completed()` leaves a running or paused timer out of the lists. `tests/sessions.test.mjs` checks properties 1 to 6 with a seeded generator. The paused-session case in `tests/workspace-browser.mjs` covers the grouped Time log, the Session dialog and the Reports Sessions tab in Edge.
+
 ## Workflow references
 
 The time log follows the selection and editable-entry patterns described by [Toggl Track](https://support.toggl.com/en-us/article/tracking-time-in-list-view-1pt3xo2/) and [TrackingTime](https://support.trackingtime.co/en/articles/8503594-delete-time-entries). Task selection and hierarchy were compared with [Todoist](https://www.todoist.com/help/todoist/features/add-or-manage-multiple-tasks-in-todoist-PcPoskdUp) and [Apple Reminders](https://support.apple.com/en-gb/guide/iphone/iph82596cb20/ios).

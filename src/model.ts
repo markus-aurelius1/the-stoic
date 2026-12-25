@@ -193,6 +193,7 @@ export type Look = z.infer<typeof lookSchema>;
 const wallpapers = z.object({
   photo: str.optional(),
   look: lookSchema.prefault({}),
+  snow: bool.default(true),
   liked: z.array(str).default([]),
   recent: z.array(str).default([]),
   rotation: z

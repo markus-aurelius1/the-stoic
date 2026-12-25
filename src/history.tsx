@@ -51,6 +51,13 @@ export function newEntry(date = day()): Entry {
   return { ...blank, start: end - 25 * MIN, end, id: uid(), group: uid() };
 }
 import { available, merge, conflicts, freeSlot } from "./management";
+import {
+  sessions,
+  order,
+  completed,
+  bySubject,
+  type Session,
+} from "./analysis";
 import { context, More } from "./Manager";
 export function EntryEditor({ entry }: { entry: Entry }) {
   const { d, save, open, toast } = useApp(),
@@ -313,38 +320,105 @@ export function EntryEditor({ entry }: { entry: Entry }) {
 export function EntryList({
   rows,
   bulk = false,
+  grouped = false,
 }: {
   rows: Entry[];
   bulk?: boolean;
+  grouped?: boolean;
 }) {
   const { d, open, save, start } = useApp(),
     [n, more] = useState(60),
     [ids, select] = useState<string[]>([]),
     [kind, category] = useState(""),
     [subject, pick] = useState("*"),
-    [sort, order] = useState("Newest"),
+    [sort, sortBy] = useState("Newest"),
     [tags, tag] = useState(""),
     [tagMode, setTagMode] = useState("Add"),
     anchor = useRef(""),
     [days, shift] = useState(0),
     [task, assign] = useState("*"),
     [project, group] = useState("*");
-  const list = rows
-      .slice()
-      .sort((a, b) =>
-        sort === "Oldest"
-          ? a.start - b.start
-          : sort === "Longest"
-            ? b.end - b.start - (a.end - a.start)
-            : b.start - a.start,
-      ),
+  const list = order(sessions(completed(rows, d)), sort),
     originals = new Map(d.entries.map((e) => [e.id, e])),
-    keys = [
-      ...new Set(list.filter((x) => originals.has(x.id)).map((x) => x.id)),
-    ],
+    keys = [...new Set(list.flatMap((s) => s.ids))],
     checked = new Set(ids),
     valid = keys.filter((x) => checked.has(x)),
-    selected = new Set(valid);
+    selected = new Set(valid),
+    picked = list.filter((s) => s.ids.every((x) => selected.has(x))).length,
+    sections = grouped ? bySubject(list, sort) : [],
+    shown = grouped ? sections.flatMap((g) => g.items) : list;
+  const row = (s: Session) => {
+    const x = s.first,
+      single = s.ids.length === 1 ? originals.get(s.ids[0]) : undefined;
+    return (
+      <div
+        key={s.key}
+        className="row line entry"
+        onContextMenu={(e) => single && context(e, open, "entries", single.id)}
+      >
+        {bulk && (
+          <input
+            aria-label="Select session"
+            type="checkbox"
+            checked={s.ids.every((id) => checked.has(id))}
+            onChange={(e) => {
+              const a = shown.findIndex((y) => y.key === anchor.current),
+                b = shown.indexOf(s);
+              const range =
+                a >= 0 && (e.nativeEvent as MouseEvent).shiftKey
+                  ? shown.slice(Math.min(a, b), Math.max(a, b) + 1)
+                  : [s];
+              const next = new Set(valid);
+              for (const id of range.flatMap((y) => y.ids))
+                if (e.target.checked) next.add(id);
+                else next.delete(id);
+              select([...next]);
+              anchor.current = s.key;
+            }}
+          />
+        )}
+        <button
+          className="taskname"
+          onClick={() =>
+            open(
+              single
+                ? { type: "entry", entry: single }
+                : { type: "session", ids: s.ids },
+            )
+          }
+        >
+          <span>{title(d, x)}</span>
+          <small>
+            {format(day(s.start))} · {time(s.start)} – {time(s.end)} ·{" "}
+            {d.projects.find((p) => p.id === projectOf(d, x))?.name} {x.kind}
+            {s.pauses
+              ? ` · ${s.pauses} ${s.pauses === 1 ? "pause" : "pauses"}`
+              : ""}
+            {s.rows.every((y) => y.archived) ? " · Archived" : ""} {x.tags}
+          </small>
+        </button>
+        <Tag id={s.subject} />
+        {single && <More k="entries" id={single.id} />}
+        <b>{duration(s.n)}</b>
+        <Icon
+          i={Play}
+          label="Resume activity"
+          act={() => {
+            open(null);
+            start({ ...metadata(x), mode: "Stopwatch" });
+          }}
+        />
+      </div>
+    );
+  };
+  let left = n;
+  const parts = sections
+    .map((g) => {
+      const page = g.items.slice(0, left);
+      left -= page.length;
+      return { ...g, page };
+    })
+    .filter((g) => g.page.length);
   return (
     <div className="entries">
       {bulk && (
@@ -360,7 +434,7 @@ export function EntryList({
           <select
             aria-label="Sort entries"
             value={sort}
-            onChange={(e) => order(e.target.value)}
+            onChange={(e) => sortBy(e.target.value)}
           >
             {["Newest", "Oldest", "Longest"].map((x) => (
               <option key={x}>{x}</option>
@@ -376,7 +450,7 @@ export function EntryList({
       )}
       {bulk && !!valid.length && (
         <div className="row wrap line">
-          <strong>{valid.length} selected</strong>
+          <strong>{picked} selected</strong>
           <select
             aria-label="Bulk subject"
             value={subject}
@@ -564,75 +638,107 @@ export function EntryList({
           <button onClick={() => select([])}>Clear</button>
         </div>
       )}
-      {list.slice(0, n).map((x, i) => {
-        const original = originals.get(x.id);
-        return (
-          <div
-            key={x.id + "-" + x.start + "-" + i}
-            className="row line entry"
-            onContextMenu={(e) => original && context(e, open, "entries", x.id)}
-          >
-            {bulk && original && (
-              <input
-                aria-label="Select entry"
-                type="checkbox"
-                checked={checked.has(x.id)}
-                onChange={(e) => {
-                  const a = keys.indexOf(anchor.current),
-                    b = keys.indexOf(x.id);
-                  const range =
-                    a >= 0 && (e.nativeEvent as MouseEvent).shiftKey
-                      ? keys.slice(Math.min(a, b), Math.max(a, b) + 1)
-                      : [x.id];
-                  const next = new Set(valid);
-                  for (const id of range)
-                    if (e.target.checked) next.add(id);
-                    else next.delete(id);
-                  select([...next]);
-                  anchor.current = x.id;
-                }}
-              />
-            )}
-            <button
-              className="taskname"
-              onClick={() =>
-                open(
-                  original
-                    ? { type: "entry", entry: original }
-                    : { type: "notes" },
-                )
-              }
+      {grouped
+        ? parts.map((g) => (
+            <details
+              key={g.key}
+              className="sessionGroup"
+              open={sections.length === 1}
             >
-              <span>{title(d, x)}</span>
-              <small>
-                {format(day(x.start))} · {time(x.start)} – {time(x.end)} ·{" "}
-                {d.projects.find((p) => p.id === projectOf(d, x))?.name}{" "}
-                {x.kind}{" "}
-                {!original ? " · Active" : x.archived ? " · Archived" : ""}{" "}
-                {x.tags}
-              </small>
-            </button>
-            <Tag id={x.subject} />
-            {original && <More k="entries" id={x.id} />}
-            <b>{duration(x.end - x.start)}</b>
-            {original && (
-              <Icon
-                i={Play}
-                label="Resume activity"
-                act={() => {
-                  open(null);
-                  start({ ...metadata(x), mode: "Stopwatch" });
-                }}
-              />
-            )}
-          </div>
-        );
-      })}
+              <summary>
+                <Tag id={g.key} />
+                <small>
+                  {g.items.length}{" "}
+                  {g.items.length === 1 ? "session" : "sessions"}
+                </small>
+                <b>{duration(g.n)}</b>
+              </summary>
+              {g.page.map(row)}
+            </details>
+          ))
+        : list.slice(0, n).map(row)}
       {!list.length && <Empty>No recorded sessions in this view.</Empty>}
       {list.length > n && (
         <button onClick={() => more(n + 60)}>Show more</button>
       )}
     </div>
+  );
+}
+export function SessionDetails({ ids }: { ids: string[] }) {
+  const { d, open, start } = useApp(),
+    keep = new Set(ids),
+    r = d.entries
+      .filter((e) => keep.has(e.id))
+      .sort((a, b) => a.start - b.start),
+    first = r[0],
+    // One summary even if a segment was later moved to another subject or session.
+    s = sessions(r.map((x) => ({ ...x, group: "", subject: "" })))[0];
+  return (
+    <Dialog name="Session" wide>
+      {!s ? (
+        <Empty>This session changed.</Empty>
+      ) : (
+        <div className="stack">
+          <div className="row wrap">
+            <strong>{title(d, first)}</strong>
+            <Tag id={first.subject} />
+          </div>
+          <small>
+            {format(day(s.start))} · {time(s.start)} – {time(s.end)} ·{" "}
+            {first.kind} · {s.pauses} {s.pauses === 1 ? "pause" : "pauses"}
+          </small>
+          <b>{duration(s.n)} active</b>
+          <div className="entries">
+            {r.map((x) => (
+              <div
+                key={x.id}
+                className="row line entry"
+                onContextMenu={(e) => context(e, open, "entries", x.id)}
+              >
+                <button
+                  className="taskname"
+                  onClick={() => open({ type: "entry", entry: x })}
+                >
+                  <span>
+                    {time(x.start)} – {time(x.end)}
+                  </span>
+                  <small>
+                    {format(day(x.start))}
+                    {x.archived ? " · Archived" : ""}
+                  </small>
+                </button>
+                {x.subject !== first.subject && <Tag id={x.subject} />}
+                <More k="entries" id={x.id} />
+                <b>{duration(x.end - x.start)}</b>
+              </div>
+            ))}
+          </div>
+          <div className="row wrap">
+            <button
+              onClick={() => {
+                open(null);
+                start({ ...metadata(first), mode: "Stopwatch" });
+              }}
+            >
+              <Play />
+              Resume activity
+            </button>
+            <button
+              className="danger"
+              onClick={() =>
+                open({
+                  type: "delete",
+                  collection: "entries",
+                  ids: r.map((x) => x.id),
+                })
+              }
+            >
+              Delete session
+            </button>
+          </div>
+        </div>
+      )}
+    </Dialog>
   );
 }
 export function Log() {
@@ -645,7 +751,7 @@ export function Log() {
     [status, show] = useState("Active");
   const tasks = new Map(d.tasks.map((t) => [t.id, t]));
   const text = q.trim().toLowerCase();
-  const items = rows.filter(
+  const items = completed(rows, d).filter(
     (e) =>
       (status === "All" || !!e.archived === (status === "Archived")) &&
       (!subject || subject === e.subject) &&
@@ -735,7 +841,7 @@ export function Log() {
         {from && to && from > to ? (
           <p>Choose an end date on or after the start.</p>
         ) : (
-          <EntryList rows={ranged} bulk />
+          <EntryList rows={ranged} bulk grouped />
         )}
       </div>
     </div>

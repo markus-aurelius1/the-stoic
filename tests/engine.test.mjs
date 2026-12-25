@@ -102,6 +102,28 @@ test("pause segments count as one session and gaps are not work", () => {
   assert.equal(groups(d.entries, (x) => x.group)[0].n, 25 * MIN);
   verify(d);
 });
+test("a focus run followed by a break run stores two groups with different kinds", () => {
+  const d = initial();
+  begin(d, at, { mode: "Pomodoro", kind: "Focus" });
+  toggle(d, at + 5 * MIN);
+  toggle(d, at + 10 * MIN);
+  const focusId = d.timer.id;
+  begin(d, at + 30 * MIN, { mode: "Stopwatch", kind: "Break" });
+  const breakId = d.timer.id;
+  finish(d, at + 35 * MIN);
+  assert.notEqual(focusId, breakId);
+  const g = groups(d.entries, (x) => x.group);
+  assert.equal(g.length, 2);
+  assert.equal(count(d.entries), 2);
+  const kindOf = (id) => [
+    ...new Set(d.entries.filter((x) => x.group === id).map((x) => x.kind)),
+  ];
+  assert.deepEqual(kindOf(focusId), ["Focus"]);
+  assert.deepEqual(kindOf(breakId), ["Break"]);
+  assert.equal(total(d.entries.filter((x) => x.group === focusId)), 25 * MIN);
+  assert.equal(total(d.entries.filter((x) => x.group === breakId)), 5 * MIN);
+  verify(d);
+});
 test("switching accounts for breaks, distractions and personal time without inflation", () => {
   const d = initial();
   ["Focus", "Break", "Distraction", "Personal"].forEach((kind, i) =>

@@ -74,6 +74,9 @@
   .dashboard {
     grid-template-columns: 1fr;
   }
+  .sessionGroup > summary {
+    flex-wrap: wrap;
+  }
 }
 @media (max-width: 730px) {
   .app {
@@ -318,6 +321,16 @@
   .entry b {
     margin-left: auto;
   }
+  .sessionGroup > summary {
+    flex-wrap: wrap;
+    gap: 6px 10px;
+  }
+  .sessionGroup > summary .tag {
+    max-width: calc(100% - 30px);
+  }
+  .sessionGroup > .entry {
+    margin-left: 12px;
+  }
   .taskfoot .starter {
     flex-wrap: wrap;
   }
@@ -405,6 +418,9 @@
   .task:not(.taskcard) .tag {
     margin-left: 0;
     max-width: 30%;
+  }
+  .sessionGroup > .entry {
+    margin-left: 4px;
   }
 }
 @media (max-width: 370px) {

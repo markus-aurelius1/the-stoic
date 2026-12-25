@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- A paused and resumed session now shows as one session with its active time and pause count, instead of one row per segment.
+- A running or paused timer stays out of the Time log and session lists until you stop it. Its time still counts live in Today, goals and charts.
+- The Time log groups sessions by subject and shows each subject's cumulative time.
+- Opening a paused session shows a Session dialog that lists its segments, so each one can be edited.
+- "Longest" sorts by session, and Reports printouts list one line per session.
+
 ## 1.4.0 - 2026-12-23
 
 First public open-source release.

@@ -3,6 +3,7 @@ import { once } from "node:events";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { readBackup } from "../src/store.ts";
+import { duration } from "../src/model.ts";
 process.argv[2] = "0";
 const { server } = await import("../server.mjs");
 if (!server.listening) await once(server, "listening");
@@ -151,6 +152,250 @@ try {
   assert.deepEqual(errors, []);
   console.log(
     "Binary download, checked import, active timer recovery, wallpaper and JSON re-export passed",
+  );
+  // A fresh context keeps this case apart from the restored workspace above.
+  page = await browser.newPage({
+    viewport: { width: 1420, height: 940 },
+    serviceWorkers: "block",
+  });
+  const p = page;
+  p.on("pageerror", (e) => errors.push(e));
+  p.setDefaultTimeout(12000);
+  await p.goto(url);
+  const nav = p.locator("nav[aria-label=Workspace]");
+  await nav.waitFor();
+  await p.evaluate(
+    () =>
+      new Promise((resolve, reject) => {
+        const req = indexedDB.open("the-stoic", 2);
+        req.onerror = () => reject(req.error);
+        req.onsuccess = () => {
+          const tx = req.result.transaction("state", "readwrite"),
+            store = tx.objectStore("state"),
+            get = store.get("main");
+          get.onsuccess = () => {
+            const data = get.result,
+              subject = data.subjects[0].id,
+              at = (s) => new Date(s).getTime(),
+              entry = (id, group, start, end) => ({
+                id,
+                group,
+                subject,
+                task: "",
+                kind: "Focus",
+                description: "",
+                notes: "",
+                tags: "",
+                start: at(start),
+                end: at(end),
+              });
+            data.entries.push(
+              entry("seg-1", "long", "2025-03-05T10:00", "2025-03-05T10:05"),
+              entry("seg-2", "long", "2025-03-05T10:10", "2025-03-05T10:15"),
+              entry("seg-3", "long", "2025-03-05T10:20", "2025-03-05T10:35"),
+              entry("single", "single", "2025-03-05T12:00", "2025-03-05T12:20"),
+              entry("night", "night", "2025-03-10T23:50", "2025-03-11T00:20"),
+            );
+            store.put(data, "main");
+          };
+          tx.oncomplete = () => resolve(null);
+          tx.onerror = () => reject(tx.error);
+        };
+      }),
+  );
+  await p.reload();
+  const pb = (name, root = p) =>
+    root.getByRole("button", { name, exact: true }).first();
+  const dialog = p.locator("dialog[open]").first();
+  const failures = [];
+  const check = (ok, message) => ok || failures.push(message);
+  const go = (name) => nav.getByRole("button", { name, exact: true }).click();
+  const pauseGap = () => p.waitForTimeout(1100);
+  await go("Focus Studio");
+  await pb("Stopwatch").click();
+  await pb("Select subject").click();
+  await dialog.getByRole("button", { name: "Physics" }).first().click();
+  await dialog.waitFor({ state: "hidden" });
+  await pb("Start focus").click();
+  for (let i = 0; i < 2; i++) {
+    await pauseGap();
+    await pb("Pause").click();
+    await pb("Resume").waitFor();
+    await pauseGap();
+    await pb("Resume").click();
+    await pb("Pause").waitFor();
+  }
+  await pauseGap();
+  await pb("Stop and save").click();
+  await pb("Start focus").waitFor();
+  const today = await p.evaluate(() => {
+    const t = new Date();
+    return [t.getFullYear(), t.getMonth() + 1, t.getDate()]
+      .map((n) => String(n).padStart(2, "0"))
+      .join("-");
+  });
+  const range = async (from, to) => {
+    await p.getByLabel("From", { exact: true }).fill(from);
+    await p.getByLabel("Through", { exact: true }).fill(to);
+  };
+  await go("Time log");
+  await range(today, today);
+  const paused = await p.locator(".log .entries .entry").count();
+  check(paused === 1, "Paused Stopwatch shows " + paused + " Time log rows");
+  const read = () =>
+    p.evaluate(
+      () =>
+        new Promise((resolve, reject) => {
+          const req = indexedDB.open("the-stoic", 2);
+          req.onerror = () => reject(req.error);
+          req.onsuccess = () => {
+            const get = req.result
+              .transaction("state")
+              .objectStore("state")
+              .get("main");
+            get.onsuccess = () => resolve(get.result);
+            get.onerror = () => reject(get.error);
+          };
+        }),
+    );
+  const since = new Date(today + "T00:00").getTime();
+  const segments = async () =>
+    (await read()).entries
+      .filter((e) => e.start >= since)
+      .sort((a, b) => a.start - b.start);
+  const stored = await segments();
+  const spent = duration(stored.reduce((n, e) => n + e.end - e.start, 0));
+  check(
+    stored.length === 3 && new Set(stored.map((e) => e.group)).size === 1,
+    "Paused Stopwatch stored " + stored.length + " segments",
+  );
+  const header = p.locator(".log .sessionGroup > summary");
+  check(
+    (await header.count()) === 1,
+    "Today's Time log shows " + (await header.count()) + " subject groups",
+  );
+  const heading = await header.first().innerText();
+  check(
+    heading.includes("Physics") && heading.includes("1 session"),
+    "Subject group header reads " + JSON.stringify(heading),
+  );
+  const cumulative = await header.first().locator("b").innerText();
+  check(cumulative === spent, "Group total " + cumulative + " vs " + spent);
+  const session = p.locator(".log .sessionGroup .entry");
+  const line = await session.first().innerText();
+  check(line.includes("2 pauses"), "Session row reads " + JSON.stringify(line));
+  check(
+    (await session.first().locator("b").innerText()) === spent,
+    "Session row total differs from " + spent,
+  );
+  await session.first().locator(".taskname").click();
+  const pieces = dialog.locator(".entries .entry");
+  await pieces.nth(2).waitFor();
+  check(
+    (await pieces.count()) === 3,
+    "Session dialog shows " + (await pieces.count()) + " segments",
+  );
+  await pieces.nth(1).locator(".taskname").click();
+  const notes = dialog.getByLabel("Notes", { exact: true });
+  await notes.fill("Second stretch");
+  await pb("Save entry", dialog).click();
+  await p.getByText("Time saved", { exact: true }).first().waitFor();
+  await dialog.waitFor({ state: "hidden" });
+  const edited = await segments();
+  check(
+    edited.length === 3 &&
+      edited[1].id === stored[1].id &&
+      edited[1].notes === "Second stretch" &&
+      edited.every((e) => e.group === stored[0].group) &&
+      edited.filter((e) => e.notes).length === 1,
+    "Segment edit saved " + JSON.stringify(edited.map((e) => e.notes)),
+  );
+  check(
+    (await p.locator(".log .entries .entry").count()) === 1,
+    "Edited session no longer shows as one row",
+  );
+  await go("Focus Studio");
+  await pb("Start focus").click();
+  await pauseGap();
+  await pb("Pause").click();
+  await pb("Resume").waitFor();
+  await go("Today");
+  await p.locator(".stats button").first().click();
+  await dialog.waitFor();
+  const rows = await dialog.locator(".entries .entry").allInnerTexts();
+  const active = rows.filter((x) => x.includes("Active")).length;
+  check(!active, "Focus today lists " + active + " Active rows");
+  await pb("Close", dialog).click();
+  await dialog.waitFor({ state: "hidden" });
+  await go("Time log");
+  await range("2025-03-05", "2025-03-05");
+  await p.getByLabel("Sort entries").selectOption("Longest");
+  const longest = await p.locator(".log .entries .entry b").first().innerText();
+  check(longest === "25m", "Longest sort puts " + longest + " first");
+  await go("Calendar");
+  await pb("Year").click();
+  await p.locator(".pickdate input").fill("2025-03-11");
+  await p.getByRole("button", { name: "Mar 11 · 20m", exact: true }).click();
+  await dialog.waitFor();
+  const night = await dialog.locator(".entries .entry b").allInnerTexts();
+  check(
+    night.length === 1 && night[0] === "20m",
+    "Second day of a midnight entry shows " + JSON.stringify(night),
+  );
+  await pb("Close", dialog).click();
+  await dialog.waitFor({ state: "hidden" });
+  await go("Focus Studio");
+  await pb("Resume").click();
+  await pb("Pause").waitFor();
+  await go("Today");
+  const focusTime = p.locator(".stats button").first().locator("strong");
+  const before = await focusTime.innerText();
+  let after = before;
+  for (let i = 0; i < 16 && after === before; i++) {
+    await p.waitForTimeout(500);
+    after = await focusTime.innerText();
+  }
+  check(after !== before, "Today focus time stayed at " + before);
+  await p.locator(".stats button").first().click();
+  await dialog.waitFor();
+  const listed = await dialog.locator(".entries .entry").allInnerTexts();
+  check(
+    listed.length === 1 && !listed.some((x) => x.includes("Active")),
+    "Focus today with a running timer lists " + JSON.stringify(listed),
+  );
+  await pb("Close", dialog).click();
+  await dialog.waitFor({ state: "hidden" });
+  await go("Time log");
+  await range(today, today);
+  const running = await p.locator(".log .entries .entry").count();
+  check(running === 1, "Running timer adds " + (running - 1) + " log rows");
+  const summary = await p
+    .locator(".log .sessionGroup > summary")
+    .allInnerTexts();
+  check(
+    summary.length === 1 && summary[0].includes("1 session"),
+    "Time log groups with a running timer read " + JSON.stringify(summary),
+  );
+  await go("Analytics");
+  const report = p.locator(".report");
+  await pb("Sessions", report).click();
+  const reported = report.locator(".screen .entries .entry");
+  await p.getByLabel("Report period").selectOption("Today");
+  check(
+    (await reported.count()) === 1,
+    "Reports lists " + (await reported.count()) + " sessions today",
+  );
+  await p.getByLabel("Report period").selectOption("All time");
+  await reported.nth(3).waitFor();
+  const all = await reported.allInnerTexts();
+  check(
+    all.length === 4 && all.filter((x) => x.includes("2 pauses")).length === 2,
+    "Reports Sessions tab lists " + JSON.stringify(all),
+  );
+  assert.deepEqual(failures, []);
+  assert.deepEqual(errors, []);
+  console.log(
+    "Paused sessions, subject groups, segment edits, running timer, report sessions, longest sort and midnight pieces passed",
   );
 } catch (error) {
   if (page && !page.isClosed()) {

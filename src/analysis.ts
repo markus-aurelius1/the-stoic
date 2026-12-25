@@ -79,6 +79,80 @@ export function groups(rows: Entry[], by: (x: Entry) => string) {
     n: total(items),
   })).sort((a, b) => b.n - a.n);
 }
+export type Session = {
+  key: string;
+  group: string;
+  subject: string;
+  first: Entry;
+  rows: Entry[];
+  ids: string[];
+  start: number;
+  end: number;
+  n: number;
+  pauses: number;
+};
+export function sessions(rows: Entry[]): Session[] {
+  const map = new Map<string, Entry[]>();
+  for (const x of rows) {
+    const k = x.group + "\u0000" + x.subject;
+    if (!map.has(k)) map.set(k, []);
+    map.get(k)!.push(x);
+  }
+  return Array.from(map, ([key, list]) => {
+    const r = [...list].sort((a, b) => a.start - b.start);
+    let end = r[0].end,
+      pauses = 0;
+    for (const x of r.slice(1)) {
+      // Compare with the running maximum end so midnight, hour and range cuts that touch are not pauses.
+      if (x.start > end) pauses++;
+      end = Math.max(end, x.end);
+    }
+    return {
+      key,
+      group: r[0].group,
+      subject: r[0].subject,
+      first: r[0],
+      rows: r,
+      ids: [...new Set(r.map((x) => x.id))],
+      start: r[0].start,
+      end,
+      n: total(r),
+      pauses,
+    };
+  });
+}
+export const order = (list: Session[], sort: string) =>
+  [...list].sort((a, b) =>
+    sort === "Longest"
+      ? b.n - a.n
+      : sort === "Oldest"
+        ? a.start - b.start
+        : b.start - a.start,
+  );
+export function bySubject(list: Session[], sort = "Longest") {
+  const map = new Map<string, Session[]>();
+  for (const s of list) {
+    if (!map.has(s.subject)) map.set(s.subject, []);
+    map.get(s.subject)!.push(s);
+  }
+  const at = (items: Session[], f: (...n: number[]) => number) =>
+    f(...items.map((s) => s.start));
+  return Array.from(map, ([key, items]) => ({
+    key,
+    items,
+    n: items.reduce((n, s) => n + s.n, 0),
+  })).sort((a, b) =>
+    sort === "Newest"
+      ? at(b.items, Math.max) - at(a.items, Math.max)
+      : sort === "Oldest"
+        ? at(a.items, Math.min) - at(b.items, Math.min)
+        : b.n - a.n,
+  );
+}
+export const completed = (rows: Entry[], d: Data) => {
+  const ids = new Set(d.entries.map((x) => x.id));
+  return rows.filter((x) => ids.has(x.id));
+};
 export function insights(d: Data, rows: Entry[], from: string, to: string) {
   const r = focus(inRange(rows, from, to)),
     n = total(r),
