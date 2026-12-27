@@ -118,6 +118,7 @@ try {
   await click("Restore", dialog);
   await dialog.getByText("4 records updated", { exact: false }).waitFor();
   await close();
+  await click("Progress");
   await click("Goals");
   await click("New goal");
   await field("Name").fill("Finish calculus");
@@ -129,10 +130,10 @@ try {
   await field("Event").fill("Exam");
   await click("Add task", dialog);
   await gone();
-  await click("Analytics");
+  await click("Progress");
   await click("Sessions");
   await click("Today");
-  await click("Focus Studio");
+  await click("Focus");
   await click("Start focus");
   await button("Pause").waitFor();
   await p.reload();

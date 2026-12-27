@@ -145,8 +145,10 @@ export function useAppDialog(visible: boolean, close: () => void) {
   useLayoutEffect(() => {
     if (!visible) return;
     const dialog = ref.current!;
+    const target = dialog.querySelector<HTMLElement>("[data-autofocus]");
     if (!floating) {
       dialog.showModal();
+      target?.focus();
       return () => dialog.close();
     }
     const workspace = dialog.parentElement!;
@@ -156,6 +158,7 @@ export function useAppDialog(visible: boolean, close: () => void) {
         !el.matches("dialog, .radio-shade, .yt-panel, .toast, [inert]"),
     );
     dialog.show();
+    target?.focus();
     background.forEach((el) => (el.inert = true));
     function escape(event: KeyboardEvent) {
       if (event.key === "Escape" && !event.defaultPrevented) dismiss.current();
@@ -217,16 +220,18 @@ export function Dialog({
   );
 }
 export function Tabs<T extends string>({
+  label,
   options,
   value,
   pick,
 }: {
+  label?: string;
   options: readonly T[];
   value: string;
   pick: (v: T) => void;
 }) {
   return (
-    <div className="tabs">
+    <div className="tabs" role="group" aria-label={label}>
       {options.map((v) => (
         <button
           type="button"
@@ -324,6 +329,7 @@ export function Field({
         placeholder={placeholder}
         list={list}
         autoFocus={autoFocus}
+        data-autofocus={autoFocus || undefined}
         required={required}
         onChange={(e) => on(e.target.value)}
       />
@@ -396,10 +402,9 @@ export function Empty({
 }) {
   return (
     <div className="empty">
-      <img alt="" src="/nap.webp" />
       <p>{children}</p>
       {act && (
-        <button className="plain" onClick={act}>
+        <button type="button" className="plain" onClick={act}>
           <Plus />
           {label}
         </button>
@@ -419,7 +424,7 @@ export function Pager({
   label?: string;
 }) {
   return (
-    <div className="row wrap pager">
+    <div className="row wrap pager" role="group" aria-label="Choose date">
       <Icon i={ChevronLeft} label="Previous" act={() => move(-1)} />
       <label className="pickdate">
         {label ||
@@ -431,7 +436,9 @@ export function Pager({
         />
       </label>
       <Icon i={ChevronRight} label="Next" act={() => move(1)} />
-      <button onClick={() => pick(day())}>Today</button>
+      <button type="button" onClick={() => pick(day())}>
+        Today
+      </button>
     </div>
   );
 }

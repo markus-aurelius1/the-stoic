@@ -76,10 +76,11 @@ try {
   await click("Fullscreen preview");
   await shot("preview");
   await click("Apply wallpaper");
-  await page.waitForFunction(() =>
-    document
-      .querySelector(".environment .wall-art")
-      ?.getAttribute("data-wall") === "library",
+  await page.waitForFunction(
+    () =>
+      document
+        .querySelector(".environment .wall-art")
+        ?.getAttribute("data-wall") === "library",
   );
   await wait(750);
   assert.equal(await art.evaluate((img) => img.naturalWidth), 3840);

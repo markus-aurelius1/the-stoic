@@ -1,50 +1,155 @@
-@media (max-width: 1120px) {
-  .topbar nav {
-    gap: 0;
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: var(--bg);
+  height: var(--nav);
+  padding: 0 var(--space-6);
+}
+.immersive .topbar {
+  background: var(--ground);
+}
+.skip {
+  position: absolute;
+  top: -100vh;
+  padding: var(--space-2);
+  background: var(--card);
+  color: var(--ink);
+  border-radius: var(--round-control);
+}
+.skip:focus {
+  top: var(--space-3);
+}
+.topbar .brand {
+  font:
+    600 1.0625rem Manrope,
+    sans-serif;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+.topbar nav {
+  display: flex;
+  gap: clamp(12px, 2vw, var(--space-5));
+  margin-inline: auto;
+}
+.topbar nav button {
+  color: var(--muted);
+  padding: 10px 2px;
+  position: relative;
+  font-weight: 500;
+  font-size: var(--text-body);
+  background: none;
+  white-space: nowrap;
+  border-radius: 4px;
+}
+.topbar .icon {
+  color: var(--muted);
+}
+.topbar nav button:is(:hover, [aria-current], [data-current="true"]) {
+  color: var(--ink);
+}
+.topbar nav button:active {
+  background: var(--tint);
+}
+.topbar nav button[aria-current]::after,
+.topbar nav [data-current="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 5px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+.topbar nav time {
+  color: var(--accent-text);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+.topbar nav svg,
+.topbar nav .more {
+  display: none;
+}
+@media (max-width: 900px) {
+  .topbar {
+    padding-inline: var(--space-4);
   }
   .topbar nav button {
-    font-size: 13px;
-    padding: 10px;
+    font-size: var(--text-small);
   }
-  .topbar {
-    grid-template-columns: auto 1fr auto;
-    justify-items: center;
-    padding: 0 15px;
+}
+@media (width < 760px) {
+  html {
+    scroll-padding-bottom: calc(80px + env(safe-area-inset-bottom));
   }
-  .brand {
-    gap: 5px;
+  .app:not(.pip) {
+    --nav: 56px;
+    --bottom: calc(68px + env(safe-area-inset-bottom));
+    padding-bottom: var(--bottom);
   }
+  :fullscreen .app.immersive {
+    --bottom: 0px;
+  }
+  .topbar nav {
+    position: fixed;
+    inset: auto 0 0;
+    height: var(--bottom);
+    padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+    background: var(--card);
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0;
+  }
+  .topbar nav button,
+  .topbar nav .more {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 0;
+    font-size: 12px;
+  }
+  .topbar nav svg,
+  .topbar nav time {
+    display: block;
+    order: -1;
+    width: 20px;
+    height: 20px;
+  }
+  .topbar nav time {
+    width: auto;
+    line-height: 20px;
+  }
+  .topbar nav .desktop-page {
+    display: none;
+  }
+  .topbar nav button[aria-current]::after,
+  .topbar nav [data-current="true"]::after {
+    inset: auto 30% 0;
+  }
+  :where(
+    button,
+    input:not([type="checkbox"], [type="range"]),
+    select,
+    summary,
+    .pickdate
+  ) {
+    min-height: 40px;
+    min-width: 40px;
+  }
+  button.icon,
+  button.tick {
+    min-width: 40px;
+    min-height: 40px;
+  }
+}
+@media (max-width: 1120px) {
   .front .compact {
     --clock: 66px;
   }
 }
 @media (max-width: 970px) {
-  .topbar nav button {
-    padding: 9px;
-  }
-  .topbar nav button svg {
-    display: block;
-  }
-  .topbar nav button:not(.active) span {
-    position: absolute;
-    clip-path: inset(50%);
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-  }
-  .topbar nav button:hover span {
-    clip-path: none;
-    width: auto;
-    height: auto;
-    top: 60px;
-    background: #342851;
-    border-radius: 12px;
-    padding: 5px 10px;
-    z-index: 3;
-  }
-  .topbar nav {
-    gap: 7px;
-  }
   .studiofoot {
     display: flex;
     justify-content: center;
@@ -80,25 +185,7 @@
 }
 @media (max-width: 730px) {
   .app {
-    --nav: 64px;
-    --gap: 18px;
-  }
-  .topbar {
-    display: flex;
-    justify-content: space-between;
-    padding-inline: 12px;
-  }
-  .topbar nav {
-    display: none;
-  }
-  .tools {
-    gap: 1px;
-  }
-  .brand button:not(.icon) {
-    font-size: 18px;
-  }
-  .brand img {
-    width: 33px;
+    --gap: var(--space-4);
   }
   .studio .context button + button:before {
     left: -9px;
@@ -124,11 +211,11 @@
   .studiofoot .dock button {
     flex-direction: column;
     gap: 5px;
-    font-size: 11px;
+    font-size: var(--text-small);
     padding: 8px 12px;
   }
   .studiofoot .dock {
-    border-radius: 24px;
+    border-radius: var(--round-panel);
   }
   .studio .daytotal {
     display: flex;
@@ -148,12 +235,12 @@
     margin-top: 18px;
   }
   .studio blockquote {
-    font-size: 12px;
+    font-size: var(--text-small);
     max-width: 82%;
   }
   .studio .modes button {
     padding: 9px 11px;
-    font-size: 13px;
+    font-size: var(--text-small);
     min-width: 0;
   }
   .studio .modes .icon {
@@ -169,7 +256,7 @@
   .studio .context button {
     padding: 9px 10px;
     gap: 5px;
-    font-size: 12px;
+    font-size: var(--text-small);
   }
   .studio .controls .primary {
     height: 48px;
@@ -186,15 +273,14 @@
     width: 60%;
   }
   main {
-    width: calc(100% - 20px) !important;
-    padding: 20px 16px 60px !important;
-    border-radius: 23px !important;
+    width: calc(100% - 32px);
+    padding: var(--space-4) 0 var(--space-6);
   }
-  .pagehead h1 {
-    font-size: 21px;
+  .pagehead {
+    flex-wrap: wrap;
   }
   .pagehead button {
-    font-size: 12px;
+    font-size: var(--text-small);
     padding: 9px;
   }
   .librarylink {
@@ -226,7 +312,7 @@
     padding: 8px;
   }
   .tabs button {
-    font-size: 12px;
+    font-size: var(--text-small);
     padding: 8px 10px;
   }
   .tabs {
@@ -255,7 +341,6 @@
     flex-wrap: wrap;
     gap: 6px;
   }
-  .task:not(.taskcard) .taskname,
   .entry .taskname {
     flex-basis: calc(100% - 30px);
   }
@@ -265,8 +350,12 @@
   .task:not(.taskcard) .tag {
     flex-shrink: 1;
   }
-  .task .moves .icon {
-    width: 26px;
+  .task:not(.taskcard) .taskname {
+    flex-basis: calc(100% - 72px);
+  }
+  .task button.tick {
+    border: 10px solid transparent;
+    background-clip: padding-box;
   }
   .compact .context button + button:before {
     left: -8px;
@@ -296,7 +385,7 @@
     padding-inline: 9px;
   }
   .report > .screen:first-child select {
-    font-size: 12px;
+    font-size: var(--text-small);
   }
   .planner > .row:first-child,
   .cal > .row:first-child {
@@ -304,7 +393,7 @@
   }
   .planner > .row:first-child .primary,
   .cal > .row:first-child .primary {
-    font-size: 12px;
+    font-size: var(--text-small);
     padding: 10px 12px;
   }
   .task:not(.taskcard) .tag,
@@ -337,10 +426,10 @@
   .month button {
     min-height: 56px;
     padding: 3px;
-    font-size: 12px;
+    font-size: var(--text-small);
   }
   .month button small {
-    font-size: 9px;
+    font-size: var(--text-small);
   }
   .month i {
     width: 5px;
@@ -377,23 +466,20 @@
   .habitdays button {
     padding: 9px 11px;
   }
-  .float {
-    min-width: max-content;
-  }
 }
 @media (max-width: 430px) {
   .studiofoot .dock button {
     padding: 8px 9px;
   }
   .studio .modes button {
-    font-size: 12px;
+    font-size: var(--text-small);
     padding: 8px 9px;
   }
   .studio .context button {
     gap: 4px;
   }
   .tabs button {
-    font-size: 11px;
+    font-size: var(--text-small);
     padding: 8px;
   }
   .front .stats button {
@@ -405,12 +491,10 @@
   .dialoghead h2 {
     font-size: 18px;
   }
-  .brand button:not(.icon) {
-    font-size: 16px;
-  }
+
   .mixer button {
     padding: 3px;
-    font-size: 12px;
+    font-size: var(--text-small);
   }
   .compact .controls .primary {
     padding-inline: 14px;
@@ -424,13 +508,12 @@
   }
 }
 @media (max-width: 370px) {
-  .brand img,
   .entry .tag i {
     display: none;
   }
   .compact .modes button {
     padding: 6px;
-    font-size: 11px;
+    font-size: var(--text-small);
   }
   .hero .controls .primary {
     padding-inline: 12px;
@@ -487,7 +570,6 @@
     transition: none !important;
     animation: none !important;
   }
-  .weather,
   .leaves {
     display: none;
   }
@@ -517,25 +599,14 @@
     margin: 14mm;
   }
   .app {
-    --bg: white !important;
-    --card: white !important;
-    --ink: #161f19 !important;
-    --muted: #484b44 !important;
-    --line: #dadbd4 !important;
-    --tint: #e1e9dc !important;
-    --accent: #315944 !important;
-    --soft: #f4f4f4 !important;
-    print-color-adjust: exact;
+    print-color-adjust: economy;
   }
   .topbar,
   .environment,
   .pagehead > .row,
   .tip,
-  .tools,
   .screen,
-  .hamburger,
   .toast,
-  .float,
   .tabs,
   .report select,
   dialog {
@@ -595,6 +666,6 @@
     display: none;
   }
   .print p {
-    font-size: 11px;
+    font-size: var(--text-small);
   }
 }

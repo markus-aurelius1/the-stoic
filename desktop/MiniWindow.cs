@@ -103,7 +103,7 @@ sealed partial class Workspace {
 
 sealed class MiniWindow : Form {
     internal readonly WebView2 View = new WebView2 {
-        Dock = DockStyle.Fill, DefaultBackgroundColor = Color.FromArgb(24,22,36)
+        Dock = DockStyle.Fill, DefaultBackgroundColor = Color.Black
     };
     internal bool Ready;
     readonly double scale;

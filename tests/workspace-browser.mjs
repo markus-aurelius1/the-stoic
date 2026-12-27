@@ -32,6 +32,7 @@ try {
   const gone = () => modal.waitFor({ state: "hidden" });
   const wait = async (text) =>
     page.getByText(text, { exact: true }).first().waitFor();
+  await click("Progress");
   await click("Goals");
   await page.getByPlaceholder("New habit").fill("Read a book");
   await click("Add habit");
@@ -64,7 +65,7 @@ try {
   await page.getByPlaceholder("Replace tags").fill("C");
   await click("Apply");
   await wait("Entries updated");
-  await click("Analytics");
+  await click("Progress");
   await page.getByLabel("Report period").selectOption("All time");
   await page.getByText("More filters", { exact: true }).click();
   await page.getByLabel("Report tag").selectOption("C");
@@ -99,13 +100,13 @@ try {
   console.log(
     "Historical habits, reflection undo/redo, tag edits, reports, range selection, bulk completion and selective restoration passed",
   );
-  await click("Focus Studio");
+  await click("Focus");
   await click("Wallpapers");
   await modal
     .locator(".wall-import input")
     .setInputFiles("public/icon-192.png");
   await gone();
-  await click("Focus Studio");
+  await click("Focus");
   await click("Start focus");
   await button("Pause").waitFor();
   await storage();
@@ -211,7 +212,7 @@ try {
   const check = (ok, message) => ok || failures.push(message);
   const go = (name) => nav.getByRole("button", { name, exact: true }).click();
   const pauseGap = () => p.waitForTimeout(1100);
-  await go("Focus Studio");
+  await go("Focus");
   await pb("Stopwatch").click();
   await pb("Select subject").click();
   await dialog.getByRole("button", { name: "Physics" }).first().click();
@@ -314,7 +315,7 @@ try {
     (await p.locator(".log .entries .entry").count()) === 1,
     "Edited session no longer shows as one row",
   );
-  await go("Focus Studio");
+  await go("Focus");
   await pb("Start focus").click();
   await pauseGap();
   await pb("Pause").click();
@@ -344,7 +345,7 @@ try {
   );
   await pb("Close", dialog).click();
   await dialog.waitFor({ state: "hidden" });
-  await go("Focus Studio");
+  await go("Focus");
   await pb("Resume").click();
   await pb("Pause").waitFor();
   await go("Today");
@@ -376,7 +377,7 @@ try {
     summary.length === 1 && summary[0].includes("1 session"),
     "Time log groups with a running timer read " + JSON.stringify(summary),
   );
-  await go("Analytics");
+  await go("Progress");
   const report = p.locator(".report");
   await pb("Sessions", report).click();
   const reported = report.locator(".screen .entries .entry");

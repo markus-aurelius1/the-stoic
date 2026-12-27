@@ -114,7 +114,9 @@ export function useStudyWindow(toast: (message: string) => void) {
     );
     w.document.title = "The Stoic";
     w.document.body.style.cssText =
-      "margin:0;height:100dvh;display:flex;flex-direction:column;background:#171526";
+      "margin:0;height:100dvh;display:flex;flex-direction:column;background:var(--bg)";
+    w.document.documentElement.dataset.theme =
+      document.documentElement.dataset.theme;
     styles(w.document);
     setPip(w);
     return w;
@@ -136,7 +138,10 @@ export function useStudyWindow(toast: (message: string) => void) {
       const w = await getWindow(false);
       if (radioFrame.current) resize(w, true, true);
     } catch {
-      toast("Using the compact timer in this tab.");
+      toast(
+        "Picture-in-Picture unavailable. Use Focus to return to the timer.",
+      );
+      return;
     } finally {
       opening.current = false;
     }

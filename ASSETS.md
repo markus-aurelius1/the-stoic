@@ -2,6 +2,8 @@
 
 The [MIT licence](LICENSE) covers the source code, documentation and the original project artwork below. Third-party material keeps its own terms.
 
+The navigation and empty states use text and Lucide icons. The kitten illustrations remain bundled for existing page content.
+
 | Material                                       | Files                                 | Origin                                                                                                                                    | Terms                                                                                                |
 | ---------------------------------------------- | ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
 | Animated wallpapers                            | `public/walls/`                       | Drawn by `walls/illustrate.mjs` in this repository                                                                                        | MIT                                                                                                  |

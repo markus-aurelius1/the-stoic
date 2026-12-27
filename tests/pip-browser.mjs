@@ -132,7 +132,7 @@ try {
   await click("Settings");
   await click("Close");
   await check(false);
-  await click("Focus Studio");
+  await click(/^Focus \d+:\d{2}/);
   await click("Mini timer");
   await p.waitForFunction(() =>
     documentPictureInPicture.window?.document.querySelector(".miniContent"),

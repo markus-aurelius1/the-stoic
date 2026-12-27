@@ -101,9 +101,9 @@ try {
     "Tasks",
     "Calendar",
     "Time log",
-    "Analytics",
+    "Progress",
     "Goals",
-    "Focus Studio",
+    /^Focus \d+:\d{2}/,
   ]) {
     await click(section);
     await check();
@@ -190,12 +190,13 @@ try {
     await click("Close");
     await check();
     if (view.width === 390) {
-      await click("Open sidebar");
+      await click("More");
+      await check();
+      await click("Calendar");
       await check();
       await click("Tasks");
       await check();
-      await click("Open sidebar");
-      await click("Focus Studio");
+      await click(/^Focus \d+:\d{2}/);
       await check();
     }
   }

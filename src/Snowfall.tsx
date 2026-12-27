@@ -161,7 +161,9 @@ export function Snowfall({
 
     function resize() {
       const box = canvas!.parentElement;
-      const w = overlay ? window.innerWidth : Math.max(1, box?.clientWidth || 1);
+      const w = overlay
+        ? window.innerWidth
+        : Math.max(1, box?.clientWidth || 1);
       const h = overlay
         ? window.innerHeight
         : Math.max(1, box?.clientHeight || 1);
@@ -199,13 +201,21 @@ export function Snowfall({
       elapsed += dt;
 
       // Soft global winter breeze shifting smoothly back and forth
-      const breeze = Math.sin(elapsed * 0.22) * 14 + Math.sin(elapsed * 0.09) * 8;
+      const breeze =
+        Math.sin(elapsed * 0.22) * 14 + Math.sin(elapsed * 0.09) * 8;
 
       ctx!.clearRect(0, 0, width, height);
 
       for (let i = 0; i < flakes.length; i++) {
         const f = flakes[i];
-        const depth = f.kind === "bokeh" ? 1.25 : f.kind === "crystal" ? 0.95 : f.r > 2.1 ? 0.9 : 0.48;
+        const depth =
+          f.kind === "bokeh"
+            ? 1.25
+            : f.kind === "crystal"
+              ? 0.95
+              : f.r > 2.1
+                ? 0.9
+                : 0.48;
         const sway =
           Math.sin(elapsed * f.swayFreq + f.phase) * f.swayAmp * dt * 0.9;
         f.x += (f.vx + breeze * depth) * dt + sway;

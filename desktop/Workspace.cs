@@ -25,7 +25,7 @@ sealed partial class Workspace : Form {
     FormBorderStyle savedBorder;
 
     static WebView2 View(){
-        return new WebView2{Dock=DockStyle.Fill,DefaultBackgroundColor=Color.FromArgb(32,28,48)};
+        return new WebView2{Dock=DockStyle.Fill,DefaultBackgroundColor=Color.Black};
     }
     public Workspace(){
         Text="The Stoic";
@@ -33,7 +33,7 @@ sealed partial class Workspace : Form {
         if(Array.IndexOf(Environment.GetCommandLineArgs(),"--management")>=0){Opacity=0;ShowInTaskbar=false;}
 #endif
         Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
-        BackColor=Color.FromArgb(32,28,48);
+        BackColor=Color.Black;
         StartPosition=FormStartPosition.CenterScreen;
         var screen=Screen.PrimaryScreen.WorkingArea;
         Size=new Size(Math.Min(1440,screen.Width),Math.Min(930,screen.Height));

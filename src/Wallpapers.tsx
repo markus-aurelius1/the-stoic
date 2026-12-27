@@ -300,10 +300,7 @@ function Surface({
             const actor = new Image();
             if (id !== "custom" && !target.painted)
               actor.src =
-                "/walls/" +
-                target.id +
-                (motion ? "-live" : "-still") +
-                ".svg";
+                "/walls/" + target.id + (motion ? "-live" : "-still") + ".svg";
             await Promise.all([
               img.decode(),
               actor.src ? actor.decode() : null,
@@ -424,7 +421,12 @@ export function Environment({ embedded = false }: { embedded?: boolean }) {
   return (
     <div aria-hidden className={"environment " + (embedded ? "embedded " : "")}>
       {!embedded && <Rotation />}
-      <Surface id={s.scene} look={look} motion={s.motion} snow={d.wallpapers.snow} />
+      <Surface
+        id={s.scene}
+        look={look}
+        motion={s.motion}
+        snow={d.wallpapers.snow}
+      />
     </div>
   );
 }
@@ -662,7 +664,12 @@ function Tune({ look, adjust }: { look: Look; adjust: (l: Look) => void }) {
     <div className="wall-scroll wall-tune">
       <div>
         <div className="wall-sample">
-          <Surface id={s.scene} look={look} motion={s.motion} snow={d.wallpapers.snow} />
+          <Surface
+            id={s.scene}
+            look={look}
+            motion={s.motion}
+            snow={d.wallpapers.snow}
+          />
         </div>
         <div className="row between">
           <h3>Timer</h3>

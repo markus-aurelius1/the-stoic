@@ -1,0 +1,185 @@
+/* One token set per appearance. The workspace and the focus screen read the
+   same names, so a screen never carries its own colours. */
+[data-theme="Light"] {
+  --bg: #e6ebf1;
+  --card: #ffffff;
+  --soft: #f1f4f8;
+  --tint: #d5e2f1;
+  --line: #cdd6e0;
+  --ink: #111821;
+  --muted: #4c5968;
+  --accent: #1d5a99;
+  --on-accent: #ffffff;
+  --button: #ffffff;
+  --warm: #9a4a12;
+  --ground: #d2dce7;
+  --digit: #17212d;
+  --flake: #ffffff;
+  --flake-under: #b3c1d1;
+  --bank-shade: #c0cddb;
+  --lamp: #ffffff;
+  --lamp-glow: 0.5;
+  color-scheme: light;
+}
+[data-theme="Dark"] {
+  --bg: #1d2024;
+  --card: #272b30;
+  --soft: #30353b;
+  --tint: #453b2b;
+  --line: #3b4148;
+  --ink: #f2f3f5;
+  --muted: #a9b1bb;
+  --accent: #e2b872;
+  --on-accent: #22190a;
+  --button: #30353b;
+  --warm: #f0a06a;
+  --ground: #17191d;
+  --digit: #c3cad3;
+  --flake: #ffffff;
+  --flake-under: #8d98a6;
+  --bank-shade: #1b1e23;
+  --lamp: #e2b872;
+  --lamp-glow: 0.2;
+  color-scheme: dark;
+}
+[data-theme="OLED"] {
+  --bg: #000000;
+  --card: #000000;
+  --soft: #15181c;
+  --tint: #17293f;
+  --line: #2a2f36;
+  --ink: #ffffff;
+  --muted: #9aa4b0;
+  --accent: #a6caff;
+  --on-accent: #06162b;
+  --button: #15181c;
+  --warm: #ffb07a;
+  --ground: #000000;
+  --digit: #b9c4d1;
+  --flake: #ffffff;
+  --flake-under: #7c8998;
+  --bank-shade: #000000;
+  --lamp: #a6caff;
+  --lamp-glow: 0.15;
+  color-scheme: dark;
+}
+[data-theme="Pastel"] {
+  --bg: #efe3ee;
+  --card: #fffafd;
+  --soft: #f7edf5;
+  --tint: #ecd3e6;
+  --line: #dfcadb;
+  --ink: #33203a;
+  --muted: #634a6b;
+  --accent: #7c3a86;
+  --on-accent: #ffffff;
+  --button: #fffafd;
+  --warm: #a04436;
+  --ground: #dcc8de;
+  --digit: #47304f;
+  --flake: #ffffff;
+  --flake-under: #c3a8c6;
+  --bank-shade: #ceb6d1;
+  --lamp: #ffffff;
+  --lamp-glow: 0.45;
+  color-scheme: light;
+}
+[data-theme="Cozy"] {
+  --bg: #2a1d16;
+  --card: #35261d;
+  --soft: #403025;
+  --tint: #55391f;
+  --line: #4d3a2d;
+  --ink: #fbeedd;
+  --muted: #cbb49e;
+  --accent: #f3b562;
+  --on-accent: #2b1907;
+  --button: #403025;
+  --warm: #f29a76;
+  --ground: #21160f;
+  --digit: #dcc6ac;
+  --flake: #fff8ee;
+  --flake-under: #a68a6e;
+  --bank-shade: #291c14;
+  --lamp: #f3b562;
+  --lamp-glow: 0.24;
+  color-scheme: dark;
+}
+[data-theme="Minimal"] {
+  --bg: #ffffff;
+  --card: #ffffff;
+  --soft: #f3f3f3;
+  --tint: #e4e4e4;
+  --line: #dcdcdc;
+  --ink: #000000;
+  --muted: #5c5c5c;
+  --accent: #000000;
+  --on-accent: #ffffff;
+  --button: #ffffff;
+  --warm: #8a4b00;
+  --ground: #ffffff;
+  --digit: #000000;
+  --flake: #c3c8ce;
+  --flake-under: #a7adb5;
+  --bank-shade: #ffffff;
+  --lamp: #dfe3e8;
+  --lamp-glow: 0.35;
+  color-scheme: light;
+}
+/* Settings, Backdrop, "Always black": the OLED ground under any appearance,
+   keeping that appearance's accent if it is light enough. */
+[data-ground="black"] {
+  --ground: #000000;
+  --digit: #b9c4d1;
+  --ink: #ffffff;
+  --muted: #9aa4b0;
+  --flake: #ffffff;
+  --flake-under: #7c8998;
+  --bank-shade: #000000;
+  --lamp: #ffffff;
+  --lamp-glow: 0.13;
+  --soft: #15181c;
+  --line: #2a2f36;
+  --card: #000000;
+  --button: #15181c;
+  --warm: #ffb07a;
+  color-scheme: dark;
+}
+[data-theme="Light"][data-ground="black"] {
+  --accent: #a6caff;
+  --on-accent: #06162b;
+  --tint: #17293f;
+}
+[data-theme="Pastel"][data-ground="black"] {
+  --accent: #e4b3ec;
+  --on-accent: #2c0f33;
+  --tint: #3b2141;
+}
+[data-theme="Minimal"][data-ground="black"] {
+  --accent: #ffffff;
+  --on-accent: #000000;
+  --tint: #2a2a2a;
+}
+:root {
+  --text-clock: clamp(5.5rem, min(23vw, 42vh), 20rem);
+  --text-title: 1.75rem;
+  --text-heading: 1.125rem;
+  --text-body: 0.9375rem;
+  --text-small: 0.8125rem;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 72px;
+  --round-control: 10px;
+  --round-panel: 16px;
+  --round-full: 999px;
+  --quick: 140ms;
+  --normal: 240ms;
+  --slow: 520ms;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+}

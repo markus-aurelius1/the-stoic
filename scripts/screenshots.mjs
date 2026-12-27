@@ -78,16 +78,16 @@ try {
     console.log(name);
   };
   for (const [name, file] of [
-    ["Focus Studio", "focus-studio"],
+    ["Focus", "focus-studio"],
     ["Today", "today"],
     ["Tasks", "tasks"],
     ["Calendar", "calendar"],
-    ["Analytics", "analytics"],
+    ["Progress", "analytics"],
   ]) {
     await click(name);
     await shot(file);
   }
-  await click("Focus Studio");
+  await click("Focus");
   await click("Sound Studio");
   await shot("sound-studio");
   await page.keyboard.press("Escape");
@@ -95,11 +95,7 @@ try {
   await shot("wallpapers");
   await page.keyboard.press("Escape");
   await page.setViewportSize({ width: 390, height: 844 });
-  await click("Open sidebar");
-  await page
-    .locator("dialog[open] nav")
-    .getByRole("button", { name: "Today" })
-    .click();
+  await click("Today");
   await shot("phone-today");
 } finally {
   await browser.close();

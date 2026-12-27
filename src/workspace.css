@@ -3,17 +3,14 @@ html {
 }
 main {
   width: min(1120px, 92%);
-  margin: 10px auto 60px;
-  padding: 28px clamp(26px, 3vw, 46px) 42px;
-  border-radius: 32px;
-  box-shadow: var(--shadow);
-  background: var(--card);
+  margin: 0 auto;
+  padding: var(--space-6) 0 var(--space-8);
 }
 .pagehead {
   margin-bottom: 24px;
 }
 .pagehead h1 > svg {
-  color: var(--accent);
+  color: var(--accent-text);
   margin-right: 11px;
   vertical-align: -0.08em;
 }
@@ -24,7 +21,7 @@ main {
 .pagehead small {
   display: block;
   margin-top: 4px;
-  font-size: 13px;
+  font-size: var(--text-small);
 }
 .pagehead button {
   font-variant-numeric: tabular-nums;
@@ -52,7 +49,7 @@ main {
 .stats button {
   display: block;
   text-align: left;
-  border-radius: 22px;
+  border-radius: var(--round-panel);
   background: var(--soft);
   padding: 14px 18px;
   position: relative;
@@ -62,21 +59,18 @@ main {
 }
 .statIcon {
   display: block;
-  color: var(--accent);
+  color: var(--accent-text);
   margin-bottom: 6px;
 }
 .statIcon svg {
   width: 22px;
   height: 22px;
 }
-.stats button:nth-child(2) .statIcon {
-  color: #5588cc;
-}
 .stats button:nth-child(3) .statIcon {
-  color: #44947e;
+  color: var(--muted);
 }
 .stats button:nth-child(4) .statIcon {
-  color: #e4834c;
+  color: var(--warm);
 }
 .stats strong,
 .weeknum b,
@@ -116,8 +110,8 @@ main {
 .priority {
   justify-content: start;
   text-align: left;
-  border-radius: 14px;
-  color: var(--accent);
+  border-radius: var(--round-control);
+  color: var(--accent-text);
 }
 /* Planner */
 .planner {
@@ -167,7 +161,7 @@ main {
   min-height: 50px;
   padding: 10px 4px;
   list-style: none;
-  border-radius: 13px;
+  border-radius: var(--round-control);
   font-family: Manrope, Inter, sans-serif;
   font-size: 14px;
   color: var(--ink);
@@ -199,7 +193,7 @@ main {
 }
 .sessionGroup > summary .tag {
   max-width: 45%;
-  font-size: 13px;
+  font-size: var(--text-small);
   font-weight: 650;
   color: var(--ink);
 }
@@ -232,7 +226,7 @@ main {
 .tick:hover,
 .done .tick {
   background: var(--accent);
-  color: var(--button);
+  color: var(--on-accent);
   box-shadow: none;
 }
 .tick svg {
@@ -259,7 +253,7 @@ main {
   border-radius: 8px;
 }
 .taskname:hover {
-  color: var(--accent);
+  color: var(--accent-text);
   background: none;
 }
 .taskname small {
@@ -271,7 +265,7 @@ main {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  font-size: 12px;
+  font-size: var(--text-small);
   font-weight: 500;
   overflow-wrap: anywhere;
   max-width: 28%;
@@ -294,7 +288,7 @@ main {
 }
 .task .taskplay,
 .entry > .icon {
-  color: var(--accent);
+  color: var(--accent-text);
   background: var(--tint);
   width: 32px;
   height: 32px;
@@ -308,7 +302,7 @@ main {
 .task .taskplay:hover,
 .entry > .icon:hover {
   background: var(--accent);
-  color: var(--button);
+  color: var(--on-accent);
 }
 .moves {
   gap: 0;
@@ -330,7 +324,7 @@ main {
 }
 .starter,
 .starter button {
-  font-size: 11px;
+  font-size: var(--text-small);
   color: var(--muted);
 }
 .starter {
@@ -343,7 +337,7 @@ main {
   text-underline-offset: 3px;
 }
 .starter button:hover {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .board {
   display: grid;
@@ -362,7 +356,7 @@ main {
 }
 .column {
   background: var(--soft);
-  border-radius: 20px;
+  border-radius: var(--round-panel);
   padding: 14px;
   min-height: 200px;
 }
@@ -370,7 +364,7 @@ main {
   background: var(--tint);
 }
 .column > .row:first-child {
-  font-size: 13px;
+  font-size: var(--text-small);
   margin: 0 4px;
 }
 .board:not(.schedule) .column b:before {
@@ -383,10 +377,10 @@ main {
   background: var(--muted);
 }
 .board .column:nth-child(2) b:before {
-  background: #f6a065 !important;
+  background: var(--warm) !important;
 }
 .board .column:nth-child(3) b:before {
-  background: #56af92 !important;
+  background: var(--accent) !important;
 }
 .taskcard,
 .taskcard + .taskcard {
@@ -396,13 +390,13 @@ main {
   border: none;
   padding: 13px;
   margin: 12px 0 0;
-  border-radius: 15px;
-  box-shadow: 0 2px 7px #2817420b;
+  border-radius: var(--round-control);
+
   cursor: grab;
 }
 .taskcard .taskname {
   flex-basis: calc(100% - 32px);
-  font-size: 13px;
+  font-size: var(--text-small);
 }
 .taskcard .estimate {
   margin-left: auto;
@@ -416,9 +410,9 @@ main {
 }
 .library section > .row:first-child {
   background: var(--soft);
-  border-radius: 15px;
+  border-radius: var(--round-control);
   padding: 10px 14px;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .library section > .line:not(:first-child) {
   padding-inline: 12px;
@@ -432,7 +426,7 @@ main {
   fill: currentColor;
 }
 .library .icon.selected {
-  color: #c78a26;
+  color: var(--warm);
   background: none;
 }
 .library svg + b,
@@ -447,24 +441,29 @@ main {
   margin: 12px 0 16px;
 }
 .logperiod button.plain {
-  font-size: 12px;
+  font-size: var(--text-small);
   padding-inline: 10px;
 }
 .entries .empty {
   padding-block: 36px;
 }
-.log .empty img {
-  width: 125px;
-}
 .pager {
-  gap: 5px;
+  gap: var(--space-1);
 }
 .pickdate {
+  display: grid;
+  align-content: center;
   position: relative;
-  font-size: 16px;
-  font-weight: 630;
-  padding: 5px 9px;
+  font-size: var(--text-body);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  padding: var(--space-2);
+  border-radius: var(--round-control);
   overflow: hidden;
+}
+.pickdate:hover,
+.pickdate:active {
+  background: var(--tint);
 }
 .pickdate input {
   position: absolute;
@@ -479,10 +478,6 @@ main {
   height: 100%;
   cursor: pointer;
 }
-.pickdate:focus-within {
-  background: var(--tint);
-  border-radius: 12px;
-}
 .month {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
@@ -496,7 +491,7 @@ main {
   min-height: 77px;
   flex-direction: column;
   gap: 3px;
-  border-radius: 15px;
+  border-radius: var(--round-control);
   font-size: 15px;
 }
 .month button.selected {
@@ -555,7 +550,7 @@ main {
 }
 .dayline .daypick {
   justify-content: start;
-  border-radius: 14px;
+  border-radius: var(--round-control);
   color: var(--ink);
   text-align: left;
 }
@@ -566,11 +561,11 @@ main {
   height: 40px;
   display: grid;
   place-items: center;
-  border-radius: 12px;
+  border-radius: var(--round-control);
 }
 .dayline.current .daypick strong {
   background: var(--accent);
-  color: var(--button);
+  color: var(--on-accent);
 }
 .dayline .daypick small {
   display: block;
@@ -580,7 +575,7 @@ main {
   padding-top: 6px;
 }
 .timeline small {
-  font-size: 11px;
+  font-size: var(--text-small);
 }
 .dayline .timeline {
   margin: 12px 0;
@@ -618,7 +613,7 @@ td button {
 }
 td button.filled {
   background: var(--tint);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 tbody tr:last-child,
 thead {
@@ -641,7 +636,7 @@ thead {
   display: flex;
   align-items: baseline;
   gap: 8px;
-  color: var(--accent);
+  color: var(--accent-text);
   font-size: 15px;
 }
 .net strong {
@@ -654,7 +649,7 @@ thead {
   gap: 20px;
 }
 .metrics small svg {
-  color: var(--accent);
+  color: var(--accent-text);
   margin-right: 2px;
 }
 .metrics strong {
@@ -706,7 +701,7 @@ thead {
 }
 .axis small,
 .barcol small {
-  font-size: 11px;
+  font-size: var(--text-small);
 }
 .graph {
   display: flex;
@@ -747,7 +742,7 @@ thead {
   white-space: nowrap;
 }
 .barcol.current small {
-  color: var(--accent);
+  color: var(--accent-text);
   font-weight: 700;
 }
 .barfill {
@@ -830,7 +825,7 @@ thead {
   width: 100%;
   justify-content: space-between;
   color: var(--ink);
-  font-size: 12px;
+  font-size: var(--text-small);
   text-align: left;
 }
 .slices .tag {
@@ -851,7 +846,7 @@ thead {
 }
 .insights {
   background: var(--soft);
-  border-radius: 20px;
+  border-radius: var(--round-panel);
   padding: 20px;
 }
 .insights p:last-child {
@@ -915,7 +910,7 @@ thead {
   width: 70%;
   max-width: 44px;
   overflow: hidden;
-  border-radius: 12px;
+  border-radius: var(--round-control);
 }
 .consistency button > span.rest {
   background: repeating-linear-gradient(
@@ -948,33 +943,33 @@ thead {
   text-align: left;
   padding: 13px 0;
   background: none;
-  border-radius: 12px;
+  border-radius: var(--round-control);
 }
 .progress:hover {
   background: none;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .progress .bar {
   margin-top: 10px;
   height: 9px;
 }
 .progress:nth-of-type(2) .bar span {
-  background: #68a6d6;
+  background: var(--muted);
 }
 .progress:nth-of-type(3) .bar span {
-  background: #64aa96;
+  background: color-mix(in srgb, var(--ink), var(--accent));
 }
 .progress:nth-of-type(4) .bar span {
-  background: #e59676;
+  background: var(--warm);
 }
 .garden {
   position: relative;
   isolation: isolate;
   min-height: 240px;
-  border-radius: 24px;
+  border-radius: var(--round-panel);
   overflow: hidden;
   padding: 22px;
-  color: white;
+  color: var(--ink);
 }
 .garden > div:first-child,
 .garden:before {
@@ -986,15 +981,15 @@ thead {
 .garden:before {
   content: "";
   z-index: -1;
-  background: linear-gradient(#161232a6, transparent 65%);
+  background: linear-gradient(var(--card), transparent 65%);
 }
 .garden p {
-  color: white;
+  color: var(--ink);
   margin-top: 4px;
 }
 .flowers span {
   position: absolute;
-  color: #ff97ad;
+  color: var(--warm);
 }
 .habits .line {
   margin-top: 6px;
@@ -1014,7 +1009,7 @@ thead {
   flex: 1;
   padding: 11px 4px;
   color: var(--muted);
-  border-radius: 14px;
+  border-radius: var(--round-control);
 }
 .streakdays button.selected,
 .milestone.reached {
@@ -1034,7 +1029,7 @@ thead {
   padding: 6px 10px;
   background: var(--ink);
   color: var(--card);
-  font-size: 12px;
+  font-size: var(--text-small);
   border-radius: 10px;
   box-shadow: var(--shadow);
   max-width: min(240px, 90vw);

@@ -214,6 +214,8 @@ export function Hero({ studio = false }: { studio?: boolean }) {
   const task = taskName(d, x.task);
   return (
     <section
+      id={studio ? "content" : undefined}
+      tabIndex={studio ? -1 : undefined}
       aria-label="Focus timer"
       className={
         studio ? "hero studio" + (idle ? " idle" : "") : "hero compact"
@@ -235,7 +237,7 @@ export function Hero({ studio = false }: { studio?: boolean }) {
             />
             <Icon
               i={Expand}
-              label="Focus Studio"
+              label="Open Focus"
               act={() => go("Focus Studio")}
             />
             <Icon i={Maximize} label="Full screen focus" act={expand} />

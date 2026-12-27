@@ -7,7 +7,6 @@ import {
   type ReactNode,
 } from "react";
 import {
-  AudioLines,
   ExternalLink,
   Heart,
   Pause,
@@ -89,26 +88,14 @@ const statusContext = createContext({
 });
 export const useAudioStatus = () => useContext(statusContext).playing;
 export function SoundControls() {
-  const { open, page } = useApp(),
-    { active, playing, toggle } = useContext(statusContext);
-  return (
-    <span className={"sound-shortcut row " + (active ? "listening" : "")}>
-      {active && (
-        <Icon
-          label={playing ? "Pause audio" : "Resume audio"}
-          i={playing ? Pause : Play}
-          act={toggle}
-        />
-      )}
-      {(active || page !== "Focus Studio") && (
-        <Icon
-          label="Sound Studio"
-          i={AudioLines}
-          act={() => open({ type: "sounds" })}
-        />
-      )}
-    </span>
-  );
+  const { active, playing, toggle } = useContext(statusContext);
+  return active ? (
+    <Icon
+      label={playing ? "Pause audio" : "Resume audio"}
+      i={playing ? Pause : Play}
+      act={toggle}
+    />
+  ) : null;
 }
 const labels: Record<string, string> = {
   Pages: "Page turning",
@@ -237,13 +224,7 @@ function normalise(levels: Levels) {
   return out;
 }
 import { removeRows } from "./management";
-export function SoundStudio({
-  children,
-  menuOpen,
-}: {
-  children: ReactNode;
-  menuOpen: boolean;
-}) {
+export function SoundStudio({ children }: { children: ReactNode }) {
   const { d, modal, open, save, toast, radio } = useApp();
   const prefs = d.studio;
   const [tab, show] = useState<Tab>("Soundscapes"),
@@ -656,7 +637,7 @@ export function SoundStudio({
             }
             played={() => recent(video.key)}
             hold={hold || (!!playlist.run && paused)}
-            docked={!!modal || menuOpen}
+            docked={!!modal}
             back={() => {
               visit("Radio");
               open({ type: "sounds" });

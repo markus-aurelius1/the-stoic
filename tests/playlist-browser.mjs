@@ -85,7 +85,7 @@ try {
   await click("Projects");
   await button("Algebra").waitFor();
   console.log("Undo and redo survived two process restarts");
-  await click("Focus Studio");
+  await click("Focus");
   await saved();
   await click("New playlist", modal());
   await field("Name").fill("Two pieces");

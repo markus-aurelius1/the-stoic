@@ -1,3 +1,4 @@
+import { colorsFor } from "./appearance.ts";
 import { useState, useRef, type MouseEvent } from "react";
 import {
   Ellipsis,
@@ -1085,7 +1086,7 @@ export function RecordEditor({
             <Field
               name="Accent"
               type="color"
-              value={prefs.accent || "#7153b6"}
+              value={prefs.accent || colorsFor(prefs.theme).accent}
               on={(accent) => pref({ ...prefs, accent })}
             />
             <Check

@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Changed
+
+- Six appearances now cover the workspace, controls and dialogs. Each preview shows the clock and accent. Custom colours adjust for contrast.
+- Progress brings Reports and Goals together. On phones, More opens Calendar and Time log. The Focus link shows the running timer on other pages.
+- Snow stays on Focus. The app remembers its background colour for startup.
+
 ### Fixed
 
 - A paused and resumed session now shows as one session with its active time and pause count, instead of one row per segment.

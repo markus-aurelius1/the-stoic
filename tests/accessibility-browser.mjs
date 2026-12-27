@@ -61,11 +61,11 @@ function audit() {
 
 const pages = [
   "Today",
-  "Focus Studio",
+  "Focus",
   "Tasks",
   "Calendar",
   "Time log",
-  "Analytics",
+  "Progress",
   "Goals",
 ];
 let browser;
@@ -93,22 +93,31 @@ try {
         .filter({ visible: true })
         .first();
     // The app renders after IndexedDB loads, and isVisible() does not wait.
-    await button("Open sidebar").waitFor();
+    await button("Settings").waitFor();
     const record = async (where) => {
       await page.waitForTimeout(250);
       for (const problem of await page.evaluate(audit))
         found.push(`${viewport.width}px ${where}: ${problem}`);
     };
     for (const name of pages) {
-      // Narrow screens keep navigation behind the workspace menu.
-      if (!(await button(name).isVisible()))
-        await button("Open sidebar").click();
-      await button(name).click();
+      if (viewport.width < 760 && ["Calendar", "Time log"].includes(name)) {
+        await button("More").click();
+        await page
+          .getByRole("dialog", { name: "More" })
+          .getByRole("button", { name, exact: true })
+          .click();
+      } else await button(name).click();
       await record(name);
     }
     for (const name of ["Settings", "Search and commands"]) {
-      if (!(await button(name).isVisible())) continue;
-      await button(name).click();
+      if (name === "Search and commands")
+        await page.keyboard.press("Control+k");
+      else await button(name).click();
+      await page
+        .getByRole("dialog", {
+          name: name === "Settings" ? name : "Quick actions",
+        })
+        .waitFor();
       await record(name + " dialog");
       await page.keyboard.press("Escape");
       assert.equal(
@@ -116,6 +125,73 @@ try {
         0,
         name + " closes on Escape",
       );
+    }
+    for (const name of pages) {
+      await page.keyboard.press("Control+k");
+      const field = page.getByPlaceholder("Search pages, tasks and actions…");
+      await field.waitFor();
+      assert.ok(await field.evaluate((el) => el === document.activeElement));
+      await page.keyboard.type(name);
+      await page.keyboard.press("Enter");
+      await field.waitFor({ state: "hidden" });
+      if (name === "Goals" || name === "Progress") {
+        assert.equal(
+          await button(name === "Goals" ? "Goals" : "Reports").getAttribute(
+            "aria-pressed",
+          ),
+          "true",
+        );
+      } else if (name === "Focus") {
+        await page.locator(".studio").waitFor();
+      } else {
+        await page.locator("main").waitFor();
+        assert.equal(await page.locator(".app-snow").count(), 0);
+        assert.equal(
+          await page.locator("nav [aria-current] span").textContent(),
+          name,
+        );
+      }
+    }
+    await button("Today").press("Enter");
+    await page.getByRole("button", { name: /Study streak/ }).press("Enter");
+    assert.equal(await button("Goals").getAttribute("aria-pressed"), "true");
+    await button("Focus").click();
+    await button("Start focus").click();
+    await button("Pause").waitFor();
+    await page.evaluate(() =>
+      Object.defineProperty(window, "documentPictureInPicture", {
+        value: undefined,
+      }),
+    );
+    await button("Mini timer").click();
+    await page.getByText(/Picture-in-Picture unavailable/).waitFor();
+    const timer = page
+      .getByRole("navigation")
+      .getByRole("button", { name: /^Focus \d+:\d{2}/ });
+    await timer.press("Enter");
+    await button("Pause").click();
+    await button("Resume").waitFor();
+    if (viewport.width === 1440) {
+      await button("Settings").click();
+      await button("Cozy").click();
+      await page.locator('.app[data-theme="Cozy"]').waitFor();
+      const bg = await page
+        .locator(".app")
+        .evaluate((el) => getComputedStyle(el).backgroundColor);
+      // Inspect the paint hint before any application module can read IndexedDB.
+      await page.route("**/assets/*.js", (route) =>
+        route.fulfill({ body: "", contentType: "text/javascript" }),
+      );
+      const origin = new URL(page.url()).origin;
+      for (const path of ["/", "/mini.html", "/radio-window.html"]) {
+        await page.goto(origin + path);
+        assert.equal(
+          await page
+            .locator("html")
+            .evaluate((el) => getComputedStyle(el).backgroundColor),
+          bg,
+        );
+      }
     }
     assert.deepEqual(errors, []);
     await page.close();
