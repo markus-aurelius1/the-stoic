@@ -123,7 +123,7 @@ import {
 import { Reports } from "./reports";
 import { unlock, chime } from "./sound";
 import { SoundStudio, SoundControls } from "./SoundStudio";
-import { Snowfall } from "./Snowfall";
+import { isScene } from "./snow.ts";
 import { useStudyWindow } from "./useStudyWindow";
 import { desktopBridge, miniState } from "./miniState";
 
@@ -1548,13 +1548,16 @@ function App({ initial }: { initial: Data }) {
           (page === "Focus Studio" ? "immersive" : "")
         }
         data-theme={s.theme}
+        data-ground={
+          page === "Focus Studio" && d.wallpapers.ground === "Black"
+            ? "black"
+            : undefined
+        }
+        data-drawn={isScene(s.scene) || undefined}
         style={accentStyle}
       >
         <SoundStudio>
           <Environment />
-          {page === "Focus Studio" && (
-            <Snowfall overlay active={s.motion && d.wallpapers.snow} dark />
-          )}
           <Tooltips key={page} />
           <Navigation />
           {page === "Focus Studio" ? (

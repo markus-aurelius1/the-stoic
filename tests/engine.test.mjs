@@ -1,10 +1,10 @@
+import artwork from "../src/wallpapers.json" with { type: "json" };
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { access } from "node:fs/promises";
 import "fake-indexeddb/auto";
 import {
   initial,
-  scenes,
   uid,
   begin,
   finish,
@@ -68,9 +68,9 @@ test("saved scenes, custom backgrounds, history and running timers survive a wor
   }
 });
 test("new workspaces and all gallery choices have local artwork", async () => {
-  assert.equal(initial().settings.scene, "twilight");
+  assert.equal(initial().settings.scene, "snowfall");
   for (const asset of [
-    ...Object.keys(scenes).map((id) => "walls/" + id),
+    ...artwork.items.map((wall) => "walls/" + wall.id),
     "miso",
     "nap",
     "read",

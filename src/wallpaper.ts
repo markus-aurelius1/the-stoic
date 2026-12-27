@@ -1,3 +1,4 @@
+import { scenes, isScene } from "./snow.ts";
 import catalog from "./wallpapers.json" with { type: "json" };
 import type { Look } from "./model";
 export type Wall = {
@@ -27,8 +28,10 @@ export const groups = catalog.groups;
 export const desktop = location.hostname === "app.thestoic.local";
 export const byId = new Map(walls.map((w) => [w.id, w]));
 export const resolve = (id: string) =>
-  byId.get(id === "rome" ? "forum" : id) || walls[0];
+  byId.get(id === "rome" ? "forum" : id === "wall:stars" ? "stars" : id) ||
+  walls[0];
 export function sceneName(id: string) {
+  if (isScene(id)) return scenes[id].name;
   const title = id === "custom" ? "My background" : resolve(id).name;
   return title.length > 24 ? title.slice(0, 22) + "…" : title;
 }

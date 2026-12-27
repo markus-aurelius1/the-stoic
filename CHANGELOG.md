@@ -4,6 +4,8 @@
 
 ### Changed
 
+- Focus now opens with Snowfall in new workspaces. Backdrop offers seven drawn scenes and imported images, with a progress bank behind the timer. Existing illustrated wallpapers remain available.
+
 - Six appearances now cover the workspace, controls and dialogs. Each preview shows the clock and accent. Custom colours adjust for contrast.
 - Progress brings Reports and Goals together. On phones, More opens Calendar and Time log. The Focus link shows the running timer on other pages.
 - Snow stays on Focus. The app remembers its background colour for startup.

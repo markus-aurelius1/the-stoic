@@ -25,6 +25,35 @@ try {
   page.on("response", (r) => {
     if (r.status() >= 400) console.log(r.status(), r.url());
   });
+  await page.addInitScript(() => {
+    const proto = WebGL2RenderingContext.prototype;
+    const draw = proto.drawArraysInstanced,
+      clear = proto.clear;
+    proto.clear = function (...args) {
+      clear.apply(this, args);
+      const canvas = this.canvas;
+      if (!canvas.closest(".backdrop")) return;
+      canvas.frames = (canvas.frames ?? 0) + 1;
+      if (canvas.sample) canvas.painted = false;
+    };
+    proto.drawArraysInstanced = function (...args) {
+      draw.apply(this, args);
+      const canvas = this.canvas;
+      if (!canvas.sample) return;
+      const pixels = new Uint8Array(canvas.width * canvas.height * 4);
+      this.readPixels(
+        0,
+        0,
+        canvas.width,
+        canvas.height,
+        this.RGBA,
+        this.UNSIGNED_BYTE,
+        pixels,
+      );
+      canvas.painted = pixels.some((n, i) => i % 4 === 3 && n > 0);
+      canvas.sample = false;
+    };
+  });
   await page.goto("http://127.0.0.1:" + server.address().port + "/");
   const click = (name) =>
     page.getByRole("button", { name, exact: true }).first().click();
@@ -37,6 +66,95 @@ try {
       .png()
       .toFile("tmp/" + name + ".png");
   };
+  const canvas = page.locator(".backdrop canvas");
+  await canvas.waitFor();
+  await page.waitForFunction(
+    () => document.querySelector(".backdrop canvas")?.frames > 1,
+  );
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await wait(400);
+  const frames = () => canvas.evaluate((c) => c.frames);
+  const stopped = await frames();
+  await wait(350);
+  assert.equal(await frames(), stopped);
+  await click("Backdrop");
+  const panel = page.locator(".backdrop-panel");
+  for (const tile of await panel.locator("canvas[data-scene]").all()) {
+    const id = await tile.getAttribute("data-scene");
+    if (id === "snowfall") continue;
+    const before = await canvas.evaluate((c) => {
+      c.sample = true;
+      return c.frames;
+    });
+    await tile.locator("..").click();
+    await page.waitForFunction(
+      (n) => document.querySelector(".backdrop canvas").frames > n,
+      before,
+    );
+    assert.equal(await frames(), before + 1, id + " must paint once");
+    assert.equal(await canvas.evaluate((c) => c.painted), id !== "plain", id);
+  }
+  await canvas.evaluate((c) => (c.sample = true));
+  await panel.locator('[data-scene="snowfall"]').locator("..").click();
+  await page.waitForFunction(
+    () => document.querySelector(".backdrop canvas").painted,
+  );
+  await page.keyboard.press("Escape");
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.waitForFunction(
+    (n) => document.querySelector(".backdrop canvas").frames > n + 1,
+    await frames(),
+  );
+  await page.evaluate(() => {
+    Object.defineProperty(document, "hidden", {
+      configurable: true,
+      value: true,
+    });
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  const hidden = await frames();
+  await wait(350);
+  assert.equal(await frames(), hidden);
+  await page.evaluate(() => {
+    delete document.hidden;
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  await page.waitForFunction(
+    (n) => document.querySelector(".backdrop canvas").frames > n + 1,
+    hidden,
+  );
+  await canvas.evaluate(
+    (c) =>
+      new Promise((resolve) => {
+        const ext = c.getContext("webgl2").getExtension("WEBGL_lose_context");
+        c.addEventListener(
+          "webglcontextlost",
+          () =>
+            setTimeout(() => {
+              c.sample = true;
+              c.painted = false;
+              ext.restoreContext();
+            }, 100),
+          { once: true },
+        );
+        c.addEventListener("webglcontextrestored", () => resolve(true), {
+          once: true,
+        });
+        ext.loseContext();
+      }),
+  );
+  await page.waitForFunction(
+    () => document.querySelector(".backdrop canvas").painted,
+  );
+
+  await click("Wallpapers");
+  await click(
+    "Preview " +
+      (
+        await import("../src/wallpapers.json", { with: { type: "json" } })
+      ).default.items.find((w) => w.id === "twilight").name,
+  );
+  await click("Apply wallpaper");
   await art.waitFor();
   await shot("focus");
   const firstArt = page.locator(".app > .environment .wall-art").last();

@@ -237,7 +237,7 @@ export function removeRows(
       if ("music" in r && audio.includes(r.music)) link("music", "");
     }
   if (k === "photos" && d.wallpapers.photo && chosen.has(d.wallpapers.photo)) {
-    if (d.settings.scene === "custom") d.settings.scene = "twilight";
+    if (d.settings.scene === "custom") d.settings.scene = "plain";
     delete d.wallpapers.photo;
   }
   if (tasks.has(d.draft.task)) d.draft.task = "";

@@ -1,3 +1,4 @@
+import { BackdropButton } from "./Backdrop.tsx";
 import { useState, useEffect, useRef } from "react";
 import {
   Play,
@@ -321,6 +322,7 @@ export function Hero({ studio = false }: { studio?: boolean }) {
               {s.companion && <Bird className="bird" />}
             </button>
             <div className="row dock">
+              <BackdropButton />
               <button onClick={() => open({ type: "notes" })}>
                 <NotebookPen />
                 Notes

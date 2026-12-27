@@ -3,21 +3,10 @@
 .wall-tint,
 .wall-art,
 .wall-effect,
-.wall-snow,
 .wall-preview .wall-stage {
   position: absolute;
   inset: 0;
   overflow: hidden;
-}
-.wall-snow {
-  pointer-events: none;
-  z-index: 2;
-}
-.app-snow {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 40;
 }
 .wall-surface {
   container-type: size;
@@ -130,16 +119,9 @@
   background: linear-gradient(#fff, transparent);
   animation: meteor 18s infinite;
 }
-.wall-effect:is(.snow, .petals, .maple) i {
-  background: white;
+.wall-effect:is(.petals, .maple) i {
   animation-name: wall-fall;
   animation-timing-function: linear;
-}
-.wall-effect.snow i:nth-child(3n) {
-  width: 6px;
-  height: 6px;
-}
-.wall-effect:is(.petals, .maple) i {
   width: 0.84%;
   height: 0.8%;
   border-radius: 90% 12%;
@@ -226,9 +208,7 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .wall-effect,
-  .wall-snow,
-  .app-snow {
+  .wall-effect {
     display: none;
   }
   .wall-surface > * {

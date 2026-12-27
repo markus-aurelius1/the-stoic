@@ -1,3 +1,4 @@
+import { scenes as backdrops } from "./snow.ts";
 import artwork from "./wallpapers.json" with { type: "json" };
 import { z } from "zod";
 export const MIN = 60000,
@@ -75,9 +76,14 @@ export const modes = [
 ] as const;
 export const kinds = ["Focus", "Break", "Distraction", "Personal"] as const;
 export const themes = ["Light", "Dark", "OLED", "Pastel", "Cozy", "Minimal"];
-export const scenes = Object.fromEntries(
-  artwork.items.map((w) => [w.id, w.name]),
-);
+export const wallId = (id: string) => (id === "stars" ? "wall:stars" : id);
+export const scenes: Record<string, string> = {
+  ...Object.fromEntries(artwork.items.map((w) => [wallId(w.id), w.name])),
+  ...Object.fromEntries(
+    Object.entries(backdrops).map(([id, s]) => [id, s.name]),
+  ),
+  custom: "Your image",
+};
 const str = z.string(),
   num = z.number().nonnegative(),
   bool = z.boolean(),
@@ -193,7 +199,8 @@ export type Look = z.infer<typeof lookSchema>;
 const wallpapers = z.object({
   photo: str.optional(),
   look: lookSchema.prefault({}),
-  snow: bool.default(true),
+  amount: z.enum(["Light", "Medium", "Heavy"]).default("Medium"),
+  ground: z.enum(["Appearance", "Black"]).default("Appearance"),
   liked: z.array(str).default([]),
   recent: z.array(str).default([]),
   rotation: z
@@ -450,7 +457,7 @@ export function initial(): Data {
       workspace: "Personal",
       name: "",
       theme: "Light",
-      scene: "twilight",
+      scene: "snowfall",
       flip: false,
       quotes: false,
       companion: false,
@@ -776,11 +783,7 @@ export function verify(d: Data, now = Date.now()) {
     throw Error(
       "Clock or entry conflict. Check your system time before tracking.",
     );
-  if (
-    !Object.hasOwn(scenes, d.settings.scene) &&
-    d.settings.scene !== "custom" &&
-    d.settings.scene !== "rome"
-  )
+  if (!Object.hasOwn(scenes, d.settings.scene) && d.settings.scene !== "rome")
     throw Error("Unknown environment.");
 }
 export function restoreData(value: unknown) {
@@ -792,6 +795,15 @@ export function restoreData(value: unknown) {
   )
     value = { ...value, version: 2, journal: {}, views: [] };
   const d = schema.parse(value);
+  // The gallery used the Stars id before drawn backdrops were added.
+  const previous =
+    value && typeof value === "object" && "wallpapers" in value
+      ? value.wallpapers
+      : undefined;
+  if (!previous || typeof previous !== "object" || !("amount" in previous)) {
+    d.settings.scene = wallId(d.settings.scene);
+    for (const a of d.wallpapers.saved) a.scene = wallId(a.scene);
+  }
   // Older builds left recurrence pointers behind when the successor was deleted.
   const tasks = new Set(d.tasks.map((x) => x.id));
   for (const t of d.tasks) if (t.next && !tasks.has(t.next)) t.next = "";

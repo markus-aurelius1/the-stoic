@@ -1,0 +1,164 @@
+.backdrop,
+.backdrop canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+.immersive[data-drawn] :is(.topbar, .modes, .context, blockquote, .studiofoot) {
+  text-shadow:
+    0 0 3px var(--ground),
+    0 0 5px var(--ground),
+    0 0 9px var(--ground);
+}
+.immersive[data-drawn] .hero .digits:not(.flip) {
+  background: transparent;
+}
+.hero .backdrop-panel {
+  position: fixed;
+  inset: auto auto 104px 50%;
+  translate: -50% 0;
+  z-index: 5;
+  background: var(--card);
+  color: var(--ink);
+  width: min(560px, calc(100vw - 32px));
+  border-radius: var(--round-panel);
+  padding: 18px;
+  max-height: calc(100dvh - 124px);
+  overflow: auto;
+  text-shadow: none;
+  text-align: left;
+  box-shadow: 0 0 0 1px var(--line);
+}
+.backdrop-panel h2 {
+  font-size: 18px;
+  margin: 0 0 14px;
+}
+.backdrop-panel input {
+  display: none;
+}
+.backdrop-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.studiofoot .backdrop-panel button {
+  font-size: var(--text-small);
+  padding: 0;
+  min-height: 40px;
+  display: block;
+  text-align: left;
+  overflow-wrap: anywhere;
+  height: auto;
+  width: auto;
+}
+.backdrop-grid canvas,
+.backdrop-grid span {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16/10;
+  background: var(--ground);
+  border-radius: 9px;
+  box-shadow: inset 0 0 0 1px var(--line);
+  margin-bottom: 5px;
+}
+.backdrop-grid [aria-pressed="true"] :is(canvas, span) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.backdrop-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 12px;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.backdrop-row > div {
+  display: flex;
+  background: var(--soft);
+  border-radius: 9px;
+  padding: 3px;
+}
+.backdrop-panel .backdrop-row button {
+  padding: 5px 10px;
+  border-radius: 7px;
+}
+.hero .backdrop-row [aria-pressed="true"] {
+  background: var(--card);
+  box-shadow: 0 0 0 1px var(--line);
+}
+.backdrop-panel button:enabled:hover {
+  color: var(--accent);
+}
+.backdrop-panel button:disabled {
+  opacity: 0.5;
+}
+.backdrop-panel button:active {
+  background: var(--tint);
+}
+@media (max-width: 759px) {
+  .hero .backdrop-panel {
+    bottom: var(--bottom, 0px);
+    width: 100%;
+    max-height: calc(96dvh - var(--bottom, 0px));
+    border-radius: var(--round-panel) var(--round-panel) 0 0;
+  }
+  .backdrop-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .studiofoot .backdrop-panel button {
+    font-size: 13px;
+  }
+}
+
+.app[data-drawn] > .environment:after,
+.app[data-drawn] .environment.embedded:after {
+  content: none;
+}
+.immersive[data-drawn] .studio {
+  --glow: 0 0 3px var(--ground), 0 0 5px var(--ground), 0 0 9px var(--ground);
+}
+.immersive[data-drawn]
+  :is(.topbar, .modes, .context, blockquote, .dock, .daytotal, .scenelabel)
+  button {
+  text-shadow: inherit;
+}
+
+@media (max-width: 359px) {
+  .backdrop-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+:fullscreen .immersive .studio.idle:has(.backdrop-panel) .studiofoot {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+@media (max-width: 480px) {
+  .studio .studiofoot .dock {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: min(340px, 94vw);
+  }
+  .studio .studiofoot .dock > button {
+    padding: 4px;
+    min-height: 44px;
+    gap: 3px;
+    font-size: 13px;
+  }
+  .studio .studiofoot .daytotal {
+    bottom: 110px;
+  }
+}
+@media (max-width: 480px) and (max-height: 700px) {
+  .studio .studiofoot .daytotal {
+    display: none;
+  }
+}
+
+:fullscreen .studio.idle .backdrop-panel button {
+  cursor: pointer;
+}

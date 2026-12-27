@@ -24,12 +24,13 @@ import {
   ArrowLeft,
 } from "lucide-react";
 import { useApp, useAppDialog, Check as Toggle } from "./ui";
-import { Snowfall } from "./Snowfall";
+import { Backdrop, ImportImage } from "./Backdrop.tsx";
+import { isScene, scenes } from "./snow.ts";
 import { removeRows } from "./management";
 import { background, environmentFiles } from "./store";
 import { scapes } from "./library";
 import { useEnvironmentAudio } from "./SoundStudio";
-import { lookSchema, type Look, type Data } from "./model";
+import { wallId, lookSchema, type Look, type Data } from "./model";
 import {
   type Wall,
   walls,
@@ -51,11 +52,13 @@ import "./wallpapers.css";
 export { sceneName } from "./wallpaper";
 
 type Prefs = Data["wallpapers"];
+
 function select(d: Data, id: string) {
   d.settings.scene = id;
   const p = d.wallpapers;
-  if (id !== "custom")
-    p.recent = [id, ...p.recent.filter((x) => x !== id)].slice(0, 32);
+  if (isScene(id) || id === "custom") return;
+  const wall = resolve(id).id;
+  p.recent = [wall, ...p.recent.filter((x) => x !== wall)].slice(0, 32);
 }
 function Rotation() {
   const { d, save, modal, now } = useApp(),
@@ -96,7 +99,9 @@ function Rotation() {
       }
       const next = choose(list, resolve(d.settings.scene).id);
       if (next && !cancelled)
-        void save((v) => select(v, next.id), undefined, { passive: true });
+        void save((v) => select(v, wallId(next.id)), undefined, {
+          passive: true,
+        });
     })();
     return () => {
       cancelled = true;
@@ -110,13 +115,11 @@ function Illustration({
   look,
   motion,
   url,
-  snow = false,
 }: {
   w: Wall;
   look: Look;
   motion: boolean;
   url: string;
-  snow?: boolean;
 }) {
   const fit = look.fit === "Fit" ? "min" : "max";
   const sizing: CSSProperties =
@@ -172,7 +175,6 @@ function Illustration({
             }}
           />
         )}
-        {motion && w.effect === "snow" && !snow && <Snowfall active dark />}
         {motion && w.effect !== "snow" && (
           <div className={"wall-effect " + w.effect + " " + w.id}>
             {Array.from(
@@ -232,14 +234,14 @@ function Surface({
   look,
   motion = false,
   preview = false,
-  snow = false,
+
   onReady,
 }: {
   id: string;
   look: Look;
   motion?: boolean;
   preview?: boolean;
-  snow?: boolean;
+
   onReady?: (id: string) => void;
 }) {
   const root = useRef<HTMLDivElement>(null),
@@ -367,7 +369,6 @@ function Surface({
             url={f.url}
             motion={motion}
             look={look}
-            snow={snow}
           />
         ) : f.video ? (
           <video
@@ -410,7 +411,7 @@ export function Environment({ embedded = false }: { embedded?: boolean }) {
     w = resolve(s.scene),
     look = d.wallpapers.look;
   useEffect(() => {
-    if (embedded) return;
+    if (embedded || isScene(s.scene)) return;
     const app = document.querySelector<HTMLElement>(".app")!;
     if (look.accent && s.scene !== "custom")
       app.style.setProperty("--wall-hue", String(w.hue));
@@ -421,12 +422,11 @@ export function Environment({ embedded = false }: { embedded?: boolean }) {
   return (
     <div aria-hidden className={"environment " + (embedded ? "embedded " : "")}>
       {!embedded && <Rotation />}
-      <Surface
-        id={s.scene}
-        look={look}
-        motion={s.motion}
-        snow={d.wallpapers.snow}
-      />
+      {isScene(s.scene) ? (
+        !embedded && <Backdrop scene={s.scene} />
+      ) : (
+        <Surface id={s.scene} look={look} motion={s.motion} />
+      )}
     </div>
   );
 }
@@ -665,10 +665,9 @@ function Tune({ look, adjust }: { look: Look; adjust: (l: Look) => void }) {
       <div>
         <div className="wall-sample">
           <Surface
-            id={s.scene}
+            id={isScene(s.scene) ? walls[0].id : s.scene}
             look={look}
             motion={s.motion}
-            snow={d.wallpapers.snow}
           />
         </div>
         <div className="row between">
@@ -702,11 +701,6 @@ function Tune({ look, adjust }: { look: Look; adjust: (l: Look) => void }) {
             name="Match accents"
             value={look.accent}
             on={(accent) => adjust({ ...look, accent })}
-          />
-          <Toggle
-            name="Snowfall"
-            value={p.snow}
-            on={(snow) => change({ snow })}
           />
         </div>
         <h3>Automatic rotation</h3>
@@ -909,13 +903,17 @@ function Environments() {
         .filter((a) => !a.archived)
         .map((a) => (
           <div key={a.name} className="wall-pack">
-            {a.scene !== "custom" && (
+            {a.scene !== "custom" && !isScene(a.scene) && (
               <img alt="" src={thumb(resolve(a.scene))} />
             )}
             <div>
               <strong>{a.name}</strong>
               <small>
-                {a.scene === "custom" ? "My background" : resolve(a.scene).name}
+                {isScene(a.scene)
+                  ? scenes[a.scene].name
+                  : a.scene === "custom"
+                    ? "My background"
+                    : resolve(a.scene).name}
                 {a.files ? " · Local media" : ""}
               </small>
             </div>
@@ -966,7 +964,7 @@ function Environments() {
                   },
                   a.name,
                 );
-                void save((v) => select(v, w.id));
+                void save((v) => select(v, wallId(w.id)));
                 open(null);
               }}
             >
@@ -1039,7 +1037,11 @@ export function Scene() {
         ),
     );
   }, [section, p.liked, p.recent, search]);
-  const active = s.scene === "custom" ? "custom" : resolve(s.scene).id;
+  const active = isScene(s.scene)
+    ? ""
+    : s.scene === "custom"
+      ? "custom"
+      : resolve(s.scene).id;
   function inspect(w: Wall) {
     if (preview !== w) loaded("");
     view(w);
@@ -1053,7 +1055,7 @@ export function Scene() {
   async function apply(w: Wall) {
     if (
       await save((v) => {
-        select(v, w.id);
+        select(v, wallId(w.id));
         v.wallpapers.look = look;
       })
     )
@@ -1184,42 +1186,7 @@ export function Scene() {
                   <label className="wall-import">
                     <ImagePlus size={17} />
                     Import
-                    <input
-                      type="file"
-                      accept="image/*,video/*"
-                      onChange={async (e) => {
-                        const f = e.target.files?.[0];
-                        if (!f) return;
-                        try {
-                          if (f.type.startsWith("image/"))
-                            (await createImageBitmap(f)).close();
-                          if (!/^(image|video)\//.test(f.type)) throw Error();
-                          const id = crypto.randomUUID();
-                          if (
-                            await save(
-                              (v) => {
-                                v.photos.push({ id, name: f.name, files: id });
-                                v.wallpapers.photo = id;
-                                select(v, "custom");
-                              },
-                              "Wallpaper imported",
-                              {
-                                media: [
-                                  ["scene", f],
-                                  ["environment:" + id, { art: f }],
-                                ],
-                                backup: true,
-                              },
-                            )
-                          )
-                            open(null);
-                        } catch {
-                          message(
-                            "Unable to open this file. Try a different image.",
-                          );
-                        }
-                      }}
-                    />
+                    <ImportImage fail={message} />
                   </label>
                 </div>
                 <div className="wall-tags">

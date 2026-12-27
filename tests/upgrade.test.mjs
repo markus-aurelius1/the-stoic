@@ -346,3 +346,21 @@ test("report ranges exclude calendar days before reset, and reversed log filters
   );
   assert.deepEqual(clip([row()], at + 2000, at + 1000), []);
 });
+
+test("backdrop settings migrate without replacing existing artwork", () => {
+  const d = initial();
+  d.settings.scene = "stars";
+  delete d.wallpapers.amount;
+  delete d.wallpapers.ground;
+  const restored = restoreData(d);
+  assert.equal(restored.settings.scene, "wall:stars");
+  assert.equal(restored.wallpapers.amount, "Medium");
+  assert.equal(restored.wallpapers.ground, "Appearance");
+  restored.settings.scene = "stars";
+  restored.wallpapers.amount = "Heavy";
+  restored.wallpapers.ground = "Black";
+  const saved = restoreData(restored);
+  assert.equal(saved.settings.scene, "stars");
+  assert.equal(saved.wallpapers.amount, "Heavy");
+  assert.equal(saved.wallpapers.ground, "Black");
+});
