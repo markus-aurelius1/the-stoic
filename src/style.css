@@ -545,21 +545,10 @@ dialog .error:not(:empty) {
   color: var(--ink);
   margin-bottom: 10px;
 }
-.welcome {
-  width: 100%;
-  border-radius: var(--round-panel);
-  height: 159px;
-  object-fit: cover;
-  object-position: 50% 75%;
-}
 kbd {
   border-radius: 6px;
   padding: 4px 6px;
   background: var(--soft);
-}
-.success img {
-  width: 132px;
-  animation: celebrate 0.65s both;
 }
 .success .row {
   margin-top: 16px;
@@ -603,10 +592,6 @@ kbd {
   padding: 28px;
   box-shadow: var(--shadow);
 }
-.recovery > img {
-  margin: auto;
-  width: 104px;
-}
 .print {
   display: none;
 }
@@ -616,16 +601,6 @@ kbd {
     transform: translateY(5px);
   }
 }
-@keyframes celebrate {
-  0% {
-    transform: scale(0.5);
-    opacity: 0;
-  }
-  65% {
-    transform: rotate(-6deg) scale(1.12);
-  }
-}
-
 @keyframes open-dialog {
   from {
     opacity: 0;

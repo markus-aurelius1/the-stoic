@@ -412,7 +412,7 @@ export function Youtube({
             title="Official channel"
             aria-label="Official channel"
           >
-            <img src={s.cover} alt="" />
+            <ExternalLink size={16} />
           </a>
         )}
         <a

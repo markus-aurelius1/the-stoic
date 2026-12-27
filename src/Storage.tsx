@@ -233,7 +233,7 @@ export function Storage() {
               <small>
                 Saved in {radio.pin ? "the Windows app" : "this browser"} on
                 this device. Full JSON includes imported media, settings and
-                Trash. Keep this private file somewhere safe. Built-in offline
+                Trash. Keep this private file somewhere safe. Offline sound
                 packs can be downloaded again. For large libraries, choose the
                 .stoic archive. It contains the full workspace and checks media
                 in small chunks.

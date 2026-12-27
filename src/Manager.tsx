@@ -1075,7 +1075,7 @@ export function RecordEditor({
           <>
             <small>
               Capture current preferences and layout. Applying a profile keeps
-              the current wallpaper.
+              the current backdrop.
             </small>
             <Choice
               name="Base theme"
@@ -1208,16 +1208,18 @@ export function RecordEditor({
                 />
               ))}
             </div>
-            <Field
-              name="Dim wallpaper"
-              type="range"
-              min={0}
-              max={90}
-              value={scene.look.dim}
-              on={(v) =>
-                editScene({ ...scene, look: { ...scene.look, dim: +v } })
-              }
-            />
+            {scene.scene === "custom" && (
+              <Field
+                name="Dim image"
+                type="range"
+                min={0}
+                max={90}
+                value={scene.look.dim}
+                on={(v) =>
+                  editScene({ ...scene, look: { ...scene.look, dim: +v } })
+                }
+              />
+            )}
           </>
         )}
         {(k === "mixes" || k === "environments") && (

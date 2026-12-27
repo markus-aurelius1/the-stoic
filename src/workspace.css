@@ -678,9 +678,6 @@ thead {
   pointer-events: none;
   z-index: 1;
 }
-.nohistory img {
-  width: 84px;
-}
 .nohistory p {
   margin: 0;
   padding: 3px 10px;
@@ -933,10 +930,6 @@ thead {
 .records {
   padding: 16px 24px;
 }
-.records img {
-  width: 64px;
-  margin-right: 6px;
-}
 .progress {
   display: block;
   width: 100%;
@@ -964,24 +957,9 @@ thead {
 }
 .garden {
   position: relative;
-  isolation: isolate;
-  min-height: 240px;
-  border-radius: var(--round-panel);
+  min-height: 145px;
+  padding: 16px 0;
   overflow: hidden;
-  padding: 22px;
-  color: var(--ink);
-}
-.garden > div:first-child,
-.garden:before {
-  position: absolute;
-  inset: 0;
-  z-index: -2;
-  background: url("/walls/meadow-m.webp") center 73% / cover;
-}
-.garden:before {
-  content: "";
-  z-index: -1;
-  background: linear-gradient(var(--card), transparent 65%);
 }
 .garden p {
   color: var(--ink);

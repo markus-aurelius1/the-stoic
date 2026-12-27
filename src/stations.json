@@ -13,8 +13,7 @@
     "checked": "2026-12-19",
     "genre": "Lo-fi",
     "mood": "Warm",
-    "activity": "Study",
-    "cover": "/radio-1.webp"
+    "activity": "Study"
   },
   {
     "id": "5yx6BWlEVcY",
@@ -30,8 +29,7 @@
     "checked": "2026-12-19",
     "genre": "Lo-fi",
     "mood": "Bright",
-    "activity": "Writing",
-    "cover": "/radio-2.webp"
+    "activity": "Writing"
   },
   {
     "id": "OcsV_jvQUE0",
@@ -47,8 +45,7 @@
     "checked": "2026-12-19",
     "genre": "Lo-fi",
     "mood": "Calm",
-    "activity": "Reading",
-    "cover": "/radio-3.webp"
+    "activity": "Reading"
   },
   {
     "id": "qH3fETPsqXU",
@@ -64,8 +61,7 @@
     "checked": "2026-12-19",
     "genre": "Lo-fi",
     "mood": "Calm",
-    "activity": "Study",
-    "cover": "/radio-4.webp"
+    "activity": "Study"
   },
   {
     "id": "EGt2aHYidqs",
@@ -81,8 +77,7 @@
     "checked": "2026-12-19",
     "genre": "Lo-fi",
     "mood": "Dreamy",
-    "activity": "Study",
-    "cover": "/radio-5.webp"
+    "activity": "Study"
   },
   {
     "id": "O_DBUjobXxA",
@@ -98,8 +93,7 @@
     "checked": "2026-12-19",
     "genre": "Lo-fi",
     "mood": "Warm",
-    "activity": "Writing",
-    "cover": "/radio-6.webp"
+    "activity": "Writing"
   },
   {
     "id": "FWjZ0x2M8og",
@@ -115,8 +109,7 @@
     "checked": "2026-12-19",
     "genre": "Lo-fi",
     "mood": "Dreamy",
-    "activity": "Reading",
-    "cover": "/radio-7.webp"
+    "activity": "Reading"
   },
   {
     "id": "cWJRvYR5YrI",
@@ -132,8 +125,7 @@
     "checked": "2026-12-19",
     "genre": "Jazz",
     "mood": "Bright",
-    "activity": "Writing",
-    "cover": "/radio-8.webp"
+    "activity": "Writing"
   },
   {
     "id": "SORD03t7nlo",
@@ -151,8 +143,7 @@
     "checked": "2026-12-19",
     "genre": "Jazz",
     "mood": "Warm",
-    "activity": "Reading",
-    "cover": "/radio-9.webp"
+    "activity": "Reading"
   },
   {
     "id": "dWbGK8OsFEY",
@@ -168,8 +159,7 @@
     "checked": "2026-12-19",
     "genre": "Classical",
     "mood": "Bright",
-    "activity": "Study",
-    "cover": "/radio-10.webp"
+    "activity": "Study"
   },
   {
     "id": "N0snMcR6aaA",
@@ -185,8 +175,7 @@
     "checked": "2026-12-19",
     "genre": "Piano",
     "mood": "Calm",
-    "activity": "Reading",
-    "cover": "/radio-11.webp"
+    "activity": "Reading"
   },
   {
     "id": "w9S5ID3nfOc",
@@ -202,8 +191,7 @@
     "checked": "2026-12-19",
     "genre": "Piano",
     "mood": "Dreamy",
-    "activity": "Writing",
-    "cover": "/radio-12.webp"
+    "activity": "Writing"
   },
   {
     "id": "Gke8g8JI2S4",
@@ -219,8 +207,7 @@
     "checked": "2026-12-19",
     "genre": "Atmospheric",
     "mood": "Warm",
-    "activity": "Reading",
-    "cover": "/radio-13.webp"
+    "activity": "Reading"
   },
   {
     "id": "RJYe0nmoSWo",
@@ -238,8 +225,7 @@
     "checked": "2026-12-19",
     "genre": "Atmospheric",
     "mood": "Dreamy",
-    "activity": "Writing",
-    "cover": "/radio-14.webp"
+    "activity": "Writing"
   },
   {
     "id": "Jhn5H2tIDi4",
@@ -255,8 +241,7 @@
     "checked": "2026-12-19",
     "genre": "Atmospheric",
     "mood": "Calm",
-    "activity": "Coding",
-    "cover": "/radio-15.webp"
+    "activity": "Coding"
   },
   {
     "id": "jXAEIWcGXwE",
@@ -272,7 +257,6 @@
     "checked": "2026-12-19",
     "genre": "Classical",
     "mood": "Calm",
-    "activity": "Reading",
-    "cover": "/radio-16.webp"
+    "activity": "Reading"
   }
 ]

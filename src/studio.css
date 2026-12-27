@@ -13,21 +13,6 @@
 .app:not(.immersive) > .environment {
   display: none;
 }
-@keyframes meteor {
-  0%,
-  62% {
-    transform: rotate(-28deg);
-    opacity: 0;
-  }
-  63% {
-    opacity: 0.9;
-  }
-  68%,
-  100% {
-    transform: translate(-32vw, 17vw) rotate(-28deg);
-    opacity: 0;
-  }
-}
 .hero :where(button:not(.primary)) {
   color: var(--ink);
   background: none;

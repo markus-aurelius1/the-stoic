@@ -1,3 +1,9 @@
+The Stoic
+
+The app icon and the built-in backdrop renderer are part of the project under the MIT licence. See LICENSE and ASSETS.md. Imported pictures and videos remain the property of their respective owners.
+
+Third-party notices
+
 react
 MIT License
 

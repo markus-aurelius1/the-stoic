@@ -28,8 +28,8 @@ export const scapes: {
     pair: "N0snMcR6aaA",
   },
   {
-    id: "kyoto",
-    name: "Kyoto Café",
+    id: "rainy-cafe",
+    name: "Rainy café",
     levels: { Café: 0.51, "Light rain": 0.34, Writing: 0.17 },
     pair: "cWJRvYR5YrI",
   },
@@ -75,7 +75,6 @@ export const scapes: {
     pair: "Gke8g8JI2S4",
   },
 ];
-export const art = (id: string) => "/sound-" + id + ".webp";
 export const piano = recordings.filter((r) => r.layer === "Piano");
 export const packs = Object.entries({ ...groups, Piano: ["Piano"] })
   .filter(([name]) => name !== "Noise")
@@ -120,7 +119,6 @@ export interface Station {
   genre: string;
   mood: string;
   activity: string;
-  cover: string;
   video?: string;
   playlist?: string;
   alternates?: string[];
@@ -132,7 +130,7 @@ export interface Station {
 }
 export const videoUrl = (id: string) => "https://www.youtube.com/watch?v=" + id;
 export const stations: Station[] = sources.map((s) => {
-  const { genre, mood, activity, cover } = s;
+  const { genre, mood, activity } = s;
   return {
     key: s.id,
     name:
@@ -145,7 +143,6 @@ export const stations: Station[] = sources.map((s) => {
     genre,
     mood,
     activity,
-    cover,
     video: s.id,
     playlist: s.playlist,
     alternates: s.alternates,
@@ -166,7 +163,6 @@ export function customStation(name: string, url: string): Station | undefined {
       genre: "Custom",
       activity: "",
       mood: "",
-      cover: art("midnight"),
       url,
     };
     if (["youtube.com", "youtube-nocookie.com", "youtu.be"].includes(host)) {

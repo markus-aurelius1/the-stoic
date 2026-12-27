@@ -568,11 +568,6 @@ function Modals({ m }: { m: Modal }) {
     case "welcome":
       return (
         <Dialog name="Welcome to The Stoic">
-          <img
-            className="welcome"
-            src="/walls/meadow-t.webp"
-            alt="A puppy reading above the sea"
-          />
           <h3>Start with one thing</h3>
           <p>
             Choose a subject or task in Focus and press Space to start. Pause
@@ -835,7 +830,6 @@ function Modals({ m }: { m: Modal }) {
       return (
         <Dialog name={m.id === "break" ? "Break complete" : "Session saved"}>
           <div className="success">
-            <img src="/cheer.webp" alt="" />
             <h2>{m.text}</h2>
             <p>
               {m.id === "break"
@@ -1632,7 +1626,6 @@ class Boundary extends Component<{ children: ReactNode }, { failed: boolean }> {
     return this.state.failed ? (
       <div className="app fallback" data-theme="Light">
         <section className="recovery stack" role="alert">
-          <img alt="" src="/nap.webp" />
           <h2>This view couldn’t open</h2>
           <p>Your saved workspace is still in this browser.</p>
           <button className="primary" onClick={() => location.reload()}>
@@ -1670,7 +1663,6 @@ function Recovery() {
   return (
     <div className="app fallback" data-theme="Light">
       <section className="stack recovery">
-        <img alt="" src="/read.webp" />
         <h2>Recover your workspace</h2>
         <p>
           The Stoic couldn’t read the latest save. You can retry or restore a

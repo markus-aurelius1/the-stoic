@@ -35,7 +35,7 @@ import {
   CloudLightning,
   Wind,
   Trees,
-  Bird,
+  AudioLines,
   Waves,
   Flame,
   Coffee,
@@ -54,7 +54,6 @@ import {
   scapes,
   sounds,
   groups,
-  art,
   stations,
   customStation,
   packs,
@@ -141,7 +140,7 @@ function Glyph({ name }: { name: string }) {
     CloudLightning,
     Wind,
     Trees,
-    Bird,
+    AudioLines,
     Waves,
     Mountain,
     Waves,
@@ -478,27 +477,16 @@ export function SoundStudio({ children }: { children: ReactNode }) {
   function scape(s: (typeof scapes)[number]) {
     const isOn = title === s.name && playing;
     return (
-      <div
-        className={"scape " + (title === s.name ? "current" : "")}
-        key={s.id}
-      >
+      <div className="station" key={s.id}>
         <button
           aria-label={(isOn ? "Pause " : "Play ") + s.name}
           aria-pressed={isOn}
           onClick={() => (isOn ? pause(true) : apply(s.levels, s.name, s.id))}
         >
-          <img src={art(s.id)} alt="" />
-          <span className="art-gradient" />
-          <span className="scape-caption">
+          {isOn ? <Pause size={16} /> : <Play size={16} />}
+          <span>
             <strong>{s.name}</strong>
-            <small>{Object.keys(s.levels).slice(0, 2).join(" · ")}</small>
-          </span>
-          <span className="round-play">
-            {isOn ? (
-              <Pause fill="currentColor" size={15} />
-            ) : (
-              <Play size={15} fill="currentColor" />
-            )}
+            <small>{Object.keys(s.levels).join(", ")}</small>
           </span>
         </button>
         <Fave id={s.id} name={s.name} />
@@ -517,23 +505,16 @@ export function SoundStudio({ children }: { children: ReactNode }) {
               : undefined
           }
         >
-          <span className="station-cover">
-            <img src={s.cover} alt="" />
-            {s.external ? (
-              <ExternalLink size={16} />
-            ) : (
-              <Play size={16} fill="white" />
-            )}
-          </span>
+          {s.external ? <ExternalLink size={16} /> : <Play size={16} />}
           <span>
             <strong>{s.name}</strong>
             <small>
               {s.external
-                ? "Classical · On YouTube"
+                ? "Classical on YouTube"
                 : s.stream
                   ? "Direct stream"
                   : s.genre +
-                    " · " +
+                    ", " +
                     (s.live
                       ? "Live radio"
                       : s.genre === "Custom"
@@ -679,7 +660,7 @@ export function SoundStudio({ children }: { children: ReactNode }) {
               </div>
               <div className="sound-body" key={external?.key || tab}>
                 {tab === "Soundscapes" && (
-                  <div className="scapes">{scapes.map(scape)}</div>
+                  <div className="soundscapes">{scapes.map(scape)}</div>
                 )}
                 {tab === "Mixer" && (
                   <>

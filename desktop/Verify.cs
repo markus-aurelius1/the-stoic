@@ -32,9 +32,8 @@ sealed partial class Workspace {
         await main.CoreWebView2.CallDevToolsProtocolMethodAsync("Runtime.evaluate",
           "{\"expression\":\"document.querySelector('button[aria-label=\\\"Full screen focus\\\"]').click()\",\"userGesture\":true}");
         await Wait(main,"document.fullscreenElement");
-        await Wait(main,"document.querySelector('.wall-base:last-of-type')?.naturalWidth === 5120 || [...document.querySelectorAll('.wall-base')].some(i=>i.naturalWidth===5120)");
-        await Wait(main,"document.querySelector('.wall-friend')?.naturalWidth > 0");
-        Log("5K wallpaper and vector character decoded");
+        await Wait(main,"document.querySelector('.backdrop canvas')?.clientWidth > 0");
+        Log("Focus backdrop mounted in fullscreen");
         await Task.Delay(400);
         var visible=main.RectangleToScreen(main.ClientRectangle);
         Log("From "+before+" border="+FormBorderStyle+" viewport="+visible+" monitor="+display);

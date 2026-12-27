@@ -237,7 +237,7 @@ export function removeRows(
       if ("music" in r && audio.includes(r.music)) link("music", "");
     }
   if (k === "photos" && d.wallpapers.photo && chosen.has(d.wallpapers.photo)) {
-    if (d.settings.scene === "custom") d.settings.scene = "plain";
+    if (d.settings.scene === "custom") d.settings.scene = "snowfall";
     delete d.wallpapers.photo;
   }
   if (tasks.has(d.draft.task)) d.draft.task = "";
@@ -512,8 +512,8 @@ export const resetLabels = {
     "Clear presets, selected task and timer details. Restore default intervals and checks.",
   ],
   photos: [
-    "Wallpapers & downloads",
-    "Remove imported media, saved environments, wallpaper preferences and offline wallpaper packs.",
+    "Wallpapers & environments",
+    "Remove imported media, saved environments and wallpaper preferences.",
   ],
   sound: [
     "Sounds & radio",
@@ -619,7 +619,6 @@ export function resetData(d: Data, k: Reset, now = Date.now()) {
         "theme",
         "flip",
         "quotes",
-        "companion",
         "motion",
         "collapsed",
         "hidden",

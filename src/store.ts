@@ -110,9 +110,10 @@ export async function load() {
   }
   const index = await state.get("edits");
   const pending = await state.get("cleanup");
+  const clearWalls = !(await state.get("wallpaper-cleaned"));
   await tx.done;
-  if (pending)
-    await cleanup().catch(() => {
+  if (pending || clearWalls)
+    await cleanup(clearWalls).catch(() => {
       cleanupDeferred = true;
     });
   return attach(checked(data), index);
@@ -587,19 +588,20 @@ function validateManifest(
   return { data, media, layout: copy.layout, missing: copy.missing };
 }
 export let cleanupDeferred = false;
-export async function cleanup() {
+export async function cleanup(clearWalls = false) {
   const db = await connect();
   const intent = await db.get("state", "cleanup");
-  if (!intent) return;
-  const reset: Reset | undefined = intent.reset,
-    restore = intent.restore ? { layout: intent.layout } : undefined;
+  if (!intent && !clearWalls) return;
+  const reset: Reset | undefined = intent?.reset,
+    restore = intent?.restore ? { layout: intent.layout } : undefined;
   const all = reset === "factory";
   const stores = globalThis.caches;
-  if (stores && reset) {
+  if (stores && (reset || clearWalls)) {
     const keys = await stores.keys();
     for (const k of keys)
       if (
-        ((all || reset === "photos") && k.startsWith("wallpaper-")) ||
+        ((clearWalls || all || reset === "photos") &&
+          k.startsWith("wallpaper-")) ||
         ((all || reset === "sound") && k.startsWith("field-recordings-"))
       )
         await stores.delete(k);
@@ -619,7 +621,8 @@ export async function cleanup() {
     }
   }
   const tx = db.transaction("state", "readwrite");
-  if ((await tx.store.get("cleanup"))?.revision === intent.revision)
+  if (clearWalls && stores) await tx.store.put(true, "wallpaper-cleaned");
+  if (intent && (await tx.store.get("cleanup"))?.revision === intent.revision)
     await tx.store.delete("cleanup");
   await tx.done;
   cleanupDeferred = false;

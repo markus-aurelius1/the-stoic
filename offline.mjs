@@ -1,18 +1,10 @@
-import catalog from "./src/wallpapers.json" with { type: "json" };
 import { readdir, writeFile, copyFile } from "node:fs/promises";
 for (const file of ["recordings.json", "stations.json"])
   await copyFile("src/" + file, "dist/" + file);
 const paths = (await readdir("dist", { recursive: true }))
   .filter((p) => p.includes(".") && p !== "sw.js")
   .map((p) => "/" + p.replaceAll("\\", "/"))
-  .filter((p) => !p.startsWith("/audio/"))
-  .filter(
-    (p) =>
-      !p.startsWith("/walls/") ||
-      p.endsWith(".svg") ||
-      p.endsWith("-t.webp") ||
-      catalog.items.some((w) => w.starter && p.startsWith("/walls/" + w.id)),
-  );
+  .filter((p) => !p.startsWith("/audio/"));
 await writeFile(
   "dist/sw.js",
   `const key='stoic-${Date.now()}'

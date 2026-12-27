@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ImagePlus, Snowflake } from "lucide-react";
 import { createSnow, scenes, type Scene } from "./snow.ts";
+import { select, backdrops } from "./wallpaper.ts";
 import { amount, progress } from "./backdrop.ts";
 import { useApp } from "./ui";
 import { environmentFiles } from "./store";
@@ -122,7 +123,6 @@ export function ImportImage({
   );
 }
 
-const ids = Object.keys(scenes) as Scene[];
 function Thumbnails({ upload }: { upload: () => void }) {
   const { d, save } = useApp(),
     { theme, accent, scene } = d.settings,
@@ -138,7 +138,7 @@ function Thumbnails({ upload }: { upload: () => void }) {
     try {
       renderer = createSnow(source);
       const palette = colours(box);
-      for (const id of ids) {
+      for (const id of backdrops) {
         const target = box.querySelector<HTMLCanvasElement>(
           '[data-scene="' + id + '"]',
         )!;
@@ -155,13 +155,13 @@ function Thumbnails({ upload }: { upload: () => void }) {
   }, [theme, accent, ground]);
   return (
     <div className="backdrop-grid" ref={grid}>
-      {ids.map((id) => (
+      {backdrops.map((id) => (
         <button
           key={id}
           aria-pressed={id === scene}
           onClick={() =>
             void save((v) => {
-              v.settings.scene = id;
+              select(v, id);
               v.wallpapers.rotation = "Off";
             }, "Backdrop changed")
           }

@@ -91,7 +91,7 @@ try {
   await click("Sound Studio");
   await shot("sound-studio");
   await page.keyboard.press("Escape");
-  await click("Wallpapers");
+  await click("Backdrop");
   await shot("wallpapers");
   await page.keyboard.press("Escape");
   await page.setViewportSize({ width: 390, height: 844 });

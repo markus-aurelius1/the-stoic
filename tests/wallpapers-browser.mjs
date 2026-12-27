@@ -5,8 +5,6 @@ import { once } from "node:events";
 process.argv[2] = "0";
 const { server } = await import("../server.mjs");
 if (!server.listening) await once(server, "listening");
-// Hosted Windows runners turn OS animations off. SVG images read that setting
-// from the browser, not from page emulation, so it has to be set at launch.
 const browser = await chromium.launch({
   channel: "msedge",
   headless: true,
@@ -57,7 +55,6 @@ try {
   await page.goto("http://127.0.0.1:" + server.address().port + "/");
   const click = (name) =>
     page.getByRole("button", { name, exact: true }).first().click();
-  const art = page.locator(".app > .environment .wall-base").last();
   const wait = (ms) => page.waitForTimeout(ms);
   const shot = async (name, w = 1120) => {
     await wait(800);
@@ -147,183 +144,191 @@ try {
     () => document.querySelector(".backdrop canvas").painted,
   );
 
-  await click("Wallpapers");
-  await click(
-    "Preview " +
-      (
-        await import("../src/wallpapers.json", { with: { type: "json" } })
-      ).default.items.find((w) => w.id === "twilight").name,
-  );
-  await click("Apply wallpaper");
-  await art.waitFor();
   await shot("focus");
-  const firstArt = page.locator(".app > .environment .wall-art").last();
-  const isFirstPainted =
-    (await firstArt.getAttribute("data-painted")) === "true";
-  if (isFirstPainted) {
-    assert(
-      await page.locator(".app > .environment .wall-effect").count(),
-      "painted wallpaper must render animated effects",
-    );
-    assert.equal(
-      await page.locator(".app > .environment .wall-friend").count(),
-      0,
-      "painted wallpaper must not show legacy SVG character overlay",
-    );
-  } else {
-    await page.addStyleTag({
-      content: ".wall-effect,.wall-steam{display:none!important}",
-    });
-    const friend = page.locator(".wall-friend").first();
-    const clip = await friend.boundingBox();
-    const before = await page.screenshot({ clip });
-    await wait(1130);
-    assert(
-      !before.equals(await page.screenshot({ clip })),
-      "character must animate",
-    );
-    await page.evaluate(() =>
-      document.querySelector("style:last-of-type")?.remove(),
-    );
-  }
+  const dialog = page.locator("dialog[open]");
+  const selected = async (name) => {
+    await click("Backdrop");
+    await panel
+      .getByRole("button", { name, exact: true, pressed: true })
+      .waitFor();
+    await page.keyboard.press("Escape");
+  };
   await click("Wallpapers");
   await shot("gallery");
-  await click("Favourite Rainy Library");
+  await click("Favourite Lamplight");
   await click("Favourites");
-  await click("Preview Rainy Library");
-  await click("Fullscreen preview");
-  await shot("preview");
-  await click("Apply wallpaper");
-  await page.waitForFunction(
-    () =>
-      document
-        .querySelector(".environment .wall-art")
-        ?.getAttribute("data-wall") === "library",
-  );
-  await wait(750);
-  assert.equal(await art.evaluate((img) => img.naturalWidth), 3840);
+  await click("Lamplight");
+  await selected("Lamplight");
+  await click("Full screen focus");
+  await canvas.waitFor();
   await click("Exit fullscreen");
   await click("Wallpapers");
   await click("Adjust");
-  await shot("tune");
-  await page.getByRole("switch", { name: "Motion" }).click();
-  await page.waitForSelector(".environment .wall-art:not(.is-motion)");
-  await page.getByRole("switch", { name: "Motion" }).click();
-  await page.waitForSelector(".environment .wall-art.is-motion");
-  await click("Fit");
-  await click("Fill");
-  await page
-    .getByLabel("Rotation", { exact: true })
-    .selectOption("New session");
-  await page.getByLabel("Rotation", { exact: true }).selectOption("Off");
-  await click("Offline");
-  await page
-    .getByRole("button", { name: "Download", exact: true })
-    .first()
-    .click();
-  await page.getByText("Collection ready offline.").waitFor();
+  const motion = page.getByRole("switch", { name: "Motion" });
+  await motion.click();
+  await wait(500);
+  const still = await frames();
+  await wait(350);
+  assert.equal(await frames(), still);
+  await motion.click();
+  await page.waitForFunction(
+    (n) => document.querySelector(".backdrop canvas").frames > n,
+    still,
+  );
+  const rotation = page.getByLabel("Rotation", { exact: true });
+  await rotation.selectOption("New session");
+  await rotation.selectOption("Off");
   await click("Environments");
-  await page.getByPlaceholder("Name this environment").fill("Rain desk");
-  await click("Save environment");
-  await page.getByRole("button", { name: "Use", exact: true }).click();
-  await wait(900);
-  for (const [w, h] of [
+  const saveEnvironment = async (name) => {
+    await page.getByPlaceholder("Name this environment").fill(name);
+    await click("Save environment");
+    await dialog.getByText(name, { exact: true }).waitFor();
+  };
+  const recall = async (name) => {
+    await dialog
+      .locator(".wall-row")
+      .filter({ hasText: name })
+      .getByText("Use", { exact: true })
+      .click();
+    await dialog.waitFor({ state: "hidden" });
+  };
+  await saveEnvironment("Rain desk");
+  await recall("Rain desk");
+  for (const [width, height] of [
     [1920, 1080],
     [2560, 1440],
     [3840, 2160],
     [3440, 1440],
   ]) {
-    await page.setViewportSize({ width: w, height: h });
+    await page.setViewportSize({ width, height });
     await page.waitForFunction(
-      (width) => {
-        const a = document.querySelectorAll(".app > .environment .wall-base");
-        return a.length === 1 && a[0].naturalWidth === width;
+      ([w, h]) => {
+        const c = document.querySelector(".backdrop canvas");
+        return (
+          c.clientWidth === w &&
+          c.clientHeight === h &&
+          c.width > 0 &&
+          c.height > 0
+        );
       },
-      w > 2880 ? 3840 : 2880,
+      [width, height],
     );
-    await shot("view" + w, 960);
-    const dim = await art.evaluate((img) => [
-      img.naturalWidth,
-      img.naturalHeight,
-      img.clientWidth,
-      img.clientHeight,
-    ]);
-    console.log(w, dim);
-    assert.equal(dim[0], w > 2880 ? 3840 : 2880);
-    assert(Math.abs(dim[2] / dim[3] - 16 / 9) < 0.003);
+    await shot("view" + width, 960);
   }
   await page.setViewportSize({ width: 1366, height: 768 });
   await click("Wallpapers");
-  await page.getByPlaceholder("Search moods, colours, places…").fill("space");
-  await click("Preview Pocket Galaxy");
-  await click("Apply wallpaper");
-  await wait(1200);
+  await click("Stars");
+  await selected("Stars");
   await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
   await page.context().setOffline(true);
   await page.reload();
-  await art.waitFor();
-  await wait(750);
-  assert.equal(
-    await page.locator(".wall-art").first().getAttribute("data-wall"),
-    "stars",
-  );
+  await selected("Stars");
   await click("Wallpapers");
   await click("Favourites");
-  await click("Preview Rainy Library");
-  await click("Apply wallpaper");
-  await page.waitForFunction(() => {
-    const layers = document.querySelectorAll(".app > .environment .wall-art");
-    return (
-      layers.length === 1 && layers[0].getAttribute("data-wall") === "library"
-    );
-  });
-  assert.equal(
-    await page.locator(".wall-art").first().getAttribute("data-wall"),
-    "library",
-  );
+  await click("Lamplight");
+  await selected("Lamplight");
   await page.context().setOffline(false);
   await click("Wallpapers");
-  await page
-    .locator(".wall-import input")
-    .setInputFiles("public/walls/cafe.webp");
-  await page.waitForSelector(".app > .environment .wall-surface > img");
-  await click("Wallpapers");
-  await click("Environments");
-  await page.getByPlaceholder("Name this environment").fill("Local study test");
-  await click("Save environment");
-  await page.getByText("Local study test", { exact: true }).waitFor();
-  await page.getByRole("button", { name: "Play scene" }).first().click();
-  await page.waitForSelector(".app > .environment .wall-surface > img", {
-    state: "detached",
-  });
-  await page.waitForSelector(".app > .environment .wall-art");
-  await click("Wallpapers");
-  await click("Environments");
-  await page
-    .locator(".wall-pack")
-    .filter({ hasText: "Local study test" })
-    .getByText("Use", { exact: true })
-    .click();
-  await page.waitForSelector(".app > .environment .wall-surface > img");
+  await page.locator(".wall-import input").setInputFiles("public/icon-192.png");
+  const photo = page.locator(".app > .environment .wall-surface > img");
+  await photo.waitFor();
   await click("Wallpapers");
   await click("Adjust");
-  await page
-    .getByLabel("Rotation", { exact: true })
-    .selectOption("New session");
+  await shot("tune");
+  await click("Fit");
+  await click("Fill");
+  await click("Fit");
+  await click("Environments");
+  await saveEnvironment("Local study test");
+  await recall("Rain desk");
+  await photo.waitFor({ state: "detached" });
+  await selected("Lamplight");
+  await click("Wallpapers");
+  await click("Environments");
+  await recall("Local study test");
+  await photo.waitFor();
+  assert.equal(await photo.evaluate((img) => img.style.objectFit), "contain");
+  await page.reload();
+  await photo.waitFor();
+  assert.equal(await photo.evaluate((img) => img.naturalWidth), 192);
+  await click("Wallpapers");
+  await click("Adjust");
+  await rotation.selectOption("New session");
   await page.getByLabel("Rotate through").selectOption("Favourites");
   await click("Close");
   await click("Start focus");
-  await page.waitForSelector(".environment .wall-art[data-wall='library']");
-  await page.setViewportSize({ width: 412, height: 840 });
+  await canvas.waitFor();
+  await selected("Lamplight");
+  await page.setViewportSize({ width: 390, height: 844 });
   await click("Wallpapers");
-  await shot("mobile", 412);
+  await shot("mobile", 390);
   assert(
-    await page
-      .locator(".wall-tags button")
-      .evaluateAll((buttons) =>
-        buttons.every((b) => b.scrollWidth <= b.clientWidth + 1),
+    await dialog
+      .locator(".tabs button")
+      .evaluateAll(
+        (buttons) =>
+          buttons.length > 0 &&
+          buttons.every((b) => b.scrollWidth <= b.clientWidth + 1),
       ),
   );
+  // Record a tiny silent clip locally so the video path needs no bundled fixture.
+  const bytes = await page.evaluate(async () => {
+    const c = document.createElement("canvas");
+    c.width = c.height = 48;
+    const ctx = c.getContext("2d"),
+      stream = c.captureStream(15);
+    const recorder = new MediaRecorder(stream, { mimeType: "video/webm" });
+    const chunks = [];
+    recorder.ondataavailable = (e) => chunks.push(e.data);
+    const stopped = new Promise((resolve) => (recorder.onstop = resolve));
+    // Wait for encoded frames. Stopping on a fixed delay can yield only a header.
+    recorder.start(100);
+    for (let i = 0; i < 120; i++) {
+      if (chunks.reduce((n, c) => n + c.size, 0) >= 450) break;
+      ctx.clearRect(0, 0, 48, 48);
+      ctx.fillRect(0, 0, 8 * (1 + (i % 6)), 48);
+      await new Promise((resolve) => setTimeout(resolve, 80));
+    }
+    recorder.stop();
+    await stopped;
+    stream.getTracks().forEach((track) => track.stop());
+    const clip = new Blob(chunks, { type: recorder.mimeType });
+    const sample = document.createElement("video");
+    const url = URL.createObjectURL(clip);
+    try {
+      await new Promise((resolve, reject) => {
+        sample.onloadeddata = resolve;
+        sample.onerror = () => reject(Error("The test clip did not decode"));
+        sample.src = url;
+      });
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+    return Array.from(new Uint8Array(await clip.arrayBuffer()));
+  });
+  await page.locator(".wall-import input").setInputFiles({
+    name: "clip.webm",
+    mimeType: "video/webm",
+    buffer: Buffer.from(bytes),
+  });
+  const video = page.locator(".app > .environment video");
+  await video.waitFor();
+  await page.waitForFunction(
+    () =>
+      document.querySelector(".app > .environment video")?.videoWidth === 48 &&
+      !document.querySelector(".app > .environment video").paused,
+  );
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.waitForFunction(
+    () => document.querySelector(".app > .environment video").paused,
+  );
+  await page.reload();
+  await video.waitFor();
+  await click("Backdrop");
+  await panel
+    .getByRole("button", { name: "icon-192.png", exact: true })
+    .click();
+  await photo.waitFor();
   assert.deepEqual(errors, []);
   console.log("Wallpaper browser checks passed");
 } finally {

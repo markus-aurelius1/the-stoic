@@ -82,109 +82,12 @@ dialog:has(.sound-shell) #dialog-error:not(:empty) {
   color: var(--accent-text);
   font-size: var(--text-small);
 }
-.scapes,
-.saved-list,
-.station-list,
 .layers {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 14px;
 }
-.scapes {
-  height: 100%;
-  min-height: 335px;
-  grid-template-rows: 1fr 1fr;
-}
-.scape {
-  position: relative;
-  isolation: isolate;
-}
-.scape > button:first-child,
-.scape img,
-.art-gradient {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  border-radius: var(--round-panel);
-}
-.scape > button:first-child {
-  overflow: hidden;
-  background: var(--ground);
-  text-align: left;
-  color: var(--ink);
-  padding: 0;
-  align-items: flex-end;
-  justify-content: flex-start;
-}
-.scape img {
-  object-fit: cover;
-  transition: transform 0.5s ease;
-}
-.scape:hover img {
-  transform: scale(1.045);
-}
-.art-gradient {
-  background: linear-gradient(
-    0deg,
-    var(--ground),
-    color-mix(in srgb, var(--ground) 86%, transparent) 28%,
-    transparent 68%
-  );
-}
-.scape.current > button:first-child {
-  box-shadow:
-    0 0 0 2px var(--card),
-    0 0 0 4px var(--accent);
-}
-.scape-caption {
-  position: relative;
-  padding: 12px 13px 15px;
-}
-.scape-caption strong {
-  display: block;
-  font:
-    780 clamp(15px, 1.6vw, 18px)/1.2 Manrope,
-    sans-serif;
-  letter-spacing: -0.03em;
-}
-.scape-caption small {
-  margin-top: 5px;
-  color: var(--ink);
-  font-weight: 480;
-}
-.scape .heart,
-.round-play {
-  position: absolute;
-  top: 10px;
-  width: 32px;
-  height: 32px;
-  display: grid;
-  place-items: center;
-
-  border-radius: 50%;
-}
-.scape .heart {
-  right: 10px;
-  background: var(--card);
-  color: var(--ink);
-}
-.scape .heart:hover {
-  background: var(--tint);
-}
-.round-play {
-  left: 10px;
-  background: var(--card);
-  color: var(--ink);
-}
-.scape.current .round-play {
-  background: var(--accent);
-  color: var(--on-accent);
-}
 .sound-shell .heart[aria-pressed="true"] {
-  color: var(--warm);
-}
-.scape .heart[aria-pressed="true"] {
   color: var(--warm);
 }
 .heart svg {
@@ -296,8 +199,7 @@ dialog:has(.sound-shell) #dialog-error:not(:empty) {
   background: var(--card);
   color: var(--muted);
 }
-.layer.on .layer-name span,
-.round-play:active {
+.layer.on .layer-name span {
   background: var(--accent);
   color: var(--on-accent);
 }
@@ -314,13 +216,7 @@ dialog:has(.sound-shell) #dialog-error:not(:empty) {
 .radio-local {
   padding: 16px 18px;
   border-radius: 16px;
-  background:
-    linear-gradient(
-      110deg,
-      var(--ground),
-      color-mix(in srgb, var(--ground) 80%, transparent)
-    ),
-    url(/sound-midnight.webp) center 55% / cover;
+  background: var(--soft);
   color: var(--ink);
 }
 .radio-local .row,
@@ -351,21 +247,27 @@ dialog:has(.sound-shell) #dialog-error:not(:empty) {
 .radio-local + .filters {
   margin-top: 16px;
 }
-.station-list,
 .saved-list {
+  display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
+}
+.station-list,
+.soundscapes {
+  display: flex;
+  flex-direction: column;
 }
 .station {
   display: flex;
   align-items: center;
   min-width: 0;
-  background: var(--soft);
-  border-radius: var(--round-control);
-  padding: 7px;
+  border-bottom: 1px solid var(--line);
+  padding: 7px 0;
   gap: 2px;
 }
 .station > button:first-child {
+  min-height: 40px;
+  min-width: 0;
   display: flex;
   flex: 1;
   justify-content: start;
@@ -375,40 +277,19 @@ dialog:has(.sound-shell) #dialog-error:not(:empty) {
   gap: 10px;
   border-radius: 10px;
 }
-.station:has([aria-current]) {
+.station:has([aria-current]),
+.station:has(> button:first-child[aria-pressed="true"]) {
   background: var(--tint);
-  box-shadow: inset 0 0 0 1px var(--accent);
 }
 .station > button:first-child:hover {
   color: var(--accent-text);
 }
-.station-cover {
-  position: relative;
-  flex: none;
-  display: grid;
-  place-items: center;
-  border-radius: 10px;
-  background: var(--ground);
-  width: 55px;
-  height: 55px;
-}
-.station-cover img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  border-radius: 10px;
-  opacity: 0.72;
-}
-.station-cover svg {
-  position: relative;
-  color: var(--ink);
-  background: var(--card);
-  border-radius: var(--round-control);
-}
 .station button > span:last-child {
   min-width: 0;
+}
+.station .heart {
+  min-width: 40px;
+  min-height: 40px;
 }
 .station small {
   font-size: var(--text-small);
@@ -416,12 +297,6 @@ dialog:has(.sound-shell) #dialog-error:not(:empty) {
 }
 .radio-note {
   margin-top: 14px;
-}
-.station:has(.lucide-layers) {
-  padding-left: 14px;
-}
-.saved-list .scape {
-  height: 180px;
 }
 .saved-list {
   align-items: start;
@@ -499,15 +374,8 @@ dialog:has(.sound-shell) #dialog-error:not(:empty) {
   .layers {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-  .station-list,
   .saved-list {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .scapes {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-rows: none;
-    grid-auto-rows: clamp(165px, 23vw, 200px);
-    height: auto;
   }
   .sound-transport {
     gap: 7px;
@@ -546,13 +414,9 @@ dialog:has(.sound-shell) #dialog-error:not(:empty) {
   .sound-body {
     padding: 13px 4px;
   }
-  .layers,
-  .scapes {
+  .layers {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 9px;
-  }
-  .scapes {
-    grid-auto-rows: clamp(145px, 36vw, 178px);
   }
   .layer {
     padding: 8px;
@@ -573,24 +437,6 @@ dialog:has(.sound-shell) #dialog-error:not(:empty) {
   .layer small {
     font-size: var(--text-small);
   }
-  .scape-caption {
-    padding: 10px;
-  }
-  .scape-caption small {
-    font-size: var(--text-small);
-  }
-  .scape > button:first-child,
-  .scape img,
-  .art-gradient {
-    border-radius: var(--round-control);
-  }
-  .scape .heart,
-  .round-play {
-    width: 28px;
-    height: 28px;
-    top: 8px;
-  }
-  .station-list,
   .saved-list,
   .sound-settings {
     grid-template-columns: 1fr;
@@ -678,15 +524,7 @@ dialog:has(.sound-shell) #dialog-error:not(:empty) {
     height: 16px;
   }
 }
-@media (min-width: 366px) and (max-width: 540px) {
-  .scapes {
-    grid-template-rows: repeat(4, minmax(125px, 1fr));
-    height: 100%;
-    min-height: 527px;
-  }
-}
 @media (max-width: 365px) {
-  .scapes,
   .layers {
     grid-template-columns: 1fr;
   }

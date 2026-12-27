@@ -1,6 +1,7 @@
 import {
   collectionRows,
   keyOf,
+  migrateScenes,
   uid,
   type Collection,
   type Data,
@@ -233,6 +234,8 @@ export function replay(d: Data, edit: Edit) {
   }
   for (const k of ["analyticsSince", "streakSince", "retention"] as const)
     if (edit[k] !== undefined) Object.assign(d, { [k]: edit[k] });
+  // Older undo and redo frames can restore both fields and entire Trash rows.
+  migrateScenes(d);
   const tasks = new Set(d.tasks.map((t) => t.id)),
     subjects = new Set(d.subjects.map((s) => s.id)),
     projects = new Set(d.projects.map((p) => p.id));

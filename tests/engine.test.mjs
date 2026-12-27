@@ -1,7 +1,5 @@
-import artwork from "../src/wallpapers.json" with { type: "json" };
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { access } from "node:fs/promises";
 import "fake-indexeddb/auto";
 import {
   initial,
@@ -47,37 +45,38 @@ test("saved scenes, custom backgrounds, history and running timers survive a wor
   d.entries.push(entry(at - HOUR, at - MIN));
   begin(d, at);
   Object.assign(d.settings, { flip: true, theme: "Cozy", quotes: true });
-  for (const scene of [
-    "rome",
-    "seneca",
-    "journal",
-    "garden",
-    "forum",
-    "cafe",
-    "library",
-    "kyoto",
-    "cabin",
-    "stars",
-    "desk",
-    "custom",
-    "twilight",
-    "meadow",
-  ]) {
+  for (const [scene, expected] of Object.entries({
+    cabin: "lamp",
+    cafe: "lamp",
+    library: "lamp",
+    forum: "first",
+    garden: "first",
+    meadow: "first",
+    kyoto: "rain",
+    seneca: "snowfall",
+    twilight: "snowfall",
+    rome: "snowfall",
+    desk: "plain",
+    journal: "plain",
+    stars: "stars",
+    "wall:stars": "stars",
+    custom: "custom",
+    unknown: "snowfall",
+    constructor: "snowfall",
+  })) {
     d.settings.scene = scene;
-    assert.deepEqual(restoreData(JSON.parse(JSON.stringify(d))), d);
+    const restored = restoreData(JSON.parse(JSON.stringify(d)));
+    verify(restored);
+    assert.deepEqual(restored, {
+      ...d,
+      settings: { ...d.settings, scene: expected },
+    });
+    assert.deepEqual(
+      restoreData(JSON.parse(JSON.stringify(restored))),
+      restored,
+    );
   }
-});
-test("new workspaces and all gallery choices have local artwork", async () => {
   assert.equal(initial().settings.scene, "snowfall");
-  for (const asset of [
-    ...artwork.items.map((wall) => "walls/" + wall.id),
-    "miso",
-    "nap",
-    "read",
-    "cheer",
-  ]) {
-    await access(new URL(`../public/${asset}.webp`, import.meta.url));
-  }
 });
 test("countdown recovers from sleep, caps late finishes and commits once", () => {
   const d = initial();

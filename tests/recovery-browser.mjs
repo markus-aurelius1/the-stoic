@@ -103,7 +103,7 @@ try {
     .first()
     .waitFor();
   assert.equal((await read()).data.rev, backup.data.rev);
-  await click("Wallpapers & downloads", dialog);
+  await click("Wallpapers & environments", dialog);
   await Promise.all([p.waitForEvent("load"), click("Confirm reset", dialog)]);
   await button("Start focus").waitFor();
   assert.deepEqual((await read()).media, []);

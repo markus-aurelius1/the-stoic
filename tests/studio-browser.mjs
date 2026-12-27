@@ -175,9 +175,9 @@ try {
         i + 1,
       );
     }
-    await page.getByLabel("When focus starts").selectOption("kyoto");
+    await page.getByLabel("When focus starts").selectOption("rainy-cafe");
     await click("Soundscapes");
-    await click("Favourite Kyoto Café");
+    await click("Favourite Rainy café");
     await click("Play The Rainy Library");
     await click("Edit mix");
     await page.getByLabel("Mix name").fill("Reading");
@@ -196,7 +196,7 @@ try {
       { timeout },
     );
     await click("Favourites");
-    assert(await button("Play Kyoto Café").isVisible());
+    assert(await button("Play Rainy café").isVisible());
     await click("Radio");
     await click("Play album");
     await wait(() => window.music === 1);
@@ -206,7 +206,7 @@ try {
     await click("Today");
     await click("Sound Studio");
     await click("Soundscapes");
-    assert(await button("Pause Kyoto Café").isVisible());
+    assert(await button("Pause Rainy café").isVisible());
     assert.equal(await page.evaluate(() => window.music), 1);
     await page.setViewportSize({ width: 375, height: 812 });
     for (const name of ["Soundscapes", "Mixer", "Radio", "Saved"]) {

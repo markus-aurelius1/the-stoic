@@ -114,13 +114,6 @@
   }
 }
 
-.app[data-drawn] > .environment:after,
-.app[data-drawn] .environment.embedded:after {
-  content: none;
-}
-.immersive[data-drawn] .studio {
-  --glow: 0 0 3px var(--ground), 0 0 5px var(--ground), 0 0 9px var(--ground);
-}
 .immersive[data-drawn]
   :is(.topbar, .modes, .context, blockquote, .dock, .daytotal, .scenelabel)
   button {

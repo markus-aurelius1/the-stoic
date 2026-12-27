@@ -5,7 +5,6 @@ import { initial, restoreData } from "../src/model.ts";
 import { blendSeam, equalPower, reversePower } from "../src/loop.ts";
 import {
   packs,
-  art,
   sounds,
   scapes,
   stations,
@@ -37,10 +36,9 @@ test("field library and packs match locally distributed stereo assets and credit
       assert.equal(new URL(url).protocol, "https:");
   }
 });
-test("all soundscapes have artwork, playable sources and music pairings", async () => {
+test("all soundscapes have playable sources and music pairings", () => {
   assert.equal(scapes.length, 8);
   for (const s of scapes) {
-    assert((await stat("public" + art(s.id))).size > 1000);
     assert(Object.keys(s.levels).length >= 3);
     for (const [name, value] of Object.entries(s.levels)) {
       assert(sounds.includes(name));

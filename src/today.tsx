@@ -419,7 +419,6 @@ export function Goals() {
     <div className="stack goals">
       <div className="row wrap between records">
         <div className="row">
-          <img src="/cheer.webp" alt="" />
           <div>
             <small>Current streak</small>
             <strong>
@@ -477,14 +476,9 @@ export function Goals() {
         </div>
         {s.game && (
           <div className="garden">
-            <div
-              style={{
-                filter: "saturate(" + Math.min(1.2, 0.8 + level * 0.17) + ")",
-              }}
-            />
             <h2>Focus garden</h2>
             <p>
-              {level} {level === 1 ? "bloom" : "blooms"} · One for every 5 hours
+              {level} {level === 1 ? "bloom" : "blooms"}. One for every 5 hours
               of focus
             </p>
             <div className="flowers">
@@ -496,7 +490,7 @@ export function Goals() {
                     bottom: ((i * 7) % 19) + "%",
                   }}
                 >
-                  <Flower2 size={22} fill="currentColor" stroke="#fff3cb" />
+                  <Flower2 size={22} />
                 </span>
               ))}
             </div>

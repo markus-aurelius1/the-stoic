@@ -1,3 +1,4 @@
+import { inverse, replay } from "../src/edits.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import "fake-indexeddb/auto";
@@ -347,13 +348,13 @@ test("report ranges exclude calendar days before reset, and reversed log filters
   assert.deepEqual(clip([row()], at + 2000, at + 1000), []);
 });
 
-test("backdrop settings migrate without replacing existing artwork", () => {
+test("backdrop settings migrate and keep the Stars backdrop", () => {
   const d = initial();
   d.settings.scene = "stars";
   delete d.wallpapers.amount;
   delete d.wallpapers.ground;
   const restored = restoreData(d);
-  assert.equal(restored.settings.scene, "wall:stars");
+  assert.equal(restored.settings.scene, "stars");
   assert.equal(restored.wallpapers.amount, "Medium");
   assert.equal(restored.wallpapers.ground, "Appearance");
   restored.settings.scene = "stars";
@@ -363,4 +364,165 @@ test("backdrop settings migrate without replacing existing artwork", () => {
   assert.equal(saved.settings.scene, "stars");
   assert.equal(saved.wallpapers.amount, "Heavy");
   assert.equal(saved.wallpapers.ground, "Black");
+});
+
+test("old backups preserve pictures, profiles, saved and trashed environments through a second export", async () => {
+  const photo = new File(["picture bytes"], "garden.png", {
+    type: "image/png",
+  });
+  const base = await change(
+    await fresh(),
+    (d) => {
+      d.photos.push({ id: "cafe", name: photo.name, files: "garden" });
+      d.wallpapers.photo = "cafe";
+      d.wallpapers.look.blur = 7;
+      d.settings.scene = "custom";
+    },
+    {
+      media: [
+        ["scene", photo],
+        ["environment:garden", { art: photo }],
+      ],
+    },
+  );
+  const legacy = structuredClone(base);
+  const w = legacy.wallpapers;
+  w.snow = false;
+  w.pool = "Study rooms";
+  w.rotation = "Interval";
+  w.liked = [
+    "library",
+    "cabin",
+    "stars",
+    "wall:stars",
+    "custom",
+    "missing",
+    "rome",
+  ];
+  w.recent = [
+    "garden",
+    "forum",
+    "desk",
+    "journal",
+    "unknown",
+    "seneca",
+    "kyoto",
+  ];
+  legacy.settings.companion = true;
+  legacy.profiles.push({
+    id: "p",
+    name: "cafe",
+    settings: { ...legacy.settings, scene: "meadow" },
+  });
+  legacy.studio.focus = "kyoto";
+  legacy.studio.favourites = ["kyoto", "mix:kyoto"];
+  legacy.studio.recent = ["kyoto"];
+  const environment = {
+    name: "library",
+    scene: "library",
+    look: w.look,
+    levels: {},
+    master: 1,
+    music: "",
+    musicVolume: 0.5,
+    motion: false,
+  };
+  w.saved.push(environment, { ...environment, name: "Rain", scene: "kyoto" });
+  removeRows(legacy, "environments", ["Rain"]);
+  const before = await exportBackup(legacy);
+  const copy = await readBackup(new Blob([before]));
+  const d = copy.data;
+  verify(d);
+  assert.equal(d.settings.scene, "custom");
+  assert.equal(d.settings.companion, true);
+  assert.equal(d.wallpapers.snow, false);
+  assert.deepEqual(d.photos, base.photos);
+  assert.equal(d.wallpapers.photo, "cafe");
+  assert.equal(d.wallpapers.look.blur, 7);
+  assert.equal(d.wallpapers.rotation, "Interval");
+  assert.equal(d.wallpapers.pool, "All");
+  assert.deepEqual(d.wallpapers.liked, ["lamp", "stars", "custom", "snowfall"]);
+  assert.deepEqual(d.wallpapers.recent, ["first", "plain", "snowfall", "rain"]);
+  assert.equal(d.profiles[0].settings.scene, "first");
+  assert.equal(d.profiles[0].name, "cafe");
+  assert.equal(d.studio.focus, "rainy-cafe");
+  assert.deepEqual(d.studio.favourites, ["rainy-cafe", "mix:kyoto"]);
+  assert.deepEqual(d.studio.recent, ["rainy-cafe"]);
+  assert.equal(d.wallpapers.saved[0].scene, "lamp");
+  assert.equal(d.trash[0].items[0].value.scene, "rain");
+  const saved = await change(base, () => {}, { restore: copy });
+  assert.deepEqual(await load(), saved);
+  const again = await readBackup(await exportArchive(saved));
+  verify(again.data);
+  assert.deepEqual(again.data, saved);
+  assert.equal(again.media.length, 2);
+  for (const [, file] of again.media)
+    assert.equal(await (file.art ?? file).text(), await photo.text());
+  restoreBins(again.data, [again.data.trash[0].id]);
+  assert.equal(again.data.wallpapers.saved[1].scene, "rain");
+  verify(again.data);
+});
+test("legacy undo and redo frames migrate scenes including profiles in Trash", () => {
+  const a = initial(),
+    b = structuredClone(a);
+  a.settings.scene = "cafe";
+  a.wallpapers.liked = ["desk", "journal"];
+  a.wallpapers.pool = "Favourites";
+  a.profiles.push({
+    id: "p",
+    name: "Profile",
+    settings: { ...a.settings, scene: "wall:stars" },
+  });
+  removeRows(a, "profiles", ["p"]);
+  b.wallpapers.recent = ["twilight", "rome"];
+  b.settings.scene = "meadow";
+  for (const [from, to] of [
+    [a, b],
+    [b, a],
+  ]) {
+    const current = restoreData(from);
+    replay(current, inverse(to, from));
+    verify(current);
+    assert.deepEqual(current, restoreData(to));
+  }
+});
+test("startup retires only old wallpaper caches once without changing the workspace", async () => {
+  const d = await fresh();
+  await load();
+  const removed = [];
+  globalThis.caches = {
+    keys: async () => [
+      "wallpaper-packs-v1",
+      "wallpaper-recent-v1",
+      "field-recordings-v1",
+      "other",
+    ],
+    delete: async (k) => removed.push(k),
+  };
+  try {
+    assert.deepEqual(await load(), d);
+    assert.deepEqual(await load(), d);
+    assert.deepEqual(removed, ["wallpaper-packs-v1", "wallpaper-recent-v1"]);
+  } finally {
+    delete globalThis.caches;
+  }
+});
+
+test("undo after a restart reads an old scene and keeps the redo branch", async () => {
+  const legacy = structuredClone(await fresh());
+  legacy.settings.scene = "cabin";
+  legacy.wallpapers.liked = ["garden", "forum"];
+  legacy.wallpapers.pool = "Fresh air";
+  const saved = await change(legacy, (d) => {
+    d.settings.scene = "wind";
+    d.wallpapers.liked = ["wind"];
+    d.wallpapers.pool = "Favourites";
+  });
+  const undone = await change(await load(), () => {}, { direction: "past" });
+  assert.equal(undone.settings.scene, "lamp");
+  assert.deepEqual(undone.wallpapers.liked, ["first"]);
+  assert.equal(undone.wallpapers.pool, "All");
+  assert.deepEqual(await load(), undone);
+  const redone = await change(await load(), () => {}, { direction: "future" });
+  assert.deepEqual(redone, { ...saved, rev: redone.rev });
 });

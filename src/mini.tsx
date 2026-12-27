@@ -109,7 +109,6 @@ function Widget() {
                 stroke={paused ? "#ffcc9e" : "#c9b3ff"}
               />
             </svg>
-            <img src="/read.webp" alt="" draggable={false} />
           </div>
           <div className="info">
             <div className="subject">{subject}</div>

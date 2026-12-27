@@ -16,7 +16,6 @@ import {
   Plus,
   NotebookPen,
   AudioLines,
-  Bird,
   Expand,
   Timer,
 } from "lucide-react";
@@ -319,7 +318,6 @@ export function Hero({ studio = false }: { studio?: boolean }) {
               {goal
                 ? duration(Math.max(0, goal - used)) + " left today"
                 : "Rest day"}
-              {s.companion && <Bird className="bird" />}
             </button>
             <div className="row dock">
               <BackdropButton />

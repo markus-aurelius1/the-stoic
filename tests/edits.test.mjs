@@ -72,13 +72,13 @@ test("timing, automatic wallpaper rotation and radio recents do not erase undo o
   await edit(
     (v) => {
       v.studio.recent = ["piano"];
-      v.settings.scene = "library";
+      v.settings.scene = "lamp";
     },
     { passive: true },
   );
   const result = await forward();
   assert.equal(result.tasks[0].name, "Paper");
-  assert.equal(result.settings.scene, "library");
+  assert.equal(result.settings.scene, "lamp");
   assert.equal(total(result.entries), MIN);
   assert.deepEqual(result.studio.recent, ["piano"]);
 });

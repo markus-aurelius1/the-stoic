@@ -24,7 +24,7 @@ Windows ── WebView2 (desktop/*.cs) ── virtual host app.thestoic.local �
 | Sound and radio                             | `src/SoundStudio.tsx`, `sound.ts`, `library.ts`, `radio.tsx`, `usePlaylist.ts`           |
 | Mini timer and floating windows             | `src/mini.tsx`, `useStudyWindow.ts`, `desktopRadio.ts`                                   |
 | Windows host                                | `desktop/Workspace.cs`, `MiniWindow.cs`, `Launcher.cs`                                   |
-| Generated art                               | `walls/illustrate.mjs`                                                                   |
+| Backdrops and imports                       | `src/Backdrop.tsx`, `snow.ts`, `Wallpapers.tsx`, `wallpaper.ts`                          |
 
 ## Trust boundaries
 

@@ -55,10 +55,6 @@ label {
   flex: none;
   width: 46px;
   height: 46px;
-  position: relative;
-  border-radius: 50%;
-  background: linear-gradient(145deg, #554369, #31283f);
-  box-shadow: 0 4px 12px #09061952;
 }
 .dial svg {
   transform: rotate(-90deg);
@@ -66,11 +62,6 @@ label {
   stroke: #ffffff25;
   stroke-width: 2.5;
   stroke-linecap: round;
-}
-.dial img {
-  width: 84%;
-  position: absolute;
-  inset: 8%;
 }
 .info {
   min-width: 0;

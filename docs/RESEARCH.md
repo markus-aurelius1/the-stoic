@@ -6,7 +6,7 @@ I examined the live public timers in a browser. I used the companies’ public h
 
 - **StudiesTimer** puts the free-form duration fields beside five quick lengths and a four-mode selector. The promotion overlay interrupted the first visit. The Stoic keeps one-click start available and moves additional choices into settings. [Timer interface](https://studiestimer.com/)
 - **Study With Me** separates a large central countdown from sound, display and interval controls. Its settings dialog opened on an upgrade pane during my visit. The Stoic opens the requested controls directly and uses local media. [Live timer](https://studywithme.io/aesthetic-pomodoro-timer/) and [creator’s setup guide](https://gridfiti.notion.site/Aesthetic-Pomodoro-Widget-Setup-422e468d14ab4fb49e00e6ebe59a6678)
-- **Pomodoro Timer Online** keeps focus and break counts visible and offers an aesthetics drawer with ring and numeric styles. Challenges, notifications and a companion compete for attention on a first visit. The Stoic has a quiet default, opt-in companion and optional achievements. [Live timer](https://pomodorotimer.online/) and [sound workflow](https://pomodorotimer.online/)
+- **Pomodoro Timer Online** keeps focus and break counts visible and offers an aesthetics drawer with ring and numeric styles. Challenges, notifications and a companion compete for attention on a first visit. The Stoic has a quiet default and optional achievements. [Live timer](https://pomodorotimer.online/) and [sound workflow](https://pomodorotimer.online/)
 
 ## Tracking and planning
 
@@ -17,6 +17,6 @@ I examined the live public timers in a browser. I used the companies’ public h
 
 The redesign follows the visual hierarchy of [StudiesTimer](https://studiestimer.com/). Its skyline leaves room for the clock, a compact mode selector sits above the digits, and secondary controls sit together at the bottom. Switching between the stopwatch, Pomodoro, digital and flip displays keeps the scene in view.
 
-The Stoic uses original artwork of a seaside study at dusk, a separate portrait composition for phones, a sunlit meadow and a black kitten. Inter sets the timer with tabular figures. Manrope sets the headings. The workspace keeps the selected landscape around the edges of tasks, calendars and reports. Subject colors link task rows, calendar blocks and report breakdowns.
+The Stoic draws backdrops behind the timer and uses plain layouts on work pages. Inter sets the timer with tabular figures. Manrope sets the headings. Subject colors link task rows, calendar blocks and report breakdowns.
 
-The optional sidebar quote is a short excerpt from [Seneca, Moral Letters to Lucilius, Letter 1, translated by Richard M. Gummere](https://en.wikisource.org/wiki/Moral_letters_to_Lucilius/Letter_1). The focus prompts are original reflections. See [ARTWORK.md](../ARTWORK.md) for the built-in image prompts and outputs.
+The optional sidebar quote is a short excerpt from [Seneca, Moral Letters to Lucilius, Letter 1, translated by Richard M. Gummere](https://en.wikisource.org/wiki/Moral_letters_to_Lucilius/Letter_1). The focus prompts are original reflections. See [ARTWORK.md](../ARTWORK.md) for the backdrop and icon design.

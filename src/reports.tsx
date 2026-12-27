@@ -788,7 +788,6 @@ export function Reports() {
             </div>
             {!n && (
               <div className="nohistory">
-                <img alt="" src="/read.webp" />
                 <p>No focus time in this period</p>
               </div>
             )}
