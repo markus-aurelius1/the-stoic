@@ -105,7 +105,7 @@ try {
   };
   await p.goto("http://127.0.0.1:" + server.address().port + "/");
   await click("Sound");
-  await click("Sound Studio");
+  await click("Open Sound Studio");
   await click("Radio");
   await click("Listen to Lofi Girl");
   await ready();
@@ -166,8 +166,8 @@ try {
   await p.waitForFunction(() => !documentPictureInPicture.window);
   await pop();
   await click("Sound");
-  await click("Sound Studio");
-  await click("Radio");
+  await click("Open Sound Studio");
+  await click("Your music");
   await click("Play album");
   await p.waitForFunction(() => !documentPictureInPicture.window);
   assert.equal(await p.locator(".yt-panel").count(), 0);

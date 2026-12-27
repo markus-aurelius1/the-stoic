@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { stat, readdir } from "node:fs/promises";
-import { initial, restoreData } from "../src/model.ts";
+import { initial, restoreData, intoSecond, display } from "../src/model.ts";
 import { blendSeam, equalPower, reversePower } from "../src/loop.ts";
 import {
   packs,
@@ -112,4 +112,25 @@ test("legacy mixes and tracking data survive an upgrade and new preferences roun
   migrated.studio.breakMusic = "Pause";
   assert.deepEqual(restoreData(JSON.parse(JSON.stringify(migrated))), migrated);
   assert.deepEqual(initial().studio.favourites, []);
+});
+
+test("tick phase follows ceiling for countdown and floor for stopwatch across resume", () => {
+  const d = initial();
+  const t = (d.timer = {
+    ...d.draft,
+    id: "clock",
+    from: 10000,
+    parts: [{ start: 1000, end: 1320 }],
+    limit: 5250,
+  });
+  for (const [limit, edge] of [
+    [5250, 10930],
+    [0, 10680],
+  ]) {
+    t.limit = limit;
+    assert.equal(intoSecond(t, edge - 1), 999);
+    assert.notEqual(display(d, edge - 1), display(d, edge));
+    assert.equal(intoSecond(t, edge), 0);
+    assert.equal(intoSecond(t, edge + 123), 123);
+  }
 });

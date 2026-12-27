@@ -573,3 +573,14 @@ test("concurrent upgrades persist one shared shuffle seed", async () => {
   assert.deepEqual(second, first);
   assert.deepEqual(await load(), first);
 });
+
+test("legacy studios acquire silent ticking without changing mixes", () => {
+  const old = initial();
+  old.mixes.push({ name: "Desk", levels: { Forest: 0.3 } });
+  delete old.studio.tick;
+  const d = restoreData(old);
+  assert.deepEqual(d.studio.tick, { kind: "Off", volume: 0.45, breaks: false });
+  assert.deepEqual(d.mixes, old.mixes);
+  d.studio.tick = { kind: "Pocket watch", volume: 0.31, breaks: true };
+  assert.deepEqual(restoreData(d).studio.tick, d.studio.tick);
+});

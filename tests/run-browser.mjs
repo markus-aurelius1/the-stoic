@@ -2,6 +2,7 @@
 import { spawnSync } from "node:child_process";
 
 const suites = [
+  "tick-browser.mjs",
   "accessibility-browser.mjs",
   "workspace-browser.mjs",
   "management-browser.mjs",

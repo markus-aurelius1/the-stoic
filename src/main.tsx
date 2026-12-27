@@ -1328,11 +1328,13 @@ function App({ initial }: { initial: Data }) {
         });
       }
     }
-    const checkClock = () => {
+    const checkClock = (wake = false) => {
       const at = Date.now(),
         m = performance.now(),
         diff = at - stamp - (m - mono),
         active = current.current.timer;
+      if (active?.from && (wake || at - stamp > 3000 || Math.abs(diff) > 40))
+        window.dispatchEvent(new Event("stoic-wake"));
       if (active?.from && (diff < -5000 || at < active.from)) {
         const cut = stamp;
         void save((v) => {
@@ -1387,7 +1389,7 @@ function App({ initial }: { initial: Data }) {
     window.addEventListener("pagehide", rememberTimer);
     const timer = setInterval(checkClock, 500);
     const wake = (event: MessageEvent) => {
-      if (event.data === "mini:wake") checkClock();
+      if (event.data === "mini:wake") checkClock(true);
     };
     desktopBridge?.addEventListener("message", wake);
     return () => {

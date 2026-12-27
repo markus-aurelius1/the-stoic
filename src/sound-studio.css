@@ -39,7 +39,8 @@ dialog:has(.sound-shell) #dialog-error:not(:empty) {
 .sound-tabs {
   display: flex;
   align-items: center;
-  gap: 25px;
+  flex-wrap: wrap;
+  gap: 0 20px;
   box-shadow: inset 0 -1px var(--line);
 }
 .sound-tabs button:not(.icon) {
@@ -244,8 +245,8 @@ dialog:has(.sound-shell) #dialog-error:not(:empty) {
 .filters {
   margin: 0 0 15px;
 }
-.radio-local + .filters {
-  margin-top: 16px;
+.radio-local {
+  margin-bottom: 16px;
 }
 .saved-list {
   display: grid;
@@ -409,7 +410,7 @@ dialog:has(.sound-shell) #dialog-error:not(:empty) {
   }
   .sound-tabs .icon {
     margin: 0;
-    width: 29px;
+    width: 40px;
   }
   .sound-body {
     padding: 13px 4px;
@@ -420,7 +421,7 @@ dialog:has(.sound-shell) #dialog-error:not(:empty) {
   }
   .layer {
     padding: 8px;
-    grid-template-columns: minmax(0, 1fr) 31px;
+    grid-template-columns: minmax(0, 1fr) 40px;
     gap: 5px 2px;
   }
   .layer-name {
@@ -432,7 +433,7 @@ dialog:has(.sound-shell) #dialog-error:not(:empty) {
     padding: 5px;
   }
   .layer .heart {
-    width: 28px;
+    width: 40px;
   }
   .layer small {
     font-size: var(--text-small);
@@ -489,8 +490,8 @@ dialog:has(.sound-shell) #dialog-error:not(:empty) {
     flex-basis: 60px;
   }
   .sound-transport .icon {
-    width: 28px;
-    height: 28px;
+    width: 40px;
+    height: 40px;
   }
   .music-line {
     gap: 3px;
@@ -579,4 +580,112 @@ dialog:has(.sound-shell) #dialog-error:not(:empty) {
 .playlist .row button:hover,
 .playlistControls .icon:hover {
   filter: brightness(0.95);
+}
+
+.quick-sound,
+.tick-controls {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.quick-sound h3 {
+  margin: 8px 0;
+  font-size: 16px;
+}
+.quick-sound span {
+  overflow-wrap: anywhere;
+}
+.quick-sound label,
+.tick-controls label {
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  min-height: 40px;
+  font-size: var(--text-small);
+  font-weight: 550;
+}
+.quick-sound input[type="range"],
+.tick-controls input[type="range"] {
+  display: block;
+  min-width: 0;
+  flex: 1;
+  margin: 0;
+  accent-color: var(--accent);
+}
+.tick-controls input[type="checkbox"] {
+  display: block;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+.movements {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 3px;
+  padding: 3px;
+  border-radius: var(--round-control);
+  background: var(--soft);
+}
+.studio .dock .movements button,
+.movements button {
+  min-height: 40px;
+  padding: 4px;
+  text-align: center;
+  background: none;
+  color: var(--ink);
+  font-size: var(--text-small);
+}
+.studio .dock .movements button[aria-pressed="true"],
+.movements button[aria-pressed="true"] {
+  background: var(--card);
+  box-shadow: 0 0 0 1px var(--line);
+  color: var(--accent-text);
+}
+.studio .dock .movements button:hover,
+.movements button:hover {
+  color: var(--accent-text);
+  text-decoration: underline;
+}
+.tick-section {
+  max-width: 560px;
+}
+.tick-section p {
+  color: var(--muted);
+}
+.add-sound {
+  margin-top: 16px;
+}
+.add-sound summary {
+  cursor: pointer;
+  color: var(--accent-text);
+  padding: 12px 0;
+}
+.add-sound summary:hover {
+  text-decoration: underline;
+}
+.add-sound button {
+  min-height: 40px;
+}
+.mix-actions {
+  flex-wrap: wrap;
+}
+.mix-actions input {
+  min-width: 110px;
+}
+@media (max-width: 540px) {
+  .movements {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .sound-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0;
+  }
+  .sound-tabs .icon {
+    justify-self: center;
+  }
+  .sound-shell button {
+    min-height: 40px;
+  }
 }

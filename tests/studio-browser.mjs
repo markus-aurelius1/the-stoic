@@ -81,7 +81,7 @@ try {
   });
   await page.goto("http://127.0.0.1:" + server.address().port + "/");
   await click("Sound");
-  await click("Sound Studio");
+  await click("Open Sound Studio");
   if (radio) {
     await click("Radio");
     const unavailable = [];
@@ -139,7 +139,9 @@ try {
     }
     assert.deepEqual(unavailable, []);
   } else {
+    await click("Ambience");
     await click("Mixer");
+    await page.locator(".add-sound summary").click();
     for (const name of groups.Noise) {
       await click("Toggle " + name);
       await wait(() => window.peak?.() > 0.001);
@@ -147,6 +149,7 @@ try {
       await page.waitForTimeout(1050);
       assert.equal(await page.evaluate(() => window.peak()), 0);
     }
+    await click("Ambience");
     await click("Soundscapes");
     for (const s of scapes) {
       await click("Play " + s.name);
@@ -177,6 +180,7 @@ try {
       );
     }
     await page.getByLabel("When focus starts").selectOption("rainy-cafe");
+    await click("Ambience");
     await click("Soundscapes");
     await click("Favourite Rainy café");
     await click("Play The Rainy Library");
@@ -187,7 +191,7 @@ try {
     await c.setOffline(true);
     await page.reload();
     await click("Sound");
-    await click("Sound Studio");
+    await click("Open Sound Studio");
     await click("Saved");
     await page.getByText("Reading", { exact: true }).click();
     // "Reading" is the saved Rainy Library mix. A crossfade to another take adds
@@ -199,7 +203,7 @@ try {
     );
     await click("Favourites");
     assert(await button("Play Rainy café").isVisible());
-    await click("Radio");
+    await click("Your music");
     await click("Play album");
     await wait(() => window.music === 1);
     await click("Close");
@@ -209,11 +213,21 @@ try {
     await click("Settings");
     await click("Workspace menu");
     await click("Sound Studio");
+    await click("Ambience");
     await click("Soundscapes");
     assert(await button("Pause Rainy café").isVisible());
     assert.equal(await page.evaluate(() => window.music), 1);
     await page.setViewportSize({ width: 375, height: 812 });
-    for (const name of ["Soundscapes", "Mixer", "Radio", "Saved"]) {
+    for (const name of [
+      "Ambience",
+      "Soundscapes",
+      "Mixer",
+      "Saved",
+      "Radio",
+      "Your music",
+      "Ticking",
+      "Alarm",
+    ]) {
       await click(name);
       assert(
         await page.evaluate(
@@ -225,7 +239,9 @@ try {
     }
     await click("Stop audio");
     await wait(() => !window.layers && window.peak() === 0);
+    await click("Ambience");
     await click("Mixer");
+    await page.locator(".add-sound summary").click();
     await click("Toggle Pencil writing");
     await wait(() => window.layers === 1);
     await page.waitForFunction(() => window.layers === 2, undefined, {

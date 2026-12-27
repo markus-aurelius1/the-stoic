@@ -10,13 +10,14 @@ import {
   Volume2,
 } from "lucide-react";
 import { useApp, Icon } from "./ui.tsx";
-import { SoundControls } from "./SoundStudio.tsx";
+import { SoundPanel } from "./SoundStudio.tsx";
 import { BackdropButton, ToolPanel } from "./Backdrop.tsx";
 import { FocusQuote } from "./FocusQuote.tsx";
 import { progress } from "./backdrop.ts";
 import { desktopBridge } from "./miniState.ts";
 import {
   display,
+  intoSecond,
   endAt,
   limit,
   subjectName,
@@ -144,7 +145,7 @@ function Digit({ char, place }: { char: string; place: number }) {
 }
 
 function Tools() {
-  const { open, d, save, mini, setMini, go, toast } = useApp(),
+  const { open, mini, setMini, go, toast } = useApp(),
     [full, setFull] = useState(!!document.fullscreenElement);
   useEffect(() => {
     const update = () => setFull(!!document.fullscreenElement);
@@ -166,31 +167,7 @@ function Tools() {
         Notes
       </button>
       <ToolPanel name="Sound" shortcut="s" icon={<Volume2 />}>
-        <div className="row">
-          <label>
-            Master volume
-            <input
-              type="range"
-              min={0}
-              max={100}
-              value={Math.round((d.studio.master ?? 0.72) * 100)}
-              onChange={(e) => {
-                const value = +e.target.value / 100;
-                void save(
-                  (v) => {
-                    v.studio.master = value;
-                  },
-                  undefined,
-                  { group: "volume:master" },
-                );
-              }}
-            />
-          </label>
-          <SoundControls />
-        </div>
-        <button className="plain" onClick={() => open({ type: "sounds" })}>
-          Sound Studio
-        </button>
+        <SoundPanel />
       </ToolPanel>
       <BackdropButton />
       <button
@@ -428,10 +405,26 @@ export function FocusScreen() {
     ref = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (!clock && !t?.from) return;
-    setTime(Date.now());
-    const id = setInterval(() => setTime(Date.now()), clock ? 1000 : 200);
-    return () => clearInterval(id);
-  }, [clock, t?.from]);
+    let id: number;
+    function update() {
+      const now = Date.now();
+      setTime(now);
+      id = window.setTimeout(
+        update,
+        1000 - (t ? intoSecond(t, now) : now % 1000),
+      );
+    }
+    update();
+    document.addEventListener("visibilitychange", refresh);
+    function refresh() {
+      clearTimeout(id);
+      update();
+    }
+    return () => {
+      clearTimeout(id);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, [clock, t?.from, t?.limit]);
   useEffect(() => {
     if (t || finished) {
       edit(false);

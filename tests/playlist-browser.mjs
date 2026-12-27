@@ -37,8 +37,8 @@ const field = (name) => modal().getByLabel(name, { exact: true });
 const disappeared = () => modal().waitFor({ state: "hidden" });
 const saved = async () => {
   await click("Sound");
-  await click("Sound Studio");
-  await click("Saved", modal());
+  await click("Open Sound Studio");
+  await click("Your music", modal());
 };
 const status = () => page.locator(".playlistControls");
 const track = async (name) =>
@@ -182,7 +182,7 @@ try {
       .evaluate((e) => e.scrollWidth <= e.clientWidth + 1),
   );
   await page.setViewportSize({ width: 1400, height: 880 });
-  await click("Radio", modal());
+  await click("Your music", modal());
   await modal()
     .locator('input[accept="audio/*"]')
     .setInputFiles([wav("Birdsong.wav", 6, 390), wav("Evening.wav", 6, 445)]);

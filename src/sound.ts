@@ -1,8 +1,11 @@
+import { prepareTick, startTick, type Movement } from "./tick.ts";
+import { endAt, intoSecond, type Timer } from "./model.ts";
 import recordings from "./recordings.json";
 import { readTrack, sounds, type Levels, type Recording } from "./library";
 import { blendSeam, equalPower, reversePower } from "./loop";
 
 let ctx: AudioContext | undefined,
+  tickBus: GainNode,
   bus: GainNode,
   master: GainNode,
   noiseModule: Promise<void> | undefined;
@@ -15,6 +18,9 @@ export function unlock() {
     } catch {
       return;
     }
+    // The compressor's lookahead shifts the short watch attacks.
+    tickBus = ctx.createGain();
+    tickBus.connect(ctx.destination);
     bus = ctx.createGain();
     master = ctx.createGain();
     master.gain.value = 0.72;
@@ -257,4 +263,124 @@ export function mix(
 export function stopLayers() {
   for (const v of voices.values()) v.stop();
   voices.clear();
+}
+
+export function tickVolume(master: number, volume: number) {
+  if (ctx)
+    tickBus.gain.setTargetAtTime(master * volume ** 2, ctx.currentTime, 0.05);
+}
+
+export function followTimer(timer: Timer | null, kind: Movement | "Off") {
+  if (kind === "Off") return;
+  unlock();
+  if (!ctx) return;
+  const audio = ctx;
+  prepareTick(audio, kind);
+  if (!timer?.from) return;
+  const active = timer,
+    movement = kind;
+  let controller: AbortController | undefined,
+    loop: ReturnType<typeof startTick> | undefined;
+  let latency = audio.outputLatency,
+    origin = 0,
+    ready = 0,
+    finish = 0;
+  function stop() {
+    clearTimeout(ready);
+    clearTimeout(finish);
+    loop?.stop();
+    loop = undefined;
+    controller?.abort();
+    controller = undefined;
+  }
+  function align() {
+    const now = Date.now(),
+      left = endAt(active) - now;
+    if (left <= 0) {
+      stop();
+      return;
+    }
+    loop?.stop();
+    // currentTime is the rendering head. The listener hears a frame later.
+    const stamp = audio.getOutputTimestamp();
+    const ahead =
+      stamp.contextTime && stamp.performanceTime
+        ? (audio.currentTime - stamp.contextTime) * 1000 -
+          (performance.now() - stamp.performanceTime)
+        : (audio.baseLatency + audio.outputLatency) * 1000;
+    latency = audio.outputLatency;
+    origin = now + ahead - audio.currentTime * 1000;
+    loop = startTick(audio, movement, tickBus, intoSecond(active, now) + ahead);
+    clearTimeout(finish);
+    if (Number.isFinite(left)) finish = window.setTimeout(stop, left);
+  }
+  function run() {
+    if (audio.state !== "running") {
+      stop();
+      return;
+    }
+    if (controller) return;
+    controller = new AbortController();
+    const { signal } = controller;
+    void navigator.locks
+      .request(
+        "stoic-ticking",
+        { signal },
+        () =>
+          new Promise<void>((release) => {
+            signal.addEventListener("abort", () => release(), { once: true });
+            // After resume, the output timestamp can still refer to the suspended device.
+            const delay = 1000 * (audio.baseLatency + audio.outputLatency);
+            ready = window.setTimeout(align, Math.max(100, 2 * delay));
+          }),
+      )
+      .catch((error) => {
+        if (!signal.aborted) console.warn("Ticking unavailable", error);
+      });
+  }
+  function check() {
+    if (!loop) return;
+    const stamp = audio.getOutputTimestamp();
+    const delta = stamp.contextTime
+      ? Date.now() -
+        (performance.now() - (stamp.performanceTime ?? 0)) -
+        (origin + stamp.contextTime * 1000)
+      : Date.now() +
+        (audio.baseLatency + audio.outputLatency) * 1000 -
+        origin -
+        audio.currentTime * 1000;
+    if (Math.abs(delta) > 40) align();
+  }
+  function wake() {
+    if (loop) align();
+    else run();
+  }
+  const interval = setInterval(check, 30000);
+  // An output device can change its buffer size without suspending the context.
+  const device = setInterval(() => {
+    if (loop && latency !== audio.outputLatency) {
+      latency = audio.outputLatency;
+      check();
+    }
+  }, 250);
+  audio.addEventListener("statechange", run);
+  document.addEventListener("visibilitychange", check);
+  window.addEventListener("pageshow", wake);
+  window.addEventListener("pagehide", stop);
+  window.addEventListener("stoic-wake", wake);
+  window.addEventListener("pointerdown", unlock);
+  window.addEventListener("keydown", unlock);
+  run();
+  return () => {
+    clearInterval(interval);
+    clearInterval(device);
+    audio.removeEventListener("statechange", run);
+    document.removeEventListener("visibilitychange", check);
+    window.removeEventListener("pageshow", wake);
+    window.removeEventListener("pagehide", stop);
+    window.removeEventListener("stoic-wake", wake);
+    window.removeEventListener("pointerdown", unlock);
+    window.removeEventListener("keydown", unlock);
+    stop();
+  };
 }

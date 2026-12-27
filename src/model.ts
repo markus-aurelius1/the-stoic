@@ -161,7 +161,19 @@ const timer = draft.extend({
 });
 const mix = z.record(str, num.max(1));
 const station = z.object({ name: id, url: id, ...optionalArchive });
+export const movements = [
+  "Off",
+  "Wristwatch",
+  "Pocket watch",
+  "Mantel clock",
+] as const;
+const tick = z.object({
+  kind: z.enum(movements).default("Off"),
+  volume: num.max(1).default(0.45),
+  breaks: bool.default(false),
+});
 const studio = z.object({
+  tick: tick.default(() => tick.parse({})),
   master: num.max(1).optional(),
   musicVolume: num.max(1).optional(),
   resume: z.object({ id, key: id }).optional(),
@@ -174,6 +186,7 @@ const studio = z.object({
   bell: z.enum(["Glass", "Dawn", "Wood"]),
 });
 const studioDefaults: z.infer<typeof studio> = {
+  tick: tick.parse({}),
   favourites: [],
   recent: [],
   stations: [],
@@ -517,6 +530,9 @@ export function elapsed(t: Timer, now: number) {
 // Typed seconds can be repeating fractions of a minute. Keep timestamps integral.
 export const limit = (d: Draft) =>
   ["Stopwatch", "Flowtime"].includes(d.mode) ? 0 : Math.round(d.minutes * MIN);
+export function intoSecond(t: Timer, now: number) {
+  return (((elapsed(t, now) - t.limit) % 1000) + 1000) % 1000;
+}
 export function display(d: Data, now: number) {
   const t = d.timer,
     l = t ? t.limit : limit(d.draft),
@@ -879,6 +895,13 @@ export function restoreData(value: unknown) {
     value = { ...value, version: 2, journal: {}, views: [] };
   const d = schema.parse(value);
   if (!Object.hasOwn(Object(value), "quotes")) d.settings.quotes = true;
+  if (
+    value &&
+    typeof value === "object" &&
+    "studio" in value &&
+    !Object.hasOwn(Object(value.studio), "tick")
+  )
+    d.studio.tick = tick.parse({});
   migrateScenes(d);
   // Older builds left recurrence pointers behind when the successor was deleted.
   const tasks = new Set(d.tasks.map((x) => x.id));
