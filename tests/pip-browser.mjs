@@ -1,8 +1,9 @@
 // Real Edge Document Picture-in-Picture and YouTube. No simulated views.
 import { chromium } from "playwright-core";
-import { checkHandoff } from "./pip-state.mjs";
+import { checkFace, checkHandoff } from "./pip-state.mjs";
 import { once } from "node:events";
 import assert from "node:assert/strict";
+const offline = process.argv.includes("--offline");
 const preview = process.argv.includes("--preview");
 process.argv[2] = "0";
 const { server } = await import("../server.mjs");
@@ -14,10 +15,17 @@ try {
     headless: true,
     args: ["--window-size=1440,900"],
   });
+  await checkFace(browser, preview);
   await checkHandoff(
     browser,
     "http://127.0.0.1:" + server.address().port + "/",
   );
+  if (!offline) await live();
+} finally {
+  await browser?.close();
+  server.close();
+}
+async function live() {
   const p = await browser.newPage({ viewport: null });
   p.setDefaultTimeout(16000);
   const errors = [];
@@ -66,7 +74,7 @@ try {
       return {
         same: f === window.testPlayer,
         visible: !doc.hidden && !pip.document.hidden,
-        timer: !!pip.document.querySelector(".miniContent"),
+        timer: !!pip.document.querySelector(".mini-face"),
         width: r.width,
         height: r.height,
         accessible:
@@ -136,7 +144,7 @@ try {
   await click(/^Focus \d+:\d{2}/);
   await click("Mini timer");
   await p.waitForFunction(() =>
-    documentPictureInPicture.window?.document.querySelector(".miniContent"),
+    documentPictureInPicture.window?.document.querySelector(".mini-face"),
   );
   await check(true);
   if (preview) {
@@ -150,9 +158,7 @@ try {
   assert(
     await p.evaluate(
       () =>
-        !!documentPictureInPicture.window?.document.querySelector(
-          ".miniContent",
-        ),
+        !!documentPictureInPicture.window?.document.querySelector(".mini-face"),
     ),
   );
   await pop();
@@ -165,6 +171,7 @@ try {
   await dock();
   await p.waitForFunction(() => !documentPictureInPicture.window);
   await pop();
+  await click(/^Focus \d+:\d{2}/);
   await click("Sound");
   await click("Open Sound Studio");
   await click("Your music");
@@ -172,6 +179,7 @@ try {
   await p.waitForFunction(() => !documentPictureInPicture.window);
   assert.equal(await p.locator(".yt-panel").count(), 0);
   await click("Stop music");
+  await click("Radio");
   // Simulate a browser without the API. Keep the existing in-app embed.
   await click("Listen to Lofi Girl");
   await ready();
@@ -182,13 +190,13 @@ try {
     });
   });
   await click("Open radio in Picture-in-Picture");
-  await p.getByText(/Picture-in-Picture unavailable/).waitFor();
+  await p
+    .locator(".toast")
+    .getByText(/Picture-in-Picture unavailable/)
+    .waitFor();
   assert(await p.evaluate(() => window.inline.isConnected));
   assert.deepEqual(errors, []);
   console.log(
     "Passed native pop-out, navigation, shared timer, docking, OS close and local audio handoff",
   );
-} finally {
-  await browser?.close();
-  server.close();
 }

@@ -24,7 +24,7 @@ sealed partial class Workspace : Form {
     FormWindowState savedState;
     FormBorderStyle savedBorder;
 
-    static WebView2 View(){
+    internal static WebView2 View(){
         return new WebView2{Dock=DockStyle.Fill,DefaultBackgroundColor=Color.Black};
     }
     public Workspace(){

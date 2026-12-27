@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   initial,
+  themes,
   begin,
   toggle,
   display,
@@ -11,6 +12,7 @@ import {
 } from "../src/model.ts";
 import { miniState, reading } from "../src/miniState.ts";
 
+const colors = { accent: "#123456", onAccent: "#ffffff" };
 const at = Date.parse("2026-12-22T12:00:00Z");
 
 for (const mode of [
@@ -30,7 +32,7 @@ for (const mode of [
       d.draft.mode = mode;
       d.draft.subject = d.subjects[0].id;
       const check = (...times) => {
-        const snapshot = miniState(d);
+        const snapshot = miniState(d, colors);
         assert.equal(snapshot.subject, "Mathematics");
         for (const when of times)
           assert.equal(reading(snapshot, when).time, display(d, when));
@@ -43,10 +45,59 @@ for (const mode of [
       toggle(d, at + 300000);
       const deadline = at + 300000 + 25 * MIN - 61621;
       check(deadline - 1, deadline, at + 3 * 60 * MIN);
-      assert.equal(reading(miniState(d), deadline).expired, !!d.timer.limit);
+      assert.equal(
+        reading(miniState(d, colors), deadline).expired,
+        !!d.timer.limit,
+      );
       finish(d, at + 3 * 60 * MIN);
       assert.equal(count(d.entries), 1);
       check(at + 3 * 60 * MIN);
     },
   );
 }
+
+for (const theme of themes)
+  test(theme + " mini summary, deadline, pause and completion", () => {
+    const d = initial();
+    d.settings.theme = theme;
+    d.wallpapers.ground = "Black";
+    d.draft.notes = "private";
+    d.draft.subject = d.subjects[0].id;
+    d.subjects[0].name = "M".repeat(60);
+    begin(d, at);
+    const state = miniState(d, colors);
+    assert.equal(state.subject.length, 60);
+    assert.deepEqual(
+      Object.keys(state).sort(),
+      "accent banked black end from mode motion onAccent paused prompt rev subject target theme".split(
+        " ",
+      ),
+    );
+    assert.equal(state.theme, theme);
+    assert.equal(state.black, true);
+    assert.equal(state.accent, colors.accent);
+    assert.equal(state.onAccent, colors.onAccent);
+    assert.equal(state.end, at + 25 * MIN);
+    toggle(d, at + MIN);
+    const paused = miniState(d, colors);
+    assert.equal(paused.end, 0);
+    assert.equal(paused.paused, true);
+    assert.equal(reading(paused, at + MIN * 60).progress, 1 / 25);
+    toggle(d, at + 3 * MIN);
+    assert.equal(miniState(d, colors).end, at + 27 * MIN);
+    for (const prompt of ["finished", "break"])
+      assert.deepEqual(reading(miniState(d, colors, prompt), at), {
+        time: "00:00",
+        progress: 1,
+        expired: false,
+      });
+  });
+test("Stopwatch repeats the progress line every minute", () => {
+  const d = initial();
+  d.draft.mode = "Stopwatch";
+  begin(d, at);
+  const state = miniState(d, colors);
+  assert.equal(state.end, 0);
+  for (const m of [0, 1, 31])
+    assert.equal(reading(state, at + m * MIN + 30000).progress, 0.5);
+});

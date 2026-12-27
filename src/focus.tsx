@@ -48,7 +48,7 @@ export function Clock() {
     </div>
   );
 }
-export function Controls({ small = false }: { small?: boolean }) {
+export function Controls() {
   const { d, open, toggle, stop } = useApp(),
     t = d.timer;
   const label = t?.from
@@ -58,30 +58,22 @@ export function Controls({ small = false }: { small?: boolean }) {
       : "Start " + d.draft.kind.toLowerCase();
   return (
     <div className="row controls">
-      <button
-        className="primary"
-        aria-label={label}
-        data-tip={small ? label : undefined}
-        onClick={toggle}
-      >
+      <button className="primary" aria-label={label} onClick={toggle}>
         {t?.from ? <Pause fill="currentColor" /> : <Play fill="currentColor" />}
-        {!small && label}
+        {label}
       </button>
       {t && <Icon i={Square} cls="stop" label="Stop and save" act={stop} />}
-      {!small && (
-        <>
-          <Icon
-            i={RotateCcw}
-            label="Reset timer"
-            act={() => open({ type: "reset" })}
-          />
-          <Icon
-            i={t ? NotebookPen : SlidersHorizontal}
-            label={t ? "Session notes" : "Timer settings"}
-            act={() => open({ type: t ? "notes" : "timer" })}
-          />
-        </>
-      )}
+
+      <Icon
+        i={RotateCcw}
+        label="Reset timer"
+        act={() => open({ type: "reset" })}
+      />
+      <Icon
+        i={t ? NotebookPen : SlidersHorizontal}
+        label={t ? "Session notes" : "Timer settings"}
+        act={() => open({ type: t ? "notes" : "timer" })}
+      />
     </div>
   );
 }

@@ -387,7 +387,7 @@
   }
 }
 @media (max-width: 759px) {
-  .app.immersive:not(.pip) {
+  .app.immersive {
     --nav: 72px;
   }
   .studio {
@@ -433,7 +433,7 @@
   .studio {
     --foot: 60px;
   }
-  .app.immersive:not(.pip) {
+  .app.immersive {
     --nav: 56px;
   }
 }
@@ -457,39 +457,6 @@
   .flip .number {
     border: 1px solid ButtonText;
   }
-}
-
-.miniContent {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  color: var(--ink);
-}
-.miniContent > button {
-  background: transparent;
-  color: inherit;
-  font-weight: 620;
-  font-size: 18px;
-  font-variant-numeric: tabular-nums;
-}
-.miniContent .controls {
-  gap: 4px;
-}
-.miniContent .controls button {
-  padding: 0;
-  width: 36px;
-  height: 36px;
-  background: var(--soft);
-  color: inherit;
-}
-.miniContent .controls .primary {
-  background: var(--accent);
-  color: var(--on-accent);
-}
-.pip {
-  display: grid;
-  place-items: center;
-  background: var(--bg);
 }
 
 .immersive:not([data-drawn]) .timerbody,

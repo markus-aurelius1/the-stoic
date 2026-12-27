@@ -71,16 +71,12 @@ export function useStudyWindow(toast: (message: string) => void) {
   const radioFrame = useRef<HTMLIFrameElement | null>(null);
   const opening = useRef(false);
   const desktop = !!desktopBridge;
-  const [attached, attach] = useState(false);
-  useEffect(() => {
-    if (!host || !mini) attach(false);
-  }, [host, mini]);
 
   useEffect(() => () => native.current?.close(), []);
 
   function resize(w: Window, radio: boolean, timer: boolean) {
-    const width = radio ? Math.max(480, w.innerWidth) : 300;
-    const height = radio ? Math.max(348 + (timer ? 56 : 0), w.innerHeight) : 94;
+    const width = radio ? Math.max(480, w.innerWidth) : 264;
+    const height = radio ? Math.max(348 + (timer ? 72 : 0), w.innerHeight) : 72;
     try {
       w.resizeBy(width - w.innerWidth, height - w.innerHeight);
     } catch {
@@ -95,8 +91,8 @@ export function useStudyWindow(toast: (message: string) => void) {
       throw Error("Picture-in-Picture unavailable");
     if (native.current && !native.current.closed) return native.current;
     const w = await api.requestWindow({
-      width: radio ? 480 : 300,
-      height: radio ? 348 + (mini ? 56 : 0) : 94,
+      width: radio ? 480 : 264,
+      height: radio ? 348 + (mini ? 72 : 0) : 72,
       preferInitialWindowPlacement: true,
     });
     native.current = w;
@@ -208,7 +204,6 @@ export function useStudyWindow(toast: (message: string) => void) {
     pop,
     setMini,
     radio,
-    attach,
-    floating: desktop && mini && !(attached && host),
+    floating: desktop && mini,
   };
 }

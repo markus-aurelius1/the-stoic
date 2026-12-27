@@ -32,7 +32,8 @@ import {
 } from "lucide-react";
 
 import "./style.css";
-import { customColors, rememberAppearance } from "./appearance.ts";
+import { TimerFace } from "./TimerFace.tsx";
+import { focusColors, customColors, rememberAppearance } from "./appearance.ts";
 import "./studio.css";
 import "./workspace.css";
 import "./layout.css";
@@ -1021,8 +1022,7 @@ function App({ initial }: { initial: Data }) {
     lastInput = useRef(initial.timer?.from || now),
     seen = useRef(new Set<string>()),
     busy = useRef(false);
-  const { pip, mini, pop, setMini, radio, floating, attach } =
-    useStudyWindow(toast);
+  const { pip, mini, pop, setMini, radio, floating } = useStudyWindow(toast);
   const today = day(now),
     t = d.timer,
     s = d.settings,
@@ -1561,43 +1561,54 @@ function App({ initial }: { initial: Data }) {
   });
   // Only the main document can change a timer. A control from an outdated
   // snapshot must never toggle the next session or dismiss a pending review.
+  const black = d.wallpapers.ground === "Black";
+  const colors = useMemo(() => focusColors(s, black), [s, black]);
+  const snapshot = useMemo(
+    () =>
+      miniState(
+        d,
+        colors,
+        modal?.type === "complete"
+          ? modal.action && modal.id === "focus"
+            ? "break"
+            : "finished"
+          : modal
+            ? "return"
+            : "",
+      ),
+    [d, modal, colors],
+  );
+  function transport(command: string) {
+    if (busy.current || current.current.rev !== d.rev) return;
+    const toggle = command === "toggle " + d.rev;
+    if (!toggle && command !== "stop " + d.rev) return;
+    if (snapshot.prompt === "break" && toggle) {
+      open(null);
+      modal?.action?.();
+      return;
+    }
+    if (modal) return;
+    if (t?.from && Date.now() >= endAt(t)) void end(true);
+    else if (toggle) pause();
+    else void end();
+  }
   useLayoutEffect(() => {
     if (!desktopBridge || !floating) return;
-    const receive = ({ data }: MessageEvent) => {
+    const receive = ({ data }: MessageEvent<string>) => {
       if (data === "mini:closed" || data === "mini:failed") {
         setMini(false);
         if (data === "mini:failed") toast("Could not open the mini timer.");
-        return;
-      }
-      if (data === "mini:attach" && radio.host) attach(true);
-      if (modal || busy.current || current.current.rev !== d.rev) return;
-      if (data !== "mini:toggle " + d.rev && data !== "mini:stop " + d.rev)
-        return;
-      if (t?.from && Date.now() >= endAt(t)) void end(true);
-      else if (data === "mini:toggle " + d.rev) pause();
-      else void end();
+      } else if (typeof data === "string" && data.startsWith("mini:"))
+        transport(data.slice(5));
     };
     desktopBridge.addEventListener("message", receive);
     return () => desktopBridge?.removeEventListener("message", receive);
   });
   useEffect(() => {
-    if (!desktopBridge) return;
-    if (!floating) {
-      desktopBridge.postMessage("mini-hide");
-      return;
-    }
-    const prompt =
-      modal?.type === "review"
-        ? "Review time"
-        : modal?.type === "complete"
-          ? "Session saved"
-          : modal
-            ? "Return to app"
-            : "";
-    desktopBridge.postMessage(
-      "mini-show " + JSON.stringify(miniState(d, prompt, !!radio.host)),
+    desktopBridge?.postMessage(
+      floating ? "mini-show " + JSON.stringify(snapshot) : "mini-hide",
     );
-  }, [floating, d, modal, radio.host]);
+  }, [floating, snapshot]);
   return (
     <AppContext.Provider
       value={{
@@ -1640,7 +1651,15 @@ function App({ initial }: { initial: Data }) {
             : undefined
         }
         data-drawn={isScene(s.scene) || undefined}
-        style={accentStyle}
+        style={
+          page === "Focus Studio" && black && s.accent
+            ? ({
+                ...accentStyle,
+                "--accent": colors.accent,
+                "--on-accent": colors.onAccent,
+              } as React.CSSProperties)
+            : accentStyle
+        }
       >
         <SoundStudio>
           <Environment />
@@ -1674,23 +1693,28 @@ function App({ initial }: { initial: Data }) {
               )}
             </main>
           )}
-          {!floating &&
-            (pip || (radio.pin && radio.host)) &&
+          {pip &&
             mini &&
             createPortal(
-              <div
-                className={radio.host ? "app pip pip-strip" : "app pip"}
-                data-theme={s.theme}
-                style={accentStyle}
-              >
-                <div className="miniContent">
-                  <button onClick={() => go("Focus Studio")}>
-                    <Readout />
-                  </button>
-                  <Controls small />
-                </div>
-              </div>,
-              (pip ?? radio.host!).document.body,
+              <TimerFace
+                state={snapshot}
+                host={pip}
+                send={(command) => {
+                  if (command === "restore") {
+                    window.focus();
+                    if (!modal || modal.type === "complete") go("Focus Studio");
+                    void pop(false);
+                  } else if (command === "close") void pop(false);
+                  else if (command === "expand" || command === "collapse") {
+                    try {
+                      pip.resizeBy(0, command === "expand" ? 140 : -140);
+                    } catch {
+                      /* Browser controls sizing. */
+                    }
+                  } else transport(command);
+                }}
+              />,
+              pip.document.body,
             )}
           {modal &&
             !(page === "Focus Studio" && modal.type === "complete") &&

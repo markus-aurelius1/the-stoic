@@ -2,9 +2,10 @@ import { accentColors, contrast } from "./accent.ts";
 import { themes, type Settings } from "./model.ts";
 
 // Read the actual cascade once, including the production build's short hex values.
-function palette(theme: string) {
+function palette(theme: string, black = false) {
   const sample = document.createElement("span");
   sample.dataset.theme = theme;
+  if (black) sample.dataset.ground = "black";
   document.body.append(sample);
   const style = getComputedStyle(sample);
   function token(key: string) {
@@ -16,6 +17,7 @@ function palette(theme: string) {
     ink: token("ink"),
     ground: token("ground"),
     accent: token("accent"),
+    onAccent: token("on-accent"),
     soft: token("soft"),
     tint: token("tint"),
   };
@@ -26,6 +28,17 @@ const palettes = new Map(themes.map((name) => [name, palette(name)]));
 export const colorsFor = (theme: string) =>
   palettes.get(theme) ?? palettes.get("Light")!;
 
+const blackPalettes = new Map(
+  themes.map((name) => [name, palette(name, true)]),
+);
+export function focusColors({ theme, accent }: Settings, black: boolean) {
+  const base = black
+    ? (blackPalettes.get(theme) ?? blackPalettes.get("Light")!)
+    : colorsFor(theme);
+  if (!accent) return { accent: base.accent, onAccent: base.onAccent };
+  const custom = accentColors(accent, base.ground, base.ink);
+  return { accent: custom["--accent"], onAccent: custom["--on-accent"] };
+}
 export function customColors({
   theme,
   accent,

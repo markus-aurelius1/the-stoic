@@ -1,4 +1,4 @@
-import { clock, limit, subjectName, total, type Data } from "./model.ts";
+import { clock, endAt, limit, subjectName, total, type Data } from "./model.ts";
 
 interface Bridge {
   postMessage(message: string): void;
@@ -15,11 +15,20 @@ export const desktopBridge =
     : undefined;
 
 // A read-only projection. Never copy the workspace, session history or notes.
-export function miniState(d: Data, prompt = "", radio = false) {
+export function miniState(
+  d: Data,
+  colors: { accent: string; onAccent: string },
+  prompt: "" | "return" | "finished" | "break" = "",
+) {
   const t = d.timer,
     active = t ?? d.draft;
   return {
     rev: d.rev,
+    theme: d.settings.theme,
+    black: d.wallpapers.ground === "Black",
+    accent: colors.accent,
+    onAccent: colors.onAccent,
+    end: t?.from && t.limit ? endAt(t) : 0,
     subject: subjectName(d, active.subject),
     mode: active.kind === "Focus" ? active.mode : active.kind,
     from: t?.from ?? 0,
@@ -28,14 +37,15 @@ export function miniState(d: Data, prompt = "", radio = false) {
     target: t ? t.limit : limit(d.draft),
     motion: d.settings.motion,
     prompt,
-    radio,
-  };
+  } as const;
 }
 
 export type MiniState = ReturnType<typeof miniState>;
 
 export function reading(state: MiniState, now: number) {
   const { from, banked, target } = state;
+  if (state.prompt === "finished" || state.prompt === "break")
+    return { time: "00:00", progress: 1, expired: false };
   const used = banked + (from ? Math.max(0, now - from) : 0);
   return {
     time: clock(target ? target - used : used, !!target),

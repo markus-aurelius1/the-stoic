@@ -8,6 +8,7 @@ using Microsoft.Web.WebView2.WinForms;
 using Microsoft.Web.WebView2.Core;
 
 sealed partial class Workspace {
+    [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
     [DllImport("user32.dll")] static extern IntPtr WindowFromPoint(Point point);
     [DllImport("user32.dll")] static extern IntPtr GetAncestor(IntPtr h, uint flag);
     static void Require(bool pass,string reason){
@@ -41,17 +42,32 @@ sealed partial class Workspace {
         await main.ExecuteScriptAsync("window.oldDocument=true");
         main.CoreWebView2.Reload();
         await Wait(main,"!window.oldDocument && document.querySelector('.studio')");
-        await Button(main,"[aria-label=\"Select subject\"]");
-        await Button(main,".choices button:nth-child(2)");
-        await Wait(main,"!document.querySelector('dialog[open]') && document.querySelector('.context').textContent.includes('Mathematics')");
+        await Button(main,".about button");
+        await Wait(main,"document.querySelector('dialog[open] button')");
+        await main.ExecuteScriptAsync("[...document.querySelectorAll('dialog button')].find(b=>b.textContent.includes('Mathematics')).click()");
+        await Wait(main,"!document.querySelector('dialog[open]') && document.querySelector('.about').textContent.includes('Mathematics')");
+        var file = Path.Combine(Launcher.Root,"mini-window.txt");
+        File.WriteAllText(file,"0 0 9999 1 72 0");
+        using(var legacy = new MiniWindow(left,1.5)){
+            Require(legacy.Width==630 && legacy.Height==108 && legacy.MinimumSize.Width==360,"Scaled legacy width");
+        }
+        File.WriteAllText(file,"");
         var f = await OpenMini();
         var v = f.View;
+        double scale = ScaleFactor();
+        Require(f.Width==(int)Math.Round(264*scale) && f.Height==(int)Math.Round(72*scale),"Default size");
+        Require(f.Visible && f.BackColor.ToArgb()==Color.Black.ToArgb() && v.DefaultBackgroundColor.ToArgb()==Color.Black.ToArgb(),"Ready or startup colours");
+        await v.ExecuteScriptAsync("window.chrome.webview.postMessage('toggle -1')");
+        await Task.Delay(250);
+        Require(await v.ExecuteScriptAsync("!!document.querySelector('[aria-label=Start]')")=="true","Stale revision");
         await Wait(v,"document.querySelector('.subject').textContent==='Mathematics'");
         Require(f.Owner==null && f.TopMost,"Ownership or pin");
         await Button(v,"[aria-label=\"Start\"]");
-        await Wait(main,"document.querySelector('[aria-label=\"Pause\"]')");
+        await Wait(main,"document.querySelector('.studio .controls .primary').textContent==='Pause'");
         await Wait(v,"document.querySelector('[aria-label=\"Pause\"]')");
+        await v.ExecuteScriptAsync("window.chrome.webview.postMessage('stop -1')");
         await Task.Delay(500);
+        Require(await v.ExecuteScriptAsync("!!document.querySelector('[aria-label=Pause]')")=="true","Stale stop revision");
         await CaptureMini("playing");
         Log("Initial bounds "+f.Bounds);
         var area = Screen.FromControl(f).WorkingArea;
@@ -61,9 +77,10 @@ sealed partial class Workspace {
         SendMessage(f.Handle,0x232,IntPtr.Zero,IntPtr.Zero); // WM_EXITSIZEMOVE
         Require(f.Location==area.Location,"Edge snap");
         var saved=f.Bounds;
-        await Button(v,"[aria-label=\"Window settings\"]");
+        await Button(v,"[aria-label=\"Options\"]");
         await Wait(v,"document.querySelector('input')");
         await Task.Delay(350);
+        Require(f.Height==(int)Math.Round(212*scale),"Expanded size");
         await CaptureMini("settings");
         await Button(v,"section button");
         await Button(v,"section button:nth-child(2)");
@@ -76,7 +93,7 @@ sealed partial class Workspace {
         f=await OpenMini();
         v=f.View;
         Require(f.Bounds==saved && f.TopMost && Math.Abs(f.Opacity-.72)<.01,"Restored preferences and bounds");
-        await Wait(v,"document.querySelector('main').dataset.quiet==='true'");
+        await Wait(v,"document.querySelector('main').dataset.quiet==='false'");
         Log("Subject, snap, resize, pin, opacity, auto-hide setting and reopening passed");
         WindowState=FormWindowState.Minimized;
         using(var cover = new Form {BackColor=Color.White,FormBorderStyle=FormBorderStyle.None,StartPosition=FormStartPosition.Manual,Bounds=Screen.FromControl(f).Bounds}){
@@ -88,22 +105,28 @@ sealed partial class Workspace {
                 using(var g=Graphics.FromImage(shot))g.CopyFromScreen(f.Location,Point.Empty,f.Size);
                 shot.Save("tmp/mini-composited.png");
                 var color=shot.GetPixel(f.Width/2,10);
-                Require(color.R>60 && color.R<135 && shot.GetPixel(0,0).R>200,"Composited opacity or corners");
+                Require(Math.Abs(color.R-223)<6 && shot.GetPixel(0,0).R>240,"Composited opacity or corners");
             }
             var read="document.querySelector('[role=timer]').textContent";
             var earlier=await v.ExecuteScriptAsync(read);
             await Task.Delay(1600);
             Require(earlier!=await v.ExecuteScriptAsync(read),"Timer froze");
+            cover.Activate();
+            await Task.Delay(150);
+            f.Activate();
+            await Task.Delay(150);
+            Require(GetForegroundWindow()==f.Handle,"Could not activate mini timer");
             await Button(v,"[aria-label=\"Pause\"]");
-            await Wait(main,"document.querySelector('[aria-label=\"Resume\"]')");
+            await Wait(main,"document.querySelector('.studio .controls .primary').textContent==='Resume'");
             await Wait(v,"document.querySelector('[aria-label=\"Resume\"]')");
+            Require(GetForegroundWindow()==cover.Handle,"Pause did not return focus");
             var paused=await v.ExecuteScriptAsync(read);
             await Task.Delay(1200);
             Require(paused==await v.ExecuteScriptAsync(read),"Paused time drift");
-            await Button(main,"[aria-label=\"Resume\"]");
+            await Button(main,".studio .controls .primary");
             await Wait(v,"document.querySelector('[aria-label=\"Pause\"]')");
             await Task.Delay(600);
-            await Button(v,"[aria-label=\"Stop and save\"]");
+            await Button(v,"[aria-label=\"Finish\"]");
             await Wait(v,"document.querySelector('[aria-label=\"Start\"]')");
             Require(WindowState==FormWindowState.Minimized,"Transport stole focus");
             Log("Minimize, foreground switch, borderless fullscreen, pause/resume and stop passed");
@@ -111,7 +134,7 @@ sealed partial class Workspace {
         await main.ExecuteScriptAsync("window.inspectLog=()=>{const req=indexedDB.open('the-stoic');req.onsuccess=()=>{const db=req.result;const read=db.transaction('state').objectStore('state').get('main');read.onsuccess=()=>{window.rows=read.result.entries;db.close()}}};inspectLog()");
         await Wait(main,"window.rows?.length===2 && rows[0].group===rows[1].group && rows[1].start>rows[0].end");
         Log("Single session across paused segments");
-        await Button(v,"[aria-label=\"Restore The Stoic\"]");
+        await Button(v,"[aria-label=\"Open The Stoic\"]");
         await Task.Delay(500);
         Require(WindowState!=FormWindowState.Minimized && miniWindow==null,"Restore failed");
         await main.CoreWebView2.CallDevToolsProtocolMethodAsync("Runtime.evaluate",
@@ -126,11 +149,14 @@ sealed partial class Workspace {
         WindowState=FormWindowState.Minimized;
         await main.ExecuteScriptAsync("const realNow=Date.now; Date.now=()=>realNow()+31*60000");
         SendMessage(Handle,0x218,(IntPtr)18,IntPtr.Zero);
-        await Wait(v,"document.body.textContent.includes('Session saved')");
+        await Wait(v,"document.querySelector('.prompt')?.textContent==='Start break' && document.querySelector('time').textContent==='00:00'");
         await main.ExecuteScriptAsync("inspectLog()");
         await Wait(main,"window.rows?.length===3 && rows[2].end-rows[2].start===25*60000");
         Log("App fullscreen and simulated resume after 31 minutes: one capped 25-minute entry");
         await Button(v,".prompt");
+        await Wait(main,"document.querySelector('.about').textContent.includes('Break')");
+        await Wait(v,"document.querySelector('[aria-label=Pause]')");
+        await Button(v,"[aria-label=\"Open The Stoic\"]");
         await Task.Delay(400);
         Require(fullscreen && WindowState!=FormWindowState.Minimized && miniWindow==null,"Fullscreen restore failed");
         await main.ExecuteScriptAsync("Date.now=realNow;document.exitFullscreen()");
@@ -140,8 +166,8 @@ sealed partial class Workspace {
         await main.ExecuteScriptAsync("window.oldDocument=true");
         main.CoreWebView2.Reload();
         await Wait(main,"!window.oldDocument && document.querySelector('.studio')");
-        await Button(main,".modes button:nth-child(2)");
-        await Wait(main,"document.querySelector('.modes .active').textContent==='Stopwatch'");
+        await Button(main,".modes button:nth-child(3)");
+        await Wait(main,"document.querySelector('.modes [aria-pressed=true]').textContent==='Stopwatch'");
         f=await OpenMini();
         v=f.View;
         await Button(v,"[aria-label=\"Start\"]");
@@ -150,11 +176,11 @@ sealed partial class Workspace {
         WindowState=FormWindowState.Minimized;
         await main.ExecuteScriptAsync("const original=Date.now;Date.now=()=>original()+7*60000");
         SendMessage(Handle,0x218,(IntPtr)18,IntPtr.Zero);
-        await Wait(v,"document.body.textContent.includes('Review time')");
+        await Wait(v,"document.querySelector('.prompt')?.textContent==='Open The Stoic'");
         await Button(v,".prompt");
         await Wait(main,"document.querySelector('dialog[open]')");
         await main.ExecuteScriptAsync("[...document.querySelectorAll('dialog button')].find(b=>b.textContent==='Pause at last check').click()");
-        await Wait(main,"document.querySelector('[aria-label=\"Resume\"]')");
+        await Wait(main,"document.querySelector('.studio .controls .primary').textContent==='Resume'");
         Require(await main.ExecuteScriptAsync("document.querySelector('[role=timer]').ariaLabel.startsWith('00:')")=="true","Sleep gap was included");
         Log("Simulated stopwatch resume, review and pause before sleep passed");
     }

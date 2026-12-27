@@ -2,6 +2,7 @@ using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.IO;
+using System.Runtime.InteropServices;
 using System.Windows.Forms;
 using Microsoft.Web.WebView2.WinForms;
 
@@ -52,8 +53,6 @@ sealed partial class Workspace {
                 var command = e.TryGetWebMessageAsString();
                 if(command == "ready"){
                     f.Ready = true;
-                    f.SendPreferences();
-                    f.Post(miniSnapshot);
                     if(!f.Visible) f.Show();
                 } else if(command == "restore"){
                     f.Close();
@@ -61,10 +60,11 @@ sealed partial class Workspace {
                     Activate();
                     main.Focus();
                 } else if(command == "close") f.Close();
-                else if(command == "attach" || command == "wake" ||
-                        command.StartsWith("toggle ") || command.StartsWith("stop "))
+                else if(command == "wake") MiniMessage(command);
+                else if(command.StartsWith("toggle ") || command.StartsWith("stop ")){
                     MiniMessage(command);
-                else if(command == "move" || command == "size"){
+                    f.ReturnFocus();
+                } else if(command == "move" || command == "size"){
                     BeginInvoke(new Action(() => {
                         if(miniWindow != f) return;
                         var p = Cursor.Position;
@@ -76,7 +76,11 @@ sealed partial class Workspace {
                 } else f.Configure(command);
             };
             core.NavigationCompleted += (s,e) => {
-                if(!e.IsSuccess && miniWindow == f){ HideMini(); MiniMessage("failed"); }
+                if(miniWindow != f) return;
+                if(!e.IsSuccess){ HideMini(); MiniMessage("failed"); return; }
+                f.Loaded = true;
+                f.SendPreferences();
+                f.Post(miniSnapshot);
             };
             core.Navigate(url);
         } catch(Exception ex) {
@@ -102,13 +106,22 @@ sealed partial class Workspace {
 }
 
 sealed class MiniWindow : Form {
-    internal readonly WebView2 View = new WebView2 {
-        Dock = DockStyle.Fill, DefaultBackgroundColor = Color.Black
-    };
-    internal bool Ready;
+    internal readonly WebView2 View = Workspace.View();
+    internal bool Ready, Loaded;
+    [DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(IntPtr hwnd,int attribute,ref int value,int size);
+    [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
+    [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr window);
+    IntPtr previous;
+    bool nativeCorners;
+
+    internal void ReturnFocus(){
+        if(!expanded && previous != IntPtr.Zero && GetForegroundWindow()==Handle)
+            SetForegroundWindow(previous);
+        previous = IntPtr.Zero;
+    }
     readonly double scale;
     readonly string file = Path.Combine(Launcher.Root, "mini-window.txt");
-    bool autoHide, expanded;
+    bool autoHide = true, expanded;
     int alpha = 100;
     Rectangle compact;
 
@@ -122,14 +135,14 @@ sealed class MiniWindow : Form {
         BackColor = View.DefaultBackgroundColor;
         TopMost = true;
         Controls.Add(View);
-        compact = new Rectangle(home.Right-Px(374),home.Bottom-Px(100),Px(350),Px(76));
+        compact = new Rectangle(home.Right-Px(288),home.Bottom-Px(96),Px(264),Px(72));
         try {
             if(File.Exists(file)){
                 var values = Array.ConvertAll(File.ReadAllText(file).Split(' '), Int32.Parse);
                 if(values.Length == 6){
                     compact.X = Clamp(values[0],-1000000,1000000);
                     compact.Y = Clamp(values[1],-1000000,1000000);
-                    compact.Width = Clamp(values[2],Px(310),Px(560));
+                    compact.Width = Clamp(values[2],Px(240),Px(420));
                     TopMost = values[3] == 1;
                     alpha = Clamp(values[4],40,100);
                     autoHide = values[5] == 1;
@@ -138,8 +151,9 @@ sealed class MiniWindow : Form {
         } catch(Exception ex){ System.Diagnostics.Debug.WriteLine(ex); }
         Opacity = alpha/100.0;
         ResizePanel(false);
-        Resize += (s,e) => RoundCorners();
-        RoundCorners();
+        HandleCreated += (s,e) => ApplyCorners();
+        Resize += (s,e) => { if(IsHandleCreated && !nativeCorners) RoundCorners(); };
+        if(IsHandleCreated) ApplyCorners();
         ResizeEnd += (s,e) => Settle(true);
         FormClosing += (s,e) => Save();
     }
@@ -152,8 +166,20 @@ sealed class MiniWindow : Form {
     int Px(int n){ return (int)Math.Round(n * scale); }
     static int Clamp(int n,int min,int max){ return Math.Max(min,Math.Min(n,max)); }
 
+    void ApplyCorners(){
+        int preference = 2, border = ColorTranslator.ToWin32(SystemColors.WindowFrame);
+        nativeCorners = DwmSetWindowAttribute(Handle,33,ref preference,4)==0 &&
+            DwmSetWindowAttribute(Handle,34,ref border,4)==0;
+        if(nativeCorners) Region = null;
+        else {
+            preference = 1;
+            DwmSetWindowAttribute(Handle,33,ref preference,4);
+            RoundCorners();
+        }
+    }
+
     void RoundCorners(){
-        int d = Px(52);
+        int d = Px(24);
         using(var path = new GraphicsPath()){
             path.AddArc(0,0,d,d,180,90);
             path.AddArc(Width-d,0,d,d,270,90);
@@ -175,21 +201,27 @@ sealed class MiniWindow : Form {
         return r;
     }
 
+    static Rectangle WorkingArea(Rectangle bounds){
+        var display = Screen.FromRectangle(bounds);
+        return (display.Bounds.IntersectsWith(bounds) ? display : Screen.PrimaryScreen).WorkingArea;
+    }
+
     void ResizePanel(bool show){
         expanded = show;
-        int h = Px(show ? 236 : 76);
+        previous = IntPtr.Zero;
+        int h = Px(show ? 212 : 72);
         MinimumSize = Size.Empty;
-        MaximumSize = new Size(Px(560),h);
-        MinimumSize = new Size(Px(310),h);
+        MaximumSize = new Size(Px(420),h);
+        MinimumSize = new Size(Px(240),h);
         var r = compact;
-        var area = Screen.FromRectangle(r).WorkingArea;
+        var area = WorkingArea(r);
         r.Height = h;
         Bounds = Fit(r,area,0);
         if(!show) compact = Bounds;
     }
 
     internal void Settle(bool snap){
-        var area = Screen.FromRectangle(Bounds).WorkingArea;
+        var area = WorkingArea(Bounds);
         Bounds = Fit(Bounds,area,snap ? Px(16) : 0);
         if(!expanded) compact = Bounds;
         else {
@@ -201,6 +233,10 @@ sealed class MiniWindow : Form {
     }
 
     protected override void WndProc(ref Message m){
+        // WM_MOUSEACTIVATE precedes activation of the WebView child.
+        if(m.Msg == 0x21 && !expanded) previous = GetForegroundWindow();
+        if(m.Msg == 6 && (m.WParam.ToInt32() & 65535)!=0 && !expanded && m.LParam!=IntPtr.Zero)
+            previous = m.LParam;
         base.WndProc(ref m);
         // Re-evaluate the working area after display or taskbar changes.
         if((m.Msg == 0x7E || m.Msg == 0x1A) && IsHandleCreated && !IsDisposed)
@@ -215,7 +251,7 @@ sealed class MiniWindow : Form {
     }
 
     internal void Post(string message){
-        if(Ready && View.CoreWebView2 != null) View.CoreWebView2.PostWebMessageAsString(message);
+        if(Loaded && View.CoreWebView2 != null) View.CoreWebView2.PostWebMessageAsString(message);
     }
 
     internal void SendPreferences(){

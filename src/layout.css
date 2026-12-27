@@ -84,7 +84,7 @@
   html {
     scroll-padding-bottom: calc(80px + env(safe-area-inset-bottom));
   }
-  .app:not(.pip) {
+  .app {
     --nav: 56px;
     --bottom: calc(68px + env(safe-area-inset-bottom));
     padding-bottom: var(--bottom);

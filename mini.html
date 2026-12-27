@@ -4,15 +4,19 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <style>
-      html,
-      html body {
+      html {
         background-color: var(--bg, var(--startup, #000000));
+      }
+      body {
+        margin: 0;
+        min-height: 100dvh;
+        background: var(--ground, #000000);
       }
     </style>
     <script src="/appearance.js"></script>
-    <title>The Stoic · Mini timer</title>
+    <title>Mini timer | The Stoic</title>
   </head>
-  <body>
+  <body data-ground="black">
     <div id="root"></div>
     <script type="module" src="/src/mini.tsx"></script>
   </body>

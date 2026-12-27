@@ -109,15 +109,6 @@
 .yt-head .yt-pop {
   color: #e4daff;
 }
-.app.pip.pip-strip {
-  min-height: 0;
-  height: 56px;
-  flex: none;
-}
-.pip-strip .miniContent {
-  padding: 4px;
-  box-shadow: none;
-}
 .radio-window .yt-panel {
   inset: 0;
   width: 100%;
@@ -136,12 +127,7 @@
 .desktop-radio.with-timer .yt-panel {
   bottom: 56px;
 }
-.desktop-radio .pip-strip {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-}
+
 .radio-window :is(.yt-head, .yt-foot) {
   flex: none;
 }
