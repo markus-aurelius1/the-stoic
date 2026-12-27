@@ -477,6 +477,19 @@ function Preferences() {
           value={s.motion}
           on={(motion) => set({ motion })}
         />
+        <h3>Timer</h3>
+        <Choice
+          name="When I switch to another app"
+          value={s.follow ? "Show the mini timer" : "Do nothing"}
+          items={["Show the mini timer", "Do nothing"]}
+          on={(value) => set({ follow: value === "Show the mini timer" })}
+        />
+        {!desktopBridge && (
+          <small>
+            In a browser, the small window opens when a timer starts if this
+            setting is on.
+          </small>
+        )}
         <Toggle
           name="Timer completion sound"
           value={s.chime}
@@ -1022,7 +1035,11 @@ function App({ initial }: { initial: Data }) {
     lastInput = useRef(initial.timer?.from || now),
     seen = useRef(new Set<string>()),
     busy = useRef(false);
-  const { pip, mini, pop, setMini, radio, floating } = useStudyWindow(toast);
+  const { pip, mini, pop, onStart, radio, floating } = useStudyWindow(
+    toast,
+    d.settings.follow,
+    d.timer?.id,
+  );
   const today = day(now),
     t = d.timer,
     s = d.settings,
@@ -1173,12 +1190,14 @@ function App({ initial }: { initial: Data }) {
     tick(stamp);
     lastInput.current = stamp;
     open(null);
-    void save(
-      (v) => {
-        if (v.timer?.id !== t?.id) throw Error("Timer already changed.");
-        begin(v, stamp, patch);
-      },
-      t ? "Previous session saved · Timer started" : "Timer started",
+    onStart(
+      save(
+        (v) => {
+          if (v.timer?.id !== t?.id) throw Error("Timer already changed.");
+          begin(v, stamp, patch);
+        },
+        t ? "Previous session saved · Timer started" : "Timer started",
+      ),
     );
   };
   const pause = () => {
@@ -1186,11 +1205,12 @@ function App({ initial }: { initial: Data }) {
     const stamp = Date.now();
     tick(stamp);
     lastInput.current = stamp;
-    void save((v) => {
+    const saved = save((v) => {
       if (v.timer?.id !== t?.id || v.timer?.from !== t?.from)
         throw Error("Timer already changed.");
       toggle(v, stamp);
     });
+    if (!t) onStart(saved);
   };
   async function end(auto = false) {
     if (!t || busy.current) return;
@@ -1237,27 +1257,31 @@ function App({ initial }: { initial: Data }) {
         rest && pomo
           ? () => {
               unlock();
-              void save((v) => {
-                if (v.timer) throw Error("Timer already changed.");
-                begin(v, Date.now(), next);
-              }, "Timer started");
+              onStart(
+                save((v) => {
+                  if (v.timer) throw Error("Timer already changed.");
+                  begin(v, Date.now(), next);
+                }, "Timer started"),
+              );
             }
           : !rest && (pomo || flow) && t.kind === "Focus"
             ? () => {
                 unlock();
                 const at = Date.now();
-                save((v) => {
-                  if (v.timer) throw Error("Timer already changed.");
-                  const draft = v.draft;
-                  begin(v, at, {
-                    ...blank,
-                    mode: flow ? "Countdown" : "Pomodoro",
-                    kind: "Break",
-                    minutes,
-                    round: t.round,
-                  });
-                  v.draft = pomo ? next : draft;
-                });
+                onStart(
+                  save((v) => {
+                    if (v.timer) throw Error("Timer already changed.");
+                    const draft = v.draft;
+                    begin(v, at, {
+                      ...blank,
+                      mode: flow ? "Countdown" : "Pomodoro",
+                      kind: "Break",
+                      minutes,
+                      round: t.round,
+                    });
+                    v.draft = pomo ? next : draft;
+                  }),
+                );
               }
             : undefined;
       // An expiry should not throw away an unrelated form that is being edited.
@@ -1595,10 +1619,7 @@ function App({ initial }: { initial: Data }) {
   useLayoutEffect(() => {
     if (!desktopBridge || !floating) return;
     const receive = ({ data }: MessageEvent<string>) => {
-      if (data === "mini:closed" || data === "mini:failed") {
-        setMini(false);
-        if (data === "mini:failed") toast("Could not open the mini timer.");
-      } else if (typeof data === "string" && data.startsWith("mini:"))
+      if (typeof data === "string" && data.startsWith("mini:"))
         transport(data.slice(5));
     };
     desktopBridge.addEventListener("message", receive);

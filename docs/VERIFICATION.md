@@ -66,4 +66,6 @@ foreach ($stage in @('--edit','--undo','--redo')) {
 
 ## Known flaky check
 
+After the verification build, run `tmp\Verify.exe --mini` on an interactive Windows desktop. It uses a temporary Edge profile, a maximized window and a local video in borderless full screen. Add `--notepad` with Notepad closed to include the text editor. Leave the desktop idle until `tmp/native.log` says `PASS mini`. Run `node tests/pip-browser.mjs --offline` for browser and radio handoff checks without YouTube.
+
 The native radio run (`tmp\Verify.exe` with no arguments) depends on live YouTube and on window focus. It sometimes stops with "YouTube is taking too long" or "Not docked". Rerun it, and do not use the desktop while it runs. The `--management` stages do not use the network.

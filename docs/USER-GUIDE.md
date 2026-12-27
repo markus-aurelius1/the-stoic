@@ -2,12 +2,14 @@
 
 ## Floating timer on Windows
 
-Select **Focus → Mini**. Minimize The Stoic or switch applications. Keep the app running. The widget shows your subject and remaining time, or elapsed time in Stopwatch and Flowtime. Play, pause and stop use the same session as the main timer. The square saves your time. The diagonal arrow returns to the main window and closes Mini without stopping the timer. If a review or completion needs attention, select its prompt to return.
+Switch apps or minimize The Stoic for a quarter of a second during a running or paused session. The mini timer appears without taking focus and closes when you return. A popped-out radio shows the time instead. Close the automatic timer to keep it closed until the next session, or select **Settings → Timer → When I switch to another app → Do nothing** to turn this off. In supported browsers, Start opens Picture-in-Picture unless the page is in full screen.
 
-- Drag the clock or the reading cat to move the window. Release near an edge to snap to the work area. Drag the middle of the right edge to adjust the width.
+Select **Focus → Mini** to open it by hand and keep it open when you return. Keep the app running. The widget shows your subject and remaining time, or elapsed time in Stopwatch and Flowtime. Play, pause and stop use the same session as the main timer. The square saves your time. The diagonal arrow returns to the main window and closes Mini without stopping the timer. If a review or completion needs attention, select its prompt to return.
+
+- Drag the clock to move the window. Release near an edge to snap to the work area. Drag the middle of the right edge to adjust the width.
 - Open **…** for **Always on top**, opacity (40–100%) and **Auto-hide controls**. Hover or use Tab to reveal hidden controls. Escape closes settings, then returns to the app.
 - The app remembers position, width and window preferences in `%LOCALAPPDATA%\The Stoic\mini-window.txt`. A disconnected display moves the widget back into an available work area.
-- Windows controls stacking. Ordinary desktop windows, The Stoic’s fullscreen view and borderless fullscreen apps can sit below Mini. Exclusive fullscreen rendering, secure desktops, the lock screen and competing topmost windows can cover it. Use windowed or borderless mode if needed. If the browser refuses Picture-in-Picture, the running time is still visible beside **Focus**.
+- Windows controls stacking. Ordinary desktop windows, The Stoic’s fullscreen view and borderless fullscreen apps can sit below Mini. Exclusive full-screen games cannot be covered. Secure desktops, the lock screen and competing topmost windows can cover it. Use windowed or borderless mode if needed. If the browser refuses Picture-in-Picture, the running time is still visible beside **Focus**.
 - After sleep, a countdown stops at its target. A long gap in open-ended tracking prompts a review so you can keep the time or pause at the last check.
 
 ## Moving from the browser to the Windows app

@@ -15,6 +15,8 @@ try {
     headless: true,
     args: ["--window-size=1440,900"],
   });
+  await checkFollow();
+  await checkDesktopFollow();
   await checkFace(browser, preview);
   await checkHandoff(
     browser,
@@ -118,6 +120,11 @@ async function live() {
   await click("Listen to Lofi Girl");
   await ready();
   await click("Start focus");
+  await p.waitForFunction(() =>
+    documentPictureInPicture.window?.document.querySelector(".mini-face"),
+  );
+  await p.evaluate(() => documentPictureInPicture.window.close());
+  await p.waitForFunction(() => !documentPictureInPicture.window);
   await pop();
   await check(false);
   const dev = await p.context().newCDPSession(p);
@@ -199,4 +206,156 @@ async function live() {
   console.log(
     "Passed native pop-out, navigation, shared timer, docking, OS close and local audio handoff",
   );
+}
+
+async function checkFollow() {
+  const p = await browser.newPage();
+  p.setDefaultTimeout(8000);
+  try {
+    await p.goto("http://127.0.0.1:" + server.address().port + "/");
+    const button = (name) =>
+      p.getByRole("button", { name, exact: true }).first();
+    const face = () =>
+      p.waitForFunction(() =>
+        documentPictureInPicture.window?.document.querySelector(
+          ".mini-face time",
+        ),
+      );
+    await button("Start focus").press("Enter");
+    await face();
+    await p.evaluate(() => documentPictureInPicture.window.close());
+    await p.waitForFunction(() => !documentPictureInPicture.window);
+    await button("Pause").click();
+    await button("Resume").click();
+    await button("Pause").waitFor();
+    assert.equal(
+      await p.evaluate(() => !!documentPictureInPicture.window),
+      false,
+    );
+    await button("Finish session").click();
+    await button("Start focus").click();
+    await face();
+    await p.evaluate(() => documentPictureInPicture.window.close());
+    await p.waitForFunction(() => !documentPictureInPicture.window);
+    for (const mode of ["off", "fullscreen", "refused"]) {
+      await p.reload();
+      await button("Pause").waitFor();
+      await button("Finish session").click();
+      await button("Start focus").waitFor();
+      await button("Settings").click();
+      await p
+        .getByLabel("When I switch to another app")
+        .selectOption(mode === "off" ? "Do nothing" : "Show the mini timer");
+      await p.keyboard.press("Escape");
+      await p.evaluate(() => {
+        window.calls = 0;
+        documentPictureInPicture.requestWindow = async () => {
+          window.calls++;
+          throw Error("Refused");
+        };
+      });
+      if (mode === "fullscreen") {
+        await button("Full screen focus").click();
+        await p.waitForFunction(() => document.fullscreenElement);
+      }
+      await button("Start focus").click();
+      await button("Pause").waitFor();
+      assert.equal(
+        await p.evaluate(() => window.calls),
+        mode === "refused" ? 1 : 0,
+      );
+      assert.equal(
+        await p.getByText(/Picture-in-Picture unavailable/).count(),
+        0,
+      );
+    }
+    await button("Mini timer").click();
+    await p.getByText(/Picture-in-Picture unavailable/).waitFor();
+    await p
+      .getByRole("navigation")
+      .getByRole("button", { name: /^Focus [0-9]/ })
+      .click();
+    await button("Pause").waitFor();
+    console.log(
+      "Automatic PiP, dismissal, new session, opt-out, fullscreen and fallback passed",
+    );
+  } finally {
+    await p.close();
+  }
+}
+
+async function checkDesktopFollow() {
+  const ctx = await browser.newContext({ serviceWorkers: "block" });
+  const origin = "https://app.thestoic.local";
+  try {
+    await ctx.route("**/*", async (r) => {
+      const u = new URL(r.request().url());
+      if (u.origin !== origin) return r.abort();
+      await r.fulfill({
+        response: await ctx.request.get(
+          "http://127.0.0.1:" + server.address().port + u.pathname,
+        ),
+      });
+    });
+    await ctx.addInitScript(() => {
+      const bridge = new EventTarget();
+      window.sent = [];
+      bridge.postMessage = (msg) => sent.push(msg);
+      window.chrome.webview = bridge;
+    });
+    const p = await ctx.newPage();
+    p.setDefaultTimeout(8000);
+    await p.goto(origin + "/");
+    const click = (name) =>
+      p.getByRole("button", { name, exact: true }).first().click();
+    const signal = async (data) =>
+      p.evaluate(async (data) => {
+        chrome.webview.dispatchEvent(new MessageEvent("message", { data }));
+        await new Promise((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+        );
+      }, data);
+    const shown = () =>
+      p.evaluate(() => sent.filter((m) => m.startsWith("mini-show ")).length);
+    await click("Start focus");
+    await click("Pause");
+    await p.getByRole("button", { name: "Resume", exact: true }).waitFor();
+    await signal("app:away");
+    await p.waitForFunction(() => sent.some((m) => m.startsWith("mini-show ")));
+    await signal("mini:restore");
+    await signal("app:back");
+    assert.equal(await p.evaluate(() => sent.at(-1)), "mini-hide");
+    await signal("app:away");
+    await p.waitForFunction(() => sent.at(-1).startsWith("mini-show "));
+    await signal("mini:closed");
+    const before = await shown();
+    await signal("app:back");
+    await signal("app:away");
+    assert.equal(await shown(), before);
+    await signal("app:back");
+    await click("Finish session");
+    await click("Start focus");
+    await click("Sound");
+    await click("Open Sound Studio");
+    await click("Radio");
+    const popup = p.waitForEvent("popup");
+    await click("Listen to College Music");
+    const radio = await popup;
+    radio.setDefaultTimeout(8000);
+    await radio.locator(".yt-pop").click();
+    await radio.locator(".radio-time").waitFor();
+    await signal("app:away");
+    assert.equal(await shown(), before);
+    await radio.locator(".yt-pop").click();
+
+    await p.waitForFunction(
+      (n) => sent.filter((m) => m.startsWith("mini-show ")).length > n,
+      before,
+    );
+    console.log(
+      "Desktop restore, dismissal, new session and radio handoff passed",
+    );
+  } finally {
+    await ctx.close();
+  }
 }

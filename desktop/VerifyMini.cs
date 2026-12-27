@@ -8,7 +8,6 @@ using Microsoft.Web.WebView2.WinForms;
 using Microsoft.Web.WebView2.Core;
 
 sealed partial class Workspace {
-    [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
     [DllImport("user32.dll")] static extern IntPtr WindowFromPoint(Point point);
     [DllImport("user32.dll")] static extern IntPtr GetAncestor(IntPtr h, uint flag);
     static void Require(bool pass,string reason){
@@ -29,6 +28,88 @@ sealed partial class Workspace {
         await Wait(miniWindow.View,"document.querySelector('.subject')");
         return miniWindow;
     }
+    [DllImport("user32.dll")] static extern bool IsZoomed(IntPtr window);
+    [DllImport("dwmapi.dll")] static extern int DwmGetWindowAttribute(IntPtr window,int attribute,out Rectangle rect,int size);
+    [DllImport("user32.dll",CharSet=CharSet.Unicode)] static extern int GetWindowText(IntPtr window,System.Text.StringBuilder title,int count);
+
+    async Task<IntPtr> CheckAway(string name,string title){
+        for(int i=0;i<150;i++){
+            var text=new System.Text.StringBuilder(512);
+            GetWindowText(GetForegroundWindow(),text,text.Capacity);
+            if(text.ToString().Contains(title))break;
+            await Task.Delay(100);
+        }
+        var front=GetForegroundWindow();
+        var caption=new System.Text.StringBuilder(512);
+        GetWindowText(front,caption,caption.Capacity);
+        Require(caption.ToString().Contains(title),"Could not foreground "+name);
+        for(int i=0;i<100 && (miniWindow==null || !miniWindow.Visible);i++){
+            Require(GetForegroundWindow()==front,"Lost focus during launch");
+            await Task.Delay(50);
+        }
+        await Task.Delay(500);
+        Require(GetForegroundWindow()==front && miniWindow!=null && miniWindow.TopMost && IsAbove(miniWindow),name+" focus or stacking");
+        if(name=="Edge")Require(IsZoomed(front),"Browser not maximized");
+        if(name=="Video"){
+            Rectangle rect;
+            var screen=Screen.FromHandle(front).Bounds;
+            // DWMWA_EXTENDED_FRAME_BOUNDS excludes invisible resize borders.
+            Require(DwmGetWindowAttribute(front,9,out rect,16)==0 &&
+                Rectangle.FromLTRB(rect.X,rect.Y,rect.Width,rect.Height)==screen,
+                "Video not borderless fullscreen "+rect+" monitor "+screen);
+            Require(GetForegroundWindow()==front && IsAbove(miniWindow),"Video covered timer");
+        }
+        Log(name+" retained focus with automatic mini on top");
+        return front;
+    }
+    async Task CheckBack(){
+        for(int i=0;i<50 && (GetForegroundWindow()!=Handle || miniWindow!=null);i++){
+            if(GetForegroundWindow()!=Handle)Activate();
+            await Task.Delay(100);
+        }
+        Require(GetForegroundWindow()==Handle && miniWindow==null,"Automatic timer did not close on return, foreground="+(GetForegroundWindow()==Handle)+" away="+away);
+    }
+    async Task CheckSwitches(){
+        await Button(main,"[aria-label=\"Start focus\"]");
+        await Wait(main,"document.querySelector('.studio .controls .primary').textContent==='Pause'");
+        if(Array.IndexOf(Environment.GetCommandLineArgs(),"--notepad")>=0){
+            var path=Path.GetFullPath("tmp/stoic-follow-fixture.txt");
+            File.WriteAllText(path,"Focus verification");
+            using(var note=System.Diagnostics.Process.Start("notepad.exe","\""+path+"\"")){
+                var fixture=await CheckAway("Notepad",Path.GetFileNameWithoutExtension(path));
+                SendMessage(fixture,0x10,IntPtr.Zero,IntPtr.Zero);
+                await CheckBack();
+            }
+        }
+        var info=new System.Diagnostics.ProcessStartInfo("node","tests/foreground.mjs"){
+            UseShellExecute=false,CreateNoWindow=true,RedirectStandardInput=true
+        };
+        using(var browser=System.Diagnostics.Process.Start(info)){
+            try {
+                await CheckAway("Edge","Stoic foreground fixture");
+                browser.StandardInput.WriteLine("video");
+                await CheckAway("Video","Stoic video fixture");
+            } finally { browser.StandardInput.Close(); }
+            for(int i=0;i<100 && !browser.HasExited;i++)await Task.Delay(100);
+            Require(browser.HasExited && browser.ExitCode==0,"Video fixture failed");
+            await CheckBack();
+        }
+        await Button(main,".studio .controls .primary");
+        await Wait(main,"document.querySelector('.studio .controls .primary').textContent==='Resume'");
+        WindowState=FormWindowState.Minimized;
+        await Task.Delay(70);
+        WindowState=FormWindowState.Normal;
+        Activate();
+        await Task.Delay(400);
+        Require(!away && miniWindow==null,"Brief minimize opened mini");
+        WindowState=FormWindowState.Minimized;
+        for(int i=0;i<100 && (miniWindow==null || !miniWindow.Visible);i++)await Task.Delay(100);
+        Require(miniWindow!=null && miniWindow.Visible,"Paused minimized timer missing");
+        await Button(miniWindow.View,"[aria-label=\"Open The Stoic\"]");
+        await Task.Delay(600);
+        Require(WindowState!=FormWindowState.Minimized && miniWindow==null && !away,"Automatic restore");
+        Log("Automatic return and minimized paused restore passed");
+    }
     async Task VerifyMini(){
         Log("Mini verification, monitors="+Screen.AllScreens.Length);
         var left = new Rectangle(-1920,-110,1920,1040);
@@ -38,6 +119,11 @@ sealed partial class Workspace {
         await Wait(main,"document.querySelector('.studio')");
         // Reset only the dedicated --mini fixture on subsequent runs.
         File.WriteAllText(Path.Combine(Launcher.Root,"mini-window.txt"),"");
+        await main.CoreWebView2.Profile.ClearBrowsingDataAsync(CoreWebView2BrowsingDataKinds.IndexedDb);
+        await main.ExecuteScriptAsync("window.oldDocument=true");
+        main.CoreWebView2.Reload();
+        await Wait(main,"!window.oldDocument && document.querySelector('.studio')");
+        await CheckSwitches();
         await main.CoreWebView2.Profile.ClearBrowsingDataAsync(CoreWebView2BrowsingDataKinds.IndexedDb);
         await main.ExecuteScriptAsync("window.oldDocument=true");
         main.CoreWebView2.Reload();

@@ -584,3 +584,13 @@ test("legacy studios acquire silent ticking without changing mixes", () => {
   d.studio.tick = { kind: "Pocket watch", volume: 0.31, breaks: true };
   assert.deepEqual(restoreData(d).studio.tick, d.studio.tick);
 });
+
+test("older workspaces follow by default and preserve an explicit opt-out", () => {
+  const d = initial();
+  assert.equal(d.settings.follow, true);
+  delete d.settings.follow;
+  const restored = restoreData(d);
+  assert.equal(restored.settings.follow, true);
+  restored.settings.follow = false;
+  assert.deepEqual(restoreData(restored), restored);
+});

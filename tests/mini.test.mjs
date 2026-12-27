@@ -10,7 +10,7 @@ import {
   finish,
   count,
 } from "../src/model.ts";
-import { miniState, reading } from "../src/miniState.ts";
+import { follow, miniState, reading } from "../src/miniState.ts";
 
 const colors = { accent: "#123456", onAccent: "#ffffff" };
 const at = Date.parse("2026-12-22T12:00:00Z");
@@ -100,4 +100,58 @@ test("Stopwatch repeats the progress line every minute", () => {
   assert.equal(state.end, 0);
   for (const m of [0, 1, 31])
     assert.equal(reading(state, at + m * MIN + 30000).progress, 0.5);
+});
+
+test("Follow uses the session identity even when paused and respects manual choices", () => {
+  const active = {
+    enabled: true,
+    session: "one",
+    radio: false,
+    owner: "closed",
+  };
+  for (const [patch, event, expected] of [
+    [{}, "away", "show"],
+    [{ session: undefined }, "away", "nothing"],
+    [{ owner: "automatic" }, "back", "hide"],
+    [{ owner: "manual" }, "back", "nothing"],
+    [{ owner: "manual" }, "away", "nothing"],
+    [{ radio: true }, "away", "nothing"],
+    [{ radio: true, owner: "automatic" }, "away", "hide"],
+    [{ enabled: false }, "away", "nothing"],
+    [{ dismissed: "one" }, "away", "nothing"],
+    [{ dismissed: "one", session: "two" }, "away", "show"],
+    [{ enabled: false }, "start", "nothing"],
+    [{ owner: "manual" }, "start", "nothing"],
+    [{ dismissed: "one" }, "start", "show"],
+  ])
+    assert.equal(follow({ ...active, ...patch }, event), expected);
+  const d = initial();
+  begin(d, at);
+  toggle(d, at + 1000);
+  assert.equal(follow({ ...active, session: d.timer.id }, "away"), "show");
+});
+test("Repeated foreground events and restore followed by back are idempotent", () => {
+  const state = {
+    enabled: true,
+    session: "one",
+    radio: false,
+    owner: "closed",
+  };
+  const actions = ["back", "away", "away", "back", "back", "away", "back"].map(
+    (event) => {
+      const result = follow(state, event);
+      if (result === "show") state.owner = "automatic";
+      if (result === "hide") state.owner = "closed";
+      return result;
+    },
+  );
+  assert.deepEqual(actions, [
+    "nothing",
+    "show",
+    "nothing",
+    "hide",
+    "nothing",
+    "show",
+    "hide",
+  ]);
 });

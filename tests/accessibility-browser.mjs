@@ -171,13 +171,13 @@ try {
     await button("Edit time 25:00").press("Enter");
     await record("typed duration");
     await page.keyboard.press("Escape");
-    await button("Start focus").click();
-    await button("Pause").waitFor();
     await page.evaluate(() =>
       Object.defineProperty(window, "documentPictureInPicture", {
         value: undefined,
       }),
     );
+    await button("Start focus").click();
+    await button("Pause").waitFor();
     await button("Mini timer").click();
     await page.getByText(/Picture-in-Picture unavailable/).waitFor();
     const timer = page

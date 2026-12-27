@@ -1,5 +1,5 @@
-import { useState, useRef, useEffect } from "react";
-import { desktopBridge } from "./miniState";
+import { useState, useRef, useEffect, useLayoutEffect } from "react";
+import { desktopBridge, follow, type Owner } from "./miniState.ts";
 
 type PictureInPicture = {
   requestWindow(options: {
@@ -63,8 +63,15 @@ async function mountRadio(pip: Window) {
   }
 }
 
-export function useStudyWindow(toast: (message: string) => void) {
-  const [mini, setMini] = useState(false);
+export function useStudyWindow(
+  toast: (message: string) => void,
+  enabled: boolean,
+  session?: string,
+) {
+  const [owner, own] = useState<Owner>("closed");
+  const [dismissed, dismiss] = useState<string>();
+  const [away, setAway] = useState(false);
+  const mini = owner !== "closed";
   const [pip, setPip] = useState<Window | null>(null);
   const [host, setHost] = useState<Window | null>(null);
   const native = useRef<Window | null>(null);
@@ -73,6 +80,35 @@ export function useStudyWindow(toast: (message: string) => void) {
   const desktop = !!desktopBridge;
 
   useEffect(() => () => native.current?.close(), []);
+
+  const state = { owner, enabled, session, dismissed, radio: !!host };
+  useLayoutEffect(() => {
+    if (!desktopBridge) return;
+    const action = follow(state, away ? "away" : "back");
+    if (action === "show") own("automatic");
+    if (action === "hide") own("closed");
+  }, [away, owner, enabled, session, dismissed, host]);
+
+  useLayoutEffect(() => {
+    if (!desktopBridge) return;
+    function receive({ data }: MessageEvent) {
+      if (data === "app:away") setAway(true);
+      if (data === "app:back" || data === "mini:restore") setAway(false);
+      if (data === "mini:restore") own("closed");
+      if (data === "mini:closed" || data === "mini:failed") {
+        dismiss(session);
+        own("closed");
+        if (data === "mini:failed") toast("Could not open the mini timer.");
+      }
+    }
+    desktopBridge.addEventListener("message", receive);
+    return () => desktopBridge?.removeEventListener("message", receive);
+  }, [session, toast]);
+  useEffect(() => desktopBridge?.postMessage("app:ready"), []);
+
+  function onStart(saved: Promise<boolean>) {
+    if (!desktop && follow(state, "start") === "show") void pop(true, saved);
+  }
 
   function resize(w: Window, radio: boolean, timer: boolean) {
     const width = radio ? Math.max(480, w.innerWidth) : 264;
@@ -104,7 +140,7 @@ export function useStudyWindow(toast: (message: string) => void) {
         radioFrame.current = null;
         setHost(null);
         setPip(null);
-        setMini(false);
+        own("closed");
       },
       { once: true },
     );
@@ -118,30 +154,37 @@ export function useStudyWindow(toast: (message: string) => void) {
     return w;
   }
 
-  async function pop(enabled: boolean) {
+  async function pop(enabled: boolean, saved?: Promise<boolean>) {
     if (desktop) {
-      setMini(enabled);
+      if (!enabled) dismiss(session);
+      own(enabled ? "manual" : "closed");
       return;
     }
     if (opening.current) return;
     if (!enabled) {
       if (!radioFrame.current) native.current?.close();
-      setMini(false);
+      own("closed");
       return;
     }
     opening.current = true;
     try {
       const w = await getWindow(false);
+      if (saved && !(await saved)) {
+        if (!radioFrame.current) w.close();
+        return;
+      }
+      if (w.closed || w !== native.current) return;
       if (radioFrame.current) resize(w, true, true);
     } catch {
-      toast(
-        "Picture-in-Picture unavailable. Use Focus to return to the timer.",
-      );
+      if (!saved)
+        toast(
+          "Picture-in-Picture unavailable. Use Focus to return to the timer.",
+        );
       return;
     } finally {
       opening.current = false;
     }
-    setMini(true);
+    own(saved ? "automatic" : "manual");
   }
 
   const radio: RadioWindow = {
@@ -202,7 +245,7 @@ export function useStudyWindow(toast: (message: string) => void) {
     pip,
     mini,
     pop,
-    setMini,
+    onStart,
     radio,
     floating: desktop && mini,
   };

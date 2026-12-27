@@ -4,6 +4,8 @@
 
 ### Changed
 
+- The mini timer follows running and paused sessions across Windows apps. In supported browsers, Start opens Picture-in-Picture. You can turn this off in Settings.
+
 - Focus now offers 185 quotes matched to the timer or all 1,000 sourced quotes, with a shared shuffle order and adjustable timing.
 
 - Focus now has editable numerals, snow that settles above the minutes and hours, a clock display, and in-place completion choices. The tools fade while you work. Today keeps a plain timer.

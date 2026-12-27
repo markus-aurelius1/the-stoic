@@ -54,8 +54,12 @@ sealed partial class Workspace {
                 if(command == "ready"){
                     f.Ready = true;
                     if(!f.Visible) f.Show();
+                    if(away) RaisePinned(f);
                 } else if(command == "restore"){
-                    f.Close();
+                    delay.Stop();
+                    away = false;
+                    MiniMessage("restore");
+                    HideMini();
                     if(WindowState == FormWindowState.Minimized) WindowState = beforeMinimize;
                     Activate();
                     main.Focus();

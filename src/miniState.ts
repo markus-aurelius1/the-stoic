@@ -53,3 +53,23 @@ export function reading(state: MiniState, now: number) {
     expired: !!from && !!target && used >= target,
   };
 }
+
+export type Owner = "manual" | "automatic" | "closed";
+export function follow(
+  state: {
+    owner: Owner;
+    enabled: boolean;
+    session?: string;
+    dismissed?: string;
+    radio: boolean;
+  },
+  event: "away" | "back" | "start",
+) {
+  if (state.owner === "manual") return "nothing";
+  if (event === "back" || !state.enabled || (event === "away" && state.radio))
+    return state.owner === "automatic" ? "hide" : "nothing";
+  if (state.owner === "automatic") return "nothing";
+  if (event === "start" || (state.session && state.dismissed !== state.session))
+    return "show";
+  return "nothing";
+}

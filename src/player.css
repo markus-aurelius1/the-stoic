@@ -124,6 +124,17 @@
 .yt-slot {
   pointer-events: none;
 }
+.radio-time {
+  position: fixed;
+  inset: auto 0 0;
+  text-align: center;
+  font:
+    600 30px/56px Manrope,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+  background: var(--bg);
+  color: var(--ink);
+}
 .desktop-radio.with-timer .yt-panel {
   bottom: 56px;
 }

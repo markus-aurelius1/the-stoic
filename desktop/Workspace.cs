@@ -24,6 +24,56 @@ sealed partial class Workspace : Form {
     FormWindowState savedState;
     FormBorderStyle savedBorder;
 
+    delegate void ForegroundCallback(IntPtr hook,uint evt,IntPtr window,int obj,int child,uint thread,uint time);
+    [DllImport("user32.dll")] static extern IntPtr SetWinEventHook(uint first,uint last,IntPtr module,ForegroundCallback callback,uint process,uint thread,uint flags);
+    [DllImport("user32.dll")] static extern bool UnhookWinEvent(IntPtr hook);
+    [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
+    [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr window,out uint process);
+    [DllImport("user32.dll")] static extern bool SetWindowPos(IntPtr window,IntPtr after,int x,int y,int width,int height,uint flags);
+    readonly Timer delay = new Timer { Interval = 250 };
+    readonly uint processId = (uint)Process.GetCurrentProcess().Id;
+    ForegroundCallback foregroundCallback;
+    IntPtr foregroundHook;
+    bool away;
+
+    static void RaisePinned(Form window){
+        if(window!=null && !window.IsDisposed && window.Visible && window.TopMost)
+            SetWindowPos(window.Handle,new IntPtr(-1),0,0,0,0,0x13); // TOPMOST, NOSIZE | NOMOVE | NOACTIVATE
+    }
+    void CheckForeground(bool elapsed){
+        if(exiting || foregroundHook==IntPtr.Zero)return;
+        var front=GetForegroundWindow();
+        uint process;
+        bool minimized=WindowState==FormWindowState.Minimized;
+        bool outside=minimized || (front!=IntPtr.Zero && GetWindowThreadProcessId(front,out process)!=0 && process!=processId);
+        if(!outside || elapsed)delay.Stop();
+        if(!minimized && front==Handle){
+            if(away)main.CoreWebView2.PostWebMessageAsString("app:back");
+            away=false;
+            return;
+        }
+        if(!away && outside){
+            if(!elapsed){delay.Start();return;}
+            away=true;
+            main.CoreWebView2.PostWebMessageAsString("app:away");
+        }
+        if(away){
+            RaisePinned(miniWindow);
+            if(pinned)RaisePinned(player);
+        }
+    }
+    void WatchForeground(){
+        if(foregroundHook==IntPtr.Zero){
+            delay.Tick+=(s,e)=>CheckForeground(true);
+            foregroundCallback=(hook,evt,window,obj,child,thread,time)=>CheckForeground(false);
+            const uint EVENT_SYSTEM_FOREGROUND=3, WINEVENT_OUTOFCONTEXT=0;
+            foregroundHook=SetWinEventHook(EVENT_SYSTEM_FOREGROUND,EVENT_SYSTEM_FOREGROUND,IntPtr.Zero,
+                foregroundCallback,0,0,WINEVENT_OUTOFCONTEXT);
+        }
+        away=false;
+        CheckForeground(false);
+    }
+
     internal static WebView2 View(){
         return new WebView2{Dock=DockStyle.Fill,DefaultBackgroundColor=Color.Black};
     }
@@ -40,8 +90,8 @@ sealed partial class Workspace : Form {
         MinimumSize=new Size(560,430);
         Controls.Add(main);
         Move+=(s,e)=>AlignRadio();
-        Resize+=(s,e)=>AlignRadio();
-        FormClosing+=(s,e)=>{exiting=true;HideMini();if(player!=null)player.Close();};
+        Resize+=(s,e)=>{AlignRadio();CheckForeground(false);};
+        FormClosing+=(s,e)=>{exiting=true;delay.Dispose();if(foregroundHook!=IntPtr.Zero)UnhookWinEvent(foregroundHook);HideMini();if(player!=null)player.Close();};
     }
     protected override async void OnShown(EventArgs args){
         base.OnShown(args);
@@ -142,6 +192,7 @@ sealed partial class Workspace : Form {
     [DllImport("user32.dll")] static extern bool ReleaseCapture();
     [DllImport("user32.dll")] static extern IntPtr SendMessage(IntPtr w,int msg,IntPtr a,IntPtr b);
     void Message(string msg){
+        if(msg=="app:ready"){WatchForeground();return;}
         if(msg.StartsWith("mini-show ",StringComparison.Ordinal)){ShowMini(msg.Substring(10));return;}
         if(msg=="mini-hide"){HideMini();return;}
         if(msg=="browser-backup"){BrowserBackup();return;}

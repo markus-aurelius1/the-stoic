@@ -257,6 +257,7 @@ const settings = z.object({
   hidden: z.array(str),
   reminder: num,
   idle: num,
+  follow: bool.default(true),
   chime: bool,
   challenge: num,
 });
@@ -508,6 +509,7 @@ export function initial(): Data {
       hidden: [],
       reminder: 120,
       idle: 0,
+      follow: true,
       chime: true,
       challenge: 0,
     },
@@ -894,6 +896,13 @@ export function restoreData(value: unknown) {
   )
     value = { ...value, version: 2, journal: {}, views: [] };
   const d = schema.parse(value);
+  if (
+    value &&
+    typeof value === "object" &&
+    "settings" in value &&
+    !Object.hasOwn(Object(value.settings), "follow")
+  )
+    d.settings.follow = true;
   if (!Object.hasOwn(Object(value), "quotes")) d.settings.quotes = true;
   if (
     value &&

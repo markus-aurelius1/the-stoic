@@ -18,6 +18,21 @@ import { useDesktopRadio, sendDesktop } from "./desktopRadio";
 import { useApp } from "./ui";
 import "./player.css";
 import type { PlaybackEvents } from "./usePlaylist";
+import { display } from "./model.ts";
+
+function RadioTime({ host }: { host: Window }) {
+  const { d } = useApp();
+  const [now, tick] = useState(Date.now);
+  useEffect(() => {
+    const id = host.setInterval(() => tick(Date.now()), 500);
+    return () => host.clearInterval(id);
+  }, [host]);
+  return (
+    <time role="timer" className="radio-time">
+      {display(d, now)}
+    </time>
+  );
+}
 
 type Player = {
   pauseVideo: () => void;
@@ -95,14 +110,9 @@ export function Youtube({
     onPlay = useRef(played);
   const callbacks = useRef(events);
   callbacks.current = events;
-  const { radio, mini, floating } = useApp();
+  const { radio, d } = useApp();
   const host = radio.host;
-  const desktop = useDesktopRadio(
-    !!radio.pin,
-    !!host,
-    mini && !floating,
-    close,
-  );
+  const desktop = useDesktopRadio(!!radio.pin, !!host, !!d.timer, close);
   const playerWindow = radio.pin ? desktop.child : host;
   const waiting = !!radio.pin && !desktop.child && !desktop.failed;
   const layout = usePlayerLayout(docked || !!host);
@@ -467,6 +477,9 @@ export function Youtube({
           </div>
         )}
         {createPortal(panel, desktop.child.document.body)}
+        {host &&
+          d.timer &&
+          createPortal(<RadioTime host={host} />, host.document.body)}
       </>
     );
   return host ? createPortal(panel, host.document.body) : panel;
