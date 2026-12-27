@@ -6,13 +6,13 @@ import {
   Pause,
   PictureInPicture2,
   Play,
-  Shuffle,
   Square,
   Volume2,
 } from "lucide-react";
 import { useApp, Icon } from "./ui.tsx";
 import { SoundControls } from "./SoundStudio.tsx";
 import { BackdropButton, ToolPanel } from "./Backdrop.tsx";
+import { FocusQuote } from "./FocusQuote.tsx";
 import { progress } from "./backdrop.ts";
 import { desktopBridge } from "./miniState.ts";
 import {
@@ -140,72 +140,6 @@ function Digit({ char, place }: { char: string; place: number }) {
         {char}
       </span>
     </span>
-  );
-}
-
-const quotes = {
-  begin: [
-    ["Press on! a better fate awaits thee.", "Victor Hugo"],
-    [
-      "No man is born into the world, whose work Is not born with him.",
-      "James Russell Lowell",
-    ],
-  ],
-  work: [
-    [
-      "Unless a tree has borne blossoms in spring, you will vainly look for fruit on it in autumn.",
-      "Augustus William Hare",
-    ],
-    ["To do two things at once is to do neither.", "Publilius Syrus"],
-  ],
-  rest: [
-    ["The noblest mind the best contentment has.", "Edmund Spenser"],
-    ["For life is not to live, but to be well.", "Martial"],
-  ],
-  done: [
-    [
-      "Wisdom is ofttimes nearer when we stoop than when we soar.",
-      "William Wordsworth",
-    ],
-    [
-      "Our acts make or mar us,—we are the children of our own deeds.",
-      "Victor Hugo",
-    ],
-  ],
-};
-function Quote({ mood }: { mood: keyof typeof quotes }) {
-  const [index, next] = useState(0),
-    item = quotes[mood][index % quotes[mood].length],
-    [shown, setShown] = useState(item),
-    [text, author] = shown;
-  const { d } = useApp();
-  useEffect(() => {
-    if (shown === item) return;
-    if (
-      !d.settings.motion ||
-      matchMedia("(prefers-reduced-motion: reduce)").matches
-    ) {
-      setShown(item);
-      return;
-    }
-    const id = setTimeout(() => setShown(item), 420);
-    return () => clearTimeout(id);
-  }, [item, shown, d.settings.motion]);
-  return (
-    <figure className="focus-quote">
-      <div className={shown !== item ? "swap" : undefined}>
-        <blockquote>{text}</blockquote>
-        <figcaption>{author}</figcaption>
-      </div>
-      <button
-        className="icon"
-        aria-label="Next quote"
-        data-key="q"
-        onClick={() => next((i) => i + 1)}
-      >
-        <Shuffle />
-      </button>
-    </figure>
   );
 }
 
@@ -635,19 +569,7 @@ export function FocusScreen() {
             )}
           </>
         )}
-        {d.settings.quotes && (
-          <Quote
-            mood={
-              finished
-                ? "done"
-                : !t
-                  ? "begin"
-                  : !t.from || t.kind === "Break"
-                    ? "rest"
-                    : "work"
-            }
-          />
-        )}
+        {d.settings.quotes && <FocusQuote time={time} finished={!!finished} />}
       </div>
       <Tools />
       <span role="status" className="focus-status">

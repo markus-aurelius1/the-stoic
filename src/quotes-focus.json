@@ -1,0 +1,1338 @@
+{
+ "version": 1,
+ "sources": [
+  {
+   "title": "Louis Klopsch (ed.), Many Thoughts of Many Minds (1896)",
+   "url": "https://www.gutenberg.org/files/17112/17112-h/17112-h.htm"
+  },
+  {
+   "title": "François de La Rochefoucauld, Reflections; or Sentences and Moral Maxims",
+   "url": "https://www.gutenberg.org/cache/epub/9105/pg9105-images.html"
+  },
+  {
+   "title": "Publilius Syrus, The Moral Sayings of Publius Syrus, trans. Darius Lyman (1856)",
+   "url": "https://en.wikisource.org/wiki/The_Moral_Sayings_of_Publius_Syrus,_A_Roman_Slave"
+  },
+  {
+   "title": "Rabindranath Tagore, Stray Birds (1916), author’s English translation",
+   "url": "https://www.gutenberg.org/cache/epub/6524/pg6524-images.html"
+  },
+  {
+   "title": "Benjamin Franklin, The Way to Wealth, 1810 edition",
+   "url": "https://www.gutenberg.org/cache/epub/43855/pg43855-images.html"
+  },
+  {
+   "title": "James Wood (ed.), Dictionary of Quotations (1893)",
+   "url": "https://www.gutenberg.org/files/48105/48105-h/48105-h.htm"
+  },
+  {
+   "title": "Orison Swett Marden, Little Visits with Great Americans, vol. II",
+   "url": "https://www.gutenberg.org/files/48175/48175-h/48175-h.htm"
+  },
+  {
+   "title": "Johann Wolfgang von Goethe, Maxims and Reflections, trans. T. Bailey Saunders",
+   "url": "https://www.gutenberg.org/files/33670/33670-h/33670-h.htm"
+  },
+  {
+   "title": "Maturin M. Ballou (ed.), Pearls of Thought (1881)",
+   "url": "https://www.gutenberg.org/cache/epub/26604/pg26604-images.html"
+  }
+ ],
+ "quotes": [
+  {
+   "id": "0404882ce0",
+   "text": "No man is born into the world, whose work Is not born with him.",
+   "author": "James Russell Lowell",
+   "source": 0,
+   "mood": "begin"
+  },
+  {
+   "id": "0481ccabc1",
+   "text": "The noblest mind the best contentment has.",
+   "author": "Edmund Spenser",
+   "source": 0,
+   "mood": "rest"
+  },
+  {
+   "id": "0500be052c",
+   "text": "Wisdom is ofttimes nearer when we stoop than when we soar.",
+   "author": "William Wordsworth",
+   "source": 0,
+   "mood": "done"
+  },
+  {
+   "id": "0733a04d3b",
+   "text": "For life is not to live, but to be well.",
+   "author": "Martial",
+   "source": 0,
+   "mood": "rest"
+  },
+  {
+   "id": "07d05416a9",
+   "text": "Press on! a better fate awaits thee.",
+   "author": "Victor Hugo",
+   "source": 0,
+   "mood": "begin"
+  },
+  {
+   "id": "08180390ad",
+   "text": "Some temptations come to the industrious, but all temptations attack the idle.",
+   "author": "Charles Spurgeon",
+   "source": 0,
+   "mood": "work"
+  },
+  {
+   "id": "08b8401873",
+   "text": "Choose such pleasures as recreate much and cost little.",
+   "author": "Thomas Fuller",
+   "source": 0,
+   "mood": "rest"
+  },
+  {
+   "id": "0978cb47fe",
+   "text": "Our acts make or mar us,—we are the children of our own deeds.",
+   "author": "Victor Hugo",
+   "source": 0,
+   "mood": "done"
+  },
+  {
+   "id": "099a44aa58",
+   "text": "To secure a contented spirit, measure your desires by your fortune, and not your fortune by your desires.",
+   "author": "Jeremy Taylor",
+   "source": 0,
+   "mood": "rest"
+  },
+  {
+   "id": "0ae8cbb9d3",
+   "text": "To do two things at once is to do neither.",
+   "author": "Publilius Syrus",
+   "source": 2,
+   "mood": "work"
+  },
+  {
+   "id": "0b87146c3f",
+   "text": "Life is given to us, we earn it by giving it.",
+   "author": "Rabindranath Tagore",
+   "source": 3,
+   "mood": "done"
+  },
+  {
+   "id": "0c3282d2e2",
+   "text": "Nothing is denied to well-directed labor; nothing is ever to be attained without it.",
+   "author": "Joshua Reynolds",
+   "source": 0,
+   "mood": "work"
+  },
+  {
+   "id": "0e5cee5b5c",
+   "text": "One to-day is worth two to-morrows.",
+   "author": "Benjamin Franklin",
+   "source": 4,
+   "mood": "begin"
+  },
+  {
+   "id": "0ec373543a",
+   "text": "The sun has his simple robe of light. The clouds are decked with gorgeousness.",
+   "author": "Rabindranath Tagore",
+   "source": 3,
+   "mood": "rest"
+  },
+  {
+   "id": "0fb2bcc3bf",
+   "text": "The saddest failures in life are those that come from not putting forth of the power and will to succeed.",
+   "author": "Edwin Percy Whipple",
+   "source": 6,
+   "mood": "begin"
+  },
+  {
+   "id": "1083afb191",
+   "text": "The stream of truth flows through its channels of mistakes.",
+   "author": "Rabindranath Tagore",
+   "source": 3,
+   "mood": "done"
+  },
+  {
+   "id": "14e8141ed6",
+   "text": "To the valiant actions speak alone.",
+   "author": "Tobias Smollett",
+   "source": 0,
+   "mood": "begin"
+  },
+  {
+   "id": "157daa5b06",
+   "text": "Habit is ten times nature.",
+   "author": "Arthur Wellesley, Duke of Wellington",
+   "source": 0,
+   "mood": "work"
+  },
+  {
+   "id": "15a83779c0",
+   "text": "Constantly choose rather to want less, than to have more.",
+   "author": "Thomas à Kempis",
+   "source": 0,
+   "mood": "rest"
+  },
+  {
+   "id": "16c7ce543d",
+   "text": "Nothing succeeds so well as success.",
+   "author": "Charles Maurice de Talleyrand",
+   "source": 0,
+   "mood": "done"
+  },
+  {
+   "id": "16f4d2ea7f",
+   "text": "Knowledge will not be acquired without pains and application.",
+   "author": "Henry Felton",
+   "source": 0,
+   "mood": "work"
+  },
+  {
+   "id": "18aa8bc0be",
+   "text": "A wise man rules his passions, a fool obeys them.",
+   "author": "Publilius Syrus",
+   "source": 2,
+   "mood": "work"
+  },
+  {
+   "id": "1acc1ed890",
+   "text": "Sleep is a generous thief; he gives to vigor what he takes from time.",
+   "author": "Carmen Sylva",
+   "source": 0,
+   "mood": "rest"
+  },
+  {
+   "id": "1bd8f2b30c",
+   "text": "It is vain to be always looking toward the future and never acting toward it.",
+   "author": "John Frederick Boyes",
+   "source": 0,
+   "mood": "begin"
+  },
+  {
+   "id": "1c04207d65",
+   "text": "Tension weakens the bow; the want of it, the mind.",
+   "author": "Publilius Syrus",
+   "source": 2,
+   "mood": "work"
+  },
+  {
+   "id": "1c584f703f",
+   "text": "Hard workers are usually honest. Industry lifts them above temptation.",
+   "author": "Christian Nestell Bovee",
+   "source": 0,
+   "mood": "work"
+  },
+  {
+   "id": "1ccff5a01e",
+   "text": "Keep cool and you command everybody.",
+   "author": "Louis Antoine de Saint-Just",
+   "source": 8,
+   "mood": "rest"
+  },
+  {
+   "id": "1eb0301c9a",
+   "text": "Sit still my heart, do not raise your dust. Let the world find its way to you.",
+   "author": "Rabindranath Tagore",
+   "source": 3,
+   "mood": "rest"
+  },
+  {
+   "id": "1ed6d12c09",
+   "text": "The possession of great powers no doubt carries with it a contempt for mere external show.",
+   "author": "James A. Garfield",
+   "source": 0,
+   "mood": "done"
+  },
+  {
+   "id": "211591961c",
+   "text": "Above the cloud with its shadow is the star with its light.",
+   "author": "Victor Hugo",
+   "source": 5,
+   "mood": "rest"
+  },
+  {
+   "id": "21c87d2ba6",
+   "text": "Avoid all haste; calmness is an essential ingredient of politeness.",
+   "author": "Alphonse Karr",
+   "source": 0,
+   "mood": "rest"
+  },
+  {
+   "id": "249cc60784",
+   "text": "Success does not consist in never making blunders, but in never making the same one the second time.",
+   "author": "Josh Billings",
+   "source": 0,
+   "mood": "work"
+  },
+  {
+   "id": "285fcf8041",
+   "text": "Exercise is the chief source of improvement in all our faculties.",
+   "author": "Hugh Blair",
+   "source": 0,
+   "mood": "work"
+  },
+  {
+   "id": "2d7db4b625",
+   "text": "Enjoy your own life without comparing it with that of another.",
+   "author": "Marquis de Condorcet",
+   "source": 0,
+   "mood": "rest"
+  },
+  {
+   "id": "2dcd0526fe",
+   "text": "Every man has enough power left to carry out that of which he is convinced.",
+   "author": "Johann Wolfgang von Goethe",
+   "source": 7,
+   "mood": "begin"
+  },
+  {
+   "id": "2ef2bb5cd4",
+   "text": "The stars are not afraid to appear like fireflies.",
+   "author": "Rabindranath Tagore",
+   "source": 3,
+   "mood": "rest"
+  },
+  {
+   "id": "2fca785eb1",
+   "text": "Work, according to my feeling, is as much of a necessity to man as eating and sleeping.",
+   "author": "Wilhelm von Humboldt",
+   "source": 0,
+   "mood": "work"
+  },
+  {
+   "id": "31191eaec0",
+   "text": "The day, with the noise of this little earth, drowns the silence of all worlds.",
+   "author": "Rabindranath Tagore",
+   "source": 3,
+   "mood": "rest"
+  },
+  {
+   "id": "32c7006a4e",
+   "text": "I carry in my world that flourishes the worlds that have failed.",
+   "author": "Rabindranath Tagore",
+   "source": 3,
+   "mood": "done"
+  },
+  {
+   "id": "39c3c99a35",
+   "text": "He wants wit, that wants resolved will.",
+   "author": "William Shakespeare",
+   "source": 6,
+   "mood": "begin"
+  },
+  {
+   "id": "3ba9789be4",
+   "text": "Without kindness, there can be no true joy.",
+   "author": "Thomas Carlyle",
+   "source": 0,
+   "mood": "rest"
+  },
+  {
+   "id": "3c00f637e6",
+   "text": "Idle time not idly spent.",
+   "author": "Henry Wotton",
+   "source": 8,
+   "mood": "begin"
+  },
+  {
+   "id": "3c99c1d463",
+   "text": "In every rank, or great or small, 'Tis industry supports us all.",
+   "author": "John Gay",
+   "source": 0,
+   "mood": "work"
+  },
+  {
+   "id": "3eac77a8f0",
+   "text": "A falling drop at last will carve a stone.",
+   "author": "Lucretius",
+   "source": 0,
+   "mood": "work"
+  },
+  {
+   "id": "42b5224fd3",
+   "text": "To Truth's house there is a single door, which is experience.",
+   "author": "Bayard Taylor",
+   "source": 0,
+   "mood": "work"
+  },
+  {
+   "id": "4382864cf5",
+   "text": "Attempt the end, and never stand to doubt; Nothing so hard but search will find it out.",
+   "author": "Richard Lovelace",
+   "source": 0,
+   "mood": "begin"
+  },
+  {
+   "id": "460cfc42f1",
+   "text": "Get work. Be sure it is better than what you work to get.",
+   "author": "Elizabeth Barrett Browning",
+   "source": 0,
+   "mood": "begin"
+  },
+  {
+   "id": "484dad8249",
+   "text": "Self-distrust is the cause of most of our failures.",
+   "author": "Christian Nestell Bovee",
+   "source": 6,
+   "mood": "work"
+  },
+  {
+   "id": "4a1cff6909",
+   "text": "But what is your duty? The claims of the day.",
+   "author": "Johann Wolfgang von Goethe",
+   "source": 7,
+   "mood": "begin"
+  },
+  {
+   "id": "4b6c06f0db",
+   "text": "Self-reverence, self-knowledge, self-control—these three alone lead life to sovereign power.",
+   "author": "Alfred, Lord Tennyson",
+   "source": 6,
+   "mood": "work"
+  },
+  {
+   "id": "4c7168f1bf",
+   "text": "Nurture your mind with great thoughts. To believe in the heroic makes heroes.",
+   "author": "Benjamin Disraeli",
+   "source": 0,
+   "mood": "work"
+  },
+  {
+   "id": "4f59653ba1",
+   "text": "He that can have patience can have what he will.",
+   "author": "Benjamin Franklin",
+   "source": 0,
+   "mood": "work"
+  },
+  {
+   "id": "4fc8f05b75",
+   "text": "He that by the plow would thrive, himself must either hold or drive.",
+   "author": "Benjamin Franklin",
+   "source": 4,
+   "mood": "work"
+  },
+  {
+   "id": "54a7902203",
+   "text": "What we call time enough, always proves little enough.",
+   "author": "Benjamin Franklin",
+   "source": 4,
+   "mood": "begin"
+  },
+  {
+   "id": "55c23b8f9a",
+   "text": "Silence, when nothing need be said, is the eloquence of discretion.",
+   "author": "Christian Nestell Bovee",
+   "source": 0,
+   "mood": "rest"
+  },
+  {
+   "id": "561cadb58c",
+   "text": "Put off thy cares with thy clothes; so shall thy rest strengthen thy labor; and so shall thy labor sweeten thy rest.",
+   "author": "Francis Quarles",
+   "source": 0,
+   "mood": "rest"
+  },
+  {
+   "id": "56257a610f",
+   "text": "He who reigns within himself, and rules passions, desires, and fears, is more than a king.",
+   "author": "John Milton",
+   "source": 0,
+   "mood": "work"
+  },
+  {
+   "id": "57517aacf5",
+   "text": "He is the happiest man who can set the end of his life in connection with the beginning.",
+   "author": "Johann Wolfgang von Goethe",
+   "source": 7,
+   "mood": "done"
+  },
+  {
+   "id": "576bd64578",
+   "text": "Silence will carry your voice like the nest that holds the sleeping birds.",
+   "author": "Rabindranath Tagore",
+   "source": 3,
+   "mood": "rest"
+  },
+  {
+   "id": "58e44b571e",
+   "text": "We make the nearest approaches to the gods in our good deeds.",
+   "author": "Publilius Syrus",
+   "source": 2,
+   "mood": "done"
+  },
+  {
+   "id": "59df0e733f",
+   "text": "Even in social life, it is persistency which attracts confidence, more than talents and accomplishments.",
+   "author": "Edwin Percy Whipple",
+   "source": 0,
+   "mood": "work"
+  },
+  {
+   "id": "5a09e97376",
+   "text": "It is well to think well: it is divine to act well.",
+   "author": "Horace Mann",
+   "source": 0,
+   "mood": "begin"
+  },
+  {
+   "id": "5aeb9c67aa",
+   "text": "He is happiest, be he king or peasant, who finds peace in his home.",
+   "author": "Johann Wolfgang von Goethe",
+   "source": 0,
+   "mood": "rest"
+  },
+  {
+   "id": "5b7c59e3a7",
+   "text": "Health and good humor are to the human body like sunshine to vegetation.",
+   "author": "Jean-Baptiste Massillon",
+   "source": 0,
+   "mood": "rest"
+  },
+  {
+   "id": "5c028d359c",
+   "text": "Action may not always bring happiness; but there is no happiness without action.",
+   "author": "Benjamin Disraeli",
+   "source": 0,
+   "mood": "begin"
+  },
+  {
+   "id": "5c613dc81d",
+   "text": "We are never so happy or so unhappy as we suppose.",
+   "author": "François de La Rochefoucauld",
+   "source": 1,
+   "mood": "rest"
+  },
+  {
+   "id": "5d8369520f",
+   "text": "A good character is in all cases the fruit of personal exertion.",
+   "author": "Joel Hawes",
+   "source": 0,
+   "mood": "work"
+  },
+  {
+   "id": "5ed4025647",
+   "text": "A good conscience is a continual Christmas.",
+   "author": "Benjamin Franklin",
+   "source": 0,
+   "mood": "rest"
+  },
+  {
+   "id": "5ef0c9e2eb",
+   "text": "He who learns and makes no use of his learning, is a beast of burden, with a load of books.",
+   "author": "Saadi",
+   "source": 0,
+   "mood": "work"
+  },
+  {
+   "id": "5fe29f443b",
+   "text": "Knowledge is power as well as fame.",
+   "author": "Rufus Choate",
+   "source": 0,
+   "mood": "work"
+  },
+  {
+   "id": "6045e9a34c",
+   "text": "Sloth, like rust, consumes faster than labour wears, while the used key is always bright.",
+   "author": "Benjamin Franklin",
+   "source": 4,
+   "mood": "work"
+  },
+  {
+   "id": "606991f7bb",
+   "text": "Little strokes fell great oaks.",
+   "author": "Benjamin Franklin",
+   "source": 4,
+   "mood": "work"
+  },
+  {
+   "id": "60cb4de412",
+   "text": "A man that is young in years may be old in hours, if he have lost no time.",
+   "author": "Francis Bacon",
+   "source": 6,
+   "mood": "begin"
+  },
+  {
+   "id": "6101ba8056",
+   "text": "Dost thou love life? Then do not squander time, for that is the stuff life is made of.",
+   "author": "Benjamin Franklin",
+   "source": 6,
+   "mood": "begin"
+  },
+  {
+   "id": "62a1114b73",
+   "text": "Be silent, or say something better than silence.",
+   "author": "Pythagoras",
+   "source": 0,
+   "mood": "rest"
+  },
+  {
+   "id": "64020d2b73",
+   "text": "He is richest who is content with the least; for content is the wealth of nature.",
+   "author": "Socrates",
+   "source": 0,
+   "mood": "rest"
+  },
+  {
+   "id": "64db0700f5",
+   "text": "He is the truly courageous man who never desponds.",
+   "author": "Confucius",
+   "source": 0,
+   "mood": "work"
+  },
+  {
+   "id": "662418e9e2",
+   "text": "He who loses wealth loses much; he who loses a friend loses more; but he that loses his courage loses all.",
+   "author": "Miguel de Cervantes",
+   "source": 0,
+   "mood": "done"
+  },
+  {
+   "id": "699f008fb3",
+   "text": "Active natures are rarely melancholy. Activity and melancholy are incompatible.",
+   "author": "Christian Nestell Bovee",
+   "source": 0,
+   "mood": "work"
+  },
+  {
+   "id": "6a88e7131f",
+   "text": "It is not work that kills men; it is worry.",
+   "author": "Henry Ward Beecher",
+   "source": 0,
+   "mood": "work"
+  },
+  {
+   "id": "6bb668e938",
+   "text": "We enjoy ourselves only in our work, our doing; and our best doing is our best enjoyment.",
+   "author": "Friedrich Heinrich Jacobi",
+   "source": 0,
+   "mood": "work"
+  },
+  {
+   "id": "6bfb0c12e1",
+   "text": "If you shed tears when you miss the sun, you also miss the stars.",
+   "author": "Rabindranath Tagore",
+   "source": 3,
+   "mood": "rest"
+  },
+  {
+   "id": "6ee60a0ddc",
+   "text": "Thou crossest desert lands of barren years to reach the moment of fulfilment.",
+   "author": "Rabindranath Tagore",
+   "source": 3,
+   "mood": "done"
+  },
+  {
+   "id": "6f070c4fae",
+   "text": "The mind, sharp but not broad, sticks at every point but does not move.",
+   "author": "Rabindranath Tagore",
+   "source": 3,
+   "mood": "work"
+  },
+  {
+   "id": "700e1ba7d3",
+   "text": "Ability to discern that what is true is true, and that what is false is false, is the characteristic of intelligence.",
+   "author": "Emanuel Swedenborg",
+   "source": 5,
+   "mood": "work"
+  },
+  {
+   "id": "711dbb87e2",
+   "text": "Rest belongs to the work as the eyelids to the eyes.",
+   "author": "Rabindranath Tagore",
+   "source": 3,
+   "mood": "rest"
+  },
+  {
+   "id": "71c8a8f5bb",
+   "text": "A laugh is worth a hundred groans in any market.",
+   "author": "Charles Lamb",
+   "source": 0,
+   "mood": "rest"
+  },
+  {
+   "id": "7486284dbb",
+   "text": "A life of leisure and a life of laziness are two things.",
+   "author": "Benjamin Franklin",
+   "source": 4,
+   "mood": "work"
+  },
+  {
+   "id": "74fbf7524c",
+   "text": "There is no man but may make his paradise.",
+   "author": "Francis Beaumont and John Fletcher",
+   "source": 0,
+   "mood": "rest"
+  },
+  {
+   "id": "75fb065301",
+   "text": "Experience is a grindstone; and it is lucky for us if we can get brightened by it, and not ground.",
+   "author": "Josh Billings",
+   "source": 0,
+   "mood": "work"
+  },
+  {
+   "id": "76c83da71a",
+   "text": "Learning makes a man fit company for himself.",
+   "author": "Edward Young",
+   "source": 0,
+   "mood": "work"
+  },
+  {
+   "id": "77e22f184c",
+   "text": "If a man empties his purse into his head, no one can take it from him.",
+   "author": "Benjamin Franklin",
+   "source": 0,
+   "mood": "done"
+  },
+  {
+   "id": "7859c9007b",
+   "text": "The scabbard is content to be dull when it protects the keenness of the sword.",
+   "author": "Rabindranath Tagore",
+   "source": 3,
+   "mood": "work"
+  },
+  {
+   "id": "786cd7ffb0",
+   "text": "Ability is a poor man's wealth.",
+   "author": "Matthew Wren",
+   "source": 0,
+   "mood": "work"
+  },
+  {
+   "id": "7ac02267e3",
+   "text": "I love everything that's old. Old friends, old times, old manners, old books, old wine.",
+   "author": "Oliver Goldsmith",
+   "source": 8,
+   "mood": "rest"
+  },
+  {
+   "id": "7c30357c14",
+   "text": "If you cannot become a harper, become a piper.",
+   "author": "Publilius Syrus",
+   "source": 2,
+   "mood": "done"
+  },
+  {
+   "id": "7c858168d3",
+   "text": "Drive thy business, let not that drive thee.",
+   "author": "Benjamin Franklin",
+   "source": 4,
+   "mood": "begin"
+  },
+  {
+   "id": "7ddd24511c",
+   "text": "There is no art or science that is too difficult for industry to attain to.",
+   "author": "Edward Hyde, Earl of Clarendon",
+   "source": 0,
+   "mood": "begin"
+  },
+  {
+   "id": "7e93c1a433",
+   "text": "Want of care does us more damage than want of knowledge.",
+   "author": "Benjamin Franklin",
+   "source": 4,
+   "mood": "work"
+  },
+  {
+   "id": "7f504eb21f",
+   "text": "After crosses and losses men grow humbler and wiser.",
+   "author": "Benjamin Franklin",
+   "source": 0,
+   "mood": "done"
+  },
+  {
+   "id": "80dda0055f",
+   "text": "Unless we find repose within ourselves, it is vain to seek it elsewhere.",
+   "author": "Hosea Ballou",
+   "source": 0,
+   "mood": "rest"
+  },
+  {
+   "id": "81884d56b4",
+   "text": "Man is a born child, his power is the power of growth.",
+   "author": "Rabindranath Tagore",
+   "source": 3,
+   "mood": "done"
+  },
+  {
+   "id": "857a90c803",
+   "text": "Audacity augments courage; hesitation, fear.",
+   "author": "Publilius Syrus",
+   "source": 2,
+   "mood": "begin"
+  },
+  {
+   "id": "8622112f17",
+   "text": "Do not linger to gather flowers to keep them, but walk on, for flowers will keep themselves blooming all your way.",
+   "author": "Rabindranath Tagore",
+   "source": 3,
+   "mood": "rest"
+  },
+  {
+   "id": "86da1e612e",
+   "text": "The bird-song is the echo of the morning light back from the earth.",
+   "author": "Rabindranath Tagore",
+   "source": 3,
+   "mood": "rest"
+  },
+  {
+   "id": "88c2b6978d",
+   "text": "Life appears to me too short to be spent in nursing animosity or registering wrongs.",
+   "author": "Charlotte Brontë",
+   "source": 0,
+   "mood": "rest"
+  },
+  {
+   "id": "8b3d87cb80",
+   "text": "Night's darkness is a bag that bursts with the gold of the dawn.",
+   "author": "Rabindranath Tagore",
+   "source": 3,
+   "mood": "done"
+  },
+  {
+   "id": "8c32016769",
+   "text": "Conquest over one's self, in the hour of victory, is a double triumph.",
+   "author": "Publilius Syrus",
+   "source": 2,
+   "mood": "done"
+  },
+  {
+   "id": "8d9d62105f",
+   "text": "The fullest and best ears of corn hang lowest toward the ground.",
+   "author": "Edward Reynolds",
+   "source": 0,
+   "mood": "done"
+  },
+  {
+   "id": "8fe8668cc5",
+   "text": "Genius can never despise labor.",
+   "author": "Abel Stevens",
+   "source": 0,
+   "mood": "work"
+  },
+  {
+   "id": "9239b319f8",
+   "text": "A sunny temper gilds the edges of life's blackest cloud.",
+   "author": "Thomas Guthrie",
+   "source": 0,
+   "mood": "rest"
+  },
+  {
+   "id": "934d2d13c5",
+   "text": "He who is good is happy.",
+   "author": "William Habington",
+   "source": 0,
+   "mood": "done"
+  },
+  {
+   "id": "93b623cb58",
+   "text": "An able man shows his spirit by gentle words and resolute actions.",
+   "author": "Lord Chesterfield",
+   "source": 0,
+   "mood": "work"
+  },
+  {
+   "id": "94a16a42d9",
+   "text": "There are no gains without pains.",
+   "author": "Benjamin Franklin",
+   "source": 4,
+   "mood": "begin"
+  },
+  {
+   "id": "952e2e0554",
+   "text": "The one prudence in life is concentration; the one evil is dissipation.",
+   "author": "Ralph Waldo Emerson",
+   "source": 6,
+   "mood": "work"
+  },
+  {
+   "id": "98befdbe69",
+   "text": "Experience does take dreadfully high school-wages, but he teaches like no other.",
+   "author": "Thomas Carlyle",
+   "source": 0,
+   "mood": "work"
+  },
+  {
+   "id": "99fa86bba0",
+   "text": "Genius may conceive, but patient labor must consummate.",
+   "author": "Horace Mann",
+   "source": 0,
+   "mood": "work"
+  },
+  {
+   "id": "9b173c3d3d",
+   "text": "Flowers are the sweetest things that God ever made and forgot to put a soul into.",
+   "author": "Henry Ward Beecher",
+   "source": 0,
+   "mood": "rest"
+  },
+  {
+   "id": "a0b5178b8d",
+   "text": "The movement of life has its rest in its own music.",
+   "author": "Rabindranath Tagore",
+   "source": 3,
+   "mood": "rest"
+  },
+  {
+   "id": "a2c244c581",
+   "text": "Tiny grass, your steps are small, but you possess the earth under your tread.",
+   "author": "Rabindranath Tagore",
+   "source": 3,
+   "mood": "done"
+  },
+  {
+   "id": "a38857dfa8",
+   "text": "Sloth makes all things difficult, but industry all easy.",
+   "author": "Benjamin Franklin",
+   "source": 4,
+   "mood": "begin"
+  },
+  {
+   "id": "a44f421f6e",
+   "text": "If we do not plant knowledge when young, it will give us no shade when we are old.",
+   "author": "Lord Chesterfield",
+   "source": 0,
+   "mood": "work"
+  },
+  {
+   "id": "a62dbaf925",
+   "text": "Much danger makes great hearts most resolute.",
+   "author": "John Marston",
+   "source": 0,
+   "mood": "work"
+  },
+  {
+   "id": "a8eea91fed",
+   "text": "If you have knowledge, let others light their candles at it.",
+   "author": "Thomas Fuller",
+   "source": 0,
+   "mood": "done"
+  },
+  {
+   "id": "a91a228a92",
+   "text": "It is exercise alone that supports the spirits, and keeps the mind in vigor.",
+   "author": "Cicero",
+   "source": 0,
+   "mood": "rest"
+  },
+  {
+   "id": "a980adc9eb",
+   "text": "One who is contented with what he has done will never become famous for what he will do.",
+   "author": "Christian Nestell Bovee",
+   "source": 0,
+   "mood": "done"
+  },
+  {
+   "id": "a9b3ff6383",
+   "text": "A propensity to hope and joy is real riches; one to fear and sorrow, real poverty.",
+   "author": "David Hume",
+   "source": 0,
+   "mood": "rest"
+  },
+  {
+   "id": "a9c1ec03a9",
+   "text": "Labor, wide as the earth, has its summit in heaven.",
+   "author": "Thomas Carlyle",
+   "source": 0,
+   "mood": "work"
+  },
+  {
+   "id": "aa31f16ff4",
+   "text": "Mistake not. Those pleasures are not pleasures that trouble the quiet and tranquillity of thy life.",
+   "author": "Jeremy Taylor",
+   "source": 0,
+   "mood": "rest"
+  },
+  {
+   "id": "aaea02fc8b",
+   "text": "Patience is a nobler motion than any deed.",
+   "author": "Cyrus Augustus Bartol",
+   "source": 0,
+   "mood": "work"
+  },
+  {
+   "id": "af3f59e852",
+   "text": "That man lives twice that lives the first life well.",
+   "author": "Robert Herrick",
+   "source": 0,
+   "mood": "done"
+  },
+  {
+   "id": "af7f22a3e1",
+   "text": "To know how to wait is the great secret of success.",
+   "author": "Joseph de Maistre",
+   "source": 0,
+   "mood": "work"
+  },
+  {
+   "id": "afd7a85a63",
+   "text": "All which happens in the whole world happens through hope.",
+   "author": "Martin Luther",
+   "source": 0,
+   "mood": "rest"
+  },
+  {
+   "id": "b0b9bd7a4e",
+   "text": "Love labor; for if thou dost not want it for food, thou mayest for physic.",
+   "author": "William Penn",
+   "source": 0,
+   "mood": "work"
+  },
+  {
+   "id": "b2bbde5237",
+   "text": "The surest way not to fail is to determine to succeed.",
+   "author": "Richard Brinsley Sheridan",
+   "source": 0,
+   "mood": "begin"
+  },
+  {
+   "id": "b3b490e7d8",
+   "text": "Difficulties strengthen the mind, as well as labor does the body.",
+   "author": "Seneca",
+   "source": 0,
+   "mood": "work"
+  },
+  {
+   "id": "b633a3dbe5",
+   "text": "Early to bed, and early to rise, makes a man healthy, wealthy, and wise.",
+   "author": "Benjamin Franklin",
+   "source": 4,
+   "mood": "begin"
+  },
+  {
+   "id": "b78f590dfb",
+   "text": "Learning is better worth than house or land.",
+   "author": "George Crabbe",
+   "source": 0,
+   "mood": "done"
+  },
+  {
+   "id": "b7c4317c74",
+   "text": "Character is higher than intellect. A great soul will be strong to live, as well as strong to think.",
+   "author": "Ralph Waldo Emerson",
+   "source": 0,
+   "mood": "work"
+  },
+  {
+   "id": "b8ddb0ed39",
+   "text": "No pain, no palm; no thorns, no throne; no gall, no glory; no cross, no crown.",
+   "author": "William Penn",
+   "source": 0,
+   "mood": "work"
+  },
+  {
+   "id": "b8ff13668e",
+   "text": "A loving heart is the truest wisdom.",
+   "author": "Charles Dickens",
+   "source": 0,
+   "mood": "done"
+  },
+  {
+   "id": "bdaeab295f",
+   "text": "Know how sublime a thing it is to suffer and be strong.",
+   "author": "Henry Wadsworth Longfellow",
+   "source": 0,
+   "mood": "work"
+  },
+  {
+   "id": "c1c56e4747",
+   "text": "Work makes companionship.",
+   "author": "Johann Wolfgang von Goethe",
+   "source": 7,
+   "mood": "work"
+  },
+  {
+   "id": "c1e7a8dbdd",
+   "text": "You cannot play the flute by blowing alone: you must use your fingers.",
+   "author": "Johann Wolfgang von Goethe",
+   "source": 7,
+   "mood": "work"
+  },
+  {
+   "id": "c2a88b5096",
+   "text": "Adversity has the effect of eliciting talents, which, in prosperous circumstances, would have lain dormant.",
+   "author": "Horace",
+   "source": 0,
+   "mood": "work"
+  },
+  {
+   "id": "c2f8d578e6",
+   "text": "Successful minds work like a gimlet,—to a single point.",
+   "author": "Christian Nestell Bovee",
+   "source": 0,
+   "mood": "work"
+  },
+  {
+   "id": "c858be5ed8",
+   "text": "I know no such thing as genius,—genius is nothing but labor and diligence.",
+   "author": "William Hogarth",
+   "source": 0,
+   "mood": "work"
+  },
+  {
+   "id": "c8d010a645",
+   "text": "On bravely through the sunshine and the showers! Time hath his work to do, and we have ours.",
+   "author": "Ralph Waldo Emerson",
+   "source": 0,
+   "mood": "begin"
+  },
+  {
+   "id": "c8dce95d17",
+   "text": "Courage consists not in blindly overlooking danger, but in seeing it and conquering it.",
+   "author": "Jean Paul Richter",
+   "source": 0,
+   "mood": "work"
+  },
+  {
+   "id": "cab0d90848",
+   "text": "The best preparation for the future is the present well seen to, the last duty done.",
+   "author": "George MacDonald",
+   "source": 0,
+   "mood": "begin"
+  },
+  {
+   "id": "cee94a09a4",
+   "text": "The storm of the last night has crowned this morning with golden peace.",
+   "author": "Rabindranath Tagore",
+   "source": 3,
+   "mood": "rest"
+  },
+  {
+   "id": "cf1d76f6bb",
+   "text": "It is right to be contented with what we have, but never with what we are.",
+   "author": "James Mackintosh",
+   "source": 0,
+   "mood": "rest"
+  },
+  {
+   "id": "cfecfc87df",
+   "text": "If the power to do hard work is not talent, it is the best possible substitute for it.",
+   "author": "James A. Garfield",
+   "source": 0,
+   "mood": "work"
+  },
+  {
+   "id": "d04b8314cf",
+   "text": "Let our lives be pure as snow-fields, where our footsteps leave a mark, but not a stain.",
+   "author": "Sophie Swetchine",
+   "source": 0,
+   "mood": "rest"
+  },
+  {
+   "id": "d27c24c017",
+   "text": "Not hammerstrokes, but dance of the water sings the pebbles into perfection.",
+   "author": "Rabindranath Tagore",
+   "source": 3,
+   "mood": "work"
+  },
+  {
+   "id": "d57a7f780a",
+   "text": "True courage is cool and calm.",
+   "author": "Anthony Ashley-Cooper, 3rd Earl of Shaftesbury",
+   "source": 0,
+   "mood": "work"
+  },
+  {
+   "id": "d5a6ae13fe",
+   "text": "Every man stamps his own value upon himself, and we are great or little according to our own will.",
+   "author": "Samuel Smiles",
+   "source": 6,
+   "mood": "begin"
+  },
+  {
+   "id": "d90410da56",
+   "text": "A heart to resolve, a head to contrive, and a hand to execute.",
+   "author": "Edward Gibbon",
+   "source": 0,
+   "mood": "begin"
+  },
+  {
+   "id": "d98949a234",
+   "text": "Little minds are tamed and subdued by misfortunes; but great minds rise above them.",
+   "author": "Washington Irving",
+   "source": 0,
+   "mood": "work"
+  },
+  {
+   "id": "da8a8b6b97",
+   "text": "Nothing is impossible to industry.",
+   "author": "Periander",
+   "source": 0,
+   "mood": "begin"
+  },
+  {
+   "id": "dc3c5429f4",
+   "text": "Laziness grows on people; it begins in cobwebs, and ends in iron chains.",
+   "author": "Matthew Hale",
+   "source": 0,
+   "mood": "work"
+  },
+  {
+   "id": "dde969f48e",
+   "text": "Affliction, like the iron-smith, shapes as it smites.",
+   "author": "Christian Nestell Bovee",
+   "source": 8,
+   "mood": "work"
+  },
+  {
+   "id": "de025f9259",
+   "text": "Things don’t turn up in this world until somebody turns them up.",
+   "author": "James A. Garfield",
+   "source": 6,
+   "mood": "begin"
+  },
+  {
+   "id": "e0dc6aed5b",
+   "text": "The cloud stood humbly in a corner of the sky. The morning crowned it with splendour.",
+   "author": "Rabindranath Tagore",
+   "source": 3,
+   "mood": "rest"
+  },
+  {
+   "id": "e1ff3c4cc7",
+   "text": "He that wrestles with us strengthens our nerves and sharpens our skill. Our antagonist is our helper.",
+   "author": "Edmund Burke",
+   "source": 0,
+   "mood": "work"
+  },
+  {
+   "id": "e25c0e1c4a",
+   "text": "Genius is the gold in the mine, talent is the miner who works and brings it out.",
+   "author": "Marguerite Gardiner, Countess of Blessington",
+   "source": 0,
+   "mood": "work"
+  },
+  {
+   "id": "e3eb12b5f4",
+   "text": "The thing done avails, and not what is said about it.",
+   "author": "Ralph Waldo Emerson",
+   "source": 0,
+   "mood": "begin"
+  },
+  {
+   "id": "e3f311d4c7",
+   "text": "From labor health, from health contentment springs.",
+   "author": "James Beattie",
+   "source": 0,
+   "mood": "rest"
+  },
+  {
+   "id": "e42cc8f6c9",
+   "text": "Genius unexerted is no more genius than a bushel of acorns is a forest of oaks.",
+   "author": "Henry Ward Beecher",
+   "source": 0,
+   "mood": "work"
+  },
+  {
+   "id": "e813e0de53",
+   "text": "He that will have a cake of the wheat must needs tarry the grinding.",
+   "author": "William Shakespeare",
+   "source": 0,
+   "mood": "work"
+  },
+  {
+   "id": "e932940cef",
+   "text": "Lost time is never found again.",
+   "author": "Benjamin Franklin",
+   "source": 4,
+   "mood": "begin"
+  },
+  {
+   "id": "e95f003a13",
+   "text": "No evil propensity of the human heart is so powerful that it may not be subdued by discipline.",
+   "author": "Seneca",
+   "source": 0,
+   "mood": "work"
+  },
+  {
+   "id": "e99d2b5765",
+   "text": "Constant dropping wears away stones.",
+   "author": "Benjamin Franklin",
+   "source": 4,
+   "mood": "work"
+  },
+  {
+   "id": "ec9d479edd",
+   "text": "Labor! all labor is noble and holy! Let thy great deeds be thy prayer to thy God.",
+   "author": "Frances Sargent Osgood",
+   "source": 0,
+   "mood": "work"
+  },
+  {
+   "id": "ecae694bde",
+   "text": "Unless a tree has borne blossoms in spring, you will vainly look for fruit on it in autumn.",
+   "author": "Augustus William Hare",
+   "source": 0,
+   "mood": "work"
+  },
+  {
+   "id": "ed7914e629",
+   "text": "'Tis not in mortals to command success, But we'll do more, Sempronius; we'll deserve it.",
+   "author": "Joseph Addison",
+   "source": 0,
+   "mood": "begin"
+  },
+  {
+   "id": "ef9bb3086d",
+   "text": "God's silence ripens man's thoughts into speech.",
+   "author": "Rabindranath Tagore",
+   "source": 3,
+   "mood": "work"
+  },
+  {
+   "id": "eff6aa8a03",
+   "text": "If you have great talents, industry will improve them; if moderate abilities, industry will supply their deficiencies.",
+   "author": "Joshua Reynolds",
+   "source": 0,
+   "mood": "work"
+  },
+  {
+   "id": "f12083774c",
+   "text": "Leisure in its activity is work.",
+   "author": "Rabindranath Tagore",
+   "source": 3,
+   "mood": "work"
+  },
+  {
+   "id": "f50cae4810",
+   "text": "Deliberate with caution, but act with decision; and yield with graciousness, or oppose with firmness.",
+   "author": "Charles Caleb Colton",
+   "source": 0,
+   "mood": "work"
+  },
+  {
+   "id": "f733beaa34",
+   "text": "Kicks only raise dust and not crops from the earth.",
+   "author": "Rabindranath Tagore",
+   "source": 3,
+   "mood": "work"
+  },
+  {
+   "id": "f78b707126",
+   "text": "Never leave that till to-morrow, which you can do to-day.",
+   "author": "Benjamin Franklin",
+   "source": 4,
+   "mood": "begin"
+  },
+  {
+   "id": "f7fc1c4881",
+   "text": "Let life be beautiful like summer flowers and death like autumn leaves.",
+   "author": "Rabindranath Tagore",
+   "source": 3,
+   "mood": "rest"
+  },
+  {
+   "id": "fa4af6280d",
+   "text": "Diligence is the mother of good luck, and God gives all things to industry.",
+   "author": "Benjamin Franklin",
+   "source": 4,
+   "mood": "work"
+  },
+  {
+   "id": "fcdf43c639",
+   "text": "We have more strength than will; and it is often merely for an excuse we say things are impossible.",
+   "author": "François de La Rochefoucauld",
+   "source": 1,
+   "mood": "work"
+  }
+ ]
+}

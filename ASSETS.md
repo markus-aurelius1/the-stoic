@@ -20,3 +20,27 @@ The navigation and empty states use text and Lucide icons.
 The optional sidebar quotation is a short excerpt from Richard M. Gummere's 1917 translation of Seneca's _Moral Letters_. It is public domain in the United States. Its status differs in some other countries.
 
 "The Stoic" has not been checked as a trademark.
+
+## Quote library
+
+Some historical attributions cannot be proven. The sources record where each attribution appeared.
+
+### Starting references
+
+- [Forbes — Inspirational Quotes](https://www.forbes.com/sites/kevinkruse/2013/05/28/inspirational-quotes/)
+- [Goodreads — Motivational Quotes](https://www.goodreads.com/quotes/tag/motivational-quotes)
+- [AZQuotes — Motivational Quotes](https://www.azquotes.com/quotes/topics/motivational.html)
+
+### Source texts used
+
+- [Louis Klopsch (ed.), Many Thoughts of Many Minds (1896)](https://www.gutenberg.org/files/17112/17112-h/17112-h.htm) — 562 entries.
+- [Orison Swett Marden, Little Visits with Great Americans, vol. II](https://www.gutenberg.org/files/48175/48175-h/48175-h.htm) — 13 entries.
+- [Maturin M. Ballou (ed.), Pearls of Thought (1881)](https://www.gutenberg.org/cache/epub/26604/pg26604-images.html) — 16 entries.
+- [James Wood (ed.), Dictionary of Quotations (1893)](https://www.gutenberg.org/files/48105/48105-h/48105-h.htm) — 7 entries.
+- [Publilius Syrus, The Moral Sayings of Publius Syrus, trans. Darius Lyman (1856)](https://en.wikisource.org/wiki/The_Moral_Sayings_of_Publius_Syrus,_A_Roman_Slave) — 80 entries.
+- [Johann Wolfgang von Goethe, Maxims and Reflections, trans. T. Bailey Saunders](https://www.gutenberg.org/files/33670/33670-h/33670-h.htm) — 59 entries.
+- [François de La Rochefoucauld, Reflections; or Sentences and Moral Maxims](https://www.gutenberg.org/cache/epub/9105/pg9105-images.html) — 75 entries.
+- [Rabindranath Tagore, Stray Birds (1916), author’s English translation](https://www.gutenberg.org/cache/epub/6524/pg6524-images.html) — 136 entries.
+- [Benjamin Franklin, The Way to Wealth, 1810 edition](https://www.gutenberg.org/cache/epub/43855/pg43855-images.html) — 52 entries.
+
+The source editions are available for reuse in the United States; consult applicable local copyright law before redistribution. The primary texts include old translations. See the [Project Gutenberg license](https://www.gutenberg.org/policy/license.html).

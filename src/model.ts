@@ -1,3 +1,4 @@
+import { steps } from "./quotes.ts";
 import { scenes as backdrops } from "./snow.ts";
 import { z } from "zod";
 export const MIN = 60000,
@@ -330,7 +331,30 @@ const bin = z.object({
     .optional(),
   focusKey: str.optional(),
 });
+
+const position = z.int().nonnegative();
+const quoteSettings = z.object({
+  seed: z.string().min(1),
+  at: z.object({
+    begin: position,
+    work: position,
+    rest: position,
+    done: position,
+    full: position,
+  }),
+  every: z.literal([0, 5, 10, 20]),
+  pool: z.enum(["Focus", "Full"]),
+});
+function newQuotes(): z.infer<typeof quoteSettings> {
+  return {
+    seed: uid(),
+    at: { begin: 0, work: 0, rest: 0, done: 0, full: 0 },
+    every: 10,
+    pool: "Focus",
+  };
+}
 export const schema = z.object({
+  quotes: quoteSettings.default(newQuotes),
   trash: z.array(bin).default([]),
   retention: z
     .union([z.literal(0), z.literal(7), z.literal(30), z.literal(90)])
@@ -420,6 +444,7 @@ export function initial(): Data {
     photos: [],
     version: 2,
     rev: 0,
+    quotes: newQuotes(),
     timer: null,
     draft: {
       ...blank,
@@ -457,7 +482,7 @@ export function initial(): Data {
       theme: "Light",
       scene: "snowfall",
       flip: false,
-      quotes: false,
+      quotes: true,
       companion: false,
       motion: true,
       game: true,
@@ -523,6 +548,20 @@ export function metadata(t: Meta): Meta {
 }
 export function finish(d: Data, now: number) {
   if (d.timer) {
+    if (d.settings.quotes) {
+      const { at, every, pool } = d.quotes;
+      const advance = 1 + steps(elapsed(d.timer, now), every);
+      if (pool === "Full") at.full += advance;
+      else {
+        at.begin++;
+        at.done++;
+        if (d.timer.kind === "Break") at.rest += advance;
+        else {
+          at.work += advance;
+          if (d.timer.parts.length) at.rest += advance;
+        }
+      }
+    }
     d.entries.push(...live(d, now));
     d.timer = null;
   }
@@ -839,6 +878,7 @@ export function restoreData(value: unknown) {
   )
     value = { ...value, version: 2, journal: {}, views: [] };
   const d = schema.parse(value);
+  if (!Object.hasOwn(Object(value), "quotes")) d.settings.quotes = true;
   migrateScenes(d);
   // Older builds left recurrence pointers behind when the successor was deleted.
   const tasks = new Set(d.tasks.map((x) => x.id));

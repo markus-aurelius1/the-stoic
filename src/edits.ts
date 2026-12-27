@@ -13,7 +13,13 @@ import type { EnvironmentFiles } from "./store.ts";
 type Table = Collection | "trash";
 type Row = RecordRow | Data["trash"][number];
 type Section =
-  "settings" | "wallpapers" | "studio" | "draft" | "journal" | "timer";
+  | "quotes"
+  | "settings"
+  | "wallpapers"
+  | "studio"
+  | "draft"
+  | "journal"
+  | "timer";
 type Fields = Record<string, unknown>;
 type RowDelta = {
   table: Table;
@@ -59,6 +65,7 @@ export const depth = 100;
 const tables: Table[] = [...collections, "trash"];
 const sections: Section[] = [
   "settings",
+  "quotes",
   "wallpapers",
   "studio",
   "draft",
@@ -122,6 +129,7 @@ export function inverse(before: Data, after: Data): Edit {
     if (!a || !b) continue;
     for (const key of new Set([...Object.keys(a), ...Object.keys(b)])) {
       if (
+        (section === "quotes" && (key === "at" || key === "seed")) ||
         (section === "wallpapers" && key === "saved") ||
         (section === "studio" && key === "stations")
       )

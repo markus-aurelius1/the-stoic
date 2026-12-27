@@ -1,0 +1,6228 @@
+{
+ "version": 1,
+ "sources": [
+  {
+   "title": "Louis Klopsch (ed.), Many Thoughts of Many Minds (1896)",
+   "url": "https://www.gutenberg.org/files/17112/17112-h/17112-h.htm"
+  },
+  {
+   "title": "François de La Rochefoucauld, Reflections; or Sentences and Moral Maxims",
+   "url": "https://www.gutenberg.org/cache/epub/9105/pg9105-images.html"
+  },
+  {
+   "title": "Publilius Syrus, The Moral Sayings of Publius Syrus, trans. Darius Lyman (1856)",
+   "url": "https://en.wikisource.org/wiki/The_Moral_Sayings_of_Publius_Syrus,_A_Roman_Slave"
+  },
+  {
+   "title": "Rabindranath Tagore, Stray Birds (1916), author’s English translation",
+   "url": "https://www.gutenberg.org/cache/epub/6524/pg6524-images.html"
+  },
+  {
+   "title": "Benjamin Franklin, The Way to Wealth, 1810 edition",
+   "url": "https://www.gutenberg.org/cache/epub/43855/pg43855-images.html"
+  },
+  {
+   "title": "James Wood (ed.), Dictionary of Quotations (1893)",
+   "url": "https://www.gutenberg.org/files/48105/48105-h/48105-h.htm"
+  },
+  {
+   "title": "Orison Swett Marden, Little Visits with Great Americans, vol. II",
+   "url": "https://www.gutenberg.org/files/48175/48175-h/48175-h.htm"
+  },
+  {
+   "title": "Johann Wolfgang von Goethe, Maxims and Reflections, trans. T. Bailey Saunders",
+   "url": "https://www.gutenberg.org/files/33670/33670-h/33670-h.htm"
+  },
+  {
+   "title": "Maturin M. Ballou (ed.), Pearls of Thought (1881)",
+   "url": "https://www.gutenberg.org/cache/epub/26604/pg26604-images.html"
+  }
+ ],
+ "quotes": [
+  {
+   "id": "002098aa56",
+   "text": "However brilliant an action it should not be esteemed great unless the result of a great motive.",
+   "author": "François de La Rochefoucauld",
+   "source": 1
+  },
+  {
+   "id": "0069a93d02",
+   "text": "The world loved man when he smiled. The world became afraid of him when he laughed.",
+   "author": "Rabindranath Tagore",
+   "source": 3
+  },
+  {
+   "id": "0073bda4cf",
+   "text": "It is only when the rich are sick, that they fully feel the impotence of wealth.",
+   "author": "Charles Caleb Colton",
+   "source": 0
+  },
+  {
+   "id": "00c82ec998",
+   "text": "Life is not the supreme good; but of all earthly ills the chief is guilt.",
+   "author": "Friedrich Schiller",
+   "source": 0
+  },
+  {
+   "id": "00e9d2ac82",
+   "text": "Hard is it to correct a habit already formed.",
+   "author": "Publilius Syrus",
+   "source": 2
+  },
+  {
+   "id": "01418c98f3",
+   "text": "Power will intoxicate the best hearts, as wine the strongest heads. No man is wise enough, nor good enough to be trusted with unlimited power.",
+   "author": "Charles Caleb Colton",
+   "source": 0
+  },
+  {
+   "id": "014343e496",
+   "text": "Above all things reverence thyself.",
+   "author": "Pythagoras",
+   "source": 5
+  },
+  {
+   "id": "01535b61c6",
+   "text": "Politeness of mind consists in thinking chaste and refined thoughts.",
+   "author": "François de La Rochefoucauld",
+   "source": 1
+  },
+  {
+   "id": "01868ff2e5",
+   "text": "Silence is a virtue in those who are deficient in understanding.",
+   "author": "Dominique Bouhours",
+   "source": 0
+  },
+  {
+   "id": "01a2019676",
+   "text": "It is well to moor your bark with two anchors.",
+   "author": "Publilius Syrus",
+   "source": 2
+  },
+  {
+   "id": "01a8d3fdd3",
+   "text": "Judge thyself with a judgment of sincerity, and thou wilt judge others with a judgment of charity.",
+   "author": "John Mason",
+   "source": 0
+  },
+  {
+   "id": "01b244acde",
+   "text": "Laziness travels so slowly, that poverty soon overtakes him.",
+   "author": "Benjamin Franklin",
+   "source": 4
+  },
+  {
+   "id": "01d25f325a",
+   "text": "There is more heroism in self-denial than in deeds of arms.",
+   "author": "Seneca",
+   "source": 0
+  },
+  {
+   "id": "01e27ce668",
+   "text": "The greatest piece of good fortune is that which corrects our deficiencies and redeems our mistakes.",
+   "author": "Johann Wolfgang von Goethe",
+   "source": 7
+  },
+  {
+   "id": "02479143e7",
+   "text": "History is the depository of great actions, the witness of what is past, the example and instructor of the present, and monitor to the future.",
+   "author": "Miguel de Cervantes",
+   "source": 0
+  },
+  {
+   "id": "02c481fc8c",
+   "text": "There are no judgments so harsh as those of the erring, the inexperienced, and the young.",
+   "author": "Dinah Maria Mulock Craik",
+   "source": 0
+  },
+  {
+   "id": "02e3d2bab9",
+   "text": "A cunning man overreaches no one half as much as himself.",
+   "author": "Henry Ward Beecher",
+   "source": 0
+  },
+  {
+   "id": "03ae341dd9",
+   "text": "No man was ever great without divine inspiration.",
+   "author": "Cicero",
+   "source": 0
+  },
+  {
+   "id": "03b7256c6a",
+   "text": "To whom you betray your secret you sell your liberty.",
+   "author": "Benjamin Franklin",
+   "source": 0
+  },
+  {
+   "id": "0404882ce0",
+   "text": "No man is born into the world, whose work Is not born with him.",
+   "author": "James Russell Lowell",
+   "source": 0,
+   "mood": "begin"
+  },
+  {
+   "id": "0481ccabc1",
+   "text": "The noblest mind the best contentment has.",
+   "author": "Edmund Spenser",
+   "source": 0,
+   "mood": "rest"
+  },
+  {
+   "id": "0482b27613",
+   "text": "The grass seeks her crowd in the earth. The tree seeks his solitude of the sky.",
+   "author": "Rabindranath Tagore",
+   "source": 3
+  },
+  {
+   "id": "04f14127ef",
+   "text": "Most of the debts of Europe represent condensed drops of blood.",
+   "author": "Henry Ward Beecher",
+   "source": 0
+  },
+  {
+   "id": "0500be052c",
+   "text": "Wisdom is ofttimes nearer when we stoop than when we soar.",
+   "author": "William Wordsworth",
+   "source": 0,
+   "mood": "done"
+  },
+  {
+   "id": "053c02c899",
+   "text": "Rules of society are nothing, one's conscience is the umpire.",
+   "author": "George Sand",
+   "source": 0
+  },
+  {
+   "id": "06285f329c",
+   "text": "Posthumous charities are the very essence of selfishness, when bequeathed by those who, when alive, would part with nothing.",
+   "author": "Charles Caleb Colton",
+   "source": 0
+  },
+  {
+   "id": "063373382c",
+   "text": "Heaven is above all yet; there sits a judge that no king can corrupt.",
+   "author": "William Shakespeare",
+   "source": 0
+  },
+  {
+   "id": "06421762d8",
+   "text": "It is better to fall among crows than flatterers; for those devour the dead only, these the living.",
+   "author": "Antisthenes",
+   "source": 0
+  },
+  {
+   "id": "064460ad22",
+   "text": "It is the peculiar quality of a fool to perceive the faults of others, and to forget his own.",
+   "author": "Cicero",
+   "source": 0
+  },
+  {
+   "id": "0678ba512a",
+   "text": "I would rather be a freeman among slaves than a slave among freemen.",
+   "author": "Jonathan Swift",
+   "source": 0
+  },
+  {
+   "id": "071fc9160d",
+   "text": "Labor disgraces no man; unfortunately, you occasionally find men who disgrace labor.",
+   "author": "Ulysses S. Grant",
+   "source": 0
+  },
+  {
+   "id": "0733a04d3b",
+   "text": "For life is not to live, but to be well.",
+   "author": "Martial",
+   "source": 0,
+   "mood": "rest"
+  },
+  {
+   "id": "0756944826",
+   "text": "There is no road too long to the man who advances deliberately and without undue haste; there are no honors too distant to the man who prepares himself for them with patience.",
+   "author": "Jean de La Bruyère",
+   "source": 0
+  },
+  {
+   "id": "07d05416a9",
+   "text": "Press on! a better fate awaits thee.",
+   "author": "Victor Hugo",
+   "source": 0,
+   "mood": "begin"
+  },
+  {
+   "id": "07f5077bce",
+   "text": "The world is full of love and pity. Had there been less suffering, there would have been less kindness.",
+   "author": "William Makepeace Thackeray",
+   "source": 0
+  },
+  {
+   "id": "08180390ad",
+   "text": "Some temptations come to the industrious, but all temptations attack the idle.",
+   "author": "Charles Spurgeon",
+   "source": 0,
+   "mood": "work"
+  },
+  {
+   "id": "08b8401873",
+   "text": "Choose such pleasures as recreate much and cost little.",
+   "author": "Thomas Fuller",
+   "source": 0,
+   "mood": "rest"
+  },
+  {
+   "id": "08bee1fb73",
+   "text": "A more glorious victory cannot be gained over another man than this, that when the injury began on his part, the kindness should begin on ours.",
+   "author": "John Tillotson",
+   "source": 0
+  },
+  {
+   "id": "09662c8894",
+   "text": "What is the best government? That which teaches us to govern ourselves.",
+   "author": "Johann Wolfgang von Goethe",
+   "source": 0
+  },
+  {
+   "id": "0970959754",
+   "text": "Let me not put myself wrongly to my world and set it against me.",
+   "author": "Rabindranath Tagore",
+   "source": 3
+  },
+  {
+   "id": "0978cb47fe",
+   "text": "Our acts make or mar us,—we are the children of our own deeds.",
+   "author": "Victor Hugo",
+   "source": 0,
+   "mood": "done"
+  },
+  {
+   "id": "099a44aa58",
+   "text": "To secure a contented spirit, measure your desires by your fortune, and not your fortune by your desires.",
+   "author": "Jeremy Taylor",
+   "source": 0,
+   "mood": "rest"
+  },
+  {
+   "id": "0a8c3b4ad8",
+   "text": "Better shun the bait than struggle in the snare.",
+   "author": "John Dryden",
+   "source": 0
+  },
+  {
+   "id": "0ae8cbb9d3",
+   "text": "To do two things at once is to do neither.",
+   "author": "Publilius Syrus",
+   "source": 2,
+   "mood": "work"
+  },
+  {
+   "id": "0b4379994b",
+   "text": "There is no history worthy of attention but that of a free people; the history of a people subjected to despotism is only a collection of anecdotes.",
+   "author": "Nicolas Chamfort",
+   "source": 0
+  },
+  {
+   "id": "0b87146c3f",
+   "text": "Life is given to us, we earn it by giving it.",
+   "author": "Rabindranath Tagore",
+   "source": 3,
+   "mood": "done"
+  },
+  {
+   "id": "0bdea5ccc7",
+   "text": "Certain minds must be allowed their peculiarities.",
+   "author": "Johann Wolfgang von Goethe",
+   "source": 7
+  },
+  {
+   "id": "0c3282d2e2",
+   "text": "Nothing is denied to well-directed labor; nothing is ever to be attained without it.",
+   "author": "Joshua Reynolds",
+   "source": 0,
+   "mood": "work"
+  },
+  {
+   "id": "0c6bce5e56",
+   "text": "Do not seat your love upon a precipice because it is high.",
+   "author": "Rabindranath Tagore",
+   "source": 3
+  },
+  {
+   "id": "0d124660b9",
+   "text": "Life is made up, not of great sacrifices or duties, but of little things, in which smiles and kindness, and small obligations, given habitually, are what win and preserve the heart, and secure comfort.",
+   "author": "Humphry Davy",
+   "source": 0
+  },
+  {
+   "id": "0d2a0ecb15",
+   "text": "The artist is the lover of Nature, therefore he is her slave and her master.",
+   "author": "Rabindranath Tagore",
+   "source": 3
+  },
+  {
+   "id": "0dce47b9f8",
+   "text": "The evil you do to others you may expect in return.",
+   "author": "Publilius Syrus",
+   "source": 2
+  },
+  {
+   "id": "0de3b06ae6",
+   "text": "Once we dreamt that we were strangers. We wake up to find that we were dear to each other.",
+   "author": "Rabindranath Tagore",
+   "source": 3
+  },
+  {
+   "id": "0e48adb089",
+   "text": "The waterfall sings, “I find my song, when I find my freedom.”",
+   "author": "Rabindranath Tagore",
+   "source": 3
+  },
+  {
+   "id": "0e5cee5b5c",
+   "text": "One to-day is worth two to-morrows.",
+   "author": "Benjamin Franklin",
+   "source": 4,
+   "mood": "begin"
+  },
+  {
+   "id": "0e8bd2e751",
+   "text": "Do not say, “It is morning,” and dismiss it with a name of yesterday. See it for the first time as a new-born child that has no name.",
+   "author": "Rabindranath Tagore",
+   "source": 3
+  },
+  {
+   "id": "0e9b8c653d",
+   "text": "If wrinkles must be written upon our brows, let them not be written upon the heart. The spirit should not grow old.",
+   "author": "James A. Garfield",
+   "source": 0
+  },
+  {
+   "id": "0ec373543a",
+   "text": "The sun has his simple robe of light. The clouds are decked with gorgeousness.",
+   "author": "Rabindranath Tagore",
+   "source": 3,
+   "mood": "rest"
+  },
+  {
+   "id": "0f8b7494aa",
+   "text": "Men of genius are often dull and inert in society; as the blazing meteor, when it descends to earth, is only a stone.",
+   "author": "Henry Wadsworth Longfellow",
+   "source": 0
+  },
+  {
+   "id": "0fb2bcc3bf",
+   "text": "The saddest failures in life are those that come from not putting forth of the power and will to succeed.",
+   "author": "Edwin Percy Whipple",
+   "source": 6,
+   "mood": "begin"
+  },
+  {
+   "id": "102d92d987",
+   "text": "The head is ever the dupe of the heart.",
+   "author": "François de La Rochefoucauld",
+   "source": 1
+  },
+  {
+   "id": "105559e3ee",
+   "text": "The jealous man's disease is of so malignant a nature that it converts all it takes into its own nourishment.",
+   "author": "Joseph Addison",
+   "source": 0
+  },
+  {
+   "id": "1070b35a9f",
+   "text": "Our greediness so often troubles us, making us run after so many things at the same time, that while we too eagerly look after the least we miss the greatest.",
+   "author": "François de La Rochefoucauld",
+   "source": 1
+  },
+  {
+   "id": "1083afb191",
+   "text": "The stream of truth flows through its channels of mistakes.",
+   "author": "Rabindranath Tagore",
+   "source": 3,
+   "mood": "done"
+  },
+  {
+   "id": "10e40f9c52",
+   "text": "Every man feels instinctively that all the beautiful sentiments in the world weigh less than a single lovely action.",
+   "author": "James Russell Lowell",
+   "source": 0
+  },
+  {
+   "id": "1101415346",
+   "text": "There are no accidents so unfortunate from which skilful men will not draw some advantage, nor so fortunate that foolish men will not turn them to their hurt.",
+   "author": "François de La Rochefoucauld",
+   "source": 1
+  },
+  {
+   "id": "112310ce6c",
+   "text": "Home is the seminary of all other institutions.",
+   "author": "Edwin Hubbell Chapin",
+   "source": 0
+  },
+  {
+   "id": "119b74488e",
+   "text": "Ambition is but the evil shadow of aspiration.",
+   "author": "George MacDonald",
+   "source": 8
+  },
+  {
+   "id": "11a9201ccf",
+   "text": "When a firm decisive spirit is recognized, it is curious to see how the space clears around a man and leaves him room and freedom.",
+   "author": "John Foster",
+   "source": 6
+  },
+  {
+   "id": "11f5d185f5",
+   "text": "It is hard for an empty bag to stand upright.",
+   "author": "Benjamin Franklin",
+   "source": 4
+  },
+  {
+   "id": "12077daca3",
+   "text": "There is no man so friendless but that he can find a friend sincere enough to tell him disagreeable truths.",
+   "author": "Edward Bulwer-Lytton",
+   "source": 0
+  },
+  {
+   "id": "1233ae16cf",
+   "text": "He who, in an enlightened and literary society, aspires to be a great poet, must first become a little child.",
+   "author": "Thomas Babington Macaulay",
+   "source": 0
+  },
+  {
+   "id": "12b090f931",
+   "text": "Set bird's wings with gold and it will never again soar in the sky.",
+   "author": "Rabindranath Tagore",
+   "source": 3
+  },
+  {
+   "id": "12f1030305",
+   "text": "The prudent man really frames his own fortunes for himself.",
+   "author": "Plautus",
+   "source": 0
+  },
+  {
+   "id": "135e21df65",
+   "text": "The very thing that men think they have got the most of, they have got the least of; and that is judgment.",
+   "author": "Josh Billings",
+   "source": 0
+  },
+  {
+   "id": "138b91432f",
+   "text": "Money is worth something when good sense disburses it.",
+   "author": "Publilius Syrus",
+   "source": 2
+  },
+  {
+   "id": "142715cdd8",
+   "text": "The virtue of justice consists in moderation, as regulated by wisdom.",
+   "author": "Aristotle",
+   "source": 0
+  },
+  {
+   "id": "144d6eb03a",
+   "text": "Debt is the worst poverty.",
+   "author": "Magnus Gottfried Lichtwer",
+   "source": 0
+  },
+  {
+   "id": "1461bd5e27",
+   "text": "Fools make feasts, and wise men eat them.",
+   "author": "Benjamin Franklin",
+   "source": 4
+  },
+  {
+   "id": "147691aa5c",
+   "text": "Those who would attain to any marked degree of excellence in a chosen pursuit must work, and work hard for it, prince or peasant.",
+   "author": "Bayard Taylor",
+   "source": 0
+  },
+  {
+   "id": "14b20ca939",
+   "text": "If your parent is just, revere him; if not, bear with him.",
+   "author": "Publilius Syrus",
+   "source": 2
+  },
+  {
+   "id": "14e8141ed6",
+   "text": "To the valiant actions speak alone.",
+   "author": "Tobias Smollett",
+   "source": 0,
+   "mood": "begin"
+  },
+  {
+   "id": "1505a000f5",
+   "text": "Tears may soothe the wounds they cannot heal.",
+   "author": "Thomas Paine",
+   "source": 0
+  },
+  {
+   "id": "150aca96c4",
+   "text": "Fly pleasures and they will follow you.",
+   "author": "Benjamin Franklin",
+   "source": 4
+  },
+  {
+   "id": "151a8372b9",
+   "text": "Man barricades against himself.",
+   "author": "Rabindranath Tagore",
+   "source": 3
+  },
+  {
+   "id": "15302ba6ae",
+   "text": "Our names are the light that glows on the sea waves at night and then dies without leaving its signature.",
+   "author": "Rabindranath Tagore",
+   "source": 3
+  },
+  {
+   "id": "157daa5b06",
+   "text": "Habit is ten times nature.",
+   "author": "Arthur Wellesley, Duke of Wellington",
+   "source": 0,
+   "mood": "work"
+  },
+  {
+   "id": "159c9e4270",
+   "text": "That friendship will not continue to the end that is begun for an end.",
+   "author": "Francis Quarles",
+   "source": 0
+  },
+  {
+   "id": "15a1d4e7d1",
+   "text": "Even in death, a good man would not deceive.",
+   "author": "Publilius Syrus",
+   "source": 2
+  },
+  {
+   "id": "15a83779c0",
+   "text": "Constantly choose rather to want less, than to have more.",
+   "author": "Thomas à Kempis",
+   "source": 0,
+   "mood": "rest"
+  },
+  {
+   "id": "1694f1ef51",
+   "text": "In art and knowledge, as also in deed and action, everything depends on a pure apprehension of the object and a treatment of it according to its nature.",
+   "author": "Johann Wolfgang von Goethe",
+   "source": 7
+  },
+  {
+   "id": "16c7ce543d",
+   "text": "Nothing succeeds so well as success.",
+   "author": "Charles Maurice de Talleyrand",
+   "source": 0,
+   "mood": "done"
+  },
+  {
+   "id": "16f4d2ea7f",
+   "text": "Knowledge will not be acquired without pains and application.",
+   "author": "Henry Felton",
+   "source": 0,
+   "mood": "work"
+  },
+  {
+   "id": "1735eacb3a",
+   "text": "It is the heart that makes a man rich. He is rich or poor according to what he is, not according to what he has.",
+   "author": "Henry Ward Beecher",
+   "source": 0
+  },
+  {
+   "id": "175cc2e749",
+   "text": "Let the dead have the immortality of fame, but the living the immortality of love.",
+   "author": "Rabindranath Tagore",
+   "source": 3
+  },
+  {
+   "id": "17a4566c30",
+   "text": "It is as easy unwittingly to deceive oneself as to deceive others.",
+   "author": "François de La Rochefoucauld",
+   "source": 1
+  },
+  {
+   "id": "17aab0b8b3",
+   "text": "It is more disgraceful to distrust than to be deceived by our friends.",
+   "author": "François de La Rochefoucauld",
+   "source": 1
+  },
+  {
+   "id": "17da1fb0ab",
+   "text": "A complete and generous education fits a man to perform justly, skilfully and magnanimously all the offices of peace and war.",
+   "author": "John Milton",
+   "source": 0
+  },
+  {
+   "id": "18aa8bc0be",
+   "text": "A wise man rules his passions, a fool obeys them.",
+   "author": "Publilius Syrus",
+   "source": 2,
+   "mood": "work"
+  },
+  {
+   "id": "18d61589ed",
+   "text": "A rainbow which lasts a quarter of an hour is looked at no more.",
+   "author": "Johann Wolfgang von Goethe",
+   "source": 7
+  },
+  {
+   "id": "19deec3518",
+   "text": "We should not injure a friend even in sport.",
+   "author": "Publilius Syrus",
+   "source": 2
+  },
+  {
+   "id": "1a4b4316ba",
+   "text": "Nothing is so good as it seems beforehand.",
+   "author": "George Eliot",
+   "source": 8
+  },
+  {
+   "id": "1a9f51c1f1",
+   "text": "No morning sun lasts a whole day.",
+   "author": "Benjamin Franklin",
+   "source": 4
+  },
+  {
+   "id": "1acc1ed890",
+   "text": "Sleep is a generous thief; he gives to vigor what he takes from time.",
+   "author": "Carmen Sylva",
+   "source": 0,
+   "mood": "rest"
+  },
+  {
+   "id": "1b3c956b90",
+   "text": "Our distrust of another justifies his deceit.",
+   "author": "François de La Rochefoucauld",
+   "source": 1
+  },
+  {
+   "id": "1bd8f2b30c",
+   "text": "It is vain to be always looking toward the future and never acting toward it.",
+   "author": "John Frederick Boyes",
+   "source": 0,
+   "mood": "begin"
+  },
+  {
+   "id": "1bf8990ec4",
+   "text": "The will that yields the first time with some reluctance does so the second time with less hesitation, and the third time with none at all, until presently the habit is adopted.",
+   "author": "Henry Giles",
+   "source": 0
+  },
+  {
+   "id": "1bf8f5cad9",
+   "text": "Let your music, like a sword, pierce the noise of the market to its heart.",
+   "author": "Rabindranath Tagore",
+   "source": 3
+  },
+  {
+   "id": "1bfddd86d7",
+   "text": "Give freely to him that deserveth well, and asketh nothing: and that is a way of giving to thyself.",
+   "author": "Thomas Fuller",
+   "source": 0
+  },
+  {
+   "id": "1c04207d65",
+   "text": "Tension weakens the bow; the want of it, the mind.",
+   "author": "Publilius Syrus",
+   "source": 2,
+   "mood": "work"
+  },
+  {
+   "id": "1c20e28455",
+   "text": "Whatever great advantages nature may give, it is not she alone, but fortune also that makes the hero.",
+   "author": "François de La Rochefoucauld",
+   "source": 1
+  },
+  {
+   "id": "1c584f703f",
+   "text": "Hard workers are usually honest. Industry lifts them above temptation.",
+   "author": "Christian Nestell Bovee",
+   "source": 0,
+   "mood": "work"
+  },
+  {
+   "id": "1ccff5a01e",
+   "text": "Keep cool and you command everybody.",
+   "author": "Louis Antoine de Saint-Just",
+   "source": 8,
+   "mood": "rest"
+  },
+  {
+   "id": "1d3a9de811",
+   "text": "The best government is not that which renders men the happiest, but that which renders the greatest number happy.",
+   "author": "Charles Pinot Duclos",
+   "source": 0
+  },
+  {
+   "id": "1df8e5fde6",
+   "text": "It is almost as difficult to make a man unlearn his errors as his knowledge.",
+   "author": "Charles Caleb Colton",
+   "source": 0
+  },
+  {
+   "id": "1e12654aac",
+   "text": "Selfishness is that detestable vice which no one will forgive in others, and no one is without in himself.",
+   "author": "Henry Ward Beecher",
+   "source": 0
+  },
+  {
+   "id": "1e7d730ae1",
+   "text": "He who receives a good turn, should never forget it: he who does one, should never remember it.",
+   "author": "Pierre Charron",
+   "source": 0
+  },
+  {
+   "id": "1eb0301c9a",
+   "text": "Sit still my heart, do not raise your dust. Let the world find its way to you.",
+   "author": "Rabindranath Tagore",
+   "source": 3,
+   "mood": "rest"
+  },
+  {
+   "id": "1ed6d12c09",
+   "text": "The possession of great powers no doubt carries with it a contempt for mere external show.",
+   "author": "James A. Garfield",
+   "source": 0,
+   "mood": "done"
+  },
+  {
+   "id": "1ee5f9a9e5",
+   "text": "Greatness of any kind has no greater foe than a habit of drinking.",
+   "author": "Walter Scott",
+   "source": 0
+  },
+  {
+   "id": "1f282eac05",
+   "text": "Wayside grass, love the star, then your dreams will come out in flowers.",
+   "author": "Rabindranath Tagore",
+   "source": 3
+  },
+  {
+   "id": "1f3932248f",
+   "text": "Consult your friend on all things, especially on those which respect yourself.",
+   "author": "Seneca",
+   "source": 0
+  },
+  {
+   "id": "1f7f4b51ef",
+   "text": "Where necessity ends, curiosity begins.",
+   "author": "Samuel Johnson",
+   "source": 0
+  },
+  {
+   "id": "1f8cce3eb4",
+   "text": "Trust no man as a friend till you have tried him.",
+   "author": "Publilius Syrus",
+   "source": 2
+  },
+  {
+   "id": "1fbdadbe84",
+   "text": "It is only necessary to grow old to become more indulgent. I see no fault committed that I have not committed myself.",
+   "author": "Johann Wolfgang von Goethe",
+   "source": 0
+  },
+  {
+   "id": "1fc4dc20db",
+   "text": "At the working man's house hunger looks in, but dares not enter.",
+   "author": "Benjamin Franklin",
+   "source": 4
+  },
+  {
+   "id": "1fcaca478a",
+   "text": "The measure of capacity is the measure of sphere to either man or woman.",
+   "author": "Elizabeth Oakes Smith",
+   "source": 0
+  },
+  {
+   "id": "200d58f9a0",
+   "text": "A ploughman on his legs is higher than a gentleman on his knees.",
+   "author": "Benjamin Franklin",
+   "source": 4
+  },
+  {
+   "id": "21009a44d7",
+   "text": "We often boast that we are never bored, but yet we are so conceited that we do not perceive how often we bore others.",
+   "author": "François de La Rochefoucauld",
+   "source": 1
+  },
+  {
+   "id": "211591961c",
+   "text": "Above the cloud with its shadow is the star with its light.",
+   "author": "Victor Hugo",
+   "source": 5,
+   "mood": "rest"
+  },
+  {
+   "id": "216a738f16",
+   "text": "Blessed is he whose fame does not outshine his truth.",
+   "author": "Rabindranath Tagore",
+   "source": 3
+  },
+  {
+   "id": "2170f65541",
+   "text": "One man's happy hour is another's bitter time of trial.",
+   "author": "Publilius Syrus",
+   "source": 2
+  },
+  {
+   "id": "21c87d2ba6",
+   "text": "Avoid all haste; calmness is an essential ingredient of politeness.",
+   "author": "Alphonse Karr",
+   "source": 0,
+   "mood": "rest"
+  },
+  {
+   "id": "224a33711b",
+   "text": "A man's reception depends upon his coat; his dismissal upon the wit he shows.",
+   "author": "Pierre-Jean de Béranger",
+   "source": 0
+  },
+  {
+   "id": "225ca98418",
+   "text": "A book should be luminous, but not voluminous.",
+   "author": "Christian Nestell Bovee",
+   "source": 5
+  },
+  {
+   "id": "22b3ad3910",
+   "text": "He who would reproach an author for obscurity should look into his own mind to see whether it is quite clear there. In the dusk the plainest writing is illegible.",
+   "author": "Johann Wolfgang von Goethe",
+   "source": 0
+  },
+  {
+   "id": "22faaebbe5",
+   "text": "The less we deserve good fortune, the more we hope for it.",
+   "author": "Molière",
+   "source": 0
+  },
+  {
+   "id": "2350918593",
+   "text": "It is the little things that I leave behind for my loved ones,—great things are for everyone.",
+   "author": "Rabindranath Tagore",
+   "source": 3
+  },
+  {
+   "id": "2383a23590",
+   "text": "The history of knowledge is a great fugue in which the voices of the nations one after the other emerge.",
+   "author": "Johann Wolfgang von Goethe",
+   "source": 7
+  },
+  {
+   "id": "23a4408139",
+   "text": "He hurts me most who lavishly commends.",
+   "author": "Charles Churchill",
+   "source": 0
+  },
+  {
+   "id": "23c253a279",
+   "text": "There can be no alliance between Love and Fear.",
+   "author": "Publilius Syrus",
+   "source": 2
+  },
+  {
+   "id": "23dafdb49c",
+   "text": "Avoid popularity, it has many snares, and no real benefit.",
+   "author": "William Penn",
+   "source": 0
+  },
+  {
+   "id": "240a59dbd0",
+   "text": "Riches are gotten with pain, kept with care, and lost with grief.",
+   "author": "Roger L'Estrange",
+   "source": 0
+  },
+  {
+   "id": "2444b34239",
+   "text": "Praise shames me, for I secretly beg for it.",
+   "author": "Rabindranath Tagore",
+   "source": 3
+  },
+  {
+   "id": "249cc60784",
+   "text": "Success does not consist in never making blunders, but in never making the same one the second time.",
+   "author": "Josh Billings",
+   "source": 0,
+   "mood": "work"
+  },
+  {
+   "id": "24afec84f8",
+   "text": "Do not insult your friend by lending him merits from your own pocket.",
+   "author": "Rabindranath Tagore",
+   "source": 3
+  },
+  {
+   "id": "250758d2d6",
+   "text": "Men and things have each their proper perspective; to judge rightly of some it is necessary to see them near, of others we can never judge rightly but at a distance.",
+   "author": "François de La Rochefoucauld",
+   "source": 1
+  },
+  {
+   "id": "2529dcec6b",
+   "text": "Truth raises against itself the storm that scatters its seeds broadcast.",
+   "author": "Rabindranath Tagore",
+   "source": 3
+  },
+  {
+   "id": "252c127b4f",
+   "text": "Genius must be born, and never can be taught.",
+   "author": "John Dryden",
+   "source": 0
+  },
+  {
+   "id": "255f095ac2",
+   "text": "Wealth, after all, is a relative thing, since he that has little, and wants less, is richer than he that has much, but wants more.",
+   "author": "Charles Caleb Colton",
+   "source": 0
+  },
+  {
+   "id": "25d3a7c020",
+   "text": "The man that makes a character makes foes.",
+   "author": "Edward Young",
+   "source": 0
+  },
+  {
+   "id": "264bad349d",
+   "text": "Time is the wealth of change, but the clock in its parody makes it mere change and no wealth.",
+   "author": "Rabindranath Tagore",
+   "source": 3
+  },
+  {
+   "id": "26527aeb1c",
+   "text": "Speaking much is a sign of vanity; for he that is lavish in words, is a niggard in deed.",
+   "author": "Walter Raleigh",
+   "source": 0
+  },
+  {
+   "id": "26850e3a64",
+   "text": "Patience is sorrow's salve.",
+   "author": "Charles Churchill",
+   "source": 0
+  },
+  {
+   "id": "26b09e9c5f",
+   "text": "Nothing is given so profusely as advice.",
+   "author": "François de La Rochefoucauld",
+   "source": 1
+  },
+  {
+   "id": "26b86a7542",
+   "text": "Language is the picture and counterpart of thought.",
+   "author": "Mark Hopkins",
+   "source": 0
+  },
+  {
+   "id": "26f9dd063d",
+   "text": "Ingratitude is always a kind of weakness. I have never seen that clever men have been ungrateful.",
+   "author": "Johann Wolfgang von Goethe",
+   "source": 0
+  },
+  {
+   "id": "270f8df14d",
+   "text": "Friendship either finds or makes equals.",
+   "author": "Publilius Syrus",
+   "source": 2
+  },
+  {
+   "id": "27cd81136e",
+   "text": "A mind all logic is like a knife all blade. It makes the hand bleed that uses it.",
+   "author": "Rabindranath Tagore",
+   "source": 3
+  },
+  {
+   "id": "28213e3d4a",
+   "text": "General ideas and great conceit are always in a fair way to bring about terrible misfortune.",
+   "author": "Johann Wolfgang von Goethe",
+   "source": 7
+  },
+  {
+   "id": "285fcf8041",
+   "text": "Exercise is the chief source of improvement in all our faculties.",
+   "author": "Hugh Blair",
+   "source": 0,
+   "mood": "work"
+  },
+  {
+   "id": "286d808ea3",
+   "text": "Wisdom is to the mind what health is to the body.",
+   "author": "François de La Rochefoucauld",
+   "source": 0
+  },
+  {
+   "id": "288d045120",
+   "text": "If we had no pride we should not complain of that of others.",
+   "author": "François de La Rochefoucauld",
+   "source": 1
+  },
+  {
+   "id": "28b5450785",
+   "text": "Wealth is not his that has it, but his that enjoys it.",
+   "author": "Benjamin Franklin",
+   "source": 0
+  },
+  {
+   "id": "2988f186cb",
+   "text": "Excessive severity misses its own aim.",
+   "author": "Publilius Syrus",
+   "source": 2
+  },
+  {
+   "id": "2a1c3d65e7",
+   "text": "Tell me with whom you associate, and I will tell you who you are. If I know what your business is, I know what can be made of you.",
+   "author": "Johann Wolfgang von Goethe",
+   "source": 7
+  },
+  {
+   "id": "2a57721396",
+   "text": "Those who have finished by making all others think with them, have usually been those who began by daring to think with themselves.",
+   "author": "Charles Caleb Colton",
+   "source": 0
+  },
+  {
+   "id": "2a6de2ed3f",
+   "text": "To fulfil a duty is still always to feel it as a debt, for it is never quite satisfying to oneself.",
+   "author": "Johann Wolfgang von Goethe",
+   "source": 7
+  },
+  {
+   "id": "2b0e98208d",
+   "text": "The best receipt—best to work and best to take—is the admonition of a friend.",
+   "author": "Francis Bacon",
+   "source": 0
+  },
+  {
+   "id": "2b5e82b84a",
+   "text": "Despair is the conclusion of fools.",
+   "author": "Benjamin Disraeli",
+   "source": 0
+  },
+  {
+   "id": "2b6463af3c",
+   "text": "The happiness or unhappiness of men depends no less upon their dispositions than their fortunes.",
+   "author": "François de La Rochefoucauld",
+   "source": 1
+  },
+  {
+   "id": "2bb681790a",
+   "text": "The pith of conversation does not consist in exhibiting your own superior knowledge on matters of small consequence, but in enlarging, improving and correcting the information you possess by the authority of others.",
+   "author": "Walter Scott",
+   "source": 0
+  },
+  {
+   "id": "2bf4da20be",
+   "text": "Many a man knocks about on the wall with his hammer, and believes that he hits the right nail on the head every time.",
+   "author": "Johann Wolfgang von Goethe",
+   "source": 7
+  },
+  {
+   "id": "2c1c08eeab",
+   "text": "We read the world wrong and say that it deceives us.",
+   "author": "Rabindranath Tagore",
+   "source": 3
+  },
+  {
+   "id": "2c57c63274",
+   "text": "He who can at all times sacrifice pleasure to duty approaches sublimity.",
+   "author": "Johann Kaspar Lavater",
+   "source": 0
+  },
+  {
+   "id": "2c62ebf0e3",
+   "text": "Praise has different effects, according to the mind it meets with; it makes a wise man modest, but a fool more arrogant, turning his weak brain giddy.",
+   "author": "Owen Feltham",
+   "source": 0
+  },
+  {
+   "id": "2ca5470ae6",
+   "text": "Nature makes merit but fortune sets it to work.",
+   "author": "François de La Rochefoucauld",
+   "source": 1
+  },
+  {
+   "id": "2cb97b8cbc",
+   "text": "A fool is often as dangerous to deal with as a knave, and always more incorrigible.",
+   "author": "Charles Caleb Colton",
+   "source": 0
+  },
+  {
+   "id": "2cde1771b8",
+   "text": "He who learns the rules of wisdom, without conforming to them in his life, is like a man who labored in his fields, but did not sow.",
+   "author": "Saadi",
+   "source": 0
+  },
+  {
+   "id": "2cecaa41aa",
+   "text": "Who partakes in another's joys is a more humane character than he who partakes in his griefs.",
+   "author": "Johann Kaspar Lavater",
+   "source": 0
+  },
+  {
+   "id": "2d506e8454",
+   "text": "He who comes up to his own idea of greatness must always have had a very low standard of it in his mind.",
+   "author": "William Hazlitt",
+   "source": 0
+  },
+  {
+   "id": "2d6c34290a",
+   "text": "I fear nothing so much as a man who is witty all day long.",
+   "author": "Madame de Sévigné",
+   "source": 0
+  },
+  {
+   "id": "2d7db4b625",
+   "text": "Enjoy your own life without comparing it with that of another.",
+   "author": "Marquis de Condorcet",
+   "source": 0,
+   "mood": "rest"
+  },
+  {
+   "id": "2d83d652bf",
+   "text": "Commend a fool for his wit and a knave for his honesty, and they will receive you into their bosoms.",
+   "author": "Henry Fielding",
+   "source": 0
+  },
+  {
+   "id": "2dcd0526fe",
+   "text": "Every man has enough power left to carry out that of which he is convinced.",
+   "author": "Johann Wolfgang von Goethe",
+   "source": 7,
+   "mood": "begin"
+  },
+  {
+   "id": "2e538b93ac",
+   "text": "All free governments are managed by the combined wisdom and folly of the people.",
+   "author": "James A. Garfield",
+   "source": 0
+  },
+  {
+   "id": "2ee817fd7c",
+   "text": "When a man is old he must do more than when he was young.",
+   "author": "Johann Wolfgang von Goethe",
+   "source": 7
+  },
+  {
+   "id": "2ef2bb5cd4",
+   "text": "The stars are not afraid to appear like fireflies.",
+   "author": "Rabindranath Tagore",
+   "source": 3,
+   "mood": "rest"
+  },
+  {
+   "id": "2f4e812c14",
+   "text": "Truth belongs to the man, error to his age.",
+   "author": "Johann Wolfgang von Goethe",
+   "source": 7
+  },
+  {
+   "id": "2fca785eb1",
+   "text": "Work, according to my feeling, is as much of a necessity to man as eating and sleeping.",
+   "author": "Wilhelm von Humboldt",
+   "source": 0,
+   "mood": "work"
+  },
+  {
+   "id": "308d4542f3",
+   "text": "A handful of good life is worth a bushel of learning.",
+   "author": "George Herbert",
+   "source": 0
+  },
+  {
+   "id": "30fe9d43be",
+   "text": "Society is composed of two great classes,—those who have more dinners than appetite, and those who have more appetite than dinners.",
+   "author": "Nicolas Chamfort",
+   "source": 0
+  },
+  {
+   "id": "311170372c",
+   "text": "The high prize of life, the crowning fortune of a man, is to be born with a bias to some pursuit, which finds him in employment and happiness.",
+   "author": "Ralph Waldo Emerson",
+   "source": 6
+  },
+  {
+   "id": "31191eaec0",
+   "text": "The day, with the noise of this little earth, drowns the silence of all worlds.",
+   "author": "Rabindranath Tagore",
+   "source": 3,
+   "mood": "rest"
+  },
+  {
+   "id": "312605a79b",
+   "text": "Religion worships God, while superstition profanes that worship.",
+   "author": "Seneca",
+   "source": 0
+  },
+  {
+   "id": "3129c163eb",
+   "text": "In the intercourse of life, we please more by our faults than by our good qualities.",
+   "author": "François de La Rochefoucauld",
+   "source": 1
+  },
+  {
+   "id": "316451193e",
+   "text": "I will be a slave to no habit; therefore farewell tobacco.",
+   "author": "Hosea Ballou",
+   "source": 0
+  },
+  {
+   "id": "31d2341d0b",
+   "text": "Be just, and fear not; Let all the ends thou aim'st at, be thy country's, Thy God's, and Truth's.",
+   "author": "William Shakespeare",
+   "source": 0
+  },
+  {
+   "id": "32c7006a4e",
+   "text": "I carry in my world that flourishes the worlds that have failed.",
+   "author": "Rabindranath Tagore",
+   "source": 3,
+   "mood": "done"
+  },
+  {
+   "id": "32ca707b3a",
+   "text": "Philosophy abounds more than philosophers, and learning more than learned men.",
+   "author": "William Benton Clulow",
+   "source": 0
+  },
+  {
+   "id": "32d84b33a4",
+   "text": "Flattery is base coin to which only our vanity gives currency.",
+   "author": "François de La Rochefoucauld",
+   "source": 1
+  },
+  {
+   "id": "330d9e0a9d",
+   "text": "Superstition is the only religion of which base souls are capable.",
+   "author": "Joseph Joubert",
+   "source": 0
+  },
+  {
+   "id": "331697fa96",
+   "text": "No great talker ever did any great thing yet, in this world.",
+   "author": "Ouida",
+   "source": 0
+  },
+  {
+   "id": "3333b5e652",
+   "text": "He deservedly loses his own property who covets that of another.",
+   "author": "Phaedrus",
+   "source": 0
+  },
+  {
+   "id": "334f837caf",
+   "text": "No wise man ever wished to be younger.",
+   "author": "Jonathan Swift",
+   "source": 0
+  },
+  {
+   "id": "338f7be4ee",
+   "text": "We all seek to know whether we shall be rich; but no one asks whether he shall be good.",
+   "author": "Publilius Syrus",
+   "source": 2
+  },
+  {
+   "id": "34c959e1c1",
+   "text": "Though we have two eyes, we are supplied with but one tongue. Draw your own moral.",
+   "author": "Alphonse Karr",
+   "source": 0
+  },
+  {
+   "id": "3500d99f42",
+   "text": "Few are sufficiently wise to prefer censure which is useful to praise which is treacherous.",
+   "author": "François de La Rochefoucauld",
+   "source": 1
+  },
+  {
+   "id": "352337435e",
+   "text": "We sometimes differ more widely from ourselves than we do from others.",
+   "author": "François de La Rochefoucauld",
+   "source": 1
+  },
+  {
+   "id": "3529289576",
+   "text": "All wish to possess knowledge, but few, comparatively speaking, are willing to pay the price.",
+   "author": "Juvenal",
+   "source": 0
+  },
+  {
+   "id": "35440f2d68",
+   "text": "Defects are perceived only by one who has no love; therefore, to see them, a man must become uncharitable, but not more so than is necessary for the purpose.",
+   "author": "Johann Wolfgang von Goethe",
+   "source": 7
+  },
+  {
+   "id": "3587b73893",
+   "text": "One man's word is no man's word; we should quietly hear both sides.",
+   "author": "Johann Wolfgang von Goethe",
+   "source": 0
+  },
+  {
+   "id": "35922952c7",
+   "text": "He that does good for good's sake seeks neither praise nor reward, though sure of both at last.",
+   "author": "William Penn",
+   "source": 0
+  },
+  {
+   "id": "35eab025e8",
+   "text": "The same lotus of our clime blooms here in the alien water with the same sweetness, under another name.",
+   "author": "Rabindranath Tagore",
+   "source": 3
+  },
+  {
+   "id": "3650ea9bfa",
+   "text": "The danger despised is the first to reach us.",
+   "author": "Publilius Syrus",
+   "source": 2
+  },
+  {
+   "id": "36670d8bf9",
+   "text": "Man does not reveal himself in his history, he struggles up through it.",
+   "author": "Rabindranath Tagore",
+   "source": 3
+  },
+  {
+   "id": "36729ed2c0",
+   "text": "The greatest medicine is a true friend.",
+   "author": "William Temple",
+   "source": 0
+  },
+  {
+   "id": "36a659a629",
+   "text": "However deceitful hope may be, yet she carries us on pleasantly to the end of life.",
+   "author": "François de La Rochefoucauld",
+   "source": 1
+  },
+  {
+   "id": "36c830ac1d",
+   "text": "Our desire lends the colours of the rainbow to the mere mists and vapours of life.",
+   "author": "Rabindranath Tagore",
+   "source": 3
+  },
+  {
+   "id": "36d3ac9b6a",
+   "text": "Society is ever ready to worship success, but rarely forgives failure.",
+   "author": "Madame Roland",
+   "source": 0
+  },
+  {
+   "id": "3776fbb18c",
+   "text": "The happiness and misery of men depend no less on temper than fortune.",
+   "author": "François de La Rochefoucauld",
+   "source": 0
+  },
+  {
+   "id": "378571d924",
+   "text": "They throw their shadows before them who carry their lantern on their back.",
+   "author": "Rabindranath Tagore",
+   "source": 3
+  },
+  {
+   "id": "38112601f5",
+   "text": "A man's first care should be to avoid the reproaches of his own heart; his next, to escape the censures of the world.",
+   "author": "Joseph Addison",
+   "source": 0
+  },
+  {
+   "id": "381ec932da",
+   "text": "No beast so fierce but knows some touch of pity.",
+   "author": "William Shakespeare",
+   "source": 0
+  },
+  {
+   "id": "3872c7f343",
+   "text": "True fortitude I take to be the quiet possession of a man's self, and an undisturbed doing his duty, whatever evil besets or danger lies in his way.",
+   "author": "John Locke",
+   "source": 0
+  },
+  {
+   "id": "38967c5c34",
+   "text": "The secret of tiring is to say everything that can be said on the subject.",
+   "author": "Voltaire",
+   "source": 0
+  },
+  {
+   "id": "39c3c99a35",
+   "text": "He wants wit, that wants resolved will.",
+   "author": "William Shakespeare",
+   "source": 6,
+   "mood": "begin"
+  },
+  {
+   "id": "39ce8c427b",
+   "text": "Silence is the safest course for any man to adopt who distrusts himself.",
+   "author": "François de La Rochefoucauld",
+   "source": 0
+  },
+  {
+   "id": "39ff9e8934",
+   "text": "The bare recollection of anger kindles anger.",
+   "author": "Publilius Syrus",
+   "source": 2
+  },
+  {
+   "id": "3a3500d538",
+   "text": "Let not the sword-blade mock its handle for being blunt.",
+   "author": "Rabindranath Tagore",
+   "source": 3
+  },
+  {
+   "id": "3a529f1ad1",
+   "text": "The inward pleasure of imparting pleasure—that is the choicest of all.",
+   "author": "Nathaniel Hawthorne",
+   "source": 0
+  },
+  {
+   "id": "3aa0844fab",
+   "text": "It is far better to accustom our mind to bear the ills we have than to speculate on those which may befall us.",
+   "author": "François de La Rochefoucauld",
+   "source": 1
+  },
+  {
+   "id": "3ad6af33ef",
+   "text": "Our temper sets a price upon every gift that we receive from fortune.",
+   "author": "François de La Rochefoucauld",
+   "source": 1
+  },
+  {
+   "id": "3b635c9599",
+   "text": "You will find poetry nowhere unless you bring some with you.",
+   "author": "Joseph Joubert",
+   "source": 0
+  },
+  {
+   "id": "3ba9789be4",
+   "text": "Without kindness, there can be no true joy.",
+   "author": "Thomas Carlyle",
+   "source": 0,
+   "mood": "rest"
+  },
+  {
+   "id": "3bd406fb3c",
+   "text": "Kindness has converted more sinners than either zeal, eloquence, or learning.",
+   "author": "Frederick William Faber",
+   "source": 0
+  },
+  {
+   "id": "3c00f637e6",
+   "text": "Idle time not idly spent.",
+   "author": "Henry Wotton",
+   "source": 8,
+   "mood": "begin"
+  },
+  {
+   "id": "3c0a38f78f",
+   "text": "He who sedulously attends, pointedly asks, calmly speaks, coolly answers, and ceases when he has no more to say, is in possession of some of the best requisites of man.",
+   "author": "Johann Kaspar Lavater",
+   "source": 0
+  },
+  {
+   "id": "3c11f9e0da",
+   "text": "The fire of my adversity has purged the mass of my acquaintance.",
+   "author": "Henry St John, Viscount Bolingbroke",
+   "source": 0
+  },
+  {
+   "id": "3c658e2181",
+   "text": "We often act treacherously more from weakness than from a fixed motive.",
+   "author": "François de La Rochefoucauld",
+   "source": 1
+  },
+  {
+   "id": "3c99c1d463",
+   "text": "In every rank, or great or small, 'Tis industry supports us all.",
+   "author": "John Gay",
+   "source": 0,
+   "mood": "work"
+  },
+  {
+   "id": "3d916090be",
+   "text": "In the presence of a good man, anger is speedily cooled.",
+   "author": "Publilius Syrus",
+   "source": 2
+  },
+  {
+   "id": "3db4dcf434",
+   "text": "We do not despise all who have vices, but we do despise all who have not virtues.",
+   "author": "François de La Rochefoucauld",
+   "source": 1
+  },
+  {
+   "id": "3e3018545a",
+   "text": "That learning which thou gettest by thy own observation and experience, is far beyond that which thou gettest by precept; as the knowledge of a traveler exceeds that which is got by reading.",
+   "author": "Thomas à Kempis",
+   "source": 0
+  },
+  {
+   "id": "3e6e58d8ee",
+   "text": "Hundreds would never have known want if they had not first known waste.",
+   "author": "Charles Spurgeon",
+   "source": 0
+  },
+  {
+   "id": "3e7244d293",
+   "text": "If you would not have affliction visit you twice, listen at once to what it teaches.",
+   "author": "James Burgh",
+   "source": 0
+  },
+  {
+   "id": "3eac77a8f0",
+   "text": "A falling drop at last will carve a stone.",
+   "author": "Lucretius",
+   "source": 0,
+   "mood": "work"
+  },
+  {
+   "id": "3f7229ef1c",
+   "text": "Every day should be distinguished by at least one particular act of love.",
+   "author": "Johann Kaspar Lavater",
+   "source": 0
+  },
+  {
+   "id": "3f9575f339",
+   "text": "I look upon indolence as a sort of suicide.",
+   "author": "Lord Chesterfield",
+   "source": 0
+  },
+  {
+   "id": "3fa96a76c9",
+   "text": "When a man asks too much and delights in complication, he is exposed to perplexity.",
+   "author": "Johann Wolfgang von Goethe",
+   "source": 7
+  },
+  {
+   "id": "401c3575a0",
+   "text": "Fortune cures us of many faults that reason could not.",
+   "author": "François de La Rochefoucauld",
+   "source": 1
+  },
+  {
+   "id": "402b810a33",
+   "text": "The extreme pleasure we take in talking of ourselves should make us fear that we give very little to those who listen to us.",
+   "author": "François de La Rochefoucauld",
+   "source": 0
+  },
+  {
+   "id": "40bf1c04a0",
+   "text": "Hope springs eternal in the human breast, Man never is, but always to be blest.",
+   "author": "Alexander Pope",
+   "source": 0
+  },
+  {
+   "id": "415efdc0b3",
+   "text": "I hold a doctrine, to which I owe not much, indeed, but all the little I ever had, namely, that with ordinary talent and extraordinary perseverance, all things are attainable.",
+   "author": "Thomas Fowell Buxton",
+   "source": 0
+  },
+  {
+   "id": "417aef1cf9",
+   "text": "Everyone blames his memory, no one blames his judgment.",
+   "author": "François de La Rochefoucauld",
+   "source": 1
+  },
+  {
+   "id": "41af8ef077",
+   "text": "It is impossible to be a hero in anything unless one is first a hero in faith.",
+   "author": "Friedrich Heinrich Jacobi",
+   "source": 0
+  },
+  {
+   "id": "41b8f8a14b",
+   "text": "The small truth has words that are clear; the great truth has great silence.",
+   "author": "Rabindranath Tagore",
+   "source": 3
+  },
+  {
+   "id": "42b5224fd3",
+   "text": "To Truth's house there is a single door, which is experience.",
+   "author": "Bayard Taylor",
+   "source": 0,
+   "mood": "work"
+  },
+  {
+   "id": "42d2a88b3b",
+   "text": "Many have been ruined by buying good pennyworths.",
+   "author": "Benjamin Franklin",
+   "source": 4
+  },
+  {
+   "id": "4347c335b3",
+   "text": "You can easily get the better of Avarice, if you are not avaricious yourself.",
+   "author": "Publilius Syrus",
+   "source": 2
+  },
+  {
+   "id": "4382864cf5",
+   "text": "Attempt the end, and never stand to doubt; Nothing so hard but search will find it out.",
+   "author": "Richard Lovelace",
+   "source": 0,
+   "mood": "begin"
+  },
+  {
+   "id": "43b15a5df6",
+   "text": "Conscience is its own readiest accuser.",
+   "author": "Edwin Hubbell Chapin",
+   "source": 0
+  },
+  {
+   "id": "43b441f2ee",
+   "text": "The eye of the master will do more work than both his hands.",
+   "author": "Benjamin Franklin",
+   "source": 4
+  },
+  {
+   "id": "43c660b985",
+   "text": "To give to the deserving, is to lay all men under obligation.",
+   "author": "Publilius Syrus",
+   "source": 2
+  },
+  {
+   "id": "44316f02da",
+   "text": "Silence is the best resolve for him who distrusts himself.",
+   "author": "François de La Rochefoucauld",
+   "source": 1
+  },
+  {
+   "id": "446c8ad57a",
+   "text": "There is no courage but in innocence, no constancy but in an honest cause.",
+   "author": "Thomas Southerne",
+   "source": 0
+  },
+  {
+   "id": "44d4741ad7",
+   "text": "Every one excels in something in which another fails.",
+   "author": "Publilius Syrus",
+   "source": 2
+  },
+  {
+   "id": "44e49eafc7",
+   "text": "The less men think, the more they talk.",
+   "author": "Montesquieu",
+   "source": 0
+  },
+  {
+   "id": "44e4be7feb",
+   "text": "He is the best gentleman that is the son of his own deserts, and not the degenerated heir of another's virtue.",
+   "author": "Victor Hugo",
+   "source": 0
+  },
+  {
+   "id": "4537fe2b77",
+   "text": "Trust not the world, for it never payeth that it promiseth.",
+   "author": "Augustine of Hippo",
+   "source": 0
+  },
+  {
+   "id": "45a20b70e8",
+   "text": "The art of poetry is to touch the passions, and its duty to lead them on the side of virtue.",
+   "author": "William Cowper",
+   "source": 0
+  },
+  {
+   "id": "460cfc42f1",
+   "text": "Get work. Be sure it is better than what you work to get.",
+   "author": "Elizabeth Barrett Browning",
+   "source": 0,
+   "mood": "begin"
+  },
+  {
+   "id": "4644b1e919",
+   "text": "The truest help we can render an afflicted man is not to take his burden from him, but to call out his best energy, that he may be able to bear the burden.",
+   "author": "Phillips Brooks",
+   "source": 0
+  },
+  {
+   "id": "46577fbbde",
+   "text": "Although a soldier by profession, I have never felt any fondness for war, and I have never advocated it except as a means of peace.",
+   "author": "Ulysses S. Grant",
+   "source": 0
+  },
+  {
+   "id": "46b9338dba",
+   "text": "The tongue is the instrument of the greatest good and the greatest evil that is done in the world.",
+   "author": "Walter Raleigh",
+   "source": 0
+  },
+  {
+   "id": "471c103154",
+   "text": "If there is any person to whom you feel dislike, that is the person of whom you ought never to speak.",
+   "author": "Richard Cecil",
+   "source": 0
+  },
+  {
+   "id": "474d7c33da",
+   "text": "The first point of wisdom is to discern that which is false; the second, to know that which is true.",
+   "author": "Lactantius",
+   "source": 0
+  },
+  {
+   "id": "484dad8249",
+   "text": "Self-distrust is the cause of most of our failures.",
+   "author": "Christian Nestell Bovee",
+   "source": 6,
+   "mood": "work"
+  },
+  {
+   "id": "486d21638a",
+   "text": "True happiness consists not in the multitude of friends, but in the worth and choice.",
+   "author": "Samuel Johnson",
+   "source": 0
+  },
+  {
+   "id": "4a035e1666",
+   "text": "Every human being whose mind is not debauched, will be willing to give all that he has to get knowledge.",
+   "author": "Samuel Johnson",
+   "source": 0
+  },
+  {
+   "id": "4a1cff6909",
+   "text": "But what is your duty? The claims of the day.",
+   "author": "Johann Wolfgang von Goethe",
+   "source": 7,
+   "mood": "begin"
+  },
+  {
+   "id": "4ac66eb824",
+   "text": "The dry river-bed finds no thanks for its past.",
+   "author": "Rabindranath Tagore",
+   "source": 3
+  },
+  {
+   "id": "4aee96badc",
+   "text": "Poetry is the music of the soul, and, above all, of great and feeling souls.",
+   "author": "Voltaire",
+   "source": 0
+  },
+  {
+   "id": "4b1fa0767c",
+   "text": "Surely he is not a fool that hath unwise thoughts, but he that utters them.",
+   "author": "Joseph Hall",
+   "source": 0
+  },
+  {
+   "id": "4b6c06f0db",
+   "text": "Self-reverence, self-knowledge, self-control—these three alone lead life to sovereign power.",
+   "author": "Alfred, Lord Tennyson",
+   "source": 6,
+   "mood": "work"
+  },
+  {
+   "id": "4bbe92c2d8",
+   "text": "To be innocent is to be not guilty; but to be virtuous is to overcome our evil inclinations.",
+   "author": "William Penn",
+   "source": 0
+  },
+  {
+   "id": "4be1bd038f",
+   "text": "Forethought is simple, afterthought manifold.",
+   "author": "Johann Wolfgang von Goethe",
+   "source": 7
+  },
+  {
+   "id": "4c7168f1bf",
+   "text": "Nurture your mind with great thoughts. To believe in the heroic makes heroes.",
+   "author": "Benjamin Disraeli",
+   "source": 0,
+   "mood": "work"
+  },
+  {
+   "id": "4c85a15129",
+   "text": "There is no beautifier of complexion or form or behavior like the wish to scatter joy, and not pain, around us.",
+   "author": "Ralph Waldo Emerson",
+   "source": 0
+  },
+  {
+   "id": "4ca819cc62",
+   "text": "We are never so ridiculous from the habits we have as from those that we affect to have.",
+   "author": "François de La Rochefoucauld",
+   "source": 1
+  },
+  {
+   "id": "4cbfe154f7",
+   "text": "Keep a sharp watch where you would not lose.",
+   "author": "Publilius Syrus",
+   "source": 2
+  },
+  {
+   "id": "4cc4801b80",
+   "text": "A small loan makes a debtor; a great one, an enemy.",
+   "author": "Publilius Syrus",
+   "source": 2
+  },
+  {
+   "id": "4d15b88d3d",
+   "text": "Times of great calamity and confusion have ever been productive of the greatest minds.",
+   "author": "Charles Caleb Colton",
+   "source": 0
+  },
+  {
+   "id": "4d3b67fe7f",
+   "text": "Seek not the favor of the multitude; it is seldom got by honest and lawful means. But seek the testimony of few; and number not voices, but weigh them.",
+   "author": "Immanuel Kant",
+   "source": 0
+  },
+  {
+   "id": "4db6a744b3",
+   "text": "He who trusts a secret to his servant makes his own man his master.",
+   "author": "John Dryden",
+   "source": 0
+  },
+  {
+   "id": "4db9f2bef6",
+   "text": "Cunning is the art of concealing our own defects, and discovering other people's weaknesses.",
+   "author": "William Hazlitt",
+   "source": 0
+  },
+  {
+   "id": "4e09ea4c5d",
+   "text": "He that buys what he does not want, will soon want what he cannot buy.",
+   "author": "Charles Caleb Colton",
+   "source": 0
+  },
+  {
+   "id": "4e5dd3f83e",
+   "text": "Fools rush in where angels fear to tread.",
+   "author": "Alexander Pope",
+   "source": 0
+  },
+  {
+   "id": "4e94f4d72e",
+   "text": "The good man never coquets with iniquity.",
+   "author": "Publilius Syrus",
+   "source": 2
+  },
+  {
+   "id": "4ece4ebb63",
+   "text": "It would be easier to endow a fool with intellect than to persuade him that he had none.",
+   "author": "Jacques Babinet",
+   "source": 0
+  },
+  {
+   "id": "4edccfe906",
+   "text": "There is nothing worth thinking but it has been thought before; we must only try to think it again.",
+   "author": "Johann Wolfgang von Goethe",
+   "source": 7
+  },
+  {
+   "id": "4f59653ba1",
+   "text": "He that can have patience can have what he will.",
+   "author": "Benjamin Franklin",
+   "source": 0,
+   "mood": "work"
+  },
+  {
+   "id": "4fc8f05b75",
+   "text": "He that by the plow would thrive, himself must either hold or drive.",
+   "author": "Benjamin Franklin",
+   "source": 4,
+   "mood": "work"
+  },
+  {
+   "id": "4fd8443d1a",
+   "text": "He is rich whose income is more than his expenses; and he is poor whose expenses exceed his income.",
+   "author": "Jean de La Bruyère",
+   "source": 0
+  },
+  {
+   "id": "502673821f",
+   "text": "Sincerity is an openness of heart; we find it in very few people; what we usually see is only an artful dissimulation to win the confidence of others.",
+   "author": "François de La Rochefoucauld",
+   "source": 1
+  },
+  {
+   "id": "514c2f1d57",
+   "text": "It is well to yield up a pleasure, when a pain goes with it.",
+   "author": "Publilius Syrus",
+   "source": 2
+  },
+  {
+   "id": "518f49d8f2",
+   "text": "When you fall short in what is due to yourself, you are lacking towards your friends.",
+   "author": "Publilius Syrus",
+   "source": 2
+  },
+  {
+   "id": "5270903ca6",
+   "text": "Wisdom lies only in truth.",
+   "author": "Johann Wolfgang von Goethe",
+   "source": 7
+  },
+  {
+   "id": "52ec97a954",
+   "text": "Five great enemies of peace inhabit with us—avarice, ambition, envy, anger and pride; if these were to be banished, we should infallibly enjoy perpetual peace.",
+   "author": "Petrarch",
+   "source": 0
+  },
+  {
+   "id": "532cc4be0d",
+   "text": "He who is extravagant will quickly become poor; and poverty will enforce dependence, and invite corruption.",
+   "author": "Samuel Johnson",
+   "source": 0
+  },
+  {
+   "id": "53e3e95125",
+   "text": "Count up man's calamities and who would seem happy? But in truth, calamity leaves fully half of your life untouched.",
+   "author": "Charles Buxton",
+   "source": 8
+  },
+  {
+   "id": "5463d7cbbb",
+   "text": "Bad temper is its own scourge. Few things are bitterer than to feel bitter. A man's venom poisons himself more than his victim.",
+   "author": "Charles Buxton",
+   "source": 8
+  },
+  {
+   "id": "547d175d03",
+   "text": "\"There is one court whose \"\"findings\"\" are incontrovertible, and whose sessions are held in the chambers of our own breast.\"",
+   "author": "Hosea Ballou",
+   "source": 0
+  },
+  {
+   "id": "54a7902203",
+   "text": "What we call time enough, always proves little enough.",
+   "author": "Benjamin Franklin",
+   "source": 4,
+   "mood": "begin"
+  },
+  {
+   "id": "5508928553",
+   "text": "If we never flattered ourselves the flattery of others would not hurt us.",
+   "author": "François de La Rochefoucauld",
+   "source": 1
+  },
+  {
+   "id": "55c23b8f9a",
+   "text": "Silence, when nothing need be said, is the eloquence of discretion.",
+   "author": "Christian Nestell Bovee",
+   "source": 0,
+   "mood": "rest"
+  },
+  {
+   "id": "55dd983186",
+   "text": "Avoid popularity, if you would have peace.",
+   "author": "Abraham Lincoln",
+   "source": 0
+  },
+  {
+   "id": "55e4c04a1e",
+   "text": "When not prompted by vanity we say little.",
+   "author": "François de La Rochefoucauld",
+   "source": 1
+  },
+  {
+   "id": "55f30f42f2",
+   "text": "The only conclusive evidence of a man's sincerity is that he gives himself for a principle.",
+   "author": "James Russell Lowell",
+   "source": 0
+  },
+  {
+   "id": "561cadb58c",
+   "text": "Put off thy cares with thy clothes; so shall thy rest strengthen thy labor; and so shall thy labor sweeten thy rest.",
+   "author": "Francis Quarles",
+   "source": 0,
+   "mood": "rest"
+  },
+  {
+   "id": "56257a610f",
+   "text": "He who reigns within himself, and rules passions, desires, and fears, is more than a king.",
+   "author": "John Milton",
+   "source": 0,
+   "mood": "work"
+  },
+  {
+   "id": "562619d204",
+   "text": "He who wants to do good knocks at the gate; he who loves finds the gate open.",
+   "author": "Rabindranath Tagore",
+   "source": 3
+  },
+  {
+   "id": "56390a9b5a",
+   "text": "The evil that we do does not attract to us so much persecution and hatred as our good qualities.",
+   "author": "François de La Rochefoucauld",
+   "source": 1
+  },
+  {
+   "id": "5645a94d28",
+   "text": "The only freedom worth possessing is that which gives enlargement to a people's energy, intellect, and virtues.",
+   "author": "William Ellery Channing",
+   "source": 0
+  },
+  {
+   "id": "566373f6e5",
+   "text": "God's great power is in the gentle breeze, not in the storm.",
+   "author": "Rabindranath Tagore",
+   "source": 3
+  },
+  {
+   "id": "568bd2a63c",
+   "text": "It is the nature of the human disposition to hate him whom you have injured.",
+   "author": "Tacitus",
+   "source": 0
+  },
+  {
+   "id": "568f4e7aa1",
+   "text": "War is a crime which involves all other crimes.",
+   "author": "Henry Brougham",
+   "source": 0
+  },
+  {
+   "id": "5721b7231d",
+   "text": "The way to fame is like the way to heaven—through much tribulation.",
+   "author": "Laurence Sterne",
+   "source": 0
+  },
+  {
+   "id": "57517aacf5",
+   "text": "He is the happiest man who can set the end of his life in connection with the beginning.",
+   "author": "Johann Wolfgang von Goethe",
+   "source": 7,
+   "mood": "done"
+  },
+  {
+   "id": "576bd64578",
+   "text": "Silence will carry your voice like the nest that holds the sleeping birds.",
+   "author": "Rabindranath Tagore",
+   "source": 3,
+   "mood": "rest"
+  },
+  {
+   "id": "5771028aae",
+   "text": "The noblest motive is the public good.",
+   "author": "Virgil",
+   "source": 0
+  },
+  {
+   "id": "5773f4341a",
+   "text": "History maketh a young man to be old, without either wrinkles or gray hairs,—privileging him with the experience of age, without either the infirmities or inconveniences thereof.",
+   "author": "Thomas Fuller",
+   "source": 0
+  },
+  {
+   "id": "5786f6501d",
+   "text": "Be slow in choosing a friend, slower in changing.",
+   "author": "Benjamin Franklin",
+   "source": 0
+  },
+  {
+   "id": "5789078420",
+   "text": "Fear is the tax that conscience pays to guilt.",
+   "author": "George Sewell",
+   "source": 0
+  },
+  {
+   "id": "57b4014928",
+   "text": "Unqualified activity, of whatever kind, leads at last to bankruptcy.",
+   "author": "Johann Wolfgang von Goethe",
+   "source": 7
+  },
+  {
+   "id": "57bc0cba7d",
+   "text": "Not to know what has been transacted in former times is to continue always a child.",
+   "author": "Cicero",
+   "source": 0
+  },
+  {
+   "id": "586698590d",
+   "text": "He who seldom speaks, and with one calm well-timed word can strike dumb the loquacious, is a genius or a hero.",
+   "author": "Johann Kaspar Lavater",
+   "source": 0
+  },
+  {
+   "id": "587da2ba4e",
+   "text": "Gentleman is a term which does not apply to any station, but to the mind and the feelings in every station.",
+   "author": "Thomas Noon Talfourd",
+   "source": 0
+  },
+  {
+   "id": "58ae41228e",
+   "text": "No legacy is so rich as honesty.",
+   "author": "William Shakespeare",
+   "source": 0
+  },
+  {
+   "id": "58e44b571e",
+   "text": "We make the nearest approaches to the gods in our good deeds.",
+   "author": "Publilius Syrus",
+   "source": 2,
+   "mood": "done"
+  },
+  {
+   "id": "592ce8da83",
+   "text": "The dread of censure is the death of genius.",
+   "author": "William Gilmore Simms",
+   "source": 0
+  },
+  {
+   "id": "59482e59f2",
+   "text": "There is no grace in a benefit that sticks to the fingers.",
+   "author": "Seneca",
+   "source": 0
+  },
+  {
+   "id": "595218cc05",
+   "text": "He that loses his conscience has nothing left that is worth keeping.",
+   "author": "Izaak Walton",
+   "source": 0
+  },
+  {
+   "id": "5968109564",
+   "text": "Troops of heroes undistinguished die.",
+   "author": "Joseph Addison",
+   "source": 0
+  },
+  {
+   "id": "5975134731",
+   "text": "It is a great error to take oneself for more than one is, or for less than one is worth.",
+   "author": "Johann Wolfgang von Goethe",
+   "source": 7
+  },
+  {
+   "id": "599085a5e9",
+   "text": "The more benefits bestowed, the more received.",
+   "author": "Publilius Syrus",
+   "source": 2
+  },
+  {
+   "id": "59a0ddb648",
+   "text": "Allow no man to be so free with you as to praise you to your face.",
+   "author": "Richard Steele",
+   "source": 0
+  },
+  {
+   "id": "59b4876f8a",
+   "text": "The test of extraordinary merit is to see those who envy it the most yet obliged to praise it.",
+   "author": "François de La Rochefoucauld",
+   "source": 1
+  },
+  {
+   "id": "59c356647e",
+   "text": "It is far more easy to acquire a fortune like a knave than to expend it like a gentleman.",
+   "author": "Charles Caleb Colton",
+   "source": 0
+  },
+  {
+   "id": "59df0e733f",
+   "text": "Even in social life, it is persistency which attracts confidence, more than talents and accomplishments.",
+   "author": "Edwin Percy Whipple",
+   "source": 0,
+   "mood": "work"
+  },
+  {
+   "id": "5a09e97376",
+   "text": "It is well to think well: it is divine to act well.",
+   "author": "Horace Mann",
+   "source": 0,
+   "mood": "begin"
+  },
+  {
+   "id": "5aeb9c67aa",
+   "text": "He is happiest, be he king or peasant, who finds peace in his home.",
+   "author": "Johann Wolfgang von Goethe",
+   "source": 0,
+   "mood": "rest"
+  },
+  {
+   "id": "5b478bfa96",
+   "text": "We may give advice, but we cannot give conduct.",
+   "author": "Benjamin Franklin",
+   "source": 4
+  },
+  {
+   "id": "5b7c59e3a7",
+   "text": "Health and good humor are to the human body like sunshine to vegetation.",
+   "author": "Jean-Baptiste Massillon",
+   "source": 0,
+   "mood": "rest"
+  },
+  {
+   "id": "5bfb4d2c0b",
+   "text": "For the credit of virtue we must admit that the greatest misfortunes of men are those into which they fall through their crimes.",
+   "author": "François de La Rochefoucauld",
+   "source": 1
+  },
+  {
+   "id": "5c0274e584",
+   "text": "I prefer the hardest terms of peace to the most just war.",
+   "author": "Charles James Fox",
+   "source": 0
+  },
+  {
+   "id": "5c028d359c",
+   "text": "Action may not always bring happiness; but there is no happiness without action.",
+   "author": "Benjamin Disraeli",
+   "source": 0,
+   "mood": "begin"
+  },
+  {
+   "id": "5c21d3eaef",
+   "text": "Although men flatter themselves with their great actions, they are not so often the result of a great design as of chance.",
+   "author": "François de La Rochefoucauld",
+   "source": 1
+  },
+  {
+   "id": "5c613dc81d",
+   "text": "We are never so happy or so unhappy as we suppose.",
+   "author": "François de La Rochefoucauld",
+   "source": 1,
+   "mood": "rest"
+  },
+  {
+   "id": "5cb34ca12c",
+   "text": "Nothing can be further apart than true humility and servility.",
+   "author": "Henry Ward Beecher",
+   "source": 0
+  },
+  {
+   "id": "5d8369520f",
+   "text": "A good character is in all cases the fruit of personal exertion.",
+   "author": "Joel Hawes",
+   "source": 0,
+   "mood": "work"
+  },
+  {
+   "id": "5e0a681270",
+   "text": "This world is the world of wild storms kept tame with the music of beauty.",
+   "author": "Rabindranath Tagore",
+   "source": 3
+  },
+  {
+   "id": "5e1177b547",
+   "text": "The world oftener rewards the appearance of merit than merit itself.",
+   "author": "François de La Rochefoucauld",
+   "source": 1
+  },
+  {
+   "id": "5e1b8d8ec6",
+   "text": "What maintains one vice, would bring up two children.",
+   "author": "Benjamin Franklin",
+   "source": 4
+  },
+  {
+   "id": "5ed4025647",
+   "text": "A good conscience is a continual Christmas.",
+   "author": "Benjamin Franklin",
+   "source": 0,
+   "mood": "rest"
+  },
+  {
+   "id": "5ef0c9e2eb",
+   "text": "He who learns and makes no use of his learning, is a beast of burden, with a load of books.",
+   "author": "Saadi",
+   "source": 0,
+   "mood": "work"
+  },
+  {
+   "id": "5f5a3b4807",
+   "text": "Purchase no friends by gifts; when thou ceasest to give such will cease to love.",
+   "author": "Thomas Fuller",
+   "source": 0
+  },
+  {
+   "id": "5f6503dd50",
+   "text": "Old age adds to the respect due to virtue, but it takes nothing from the contempt inspired by vice, for age whitens only the hair.",
+   "author": "Jean Petit-Senn",
+   "source": 8
+  },
+  {
+   "id": "5f88f952c4",
+   "text": "Let him only see the thorns who has eyes to see the rose.",
+   "author": "Rabindranath Tagore",
+   "source": 3
+  },
+  {
+   "id": "5fe29f443b",
+   "text": "Knowledge is power as well as fame.",
+   "author": "Rufus Choate",
+   "source": 0,
+   "mood": "work"
+  },
+  {
+   "id": "6034b6d78e",
+   "text": "A good man is kinder to his enemy than bad men are to their friends.",
+   "author": "Joseph Hall",
+   "source": 0
+  },
+  {
+   "id": "6045e9a34c",
+   "text": "Sloth, like rust, consumes faster than labour wears, while the used key is always bright.",
+   "author": "Benjamin Franklin",
+   "source": 4,
+   "mood": "work"
+  },
+  {
+   "id": "606991f7bb",
+   "text": "Little strokes fell great oaks.",
+   "author": "Benjamin Franklin",
+   "source": 4,
+   "mood": "work"
+  },
+  {
+   "id": "6084ad03de",
+   "text": "He lives in fame that died in virtue's cause.",
+   "author": "William Shakespeare",
+   "source": 0
+  },
+  {
+   "id": "60aa938f12",
+   "text": "Truth seems to come with its final word; and the final word gives birth to its next.",
+   "author": "Rabindranath Tagore",
+   "source": 3
+  },
+  {
+   "id": "60bb8c7260",
+   "text": "Generosity wins favour for every one, especially when it is accompanied by modesty.",
+   "author": "Johann Wolfgang von Goethe",
+   "source": 7
+  },
+  {
+   "id": "60cb4de412",
+   "text": "A man that is young in years may be old in hours, if he have lost no time.",
+   "author": "Francis Bacon",
+   "source": 6,
+   "mood": "begin"
+  },
+  {
+   "id": "6101ba8056",
+   "text": "Dost thou love life? Then do not squander time, for that is the stuff life is made of.",
+   "author": "Benjamin Franklin",
+   "source": 6,
+   "mood": "begin"
+  },
+  {
+   "id": "61713c42b3",
+   "text": "The more skillfully the language of goodness is assumed, the greater the depravity.",
+   "author": "Publilius Syrus",
+   "source": 2
+  },
+  {
+   "id": "62263595ff",
+   "text": "Be slow to fall into friendship; but when thou art in continue firm and constant.",
+   "author": "Socrates",
+   "source": 0
+  },
+  {
+   "id": "626ed2c0a8",
+   "text": "None but a fool is always right.",
+   "author": "Augustus William Hare",
+   "source": 0
+  },
+  {
+   "id": "6295f72631",
+   "text": "Ideas often flash across our minds more complete than we could make them after much labour.",
+   "author": "François de La Rochefoucauld",
+   "source": 1
+  },
+  {
+   "id": "6297725fc0",
+   "text": "Men are like stone jugs,—you may lug them where you like by the ears.",
+   "author": "Samuel Johnson",
+   "source": 0
+  },
+  {
+   "id": "62a1114b73",
+   "text": "Be silent, or say something better than silence.",
+   "author": "Pythagoras",
+   "source": 0,
+   "mood": "rest"
+  },
+  {
+   "id": "6305882598",
+   "text": "A true benevolence knows the reason of its gifts.",
+   "author": "Publilius Syrus",
+   "source": 2
+  },
+  {
+   "id": "63253901b6",
+   "text": "Words are often seen hunting for an idea, but ideas are never seen hunting for words.",
+   "author": "Josh Billings",
+   "source": 0
+  },
+  {
+   "id": "637de8338f",
+   "text": "Moderation is the silken string running through the pearl chain of all virtues.",
+   "author": "Thomas Fuller",
+   "source": 0
+  },
+  {
+   "id": "63aaa3854a",
+   "text": "Talent of the highest order, and such as is calculated to command admiration, may exist apart from wisdom.",
+   "author": "Robert Hall",
+   "source": 0
+  },
+  {
+   "id": "63e3b5072b",
+   "text": "The brave only know how to forgive.",
+   "author": "Laurence Sterne",
+   "source": 0
+  },
+  {
+   "id": "64020d2b73",
+   "text": "He is richest who is content with the least; for content is the wealth of nature.",
+   "author": "Socrates",
+   "source": 0,
+   "mood": "rest"
+  },
+  {
+   "id": "640bf3358f",
+   "text": "The very society of joy redoubles it; so that, whilst it lights upon my friend it rebounds upon myself, and the brighter his candle burns the more easily will it light mine.",
+   "author": "Robert South",
+   "source": 0
+  },
+  {
+   "id": "64a09e0586",
+   "text": "To understand matters rightly we should understand their details, and as that knowledge is almost infinite, our knowledge is always superficial and imperfect.",
+   "author": "François de La Rochefoucauld",
+   "source": 1
+  },
+  {
+   "id": "64ae9b8986",
+   "text": "In matters of conscience first thoughts are best; in matters of prudence last thoughts are best.",
+   "author": "Robert Hall",
+   "source": 0
+  },
+  {
+   "id": "64db0700f5",
+   "text": "He is the truly courageous man who never desponds.",
+   "author": "Confucius",
+   "source": 0,
+   "mood": "work"
+  },
+  {
+   "id": "650a721166",
+   "text": "Do good by stealth, and blush to find it fame.",
+   "author": "Alexander Pope",
+   "source": 0
+  },
+  {
+   "id": "656fd68e56",
+   "text": "The excesses of our youth are drafts upon our old age, payable with interest, about thirty years after date.",
+   "author": "Charles Caleb Colton",
+   "source": 0
+  },
+  {
+   "id": "658b45cce6",
+   "text": "The best does not come alone. It comes with the company of the all.",
+   "author": "Rabindranath Tagore",
+   "source": 3
+  },
+  {
+   "id": "6595d840d5",
+   "text": "Men show their character in nothing more clearly than by what they think laughable.",
+   "author": "Johann Wolfgang von Goethe",
+   "source": 0
+  },
+  {
+   "id": "6620359d0f",
+   "text": "Contentment is a pearl of great price, and whoever procures it at the expense of ten thousand desires makes a wise and a happy purchase.",
+   "author": "John Balguy",
+   "source": 0
+  },
+  {
+   "id": "662418e9e2",
+   "text": "He who loses wealth loses much; he who loses a friend loses more; but he that loses his courage loses all.",
+   "author": "Miguel de Cervantes",
+   "source": 0,
+   "mood": "done"
+  },
+  {
+   "id": "6673815b36",
+   "text": "A certain harmony should be kept between actions and ideas if we desire to estimate the effects that they produce.",
+   "author": "François de La Rochefoucauld",
+   "source": 1
+  },
+  {
+   "id": "66a32fb81c",
+   "text": "We judge ourselves by what we feel capable of doing, while others judge us by what we have already done.",
+   "author": "Henry Wadsworth Longfellow",
+   "source": 0
+  },
+  {
+   "id": "66a7d174bb",
+   "text": "It is more easy to be wise for others than for ourselves.",
+   "author": "François de La Rochefoucauld",
+   "source": 0
+  },
+  {
+   "id": "678a2d74d2",
+   "text": "We live in this world when we love it.",
+   "author": "Rabindranath Tagore",
+   "source": 3
+  },
+  {
+   "id": "6798ea5ac6",
+   "text": "Battles are never the end of war; for the dead must be buried and the cost of the conflict must be paid.",
+   "author": "James A. Garfield",
+   "source": 0
+  },
+  {
+   "id": "67c1b4ad4a",
+   "text": "Example is contagious behavior.",
+   "author": "Charles Reade",
+   "source": 0
+  },
+  {
+   "id": "6829ee5e03",
+   "text": "Sorrow is hushed into peace in my heart like the evening among the silent trees.",
+   "author": "Rabindranath Tagore",
+   "source": 3
+  },
+  {
+   "id": "687cba4ae4",
+   "text": "The intention of never deceiving often exposes us to deception.",
+   "author": "François de La Rochefoucauld",
+   "source": 1
+  },
+  {
+   "id": "68b045709b",
+   "text": "It is easy to criticise an author, but it is difficult to appreciate him.",
+   "author": "Luc de Clapiers, Marquis de Vauvenargues",
+   "source": 0
+  },
+  {
+   "id": "6981e60791",
+   "text": "If you will not hear Reason, she will surely rap your knuckles.",
+   "author": "Benjamin Franklin",
+   "source": 4
+  },
+  {
+   "id": "699f008fb3",
+   "text": "Active natures are rarely melancholy. Activity and melancholy are incompatible.",
+   "author": "Christian Nestell Bovee",
+   "source": 0,
+   "mood": "work"
+  },
+  {
+   "id": "6a5c35cfd5",
+   "text": "Justice is the great interest of man on earth. It is the ligament which holds civilized beings and civilized nations together.",
+   "author": "Daniel Webster",
+   "source": 0
+  },
+  {
+   "id": "6a7dd8d6a9",
+   "text": "No one loves to tell of scandal except to him who loves to hear it.",
+   "author": "Jerome",
+   "source": 0
+  },
+  {
+   "id": "6a88e7131f",
+   "text": "It is not work that kills men; it is worry.",
+   "author": "Henry Ward Beecher",
+   "source": 0,
+   "mood": "work"
+  },
+  {
+   "id": "6b42fc7fad",
+   "text": "At a great pennyworth pause a while.",
+   "author": "Benjamin Franklin",
+   "source": 4
+  },
+  {
+   "id": "6bb668e938",
+   "text": "We enjoy ourselves only in our work, our doing; and our best doing is our best enjoyment.",
+   "author": "Friedrich Heinrich Jacobi",
+   "source": 0,
+   "mood": "work"
+  },
+  {
+   "id": "6bfb0c12e1",
+   "text": "If you shed tears when you miss the sun, you also miss the stars.",
+   "author": "Rabindranath Tagore",
+   "source": 3,
+   "mood": "rest"
+  },
+  {
+   "id": "6c051585ca",
+   "text": "I shall die again and again to know that life is inexhaustible.",
+   "author": "Rabindranath Tagore",
+   "source": 3
+  },
+  {
+   "id": "6c21f9b32a",
+   "text": "Talent without tact is only half talent.",
+   "author": "Horace Greeley",
+   "source": 0
+  },
+  {
+   "id": "6c779d1ea5",
+   "text": "If you shut your door to all errors truth will be shut out.",
+   "author": "Rabindranath Tagore",
+   "source": 3
+  },
+  {
+   "id": "6ce5c0e3b5",
+   "text": "He keeps furthest from danger who looks out while he is safe.",
+   "author": "Publilius Syrus",
+   "source": 2
+  },
+  {
+   "id": "6cf9c97bc0",
+   "text": "Let not the enjoyment of pleasures now within your grasp be carried to such excess as to incapacitate you from future repetition.",
+   "author": "Seneca",
+   "source": 0
+  },
+  {
+   "id": "6e34fb7d4d",
+   "text": "People are never so near playing the fool as when they think themselves wise.",
+   "author": "Lady Mary Wortley Montagu",
+   "source": 0
+  },
+  {
+   "id": "6ed183f1d0",
+   "text": "Men may be ungrateful, but the human race is not so.",
+   "author": "Stanislas de Boufflers",
+   "source": 0
+  },
+  {
+   "id": "6ee49f35ee",
+   "text": "Justice discards party, friendship, kindred, and is always, therefore, represented as blind.",
+   "author": "Joseph Addison",
+   "source": 0
+  },
+  {
+   "id": "6ee60a0ddc",
+   "text": "Thou crossest desert lands of barren years to reach the moment of fulfilment.",
+   "author": "Rabindranath Tagore",
+   "source": 3,
+   "mood": "done"
+  },
+  {
+   "id": "6f070c4fae",
+   "text": "The mind, sharp but not broad, sticks at every point but does not move.",
+   "author": "Rabindranath Tagore",
+   "source": 3,
+   "mood": "work"
+  },
+  {
+   "id": "6f8308a849",
+   "text": "The real with its meaning read wrong and emphasis misplaced is the unreal.",
+   "author": "Rabindranath Tagore",
+   "source": 3
+  },
+  {
+   "id": "700e1ba7d3",
+   "text": "Ability to discern that what is true is true, and that what is false is false, is the characteristic of intelligence.",
+   "author": "Emanuel Swedenborg",
+   "source": 5,
+   "mood": "work"
+  },
+  {
+   "id": "702ccc5689",
+   "text": "A trifling rumor may cause a great calamity.",
+   "author": "Publilius Syrus",
+   "source": 2
+  },
+  {
+   "id": "70de8c1ec6",
+   "text": "Society is a troop of thinkers, and the best heads among them take the best places.",
+   "author": "Ralph Waldo Emerson",
+   "source": 0
+  },
+  {
+   "id": "711dbb87e2",
+   "text": "Rest belongs to the work as the eyelids to the eyes.",
+   "author": "Rabindranath Tagore",
+   "source": 3,
+   "mood": "rest"
+  },
+  {
+   "id": "715559128d",
+   "text": "Love of truth shows itself in this, that a man knows how to find and value the good in everything.",
+   "author": "Johann Wolfgang von Goethe",
+   "source": 7
+  },
+  {
+   "id": "71a78e7844",
+   "text": "As men, we are all equal in the presence of death.",
+   "author": "Publilius Syrus",
+   "source": 2
+  },
+  {
+   "id": "71c8a8f5bb",
+   "text": "A laugh is worth a hundred groans in any market.",
+   "author": "Charles Lamb",
+   "source": 0,
+   "mood": "rest"
+  },
+  {
+   "id": "71d6bc73f6",
+   "text": "He that cannot forgive others breaks the bridge over which he must pass himself; for every man has need to be forgiven.",
+   "author": "Edward Herbert",
+   "source": 0
+  },
+  {
+   "id": "720e2321eb",
+   "text": "Nothing should so much diminish the satisfaction which we feel with ourselves as seeing that we disapprove at one time of that which we approve of at another.",
+   "author": "François de La Rochefoucauld",
+   "source": 1
+  },
+  {
+   "id": "722b2aebcc",
+   "text": "A good reputation, even in darkness, keeps on shining.",
+   "author": "Publilius Syrus",
+   "source": 2
+  },
+  {
+   "id": "7244872008",
+   "text": "Life is too short to spare an hour of it in the indulgence of this evil passion.",
+   "author": "Alphonse de Lamartine",
+   "source": 0
+  },
+  {
+   "id": "72610bb43d",
+   "text": "Allay the anger of your friend by kindness.",
+   "author": "Publilius Syrus",
+   "source": 2
+  },
+  {
+   "id": "728a5f90a0",
+   "text": "Industry pays debts, while despair increaseth them.",
+   "author": "Benjamin Franklin",
+   "source": 4
+  },
+  {
+   "id": "7296383717",
+   "text": "Death's stamp gives value to the coin of life; making it possible to buy with life what is truly precious.",
+   "author": "Rabindranath Tagore",
+   "source": 3
+  },
+  {
+   "id": "729db4191e",
+   "text": "Truth in her dress finds facts too tight. In fiction she moves with ease.",
+   "author": "Rabindranath Tagore",
+   "source": 3
+  },
+  {
+   "id": "72b4b176f1",
+   "text": "If we had no faults we should not take so much pleasure in noting those of others.",
+   "author": "François de La Rochefoucauld",
+   "source": 1
+  },
+  {
+   "id": "7368dfba16",
+   "text": "Young men think old men are fools; but old men know young men are fools.",
+   "author": "George Chapman",
+   "source": 0
+  },
+  {
+   "id": "737a32f81b",
+   "text": "It is with a word as with an arrow: the arrow once loosed does not return to the bow; nor a word to the lips.",
+   "author": "Emir Abdelkader",
+   "source": 0
+  },
+  {
+   "id": "73925b0775",
+   "text": "I long for the Island of Songs across this heaving Sea of Shouts.",
+   "author": "Rabindranath Tagore",
+   "source": 3
+  },
+  {
+   "id": "740960f46f",
+   "text": "Man is worse than an animal when he is an animal.",
+   "author": "Rabindranath Tagore",
+   "source": 3
+  },
+  {
+   "id": "740c36c9a1",
+   "text": "Life finds its wealth by the claims of the world, and its worth by the claims of love.",
+   "author": "Rabindranath Tagore",
+   "source": 3
+  },
+  {
+   "id": "7451cb5261",
+   "text": "The aim of education should be to teach us rather how to think than what to think,—rather to improve our minds, so as to enable us to think for ourselves, than to load the memory with the thoughts of other men.",
+   "author": "James Beattie",
+   "source": 0
+  },
+  {
+   "id": "746cb31993",
+   "text": "Death belongs to life as birth does. The walk is in the raising of the foot as in the laying of it down.",
+   "author": "Rabindranath Tagore",
+   "source": 3
+  },
+  {
+   "id": "747a222917",
+   "text": "Nothing is so great an instance of ill-manners as flattery.",
+   "author": "Jonathan Swift",
+   "source": 0
+  },
+  {
+   "id": "74835f40aa",
+   "text": "All is but lip wisdom which wants experience.",
+   "author": "Philip Sidney",
+   "source": 0
+  },
+  {
+   "id": "7486284dbb",
+   "text": "A life of leisure and a life of laziness are two things.",
+   "author": "Benjamin Franklin",
+   "source": 4,
+   "mood": "work"
+  },
+  {
+   "id": "74a015a658",
+   "text": "There is only one sort of love, but there are a thousand different copies.",
+   "author": "François de La Rochefoucauld",
+   "source": 1
+  },
+  {
+   "id": "74ad01846e",
+   "text": "People's opinions of themselves are legible in their countenances.",
+   "author": "Jeremy Collier",
+   "source": 0
+  },
+  {
+   "id": "74cad1044e",
+   "text": "There is, however, a limit at which forbearance ceases to be a virtue.",
+   "author": "Edmund Burke",
+   "source": 0
+  },
+  {
+   "id": "74fbf7524c",
+   "text": "There is no man but may make his paradise.",
+   "author": "Francis Beaumont and John Fletcher",
+   "source": 0,
+   "mood": "rest"
+  },
+  {
+   "id": "7579a78e97",
+   "text": "If money be not thy servant, it will be thy master.",
+   "author": "Francis Bacon",
+   "source": 0
+  },
+  {
+   "id": "757af89748",
+   "text": "Reading ought to mean understanding; writing ought to mean knowing something; believing ought to mean comprehending; when you desire a thing, you will have to take it; when you demand it, you will not get it; and when you are experienced, you ought to be useful to others.",
+   "author": "Johann Wolfgang von Goethe",
+   "source": 7
+  },
+  {
+   "id": "75fb065301",
+   "text": "Experience is a grindstone; and it is lucky for us if we can get brightened by it, and not ground.",
+   "author": "Josh Billings",
+   "source": 0,
+   "mood": "work"
+  },
+  {
+   "id": "763a6d2457",
+   "text": "Friendship is the only thing in the world concerning the usefulness of which all mankind are agreed.",
+   "author": "Cicero",
+   "source": 0
+  },
+  {
+   "id": "76c83da71a",
+   "text": "Learning makes a man fit company for himself.",
+   "author": "Edward Young",
+   "source": 0,
+   "mood": "work"
+  },
+  {
+   "id": "774381f444",
+   "text": "Thank the flame for its light, but do not forget the lampholder standing in the shade with constancy of patience.",
+   "author": "Rabindranath Tagore",
+   "source": 3
+  },
+  {
+   "id": "7788b46df6",
+   "text": "The roots below the earth claim no rewards for making the branches fruitful.",
+   "author": "Rabindranath Tagore",
+   "source": 3
+  },
+  {
+   "id": "77e22f184c",
+   "text": "If a man empties his purse into his head, no one can take it from him.",
+   "author": "Benjamin Franklin",
+   "source": 0,
+   "mood": "done"
+  },
+  {
+   "id": "77f1ddf7be",
+   "text": "In vain he seeketh others to suppress, who hath not learn'd himself first to subdue.",
+   "author": "Edmund Spenser",
+   "source": 0
+  },
+  {
+   "id": "7820de379b",
+   "text": "When anger rushes, unrestrained, to action, like a hot steed, it stumbles in its way.",
+   "author": "Richard Savage",
+   "source": 8
+  },
+  {
+   "id": "7859c9007b",
+   "text": "The scabbard is content to be dull when it protects the keenness of the sword.",
+   "author": "Rabindranath Tagore",
+   "source": 3,
+   "mood": "work"
+  },
+  {
+   "id": "786cd7ffb0",
+   "text": "Ability is a poor man's wealth.",
+   "author": "Matthew Wren",
+   "source": 0,
+   "mood": "work"
+  },
+  {
+   "id": "78cafa5079",
+   "text": "I never advocated war except as a means of peace.",
+   "author": "Ulysses S. Grant",
+   "source": 0
+  },
+  {
+   "id": "798155bb35",
+   "text": "The happiness of the tender heart is increased by what it can take away from the wretchedness of others.",
+   "author": "Jean Petit-Senn",
+   "source": 0
+  },
+  {
+   "id": "79af2c3468",
+   "text": "He is a friend indeed who proves himself a friend in need.",
+   "author": "Plautus",
+   "source": 0
+  },
+  {
+   "id": "79e4e5bba3",
+   "text": "Change of fashions is the tax which industry imposes on the vanity of the rich.",
+   "author": "Nicolas Chamfort",
+   "source": 0
+  },
+  {
+   "id": "7a48c7b5de",
+   "text": "When I stand before thee at the day's end thou shalt see my scars and know that I had my wounds and also my healing.",
+   "author": "Rabindranath Tagore",
+   "source": 3
+  },
+  {
+   "id": "7ac02267e3",
+   "text": "I love everything that's old. Old friends, old times, old manners, old books, old wine.",
+   "author": "Oliver Goldsmith",
+   "source": 8,
+   "mood": "rest"
+  },
+  {
+   "id": "7ae1ee835b",
+   "text": "The man who is up and doing should see to it that what he does is right. Whether or not right is done, is a matter which should not trouble him.",
+   "author": "Johann Wolfgang von Goethe",
+   "source": 7
+  },
+  {
+   "id": "7b351557fa",
+   "text": "You can never dispense with prudence.",
+   "author": "Publilius Syrus",
+   "source": 2
+  },
+  {
+   "id": "7b41e633b9",
+   "text": "He serves his party best, who serves the country best.",
+   "author": "Rutherford B. Hayes",
+   "source": 0
+  },
+  {
+   "id": "7c07461491",
+   "text": "Every man depends on the quantity of sense, wit, or good manners he brings into society for the reception he meets with in it.",
+   "author": "William Hazlitt",
+   "source": 0
+  },
+  {
+   "id": "7c1dcc41e7",
+   "text": "Happiness is in the taste, and not in the things themselves; we are happy from possessing what we like, not from possessing what others like.",
+   "author": "François de La Rochefoucauld",
+   "source": 1
+  },
+  {
+   "id": "7c30357c14",
+   "text": "If you cannot become a harper, become a piper.",
+   "author": "Publilius Syrus",
+   "source": 2,
+   "mood": "done"
+  },
+  {
+   "id": "7c858168d3",
+   "text": "Drive thy business, let not that drive thee.",
+   "author": "Benjamin Franklin",
+   "source": 4,
+   "mood": "begin"
+  },
+  {
+   "id": "7cbc615303",
+   "text": "History-writing is a way of getting rid of the past.",
+   "author": "Johann Wolfgang von Goethe",
+   "source": 7
+  },
+  {
+   "id": "7cdc237627",
+   "text": "The block of granite, which was an obstacle in the pathway of the weak, becomes a stepping stone in the pathway of the strong.",
+   "author": "Thomas Carlyle",
+   "source": 0
+  },
+  {
+   "id": "7d833f553b",
+   "text": "Excess always carries its own retribution.",
+   "author": "Ouida",
+   "source": 0
+  },
+  {
+   "id": "7ddd24511c",
+   "text": "There is no art or science that is too difficult for industry to attain to.",
+   "author": "Edward Hyde, Earl of Clarendon",
+   "source": 0,
+   "mood": "begin"
+  },
+  {
+   "id": "7e080e627a",
+   "text": "Grant graciously what you cannot refuse safely, and conciliate those you cannot conquer.",
+   "author": "Charles Caleb Colton",
+   "source": 0
+  },
+  {
+   "id": "7e425e64e0",
+   "text": "Thought feeds itself with its own words and grows.",
+   "author": "Rabindranath Tagore",
+   "source": 3
+  },
+  {
+   "id": "7e93c1a433",
+   "text": "Want of care does us more damage than want of knowledge.",
+   "author": "Benjamin Franklin",
+   "source": 4,
+   "mood": "work"
+  },
+  {
+   "id": "7eab175de7",
+   "text": "By plucking her petals you do not gather the beauty of the flower.",
+   "author": "Rabindranath Tagore",
+   "source": 3
+  },
+  {
+   "id": "7f31edc4f3",
+   "text": "The modern majesty consists in work. What a man can do is his greatest ornament, and he always consults his dignity by doing it.",
+   "author": "Thomas Carlyle",
+   "source": 0
+  },
+  {
+   "id": "7f504eb21f",
+   "text": "After crosses and losses men grow humbler and wiser.",
+   "author": "Benjamin Franklin",
+   "source": 0,
+   "mood": "done"
+  },
+  {
+   "id": "7ffd7c8144",
+   "text": "A man often believes himself leader when he is led; as his mind endeavours to reach one goal, his heart insensibly drags him towards another.",
+   "author": "François de La Rochefoucauld",
+   "source": 1
+  },
+  {
+   "id": "80356fa9ff",
+   "text": "In darkness the One appears as uniform; in the light the One appears as manifold.",
+   "author": "Rabindranath Tagore",
+   "source": 3
+  },
+  {
+   "id": "8096dd604e",
+   "text": "I came to your shore as a stranger, I lived in your house as a guest, I leave your door as a friend, my earth.",
+   "author": "Rabindranath Tagore",
+   "source": 3
+  },
+  {
+   "id": "80dda0055f",
+   "text": "Unless we find repose within ourselves, it is vain to seek it elsewhere.",
+   "author": "Hosea Ballou",
+   "source": 0,
+   "mood": "rest"
+  },
+  {
+   "id": "8158da8c3d",
+   "text": "Renown is not to be sought, and all pursuit of it is vain.",
+   "author": "Johann Wolfgang von Goethe",
+   "source": 0
+  },
+  {
+   "id": "81884d56b4",
+   "text": "Man is a born child, his power is the power of growth.",
+   "author": "Rabindranath Tagore",
+   "source": 3,
+   "mood": "done"
+  },
+  {
+   "id": "818fb4a6d5",
+   "text": "Man goes into the noisy crowd to drown his own clamour of silence.",
+   "author": "Rabindranath Tagore",
+   "source": 3
+  },
+  {
+   "id": "81ccd482c3",
+   "text": "There is no piece of foolishness but it can be corrected by intelligence or accident; no piece of wisdom but it can miscarry by lack of intelligence or by accident.",
+   "author": "Johann Wolfgang von Goethe",
+   "source": 7
+  },
+  {
+   "id": "81d160c925",
+   "text": "Justice insists on obligation, law on decorum. Justice weighs and decides, law superintends and orders. Justice refers to the individual, law to society.",
+   "author": "Johann Wolfgang von Goethe",
+   "source": 7
+  },
+  {
+   "id": "8224f260ec",
+   "text": "Each man is a hero and an oracle to somebody; and to that person whatever he says has an enhanced value.",
+   "author": "Ralph Waldo Emerson",
+   "source": 0
+  },
+  {
+   "id": "8237074911",
+   "text": "Life has become richer by the love that has been lost.",
+   "author": "Rabindranath Tagore",
+   "source": 3
+  },
+  {
+   "id": "8239dfb2a4",
+   "text": "History teaches everything, even the future.",
+   "author": "Alphonse de Lamartine",
+   "source": 0
+  },
+  {
+   "id": "8256ead3b5",
+   "text": "To be content with little is difficult; to be content with much, impossible.",
+   "author": "Marie von Ebner-Eschenbach",
+   "source": 0
+  },
+  {
+   "id": "8261b46307",
+   "text": "What a man does not understand, he does not possess.",
+   "author": "Johann Wolfgang von Goethe",
+   "source": 7
+  },
+  {
+   "id": "827fad5602",
+   "text": "I have scaled the peak and found no shelter in fame's bleak and barren height. Lead me, my Guide, before the light fades, into the valley of quiet where life's harvest mellows into golden wisdom.",
+   "author": "Rabindranath Tagore",
+   "source": 3
+  },
+  {
+   "id": "82cfa9ba57",
+   "text": "Usually we only praise to be praised.",
+   "author": "François de La Rochefoucauld",
+   "source": 1
+  },
+  {
+   "id": "830edd4810",
+   "text": "A well-planned project often turns out ill.",
+   "author": "Publilius Syrus",
+   "source": 2
+  },
+  {
+   "id": "8324171299",
+   "text": "God governs the world, and we have only to do our duty wisely, and leave the issue to Him.",
+   "author": "John Jay",
+   "source": 0
+  },
+  {
+   "id": "833efc71c6",
+   "text": "Nothing is more noble, nothing more venerable than fidelity.",
+   "author": "Cicero",
+   "source": 0
+  },
+  {
+   "id": "838f7d9391",
+   "text": "Everybody in this world wants watching, but nobody more than ourselves.",
+   "author": "Josh Billings",
+   "source": 0
+  },
+  {
+   "id": "83af0af56e",
+   "text": "There is but a step between a proud man's glory and his disgrace.",
+   "author": "Publilius Syrus",
+   "source": 2
+  },
+  {
+   "id": "8436e81c5c",
+   "text": "He who seldom thinks of heaven is not likely to get thither; as the only way to hit the mark is to keep the eye fixed upon it.",
+   "author": "George Horne",
+   "source": 0
+  },
+  {
+   "id": "845816df64",
+   "text": "Fortune turns all things to the advantage of those on whom she smiles.",
+   "author": "François de La Rochefoucauld",
+   "source": 1
+  },
+  {
+   "id": "847ef8bc19",
+   "text": "'Tis one thing to be tempted, another thing to fall.",
+   "author": "William Shakespeare",
+   "source": 0
+  },
+  {
+   "id": "8515ace508",
+   "text": "If we could have a little patience, we should escape much mortification; time takes away as much as it gives.",
+   "author": "Madame de Sévigné",
+   "source": 0
+  },
+  {
+   "id": "855bfeb256",
+   "text": "Mental pleasures never cloy; unlike those of the body, they are increased by repetition, approved of by reflection, and strengthened by enjoyment.",
+   "author": "Charles Caleb Colton",
+   "source": 0
+  },
+  {
+   "id": "855f0c310c",
+   "text": "Philosophy triumphs easily over past evils and future evils; but present evils triumph over it.",
+   "author": "François de La Rochefoucauld",
+   "source": 1
+  },
+  {
+   "id": "85614491d7",
+   "text": "Learn to be pleased with everything, with wealth so far as it makes us beneficial to others; with poverty, for not having much to care for; and with obscurity, for being unenvied.",
+   "author": "Plutarch",
+   "source": 0
+  },
+  {
+   "id": "857a90c803",
+   "text": "Audacity augments courage; hesitation, fear.",
+   "author": "Publilius Syrus",
+   "source": 2,
+   "mood": "begin"
+  },
+  {
+   "id": "859ba9f41a",
+   "text": "The first sure symptom of a mind in health is rest of heart, and pleasure felt at home.",
+   "author": "Edward Young",
+   "source": 0
+  },
+  {
+   "id": "8622112f17",
+   "text": "Do not linger to gather flowers to keep them, but walk on, for flowers will keep themselves blooming all your way.",
+   "author": "Rabindranath Tagore",
+   "source": 3,
+   "mood": "rest"
+  },
+  {
+   "id": "86b471e11d",
+   "text": "The slothful enjoyment of it, is the worst part of prosperity.",
+   "author": "Publilius Syrus",
+   "source": 2
+  },
+  {
+   "id": "86da1e612e",
+   "text": "The bird-song is the echo of the morning light back from the earth.",
+   "author": "Rabindranath Tagore",
+   "source": 3,
+   "mood": "rest"
+  },
+  {
+   "id": "8708bc3be2",
+   "text": "I find nothing so singular in life as this: that everything opposing appears to lose its substance the moment one actually grapples with it.",
+   "author": "Nathaniel Hawthorne",
+   "source": 6
+  },
+  {
+   "id": "8792b2bbdc",
+   "text": "Poetry is enthusiasm with wings of fire; it is the angel of high thoughts, that inspires us with the power of sacrifice.",
+   "author": "Giuseppe Mazzini",
+   "source": 0
+  },
+  {
+   "id": "88c2b6978d",
+   "text": "Life appears to me too short to be spent in nursing animosity or registering wrongs.",
+   "author": "Charlotte Brontë",
+   "source": 0,
+   "mood": "rest"
+  },
+  {
+   "id": "892318f66d",
+   "text": "When intelligent and sensible people despise knowledge in their old age, it is only because they have asked too much of it and of themselves.",
+   "author": "Johann Wolfgang von Goethe",
+   "source": 7
+  },
+  {
+   "id": "8a1fb93ce8",
+   "text": "None despise fame more heartily than those who have no possible claim to it.",
+   "author": "Jean Petit-Senn",
+   "source": 0
+  },
+  {
+   "id": "8a466a604d",
+   "text": "Though the knowledge they have left us be worth our study, yet they exhausted not all its treasures; they left a great deal for the industry and sagacity of after-ages.",
+   "author": "John Locke",
+   "source": 8
+  },
+  {
+   "id": "8a6d6ac17f",
+   "text": "Seldom ever was any knowledge given to keep, but to impart; the grace of this rich jewel is lost in concealment.",
+   "author": "Joseph Hall",
+   "source": 0
+  },
+  {
+   "id": "8a9e9f3a29",
+   "text": "We are never so easily deceived as when trying to deceive.",
+   "author": "François de La Rochefoucauld",
+   "source": 1
+  },
+  {
+   "id": "8ad980c0fc",
+   "text": "When I err, every one can see it; but not when I lie.",
+   "author": "Johann Wolfgang von Goethe",
+   "source": 7
+  },
+  {
+   "id": "8b3d87cb80",
+   "text": "Night's darkness is a bag that bursts with the gold of the dawn.",
+   "author": "Rabindranath Tagore",
+   "source": 3,
+   "mood": "done"
+  },
+  {
+   "id": "8ba6bf15b8",
+   "text": "Avarice is the source of its own sorrows.",
+   "author": "Publilius Syrus",
+   "source": 2
+  },
+  {
+   "id": "8bb3ed211c",
+   "text": "The less power a man has, the more he likes to use it.",
+   "author": "Jean Petit-Senn",
+   "source": 0
+  },
+  {
+   "id": "8bc083ff81",
+   "text": "The sufficiency of my merit is to know that my merit is not sufficient.",
+   "author": "Augustine of Hippo",
+   "source": 0
+  },
+  {
+   "id": "8c32016769",
+   "text": "Conquest over one's self, in the hour of victory, is a double triumph.",
+   "author": "Publilius Syrus",
+   "source": 2,
+   "mood": "done"
+  },
+  {
+   "id": "8cd78dc205",
+   "text": "Next in importance to freedom and justice, is popular education, without which neither justice nor freedom can be permanently maintained.",
+   "author": "James A. Garfield",
+   "source": 0
+  },
+  {
+   "id": "8d210c29df",
+   "text": "Many can argue, not many converse.",
+   "author": "Amos Bronson Alcott",
+   "source": 0
+  },
+  {
+   "id": "8d38a87738",
+   "text": "The mystery of creation is like the darkness of night—it is great. Delusions of knowledge are like the fog of the morning.",
+   "author": "Rabindranath Tagore",
+   "source": 3
+  },
+  {
+   "id": "8d4dfae413",
+   "text": "Whoso is content with pure experience and acts upon it has enough of truth. The growing child is wise in this sense.",
+   "author": "Johann Wolfgang von Goethe",
+   "source": 7
+  },
+  {
+   "id": "8d568b8c89",
+   "text": "The clouds may drop down titles and estates, both may seek us; but wisdom must be sought.",
+   "author": "Edward Young",
+   "source": 0
+  },
+  {
+   "id": "8d9d62105f",
+   "text": "The fullest and best ears of corn hang lowest toward the ground.",
+   "author": "Edward Reynolds",
+   "source": 0,
+   "mood": "done"
+  },
+  {
+   "id": "8e66440bb5",
+   "text": "Nothing so much increases one's reverence for others as a great sorrow to one's self.",
+   "author": "Charles Buxton",
+   "source": 8
+  },
+  {
+   "id": "8e6afadbf6",
+   "text": "The bird wishes it were a cloud. The cloud wishes it were a bird.",
+   "author": "Rabindranath Tagore",
+   "source": 3
+  },
+  {
+   "id": "8e8a8b8a6b",
+   "text": "Sincerity is to speak as we think, to do as we pretend and profess, to perform and make good what we promise, and really to be what we would seem and appear to be.",
+   "author": "John Tillotson",
+   "source": 0
+  },
+  {
+   "id": "8f77ccdac3",
+   "text": "There are many persons of whom it may be said that they have no other possession in the world but their character, and yet they stand as firmly upon it as any crowned king.",
+   "author": "Samuel Smiles",
+   "source": 0
+  },
+  {
+   "id": "8fb2921073",
+   "text": "When the well is dry, they know the worth of water.",
+   "author": "Benjamin Franklin",
+   "source": 4
+  },
+  {
+   "id": "8fda6f574a",
+   "text": "Trust that man in nothing who has not a conscience in everything.",
+   "author": "Laurence Sterne",
+   "source": 0
+  },
+  {
+   "id": "8fe8668cc5",
+   "text": "Genius can never despise labor.",
+   "author": "Abel Stevens",
+   "source": 0,
+   "mood": "work"
+  },
+  {
+   "id": "9090ec51d0",
+   "text": "To be outspoken is easy when you do not wait to speak the complete truth.",
+   "author": "Rabindranath Tagore",
+   "source": 3
+  },
+  {
+   "id": "90f223856e",
+   "text": "Industry need not wish, and he that lives upon hope will die fasting.",
+   "author": "Benjamin Franklin",
+   "source": 4
+  },
+  {
+   "id": "9153a02346",
+   "text": "Our real blessings often appear to us in the shape of pains, losses and disappointments; but let us have patience, and we soon shall see them in their proper figures.",
+   "author": "Joseph Addison",
+   "source": 0
+  },
+  {
+   "id": "917e50b86b",
+   "text": "There are many more shining qualities in the mind of man, but there is none so useful as discretion.",
+   "author": "Joseph Addison",
+   "source": 0
+  },
+  {
+   "id": "91aa3e8fce",
+   "text": "Wrong cannot afford defeat but Right can.",
+   "author": "Rabindranath Tagore",
+   "source": 3
+  },
+  {
+   "id": "91b4e45eac",
+   "text": "Concert of action renders slight aid efficient.",
+   "author": "Publilius Syrus",
+   "source": 2
+  },
+  {
+   "id": "91e1929d6e",
+   "text": "Never throw mud. You may miss your mark, but you must have dirty hands.",
+   "author": "Joseph Parker",
+   "source": 0
+  },
+  {
+   "id": "91e55748cf",
+   "text": "The truest courage is always mixed with circumspection; this being the quality which distinguishes the courage of the wise from the hardiness of the rash and foolish.",
+   "author": "William Jones of Nayland",
+   "source": 0
+  },
+  {
+   "id": "9239b319f8",
+   "text": "A sunny temper gilds the edges of life's blackest cloud.",
+   "author": "Thomas Guthrie",
+   "source": 0,
+   "mood": "rest"
+  },
+  {
+   "id": "93347d2128",
+   "text": "O Lord, that lends me life, lend me a heart replete with thankfulness.",
+   "author": "William Shakespeare",
+   "source": 0
+  },
+  {
+   "id": "934d2d13c5",
+   "text": "He who is good is happy.",
+   "author": "William Habington",
+   "source": 0,
+   "mood": "done"
+  },
+  {
+   "id": "9375c0c30d",
+   "text": "Error is quite right as long as we are young, but we must not carry it on with us into our old age.",
+   "author": "Johann Wolfgang von Goethe",
+   "source": 7
+  },
+  {
+   "id": "93b623cb58",
+   "text": "An able man shows his spirit by gentle words and resolute actions.",
+   "author": "Lord Chesterfield",
+   "source": 0,
+   "mood": "work"
+  },
+  {
+   "id": "93e84f9abc",
+   "text": "The sparrow is sorry for the peacock at the burden of its tail.",
+   "author": "Rabindranath Tagore",
+   "source": 3
+  },
+  {
+   "id": "94a16a42d9",
+   "text": "There are no gains without pains.",
+   "author": "Benjamin Franklin",
+   "source": 4,
+   "mood": "begin"
+  },
+  {
+   "id": "952e2e0554",
+   "text": "The one prudence in life is concentration; the one evil is dissipation.",
+   "author": "Ralph Waldo Emerson",
+   "source": 6,
+   "mood": "work"
+  },
+  {
+   "id": "95479674e0",
+   "text": "Many things are too delicate to be thought; many more, to be spoken.",
+   "author": "Novalis",
+   "source": 0
+  },
+  {
+   "id": "95b99d7f63",
+   "text": "I would be virtuous for my own sake, though nobody were to know it; as I would be clean for my own sake, though nobody were to see me.",
+   "author": "Anthony Ashley-Cooper, Earl of Shaftesbury",
+   "source": 0
+  },
+  {
+   "id": "95d6de0c78",
+   "text": "Trust no Future, howe'er pleasant! Let the dead Past bury its dead! Act, act, in the living Present! Heart within, and God o'erhead!",
+   "author": "Henry Wadsworth Longfellow",
+   "source": 0
+  },
+  {
+   "id": "964168c305",
+   "text": "Let us respect gray hairs, especially our own.",
+   "author": "Jean Petit-Senn",
+   "source": 8
+  },
+  {
+   "id": "96e06f4ba5",
+   "text": "If thou desire to be held wise, be so wise as to hold thy tongue.",
+   "author": "Francis Quarles",
+   "source": 0
+  },
+  {
+   "id": "96ffe93495",
+   "text": "Poverty is the test of civility and the touchstone of friendship.",
+   "author": "William Hazlitt",
+   "source": 0
+  },
+  {
+   "id": "975b952e0a",
+   "text": "Men do not come to know one another easily, even with the best will and the best purpose. And then ill-will comes in and distorts everything.",
+   "author": "Johann Wolfgang von Goethe",
+   "source": 7
+  },
+  {
+   "id": "98a2b3e86c",
+   "text": "Falsities are quick to appear in their true character.",
+   "author": "Publilius Syrus",
+   "source": 2
+  },
+  {
+   "id": "98befdbe69",
+   "text": "Experience does take dreadfully high school-wages, but he teaches like no other.",
+   "author": "Thomas Carlyle",
+   "source": 0,
+   "mood": "work"
+  },
+  {
+   "id": "98eb9ffba5",
+   "text": "Every one is the poorer in proportion as he has more wants, and counts not what he has, but wishes only what he has not.",
+   "author": "Marcus Manilius",
+   "source": 0
+  },
+  {
+   "id": "99243c6066",
+   "text": "No one but a knave or a fool thinks a good deed thrown away.",
+   "author": "Publilius Syrus",
+   "source": 2
+  },
+  {
+   "id": "99973c4f8a",
+   "text": "The world has not yet learned the riches of frugality.",
+   "author": "Cicero",
+   "source": 0
+  },
+  {
+   "id": "99d40774fe",
+   "text": "How are we justly to determine in a world where there are no innocent ones to judge the guilty?",
+   "author": "Madame de Genlis",
+   "source": 0
+  },
+  {
+   "id": "99fa86bba0",
+   "text": "Genius may conceive, but patient labor must consummate.",
+   "author": "Horace Mann",
+   "source": 0,
+   "mood": "work"
+  },
+  {
+   "id": "9a2fc00210",
+   "text": "It is not enough to have great qualities, we should also have the management of them.",
+   "author": "François de La Rochefoucauld",
+   "source": 1
+  },
+  {
+   "id": "9a3ab3d595",
+   "text": "We sleep, but the loom of life never stops; and the pattern which was weaving when the sun went down is weaving when it comes up to-morrow.",
+   "author": "Henry Ward Beecher",
+   "source": 0
+  },
+  {
+   "id": "9b173c3d3d",
+   "text": "Flowers are the sweetest things that God ever made and forgot to put a soul into.",
+   "author": "Henry Ward Beecher",
+   "source": 0,
+   "mood": "rest"
+  },
+  {
+   "id": "9b8a268cd8",
+   "text": "The false can never grow into truth by growing in power.",
+   "author": "Rabindranath Tagore",
+   "source": 3
+  },
+  {
+   "id": "9bacb7241a",
+   "text": "The worst education which teaches self-denial is better than the best which teaches everything else, and not that.",
+   "author": "John Sterling",
+   "source": 0
+  },
+  {
+   "id": "9be738d889",
+   "text": "When the idea of any pleasure strikes your imagination, make a just computation between the duration of the pleasure and that of the repentance that is likely to follow it.",
+   "author": "Epictetus",
+   "source": 0
+  },
+  {
+   "id": "9bef69401c",
+   "text": "Clouds come floating into my life from other days no longer to shed rain or usher storm but to give colour to my sunset sky.",
+   "author": "Rabindranath Tagore",
+   "source": 3
+  },
+  {
+   "id": "9c53011d82",
+   "text": "Cunning and treachery are the offspring of incapacity.",
+   "author": "François de La Rochefoucauld",
+   "source": 1
+  },
+  {
+   "id": "9cd9fab0a5",
+   "text": "We shall know some day that death can never rob us of that which our soul has gained, for her gains are one with herself.",
+   "author": "Rabindranath Tagore",
+   "source": 3
+  },
+  {
+   "id": "9cf21614c3",
+   "text": "Poetry is the blossom and the fragrance of all human knowledge, human thoughts, human passions, emotions, language.",
+   "author": "Samuel Taylor Coleridge",
+   "source": 0
+  },
+  {
+   "id": "9d285786c9",
+   "text": "Power exercised with violence has seldom been of long duration, but temper and moderation generally produce permanence in all things.",
+   "author": "Seneca",
+   "source": 0
+  },
+  {
+   "id": "9d98ad0d32",
+   "text": "The first and last thing which is required of genius is the love of truth.",
+   "author": "Johann Wolfgang von Goethe",
+   "source": 0
+  },
+  {
+   "id": "9db0cd80d6",
+   "text": "A man is really alive only when he delights in the good-will of others.",
+   "author": "Johann Wolfgang von Goethe",
+   "source": 7
+  },
+  {
+   "id": "9e5ea64bcb",
+   "text": "How dear is fatherland to all noble hearts!",
+   "author": "Voltaire",
+   "source": 0
+  },
+  {
+   "id": "9eeaeb8021",
+   "text": "Men find it more easy to flatter than to praise.",
+   "author": "Jean Paul Richter",
+   "source": 0
+  },
+  {
+   "id": "a0074502fc",
+   "text": "Whoso shrinks from ideas ends by having nothing but sensations.",
+   "author": "Johann Wolfgang von Goethe",
+   "source": 7
+  },
+  {
+   "id": "a036dc549d",
+   "text": "To be proud of learning is the greatest ignorance.",
+   "author": "Jeremy Taylor",
+   "source": 0
+  },
+  {
+   "id": "a0b5178b8d",
+   "text": "The movement of life has its rest in its own music.",
+   "author": "Rabindranath Tagore",
+   "source": 3,
+   "mood": "rest"
+  },
+  {
+   "id": "a1f0bcbfb1",
+   "text": "Let fortune do her worst, whatever she makes us lose, as long as she never makes us lose our honesty and our independence.",
+   "author": "Alexander Pope",
+   "source": 0
+  },
+  {
+   "id": "a212137989",
+   "text": "Do not find your happiness in another's sorrow.",
+   "author": "Publilius Syrus",
+   "source": 2
+  },
+  {
+   "id": "a2c244c581",
+   "text": "Tiny grass, your steps are small, but you possess the earth under your tread.",
+   "author": "Rabindranath Tagore",
+   "source": 3,
+   "mood": "done"
+  },
+  {
+   "id": "a2d5edd9a8",
+   "text": "The difficulty is not so great to die for a friend as to find a friend worth dying for.",
+   "author": "Henry Home",
+   "source": 0
+  },
+  {
+   "id": "a349c9647e",
+   "text": "Discretion is the perfection of reason, and a guide to win all the duties of life.",
+   "author": "Joseph Addison",
+   "source": 0
+  },
+  {
+   "id": "a38857dfa8",
+   "text": "Sloth makes all things difficult, but industry all easy.",
+   "author": "Benjamin Franklin",
+   "source": 4,
+   "mood": "begin"
+  },
+  {
+   "id": "a44f421f6e",
+   "text": "If we do not plant knowledge when young, it will give us no shade when we are old.",
+   "author": "Lord Chesterfield",
+   "source": 0,
+   "mood": "work"
+  },
+  {
+   "id": "a458f3ecd4",
+   "text": "This life is the crossing of a sea, where we meet in the same narrow ship.",
+   "author": "Rabindranath Tagore",
+   "source": 3
+  },
+  {
+   "id": "a4f7a7e2a3",
+   "text": "Adversity shows whether we have friends, or only the shadows of friends.",
+   "author": "Publilius Syrus",
+   "source": 2
+  },
+  {
+   "id": "a53cbe6416",
+   "text": "Perpetual pushing and assurance put a difficulty out of countenance, and make a seeming impossibility give way.",
+   "author": "Jeremy Collier",
+   "source": 6
+  },
+  {
+   "id": "a5fac91dcd",
+   "text": "What grace is to the body good sense is to the mind.",
+   "author": "François de La Rochefoucauld",
+   "source": 1
+  },
+  {
+   "id": "a62dbaf925",
+   "text": "Much danger makes great hearts most resolute.",
+   "author": "John Marston",
+   "source": 0,
+   "mood": "work"
+  },
+  {
+   "id": "a69df7e4a9",
+   "text": "The only fence against the world is a thorough knowledge of it.",
+   "author": "John Locke",
+   "source": 0
+  },
+  {
+   "id": "a7b37ac1e8",
+   "text": "Dirt glitters as long as the sun shines.",
+   "author": "Johann Wolfgang von Goethe",
+   "source": 7
+  },
+  {
+   "id": "a826917f8c",
+   "text": "Labor is one of the great elements of society,—the great substantial interest on which we all stand.",
+   "author": "Daniel Webster",
+   "source": 0
+  },
+  {
+   "id": "a869070ce5",
+   "text": "One ungrateful man does an injury to all who stand in need of aid.",
+   "author": "Publilius Syrus",
+   "source": 0
+  },
+  {
+   "id": "a876107bdb",
+   "text": "Love is life in its fulness like the cup with its wine.",
+   "author": "Rabindranath Tagore",
+   "source": 3
+  },
+  {
+   "id": "a89ca7b5c4",
+   "text": "On the diffusion of education among the people rests the preservation and perpetuation of our free institutions.",
+   "author": "Daniel Webster",
+   "source": 0
+  },
+  {
+   "id": "a8eea91fed",
+   "text": "If you have knowledge, let others light their candles at it.",
+   "author": "Thomas Fuller",
+   "source": 0,
+   "mood": "done"
+  },
+  {
+   "id": "a9012d9861",
+   "text": "Trifles light as air Are to the jealous confirmations strong As proofs of holy writ.",
+   "author": "William Shakespeare",
+   "source": 0
+  },
+  {
+   "id": "a91a228a92",
+   "text": "It is exercise alone that supports the spirits, and keeps the mind in vigor.",
+   "author": "Cicero",
+   "source": 0,
+   "mood": "rest"
+  },
+  {
+   "id": "a9326cb2e5",
+   "text": "It is not from nature, but from education and habits, that our wants are chiefly derived.",
+   "author": "Henry Fielding",
+   "source": 0
+  },
+  {
+   "id": "a95cbe715a",
+   "text": "Youth, enthusiasm, and tenderness are like the days of spring. Instead of complaining, O my heart, of their brief duration, try to enjoy them.",
+   "author": "Friedrich Rückert",
+   "source": 0
+  },
+  {
+   "id": "a980adc9eb",
+   "text": "One who is contented with what he has done will never become famous for what he will do.",
+   "author": "Christian Nestell Bovee",
+   "source": 0,
+   "mood": "done"
+  },
+  {
+   "id": "a9845900e5",
+   "text": "To know when to fear, is to be in the path of safety.",
+   "author": "Publilius Syrus",
+   "source": 2
+  },
+  {
+   "id": "a9b3ff6383",
+   "text": "A propensity to hope and joy is real riches; one to fear and sorrow, real poverty.",
+   "author": "David Hume",
+   "source": 0,
+   "mood": "rest"
+  },
+  {
+   "id": "a9c1ec03a9",
+   "text": "Labor, wide as the earth, has its summit in heaven.",
+   "author": "Thomas Carlyle",
+   "source": 0,
+   "mood": "work"
+  },
+  {
+   "id": "a9c7aafa73",
+   "text": "Frugality is founded on the principle that all riches have limits.",
+   "author": "Edmund Burke",
+   "source": 0
+  },
+  {
+   "id": "a9f91f7569",
+   "text": "In contemplation as in action, we must distinguish between what may be attained and what is unattainable. Without this, little can be achieved, either in life or in knowledge.",
+   "author": "Johann Wolfgang von Goethe",
+   "source": 7
+  },
+  {
+   "id": "aa31f16ff4",
+   "text": "Mistake not. Those pleasures are not pleasures that trouble the quiet and tranquillity of thy life.",
+   "author": "Jeremy Taylor",
+   "source": 0,
+   "mood": "rest"
+  },
+  {
+   "id": "aa414c805c",
+   "text": "The way to wealth is as plain as the way to market. It depends chiefly on two words, industry and frugality.",
+   "author": "Benjamin Franklin",
+   "source": 0
+  },
+  {
+   "id": "aa51298e02",
+   "text": "What you are you do not see, what you see is your shadow.",
+   "author": "Rabindranath Tagore",
+   "source": 3
+  },
+  {
+   "id": "aa7e80a60f",
+   "text": "A man, so to speak, who is not able to bow to his own conscience every morning is hardly in a condition to respectfully salute the world at any other time of the day.",
+   "author": "Douglas Jerrold",
+   "source": 0
+  },
+  {
+   "id": "aac645ec3e",
+   "text": "We pity in others only those evils which we have ourselves experienced.",
+   "author": "Jean-Jacques Rousseau",
+   "source": 0
+  },
+  {
+   "id": "aaea02fc8b",
+   "text": "Patience is a nobler motion than any deed.",
+   "author": "Cyrus Augustus Bartol",
+   "source": 0,
+   "mood": "work"
+  },
+  {
+   "id": "ab4f782a05",
+   "text": "How few our real wants, and how vast our imaginary ones!",
+   "author": "Johann Kaspar Lavater",
+   "source": 0
+  },
+  {
+   "id": "ab5c14ea18",
+   "text": "A single bad habit will mar an otherwise faultless character, as an ink drop soileth the pure white page.",
+   "author": "Hosea Ballou",
+   "source": 0
+  },
+  {
+   "id": "ab6492c989",
+   "text": "There are two freedoms,—the false, where a man is free to do what he likes; the true, where a man is free to do what he ought.",
+   "author": "Charles Kingsley",
+   "source": 0
+  },
+  {
+   "id": "ab8d62c389",
+   "text": "Fine manners are like personal beauty,—a letter of credit everywhere.",
+   "author": "Cyrus Augustus Bartol",
+   "source": 0
+  },
+  {
+   "id": "ab8daa9904",
+   "text": "It is difficult to be just to the passing moment. We are bored by it if it is neither good nor bad; but the good moment lays a task upon us, and the bad moment a burden.",
+   "author": "Johann Wolfgang von Goethe",
+   "source": 7
+  },
+  {
+   "id": "ab94c55753",
+   "text": "Ability wins us the esteem of the true men, luck that of the people.",
+   "author": "François de La Rochefoucauld",
+   "source": 1
+  },
+  {
+   "id": "aba6fefa46",
+   "text": "Every child comes with the message that God is not yet discouraged of man.",
+   "author": "Rabindranath Tagore",
+   "source": 3
+  },
+  {
+   "id": "abe6af15c3",
+   "text": "He has made his weapons his gods. When his weapons win he is defeated himself.",
+   "author": "Rabindranath Tagore",
+   "source": 3
+  },
+  {
+   "id": "abfcdf0a8e",
+   "text": "True politeness is perfect ease and freedom. It simply consists in treating others just as you love to be treated yourself.",
+   "author": "Lord Chesterfield",
+   "source": 0
+  },
+  {
+   "id": "ac096c99a1",
+   "text": "Delicacy is to the mind what fragrance is to the fruit.",
+   "author": "Achilles Poincelot",
+   "source": 0
+  },
+  {
+   "id": "ac19c8f91f",
+   "text": "Be just in all thy actions, and if join'd With those that are not, never change thy mind.",
+   "author": "John Denham",
+   "source": 0
+  },
+  {
+   "id": "ac6b2b4ee0",
+   "text": "The better part of valor is discretion.",
+   "author": "William Shakespeare",
+   "source": 0
+  },
+  {
+   "id": "acd9d9c0dc",
+   "text": "True piety hath in it nothing weak, nothing sad, nothing constrained. It enlarges the heart; it is simple, free, and attractive.",
+   "author": "François Fénelon",
+   "source": 0
+  },
+  {
+   "id": "ad6c417bba",
+   "text": "The noise of the moment scoffs at the music of the Eternal.",
+   "author": "Rabindranath Tagore",
+   "source": 3
+  },
+  {
+   "id": "ae4564d1c1",
+   "text": "The canal loves to think that rivers exist solely to supply it with water.",
+   "author": "Rabindranath Tagore",
+   "source": 3
+  },
+  {
+   "id": "aeb3ad75af",
+   "text": "The true university of these days is a collection of books.",
+   "author": "Thomas Carlyle",
+   "source": 0
+  },
+  {
+   "id": "af3f59e852",
+   "text": "That man lives twice that lives the first life well.",
+   "author": "Robert Herrick",
+   "source": 0,
+   "mood": "done"
+  },
+  {
+   "id": "af65c2790f",
+   "text": "Pity melts the mind to love.",
+   "author": "John Dryden",
+   "source": 0
+  },
+  {
+   "id": "af7f22a3e1",
+   "text": "To know how to wait is the great secret of success.",
+   "author": "Joseph de Maistre",
+   "source": 0,
+   "mood": "work"
+  },
+  {
+   "id": "afd7a85a63",
+   "text": "All which happens in the whole world happens through hope.",
+   "author": "Martin Luther",
+   "source": 0,
+   "mood": "rest"
+  },
+  {
+   "id": "b09ea9598a",
+   "text": "Bodily labor alleviates the pains of the mind; and hence arises the happiness of the poor.",
+   "author": "François de La Rochefoucauld",
+   "source": 0
+  },
+  {
+   "id": "b0b9bd7a4e",
+   "text": "Love labor; for if thou dost not want it for food, thou mayest for physic.",
+   "author": "William Penn",
+   "source": 0,
+   "mood": "work"
+  },
+  {
+   "id": "b0f0c19b0d",
+   "text": "No amount of gain satisfies Avarice.",
+   "author": "Publilius Syrus",
+   "source": 2
+  },
+  {
+   "id": "b122fd20d6",
+   "text": "Wear your learning like your watch, in a private pocket; and do not pull it out and strike it, merely to show that you have one.",
+   "author": "Lord Chesterfield",
+   "source": 0
+  },
+  {
+   "id": "b15676aa4e",
+   "text": "The brave man is not he who feels no fear, For that were stupid and irrational; But he, whose noble soul its fear subdues, And bravely dares the danger nature shrinks from.",
+   "author": "Joanna Baillie",
+   "source": 0
+  },
+  {
+   "id": "b1c907dfbd",
+   "text": "The cobweb pretends to catch dew-drops and catches flies.",
+   "author": "Rabindranath Tagore",
+   "source": 3
+  },
+  {
+   "id": "b1f75d6b15",
+   "text": "Every person is responsible for all the good within the scope of his abilities, and for no more.",
+   "author": "Gail Hamilton",
+   "source": 0
+  },
+  {
+   "id": "b2015b4a08",
+   "text": "A hasty judgement is a first step to a recantation.",
+   "author": "Publilius Syrus",
+   "source": 2
+  },
+  {
+   "id": "b210788cc6",
+   "text": "Memory may vanish so long as at the moment judgment does not fail you.",
+   "author": "Johann Wolfgang von Goethe",
+   "source": 7
+  },
+  {
+   "id": "b237f153c7",
+   "text": "An agreeable companion on a journey is as good as a carriage.",
+   "author": "Publilius Syrus",
+   "source": 2
+  },
+  {
+   "id": "b2644165f7",
+   "text": "The drying up a single tear has more of honest fame, than shedding seas of gore.",
+   "author": "Lord Byron",
+   "source": 0
+  },
+  {
+   "id": "b2bbde5237",
+   "text": "The surest way not to fail is to determine to succeed.",
+   "author": "Richard Brinsley Sheridan",
+   "source": 0,
+   "mood": "begin"
+  },
+  {
+   "id": "b315fe3734",
+   "text": "Great ability without discretion comes almost invariably to a tragic end.",
+   "author": "Léon Gambetta",
+   "source": 0
+  },
+  {
+   "id": "b398b9ef4e",
+   "text": "A favor granted before it is asked, is doubly acceptable.",
+   "author": "Publilius Syrus",
+   "source": 2
+  },
+  {
+   "id": "b3afc691af",
+   "text": "It is only men of practical ability, knowing their powers and using them with moderation and prudence, who will be successful in worldly affairs.",
+   "author": "Johann Wolfgang von Goethe",
+   "source": 7
+  },
+  {
+   "id": "b3b490e7d8",
+   "text": "Difficulties strengthen the mind, as well as labor does the body.",
+   "author": "Seneca",
+   "source": 0,
+   "mood": "work"
+  },
+  {
+   "id": "b3f51d6844",
+   "text": "There is healing in the bitter cup.",
+   "author": "Robert Southey",
+   "source": 0
+  },
+  {
+   "id": "b42efbb3ef",
+   "text": "Habit is the most imperious of all masters.",
+   "author": "Johann Wolfgang von Goethe",
+   "source": 0
+  },
+  {
+   "id": "b467417d3f",
+   "text": "I have suffered and despaired and known death and I am glad that I am in this great world.",
+   "author": "Rabindranath Tagore",
+   "source": 3
+  },
+  {
+   "id": "b4730b71b1",
+   "text": "To establish ourselves in the world we do everything to appear as if we were established.",
+   "author": "François de La Rochefoucauld",
+   "source": 1
+  },
+  {
+   "id": "b515f95998",
+   "text": "Fear is implanted in us as a preservative from evil.",
+   "author": "Samuel Johnson",
+   "source": 0
+  },
+  {
+   "id": "b5a3c0f892",
+   "text": "The art of using moderate abilities to advantage wins praise, and often acquires more reputation than actual brilliancy.",
+   "author": "François de La Rochefoucauld",
+   "source": 0
+  },
+  {
+   "id": "b5e843898b",
+   "text": "It is foolish to lay out money in a purchase of repentance.",
+   "author": "Benjamin Franklin",
+   "source": 4
+  },
+  {
+   "id": "b5fa6b8527",
+   "text": "Silence does not always mark wisdom.",
+   "author": "Samuel Taylor Coleridge",
+   "source": 0
+  },
+  {
+   "id": "b61b583f80",
+   "text": "Happiness and virtue react upon each other,—the best are not only the happiest, but the happiest are usually the best.",
+   "author": "Edward Bulwer-Lytton",
+   "source": 0
+  },
+  {
+   "id": "b6217d930a",
+   "text": "Honesty needs no disguise nor ornament; be plain.",
+   "author": "Thomas Otway",
+   "source": 0
+  },
+  {
+   "id": "b62f409827",
+   "text": "Genuine morality is preserved only in the school of adversity, and a state of continuous prosperity may easily prove a quicksand to virtue.",
+   "author": "Friedrich Schiller",
+   "source": 0
+  },
+  {
+   "id": "b633a3dbe5",
+   "text": "Early to bed, and early to rise, makes a man healthy, wealthy, and wise.",
+   "author": "Benjamin Franklin",
+   "source": 4,
+   "mood": "begin"
+  },
+  {
+   "id": "b638f243f0",
+   "text": "The best teachers of humanity are the lives of great men.",
+   "author": "Samuel Johnson",
+   "source": 0
+  },
+  {
+   "id": "b67565a970",
+   "text": "There is no sight in the eye, when the mind does not gaze.",
+   "author": "Publilius Syrus",
+   "source": 2
+  },
+  {
+   "id": "b68632f709",
+   "text": "In life, we shall find many men that are great, and some men that are good, but very few men that are both great and good.",
+   "author": "Charles Caleb Colton",
+   "source": 0
+  },
+  {
+   "id": "b6f8cb084c",
+   "text": "Judicious praise is to children what the sun is to flowers.",
+   "author": "Christian Nestell Bovee",
+   "source": 0
+  },
+  {
+   "id": "b736e84d56",
+   "text": "It is all very well to tell me that a young man has distinguished himself by a brilliant first speech. He may go on, or he may be satisfied with his first triumph; but show me a young man who has not succeeded at first, and nevertheless has gone on, and I will back that young man to do better than most of those who have succeeded at the first trial.",
+   "author": "Charles James Fox",
+   "source": 0
+  },
+  {
+   "id": "b73e093afb",
+   "text": "What is becoming is honest, and whatever is honest must always be becoming.",
+   "author": "Cicero",
+   "source": 0
+  },
+  {
+   "id": "b742f28568",
+   "text": "There is no disguise which can long hide love where it exists, nor feign it where it does not.",
+   "author": "François de La Rochefoucauld",
+   "source": 1
+  },
+  {
+   "id": "b78f590dfb",
+   "text": "Learning is better worth than house or land.",
+   "author": "George Crabbe",
+   "source": 0,
+   "mood": "done"
+  },
+  {
+   "id": "b7a3901c4a",
+   "text": "Do not blame your food because you have no appetite.",
+   "author": "Rabindranath Tagore",
+   "source": 3
+  },
+  {
+   "id": "b7ae93d288",
+   "text": "No man ever offended his own conscience, but first or last it was revenged upon him for it.",
+   "author": "Robert South",
+   "source": 0
+  },
+  {
+   "id": "b7bb4fb115",
+   "text": "He who, in questions of right, virtue, or duty, sets himself above all ridicule, is truly great, and shall laugh in the end with truer mirth than ever he was laughed at.",
+   "author": "Johann Kaspar Lavater",
+   "source": 0
+  },
+  {
+   "id": "b7c4317c74",
+   "text": "Character is higher than intellect. A great soul will be strong to live, as well as strong to think.",
+   "author": "Ralph Waldo Emerson",
+   "source": 0,
+   "mood": "work"
+  },
+  {
+   "id": "b7d8f564e5",
+   "text": "It is the tears of the earth that keep her smiles in bloom.",
+   "author": "Rabindranath Tagore",
+   "source": 3
+  },
+  {
+   "id": "b7e67d5b57",
+   "text": "Bitter for a free man is the bondage of debt.",
+   "author": "Publilius Syrus",
+   "source": 2
+  },
+  {
+   "id": "b8297ce064",
+   "text": "Stone walls do not a prison make, nor iron bars a cage.",
+   "author": "Richard Lovelace",
+   "source": 0
+  },
+  {
+   "id": "b8d2e43db5",
+   "text": "To God, thy country, and thy friend be true.",
+   "author": "Henry Vaughan",
+   "source": 0
+  },
+  {
+   "id": "b8ddb0ed39",
+   "text": "No pain, no palm; no thorns, no throne; no gall, no glory; no cross, no crown.",
+   "author": "William Penn",
+   "source": 0,
+   "mood": "work"
+  },
+  {
+   "id": "b8ff13668e",
+   "text": "A loving heart is the truest wisdom.",
+   "author": "Charles Dickens",
+   "source": 0,
+   "mood": "done"
+  },
+  {
+   "id": "b9b1b23941",
+   "text": "No man is bound to be rich or great,—no, nor to be wise; but every man is bound to be honest.",
+   "author": "Benjamin Rudyard",
+   "source": 0
+  },
+  {
+   "id": "b9c81750af",
+   "text": "Hatred is the vice of narrow souls; they feed it with all their littlenesses, and make it the pretext of base tyrannies.",
+   "author": "Honoré de Balzac",
+   "source": 0
+  },
+  {
+   "id": "b9c8ff2e17",
+   "text": "We can all be heroes in our virtues, in our homes, in our lives.",
+   "author": "James Ellis",
+   "source": 0
+  },
+  {
+   "id": "b9dd15869e",
+   "text": "Propriety of manners, and consideration for others, are the two main characteristics of a gentleman.",
+   "author": "Benjamin Disraeli",
+   "source": 0
+  },
+  {
+   "id": "b9e73813a4",
+   "text": "Dark clouds become heaven's flowers when kissed by light.",
+   "author": "Rabindranath Tagore",
+   "source": 3
+  },
+  {
+   "id": "ba2419ad75",
+   "text": "Freedom is not caprice but room to enlarge.",
+   "author": "Cyrus Augustus Bartol",
+   "source": 0
+  },
+  {
+   "id": "baa8ffeb07",
+   "text": "Frugality may be termed the daughter of prudence, the sister of temperance, and the parent of liberty.",
+   "author": "Samuel Johnson",
+   "source": 0
+  },
+  {
+   "id": "bb7b7b8687",
+   "text": "All other knowledge is hurtful to him who has not honesty and good-nature.",
+   "author": "Michel de Montaigne",
+   "source": 0
+  },
+  {
+   "id": "bbfab8a4d6",
+   "text": "No sadder proof can be given by a man of his own littleness than disbelief in great men.",
+   "author": "Thomas Carlyle",
+   "source": 0
+  },
+  {
+   "id": "bc0f9dc835",
+   "text": "The road is lonely in its crowd for it is not loved.",
+   "author": "Rabindranath Tagore",
+   "source": 3
+  },
+  {
+   "id": "bc1e039353",
+   "text": "Instead of contradicting my words people ought to act in my spirit.",
+   "author": "Johann Wolfgang von Goethe",
+   "source": 7
+  },
+  {
+   "id": "bcd03aa838",
+   "text": "We hate some persons because we do not know them; and we will not know them because we hate them.",
+   "author": "Charles Caleb Colton",
+   "source": 0
+  },
+  {
+   "id": "bd3a2ec71b",
+   "text": "Gold, like the sun, which melts wax and hardens clay, expands great souls and contracts bad hearts.",
+   "author": "Antoine de Rivarol",
+   "source": 0
+  },
+  {
+   "id": "bd3ce652e7",
+   "text": "Rockets, your insult to the stars follows yourself back to the earth.",
+   "author": "Rabindranath Tagore",
+   "source": 3
+  },
+  {
+   "id": "bd72594ff1",
+   "text": "Wit does not take the place of knowledge.",
+   "author": "Luc de Clapiers, Marquis de Vauvenargues",
+   "source": 0
+  },
+  {
+   "id": "bdaeab295f",
+   "text": "Know how sublime a thing it is to suffer and be strong.",
+   "author": "Henry Wadsworth Longfellow",
+   "source": 0,
+   "mood": "work"
+  },
+  {
+   "id": "bdc69f048d",
+   "text": "The best of prophets of the future is the past.",
+   "author": "Lord Byron",
+   "source": 0
+  },
+  {
+   "id": "bde64f2b49",
+   "text": "The head cannot long play the part of the heart.",
+   "author": "François de La Rochefoucauld",
+   "source": 1
+  },
+  {
+   "id": "be159eefb5",
+   "text": "Gentleness, which belongs to virtue, is to be carefully distinguished from the mean spirit of cowards and the fawning assent of sycophants.",
+   "author": "Hugh Blair",
+   "source": 0
+  },
+  {
+   "id": "be161466b0",
+   "text": "Joy is more divine than sorrow; for joy is bread, and sorrow is medicine.",
+   "author": "Henry Ward Beecher",
+   "source": 0
+  },
+  {
+   "id": "be38cb459b",
+   "text": "There is no merit where there is no trial; and, till experience stamps the mark of strength, cowards may pass for heroes, faith for falsehood.",
+   "author": "Aaron Hill",
+   "source": 0
+  },
+  {
+   "id": "be8def495b",
+   "text": "We come nearest to the great when we are great in humility.",
+   "author": "Rabindranath Tagore",
+   "source": 3
+  },
+  {
+   "id": "bf27af96ea",
+   "text": "Even when we get what we wish, it is not ours.",
+   "author": "Publilius Syrus",
+   "source": 2
+  },
+  {
+   "id": "bfb8de1f07",
+   "text": "Flowers knew how to preach divinity before men knew how to dissect and botanize them.",
+   "author": "Henry Norman Hudson",
+   "source": 0
+  },
+  {
+   "id": "bfba863931",
+   "text": "The service of the fruit is precious, the service of the flower is sweet, but let my service be the service of the leaves in its shade of humble devotion.",
+   "author": "Rabindranath Tagore",
+   "source": 3
+  },
+  {
+   "id": "c065c56a06",
+   "text": "It is not the quantity of the meat, but the cheerfulness of the guests, which makes the feast.",
+   "author": "Edward Hyde, Earl of Clarendon",
+   "source": 0
+  },
+  {
+   "id": "c0732689ba",
+   "text": "There are two powers that make for peace: what is right, and what is fitting.",
+   "author": "Johann Wolfgang von Goethe",
+   "source": 7
+  },
+  {
+   "id": "c141af9a54",
+   "text": "It is an observation no less just than common, that there is no stronger test of a man's real character than power and authority, exciting, as they do, every passion, and discovering every latent vice.",
+   "author": "Plutarch",
+   "source": 0
+  },
+  {
+   "id": "c1c56e4747",
+   "text": "Work makes companionship.",
+   "author": "Johann Wolfgang von Goethe",
+   "source": 7,
+   "mood": "work"
+  },
+  {
+   "id": "c1c9a237ad",
+   "text": "Our secret thoughts are rarely heard except in secret.",
+   "author": "Joseph Cook",
+   "source": 0
+  },
+  {
+   "id": "c1e7a8dbdd",
+   "text": "You cannot play the flute by blowing alone: you must use your fingers.",
+   "author": "Johann Wolfgang von Goethe",
+   "source": 7,
+   "mood": "work"
+  },
+  {
+   "id": "c2a88b5096",
+   "text": "Adversity has the effect of eliciting talents, which, in prosperous circumstances, would have lain dormant.",
+   "author": "Horace",
+   "source": 0,
+   "mood": "work"
+  },
+  {
+   "id": "c2b2bdf88b",
+   "text": "Education begins the gentleman, but reading, good company, and reflection must finish him.",
+   "author": "John Locke",
+   "source": 0
+  },
+  {
+   "id": "c2f8d578e6",
+   "text": "Successful minds work like a gimlet,—to a single point.",
+   "author": "Christian Nestell Bovee",
+   "source": 0,
+   "mood": "work"
+  },
+  {
+   "id": "c33a8e99a1",
+   "text": "A clever man ought to so regulate his interests that each will fall in due order.",
+   "author": "François de La Rochefoucauld",
+   "source": 1
+  },
+  {
+   "id": "c33b3bc3cd",
+   "text": "We must not take the faults of our youth into our old age; for old age brings with it its own defects.",
+   "author": "Johann Wolfgang von Goethe",
+   "source": 0
+  },
+  {
+   "id": "c393e886e1",
+   "text": "The hatred we bear our enemies injures their happiness less than our own.",
+   "author": "Jean Petit-Senn",
+   "source": 0
+  },
+  {
+   "id": "c3d48334fc",
+   "text": "I cannot choose the best. The best chooses me.",
+   "author": "Rabindranath Tagore",
+   "source": 3
+  },
+  {
+   "id": "c3f1db21ef",
+   "text": "Theory is in itself of no use, except in so far as it makes us believe in the connection of phenomena.",
+   "author": "Johann Wolfgang von Goethe",
+   "source": 7
+  },
+  {
+   "id": "c420a73ec2",
+   "text": "The more honesty a man has, the less he affects the air of a saint.",
+   "author": "Johann Kaspar Lavater",
+   "source": 0
+  },
+  {
+   "id": "c478885606",
+   "text": "A little learning is a dangerous thing; Drink deep, or taste not the Pierian spring: There shallow draughts intoxicate the brain, And drinking largely sobers us again.",
+   "author": "Alexander Pope",
+   "source": 0
+  },
+  {
+   "id": "c4b06f1926",
+   "text": "The Great is a born child; when he dies he gives his great childhood to the world.",
+   "author": "Rabindranath Tagore",
+   "source": 3
+  },
+  {
+   "id": "c5005a3f37",
+   "text": "The eyes are not proud of their sight but of their eyeglasses.",
+   "author": "Rabindranath Tagore",
+   "source": 3
+  },
+  {
+   "id": "c500b1e5bf",
+   "text": "Habits are like the wrinkles on a man's brow; if you will smooth out the one, I will smooth out the other.",
+   "author": "Josh Billings",
+   "source": 0
+  },
+  {
+   "id": "c5399bd39f",
+   "text": "The desire which urges us to deserve praise strengthens our good qualities, and praise given to wit, valour, and beauty, tends to increase them.",
+   "author": "François de La Rochefoucauld",
+   "source": 1
+  },
+  {
+   "id": "c5511c0fff",
+   "text": "The loss of a friend is the greatest of losses.",
+   "author": "Publilius Syrus",
+   "source": 2
+  },
+  {
+   "id": "c5680e0061",
+   "text": "Those who are greedy of praise prove that they are poor in merit.",
+   "author": "Plutarch",
+   "source": 0
+  },
+  {
+   "id": "c56eb61908",
+   "text": "Not only to say the right thing in the right place, but, far more difficult still, to leave unsaid the wrong thing at the tempting moment.",
+   "author": "George Augustus Sala",
+   "source": 0
+  },
+  {
+   "id": "c5f612d263",
+   "text": "The dust receives insult and in return offers her flowers.",
+   "author": "Rabindranath Tagore",
+   "source": 3
+  },
+  {
+   "id": "c681a6a7b4",
+   "text": "Heaven does not make holiness, but holiness makes heaven.",
+   "author": "Phillips Brooks",
+   "source": 0
+  },
+  {
+   "id": "c6c25e021f",
+   "text": "How can a man come to know himself? Never by thinking, but by doing. Try to do your duty, and you will know at once what you are worth.",
+   "author": "Johann Wolfgang von Goethe",
+   "source": 7
+  },
+  {
+   "id": "c6c97e2378",
+   "text": "I slept and dreamed that life was beauty; I woke and found that life was duty.",
+   "author": "Ellen Sturgis Hooper",
+   "source": 0
+  },
+  {
+   "id": "c6feb73449",
+   "text": "There are tracts in my life that are bare and silent. They are the open spaces where my busy days had their light and air.",
+   "author": "Rabindranath Tagore",
+   "source": 3
+  },
+  {
+   "id": "c74c45657f",
+   "text": "Private sincerity is a public welfare.",
+   "author": "Cyrus Augustus Bartol",
+   "source": 0
+  },
+  {
+   "id": "c7d0335e46",
+   "text": "The proper function of a government is to make it easy for people to do good, and difficult for them to do evil.",
+   "author": "William Ewart Gladstone",
+   "source": 0
+  },
+  {
+   "id": "c858be5ed8",
+   "text": "I know no such thing as genius,—genius is nothing but labor and diligence.",
+   "author": "William Hogarth",
+   "source": 0,
+   "mood": "work"
+  },
+  {
+   "id": "c8848332a8",
+   "text": "Money does not sate Avarice, but stimulates it.",
+   "author": "Publilius Syrus",
+   "source": 2
+  },
+  {
+   "id": "c8d010a645",
+   "text": "On bravely through the sunshine and the showers! Time hath his work to do, and we have ours.",
+   "author": "Ralph Waldo Emerson",
+   "source": 0,
+   "mood": "begin"
+  },
+  {
+   "id": "c8dce95d17",
+   "text": "Courage consists not in blindly overlooking danger, but in seeing it and conquering it.",
+   "author": "Jean Paul Richter",
+   "source": 0,
+   "mood": "work"
+  },
+  {
+   "id": "c977bc947e",
+   "text": "We have not enough strength to follow all our reason.",
+   "author": "François de La Rochefoucauld",
+   "source": 1
+  },
+  {
+   "id": "c98542de18",
+   "text": "Discretion in speech is more than eloquence.",
+   "author": "Francis Bacon",
+   "source": 0
+  },
+  {
+   "id": "c9976c9aa5",
+   "text": "The administration of government, like a guardianship, ought to be directed to the good of those who confer and not of those who receive the trust.",
+   "author": "Cicero",
+   "source": 0
+  },
+  {
+   "id": "c9b096e049",
+   "text": "Other men's sins are before our eyes, our own are behind our back.",
+   "author": "Seneca",
+   "source": 0
+  },
+  {
+   "id": "c9e004b991",
+   "text": "We promise according to our hopes; we perform according to our fears.",
+   "author": "François de La Rochefoucauld",
+   "source": 1
+  },
+  {
+   "id": "ca59c720c3",
+   "text": "I cast my own shadow upon my path, because I have a lamp that has not been lighted.",
+   "author": "Rabindranath Tagore",
+   "source": 3
+  },
+  {
+   "id": "ca9672d620",
+   "text": "True friends visit us in prosperity only when invited, but in adversity they come without invitation.",
+   "author": "Theophrastus",
+   "source": 0
+  },
+  {
+   "id": "cab0d90848",
+   "text": "The best preparation for the future is the present well seen to, the last duty done.",
+   "author": "George MacDonald",
+   "source": 0,
+   "mood": "begin"
+  },
+  {
+   "id": "cac2940b47",
+   "text": "Politeness is to goodness what words are to thoughts.",
+   "author": "Joseph Joubert",
+   "source": 0
+  },
+  {
+   "id": "cac93dec7d",
+   "text": "In the works of mankind, as in those of nature, it is really the motive which is chiefly worth attention.",
+   "author": "Johann Wolfgang von Goethe",
+   "source": 7
+  },
+  {
+   "id": "cb10169dfa",
+   "text": "A book may be as great a thing as a battle.",
+   "author": "Benjamin Disraeli",
+   "source": 5
+  },
+  {
+   "id": "cb15b3648b",
+   "text": "The law of the harvest is to reap more than you sow. Sow an act, and you reap a habit; sow a habit, and you reap a character; sow a character, and you reap a destiny.",
+   "author": "George Dana Boardman",
+   "source": 0
+  },
+  {
+   "id": "cb641fd987",
+   "text": "We should not credit the utterances of an angry spirit.",
+   "author": "Publilius Syrus",
+   "source": 2
+  },
+  {
+   "id": "cb769adc01",
+   "text": "Nothing really succeeds which is not based on reality; sham, in a large sense, is never successful.",
+   "author": "Edwin Percy Whipple",
+   "source": 0
+  },
+  {
+   "id": "cbabec989b",
+   "text": "The plainer the table, the more wholesome the food.",
+   "author": "Publilius Syrus",
+   "source": 2
+  },
+  {
+   "id": "cbbd6e7c3f",
+   "text": "We should be as careful of our words as of our actions, and as far from speaking ill as from doing ill.",
+   "author": "Cicero",
+   "source": 0
+  },
+  {
+   "id": "cc3acc361f",
+   "text": "That I exist is a perpetual surprise which is life.",
+   "author": "Rabindranath Tagore",
+   "source": 3
+  },
+  {
+   "id": "cc5eb2c1c5",
+   "text": "Employ thy time well, if thou meanest to gain leisure; and, since thou art not sure of a minute, throw not away an hour.",
+   "author": "Benjamin Franklin",
+   "source": 4
+  },
+  {
+   "id": "ccb95a30cd",
+   "text": "An honest man's the noblest work of God.",
+   "author": "Alexander Pope",
+   "source": 0
+  },
+  {
+   "id": "cd1c54ebca",
+   "text": "To venture an opinion is like moving a piece at chess: it may be taken, but it forms the beginning of a game that is won.",
+   "author": "Johann Wolfgang von Goethe",
+   "source": 7
+  },
+  {
+   "id": "cdb2b63c02",
+   "text": "Men get out of countenance with themselves and others because they treat the means as the end, and so, from sheer doing, do nothing, or, perhaps, just what they would have avoided.",
+   "author": "Johann Wolfgang von Goethe",
+   "source": 7
+  },
+  {
+   "id": "cdbf5ba290",
+   "text": "Character calls forth character.",
+   "author": "Johann Wolfgang von Goethe",
+   "source": 7
+  },
+  {
+   "id": "cdd8532c63",
+   "text": "Recommend to your children virtue; that alone can make happy, not gold.",
+   "author": "Ludwig van Beethoven",
+   "source": 0
+  },
+  {
+   "id": "ce3e579246",
+   "text": "Real obscurantism is not to hinder the spread of what is true, clear, and useful, but to bring into vogue what is false.",
+   "author": "Johann Wolfgang von Goethe",
+   "source": 7
+  },
+  {
+   "id": "cea9e7adda",
+   "text": "A gift in season is a double favor to the needy.",
+   "author": "Publilius Syrus",
+   "source": 2
+  },
+  {
+   "id": "cee68b2fbf",
+   "text": "The echo mocks her origin to prove she is the original.",
+   "author": "Rabindranath Tagore",
+   "source": 3
+  },
+  {
+   "id": "cee94a09a4",
+   "text": "The storm of the last night has crowned this morning with golden peace.",
+   "author": "Rabindranath Tagore",
+   "source": 3,
+   "mood": "rest"
+  },
+  {
+   "id": "cf1d76f6bb",
+   "text": "It is right to be contented with what we have, but never with what we are.",
+   "author": "James Mackintosh",
+   "source": 0,
+   "mood": "rest"
+  },
+  {
+   "id": "cf59a51b87",
+   "text": "'Tis education forms the common mind, Just as the twig is bent, the tree's inclined.",
+   "author": "Alexander Pope",
+   "source": 0
+  },
+  {
+   "id": "cfecfc87df",
+   "text": "If the power to do hard work is not talent, it is the best possible substitute for it.",
+   "author": "James A. Garfield",
+   "source": 0,
+   "mood": "work"
+  },
+  {
+   "id": "cffc7ea27b",
+   "text": "There are three things in speech that ought to be considered before some things are spoken—the manner, the place and the time.",
+   "author": "Robert Southey",
+   "source": 0
+  },
+  {
+   "id": "d022a3c4f7",
+   "text": "Wisdom consists not in seeing what is directly before us, but in discerning those things which may come to pass.",
+   "author": "Terence",
+   "source": 0
+  },
+  {
+   "id": "d04b8314cf",
+   "text": "Let our lives be pure as snow-fields, where our footsteps leave a mark, but not a stain.",
+   "author": "Sophie Swetchine",
+   "source": 0,
+   "mood": "rest"
+  },
+  {
+   "id": "d06d7fff4f",
+   "text": "In the commerce of speech use only coin of gold and silver.",
+   "author": "Joseph Joubert",
+   "source": 0
+  },
+  {
+   "id": "d0941547e8",
+   "text": "Education commences at the mother's knee, and every word spoken within the hearing of little children tends toward the formation of character.",
+   "author": "Hosea Ballou",
+   "source": 0
+  },
+  {
+   "id": "d0bd05e049",
+   "text": "True philosophy is that which renders us to ourselves, and all others who surround us, better, and at the same time more content, more patient, more calm and more ready for all decent and pure enjoyment.",
+   "author": "Johann Kaspar Lavater",
+   "source": 0
+  },
+  {
+   "id": "d0cac59513",
+   "text": "Interest blinds some and makes some see.",
+   "author": "François de La Rochefoucauld",
+   "source": 1
+  },
+  {
+   "id": "d0f9c3ebfe",
+   "text": "One thing which makes us find so few people who appear reasonable and agreeable in conversation is, that there is scarcely any one who does not think more of what he is about to say than of answering precisely what is said to him.",
+   "author": "François de La Rochefoucauld",
+   "source": 0
+  },
+  {
+   "id": "d131eddbef",
+   "text": "It is easier to govern others than to prevent being governed.",
+   "author": "François de La Rochefoucauld",
+   "source": 1
+  },
+  {
+   "id": "d20490311b",
+   "text": "It matters not how a man dies, but how he lives.",
+   "author": "Samuel Johnson",
+   "source": 0
+  },
+  {
+   "id": "d2711f02cb",
+   "text": "The most sure method of subjecting yourself to be deceived, is to consider yourself more cunning than others.",
+   "author": "François de La Rochefoucauld",
+   "source": 0
+  },
+  {
+   "id": "d27c24c017",
+   "text": "Not hammerstrokes, but dance of the water sings the pebbles into perfection.",
+   "author": "Rabindranath Tagore",
+   "source": 3,
+   "mood": "work"
+  },
+  {
+   "id": "d282409c37",
+   "text": "Multiply your acts of kindness, and you teach the recipient to return them.",
+   "author": "Publilius Syrus",
+   "source": 2
+  },
+  {
+   "id": "d2c7a2ea23",
+   "text": "The Great walks with the Small without fear. The Middling keeps aloof.",
+   "author": "Rabindranath Tagore",
+   "source": 3
+  },
+  {
+   "id": "d2f860cf27",
+   "text": "I can easier teach twenty what were good to be done, than be one of the twenty to follow mine own teaching.",
+   "author": "William Shakespeare",
+   "source": 0
+  },
+  {
+   "id": "d3aef17c9a",
+   "text": "The talent of success is nothing more than doing what you can do well, and doing well whatever you do without a thought of fame.",
+   "author": "Henry Wadsworth Longfellow",
+   "source": 0
+  },
+  {
+   "id": "d3b45c537d",
+   "text": "He has existed only, not lived, who lacks wisdom in old age.",
+   "author": "Publilius Syrus",
+   "source": 2
+  },
+  {
+   "id": "d3d7a84e57",
+   "text": "The hurricane seeks the shortest road by the no-road, and suddenly ends its search in the Nowhere.",
+   "author": "Rabindranath Tagore",
+   "source": 3
+  },
+  {
+   "id": "d3ed1a6cf9",
+   "text": "True contentment depends not upon what we have; a tub was large enough for Diogenes, but a world was too little for Alexander.",
+   "author": "Charles Caleb Colton",
+   "source": 0
+  },
+  {
+   "id": "d44c445351",
+   "text": "'Tis with our judgments as our watches; none Go just alike, yet each believes his own.",
+   "author": "Alexander Pope",
+   "source": 0
+  },
+  {
+   "id": "d4c9ed4cda",
+   "text": "Let us then be what we are, and speak what we think, and in all things keep ourselves loyal to truth, and the sacred professions of friendship.",
+   "author": "Henry Wadsworth Longfellow",
+   "source": 0
+  },
+  {
+   "id": "d4d76278f3",
+   "text": "There is no accomplishment so easy to acquire as politeness, and none more profitable.",
+   "author": "Josh Billings",
+   "source": 0
+  },
+  {
+   "id": "d4f350a5d4",
+   "text": "Learn to see in another's calamity the ills which you should avoid.",
+   "author": "Publilius Syrus",
+   "source": 2
+  },
+  {
+   "id": "d53c72246b",
+   "text": "The secret known to two is no longer a secret.",
+   "author": "Ninon de Lenclos",
+   "source": 0
+  },
+  {
+   "id": "d54c7b5abd",
+   "text": "Human reason grows rich by self-conquest.",
+   "author": "Publilius Syrus",
+   "source": 2
+  },
+  {
+   "id": "d57a7f780a",
+   "text": "True courage is cool and calm.",
+   "author": "Anthony Ashley-Cooper, 3rd Earl of Shaftesbury",
+   "source": 0,
+   "mood": "work"
+  },
+  {
+   "id": "d57ea58e89",
+   "text": "Riches without charity are nothing worth. They are a blessing only to him who makes them a blessing to others.",
+   "author": "Henry Fielding",
+   "source": 0
+  },
+  {
+   "id": "d585b374e4",
+   "text": "God is all love; it is He who made everything, and He loves everything that He has made.",
+   "author": "Henry Brooke",
+   "source": 0
+  },
+  {
+   "id": "d59c5edb1b",
+   "text": "Men who have much to say use the fewest words.",
+   "author": "Josh Billings",
+   "source": 0
+  },
+  {
+   "id": "d5a6ae13fe",
+   "text": "Every man stamps his own value upon himself, and we are great or little according to our own will.",
+   "author": "Samuel Smiles",
+   "source": 6,
+   "mood": "begin"
+  },
+  {
+   "id": "d5ce7c5823",
+   "text": "Our virtues live upon our incomes; our vices consume our capital.",
+   "author": "Jean Petit-Senn",
+   "source": 0
+  },
+  {
+   "id": "d5fa1b552f",
+   "text": "History is but the unrolled scroll of prophecy.",
+   "author": "James A. Garfield",
+   "source": 0
+  },
+  {
+   "id": "d613e19efa",
+   "text": "Lying rides upon Debt's back.",
+   "author": "Benjamin Franklin",
+   "source": 4
+  },
+  {
+   "id": "d63f8d9182",
+   "text": "Happiness in this world, when it comes, comes incidentally. Make it the object of pursuit, and it leads us a wild-goose chase, and is never attained.",
+   "author": "Nathaniel Hawthorne",
+   "source": 0
+  },
+  {
+   "id": "d64c2fd36f",
+   "text": "We may scatter the seeds of courtesy and kindness around us at so little expense.",
+   "author": "Jeremy Bentham",
+   "source": 0
+  },
+  {
+   "id": "d6758e7eec",
+   "text": "Take the selfishness out of this world and there would be more happiness than we should know what to do with.",
+   "author": "Josh Billings",
+   "source": 0
+  },
+  {
+   "id": "d69d720a2a",
+   "text": "When we rejoice in our fulness, then we can part with our fruits with joy.",
+   "author": "Rabindranath Tagore",
+   "source": 3
+  },
+  {
+   "id": "d6e21236d2",
+   "text": "Gold is the fool's curtain, which hides all his defects from the world.",
+   "author": "Owen Feltham",
+   "source": 0
+  },
+  {
+   "id": "d6f3eac2c8",
+   "text": "The only gift is a portion of thyself.",
+   "author": "Ralph Waldo Emerson",
+   "source": 0
+  },
+  {
+   "id": "d77bb1482e",
+   "text": "Real happiness is cheap enough, yet how dearly we pay for its counterfeit!",
+   "author": "Hosea Ballou",
+   "source": 0
+  },
+  {
+   "id": "d78c634c4f",
+   "text": "It may serve as a comfort to us in all our calamities and afflictions that he that loses anything and gets wisdom by it is a gainer by the loss.",
+   "author": "Roger L'Estrange",
+   "source": 0
+  },
+  {
+   "id": "d7b0fa819e",
+   "text": "It is easier to suppress the first desire, than to satisfy all that follow it.",
+   "author": "Benjamin Franklin",
+   "source": 4
+  },
+  {
+   "id": "d7bf4ccdeb",
+   "text": "Habits are soon assumed; but when we strive to strip them off, 'tis being flayed alive.",
+   "author": "William Cowper",
+   "source": 0
+  },
+  {
+   "id": "d7fd28f276",
+   "text": "A good reputation is a second patrimony.",
+   "author": "Publilius Syrus",
+   "source": 2
+  },
+  {
+   "id": "d81fe1e727",
+   "text": "Never let any man imagine that he can pursue a good end by evil means, without sinning against his own soul!",
+   "author": "Robert Southey",
+   "source": 0
+  },
+  {
+   "id": "d8428360b4",
+   "text": "When our hatred is too keen it places us beneath those we hate.",
+   "author": "François de La Rochefoucauld",
+   "source": 0
+  },
+  {
+   "id": "d8df3d090a",
+   "text": "When reason rules, money is a blessing.",
+   "author": "Publilius Syrus",
+   "source": 2
+  },
+  {
+   "id": "d90410da56",
+   "text": "A heart to resolve, a head to contrive, and a hand to execute.",
+   "author": "Edward Gibbon",
+   "source": 0,
+   "mood": "begin"
+  },
+  {
+   "id": "d913230d9b",
+   "text": "One thought cannot awake without awakening others.",
+   "author": "Marie von Ebner-Eschenbach",
+   "source": 0
+  },
+  {
+   "id": "d9143e8b90",
+   "text": "Flatterers are the worst kind of enemies.",
+   "author": "Tacitus",
+   "source": 0
+  },
+  {
+   "id": "d91bd2a404",
+   "text": "Real friendship is a slow grower, and never thrives unless engrafted upon a stock of known and reciprocal merit.",
+   "author": "Lord Chesterfield",
+   "source": 0
+  },
+  {
+   "id": "d98949a234",
+   "text": "Little minds are tamed and subdued by misfortunes; but great minds rise above them.",
+   "author": "Washington Irving",
+   "source": 0,
+   "mood": "work"
+  },
+  {
+   "id": "d9b1238251",
+   "text": "The dust of the dead words clings to thee. Wash thy soul with silence.",
+   "author": "Rabindranath Tagore",
+   "source": 3
+  },
+  {
+   "id": "d9bcc04eb2",
+   "text": "Great names degrade instead of elevating those who know not how to sustain them.",
+   "author": "François de La Rochefoucauld",
+   "source": 1
+  },
+  {
+   "id": "d9db49ec3c",
+   "text": "If a man is to achieve all that is asked of him, he must take himself for more than he is, and as long as he does not carry it to an absurd length, we willingly put up with it.",
+   "author": "Johann Wolfgang von Goethe",
+   "source": 7
+  },
+  {
+   "id": "d9ed6cc910",
+   "text": "He who is only just is cruel.",
+   "author": "Lord Byron",
+   "source": 0
+  },
+  {
+   "id": "da36e8e1e4",
+   "text": "If you would be wealthy, think of saving, as well as of getting.",
+   "author": "Benjamin Franklin",
+   "source": 4
+  },
+  {
+   "id": "da7b001b60",
+   "text": "We admit our faults to repair by our sincerity the evil we have done in the opinion of others.",
+   "author": "François de La Rochefoucauld",
+   "source": 1
+  },
+  {
+   "id": "da8a8b6b97",
+   "text": "Nothing is impossible to industry.",
+   "author": "Periander",
+   "source": 0,
+   "mood": "begin"
+  },
+  {
+   "id": "dab3460083",
+   "text": "They that will not be counselled cannot be helped.",
+   "author": "Benjamin Franklin",
+   "source": 4
+  },
+  {
+   "id": "dae58515d7",
+   "text": "God waits for man to regain his childhood in wisdom.",
+   "author": "Rabindranath Tagore",
+   "source": 3
+  },
+  {
+   "id": "db3a6811cb",
+   "text": "Men are cruel, but Man is kind.",
+   "author": "Rabindranath Tagore",
+   "source": 3
+  },
+  {
+   "id": "db6e98b85a",
+   "text": "A little neglect may breed great mischief.",
+   "author": "Benjamin Franklin",
+   "source": 4
+  },
+  {
+   "id": "dbe3664059",
+   "text": "Buy what thou hast no need of, and ere long thou shalt sell thy necessaries.",
+   "author": "Benjamin Franklin",
+   "source": 4
+  },
+  {
+   "id": "dbe407ad50",
+   "text": "True hope is based on the energy of character.",
+   "author": "Karl Ludwig von Knebel",
+   "source": 0
+  },
+  {
+   "id": "dbf9c7d463",
+   "text": "We usually learn to wait only when we have no longer anything to wait for.",
+   "author": "Marie von Ebner-Eschenbach",
+   "source": 0
+  },
+  {
+   "id": "dc2c8b54c7",
+   "text": "Never forget a favor received; be quick to forget a favor bestowed.",
+   "author": "Publilius Syrus",
+   "source": 2
+  },
+  {
+   "id": "dc3c5429f4",
+   "text": "Laziness grows on people; it begins in cobwebs, and ends in iron chains.",
+   "author": "Matthew Hale",
+   "source": 0,
+   "mood": "work"
+  },
+  {
+   "id": "dc827ad360",
+   "text": "Politeness induces morality. Serenity of manners requires serenity of mind.",
+   "author": "Julia Ward Howe",
+   "source": 0
+  },
+  {
+   "id": "dd5a506520",
+   "text": "There is a sacredness in tears. They are not the mark of weakness, but of power.",
+   "author": "Washington Irving",
+   "source": 0
+  },
+  {
+   "id": "dde969f48e",
+   "text": "Affliction, like the iron-smith, shapes as it smites.",
+   "author": "Christian Nestell Bovee",
+   "source": 8,
+   "mood": "work"
+  },
+  {
+   "id": "de025f9259",
+   "text": "Things don’t turn up in this world until somebody turns them up.",
+   "author": "James A. Garfield",
+   "source": 6,
+   "mood": "begin"
+  },
+  {
+   "id": "de3438c1fb",
+   "text": "Egotists cannot converse, they talk to themselves only.",
+   "author": "Amos Bronson Alcott",
+   "source": 0
+  },
+  {
+   "id": "de62319175",
+   "text": "False friends are like our shadow, keeping close to us while we walk in the sunshine, but leaving us the instant we cross into the shade.",
+   "author": "Christian Nestell Bovee",
+   "source": 0
+  },
+  {
+   "id": "de6e2ed620",
+   "text": "Knowledge is proud that he has learned so much; Wisdom is humble that he knows no more.",
+   "author": "William Cowper",
+   "source": 0
+  },
+  {
+   "id": "de886b15c1",
+   "text": "Some are born great, some achieve greatness, and some have greatness thrust upon them.",
+   "author": "William Shakespeare",
+   "source": 0
+  },
+  {
+   "id": "de9ca6f6b9",
+   "text": "A good reputation is more valuable than money.",
+   "author": "Publilius Syrus",
+   "source": 2
+  },
+  {
+   "id": "def916d682",
+   "text": "Darkness travels towards light, but blindness towards death.",
+   "author": "Rabindranath Tagore",
+   "source": 3
+  },
+  {
+   "id": "df1d22b9b1",
+   "text": "As we must account for every idle word, so we must for every idle silence.",
+   "author": "Benjamin Franklin",
+   "source": 0
+  },
+  {
+   "id": "e017e32ad3",
+   "text": "To be happy is not the purpose for which you are placed in this world.",
+   "author": "James Anthony Froude",
+   "source": 0
+  },
+  {
+   "id": "e04f6ebd8d",
+   "text": "The fame of great men ought always to be estimated by the means used to acquire it.",
+   "author": "François de La Rochefoucauld",
+   "source": 1
+  },
+  {
+   "id": "e0600b1876",
+   "text": "Temperate anger well becomes the wise.",
+   "author": "Philemon",
+   "source": 8
+  },
+  {
+   "id": "e0acb92aa3",
+   "text": "Truth does not do as much good in the world, as its counterfeits do evil.",
+   "author": "François de La Rochefoucauld",
+   "source": 1
+  },
+  {
+   "id": "e0bb0459f6",
+   "text": "Old men delight in giving good advice as a consolation for the fact that they can no longer set bad examples.",
+   "author": "François de La Rochefoucauld",
+   "source": 1
+  },
+  {
+   "id": "e0cf356d23",
+   "text": "Find your beauty, my heart, from the world's movement, like the boat that has the grace of the wind and the water.",
+   "author": "Rabindranath Tagore",
+   "source": 3
+  },
+  {
+   "id": "e0dc6aed5b",
+   "text": "The cloud stood humbly in a corner of the sky. The morning crowned it with splendour.",
+   "author": "Rabindranath Tagore",
+   "source": 3,
+   "mood": "rest"
+  },
+  {
+   "id": "e13790e82f",
+   "text": "A little philosophy inclineth men's minds to atheism; but depth in philosophy bringeth men's minds to religion.",
+   "author": "Francis Bacon",
+   "source": 0
+  },
+  {
+   "id": "e17c30f0db",
+   "text": "Good things should be praised.",
+   "author": "William Shakespeare",
+   "source": 0
+  },
+  {
+   "id": "e18ee00ebe",
+   "text": "Bees sip honey from flowers and hum their thanks when they leave. The gaudy butterfly is sure that the flowers owe thanks to him.",
+   "author": "Rabindranath Tagore",
+   "source": 3
+  },
+  {
+   "id": "e1df9b3787",
+   "text": "Receive an injury rather than do one.",
+   "author": "Publilius Syrus",
+   "source": 2
+  },
+  {
+   "id": "e1e1325863",
+   "text": "Confidence is the only bond of friendship.",
+   "author": "Publilius Syrus",
+   "source": 2
+  },
+  {
+   "id": "e1ff3c4cc7",
+   "text": "He that wrestles with us strengthens our nerves and sharpens our skill. Our antagonist is our helper.",
+   "author": "Edmund Burke",
+   "source": 0,
+   "mood": "work"
+  },
+  {
+   "id": "e23d290fba",
+   "text": "A fat kitchen makes a lean will.",
+   "author": "Benjamin Franklin",
+   "source": 4
+  },
+  {
+   "id": "e25c0e1c4a",
+   "text": "Genius is the gold in the mine, talent is the miner who works and brings it out.",
+   "author": "Marguerite Gardiner, Countess of Blessington",
+   "source": 0,
+   "mood": "work"
+  },
+  {
+   "id": "e2b15ca223",
+   "text": "Gain may be temporary and uncertain; but ever, while you live, expense is constant and certain.",
+   "author": "Benjamin Franklin",
+   "source": 4
+  },
+  {
+   "id": "e2d22b8342",
+   "text": "A small leak will sink a great ship.",
+   "author": "Benjamin Franklin",
+   "source": 4
+  },
+  {
+   "id": "e34956bee8",
+   "text": "The knowledge which we have acquired ought not to resemble a great shop without order, and without an inventory; we ought to know what we possess, and be able to make it serve us in need.",
+   "author": "Gottfried Wilhelm Leibniz",
+   "source": 0
+  },
+  {
+   "id": "e3c50e4965",
+   "text": "We may make these times better, if we bestir ourselves.",
+   "author": "Benjamin Franklin",
+   "source": 4
+  },
+  {
+   "id": "e3eb12b5f4",
+   "text": "The thing done avails, and not what is said about it.",
+   "author": "Ralph Waldo Emerson",
+   "source": 0,
+   "mood": "begin"
+  },
+  {
+   "id": "e3f311d4c7",
+   "text": "From labor health, from health contentment springs.",
+   "author": "James Beattie",
+   "source": 0,
+   "mood": "rest"
+  },
+  {
+   "id": "e42cc8f6c9",
+   "text": "Genius unexerted is no more genius than a bushel of acorns is a forest of oaks.",
+   "author": "Henry Ward Beecher",
+   "source": 0,
+   "mood": "work"
+  },
+  {
+   "id": "e444f06982",
+   "text": "The world has kissed my soul with its pain, asking for its return in songs.",
+   "author": "Rabindranath Tagore",
+   "source": 3
+  },
+  {
+   "id": "e47e0a864b",
+   "text": "The good which is prevented is not annihilated.",
+   "author": "Publilius Syrus",
+   "source": 2
+  },
+  {
+   "id": "e4cdb8f08f",
+   "text": "Conscience and wealth are not always neighbors.",
+   "author": "Philip Massinger",
+   "source": 0
+  },
+  {
+   "id": "e4cfc86c7b",
+   "text": "To be honest as this world goes is to be one man picked out of ten thousand.",
+   "author": "William Shakespeare",
+   "source": 0
+  },
+  {
+   "id": "e501313bf2",
+   "text": "It is much easier to be critical than to be correct.",
+   "author": "Benjamin Disraeli",
+   "source": 0
+  },
+  {
+   "id": "e54bd8558d",
+   "text": "You smiled and talked to me of nothing and I felt that for this I had been waiting long.",
+   "author": "Rabindranath Tagore",
+   "source": 3
+  },
+  {
+   "id": "e559462662",
+   "text": "The road to glory would cease to be arduous if it were trite and trodden; and great minds must be ready not only to take opportunities but to make them.",
+   "author": "Charles Caleb Colton",
+   "source": 0
+  },
+  {
+   "id": "e631b66f67",
+   "text": "Proverbs are potted wisdom.",
+   "author": "Charles Buxton",
+   "source": 8
+  },
+  {
+   "id": "e6487d5e4f",
+   "text": "We must master our good fortune, or it will master us.",
+   "author": "Publilius Syrus",
+   "source": 2
+  },
+  {
+   "id": "e64d0c3eca",
+   "text": "Let wickedness escape as it may at the bar, it never fails of doing justice upon itself; for every guilty person is his own hangman.",
+   "author": "Seneca",
+   "source": 0
+  },
+  {
+   "id": "e693eda3ca",
+   "text": "Justice is the insurance which we have on our lives and property, and obedience is the premium which we pay for it.",
+   "author": "William Penn",
+   "source": 0
+  },
+  {
+   "id": "e6a77d17ca",
+   "text": "Sudden friendships rarely live to ripeness.",
+   "author": "Madeleine de Scudéry",
+   "source": 0
+  },
+  {
+   "id": "e7318cd80f",
+   "text": "Nothing deters a good man from what honour requires of him.",
+   "author": "Seneca",
+   "source": 5
+  },
+  {
+   "id": "e74dada655",
+   "text": "Gratitude is a spur for your benefactors.",
+   "author": "Publilius Syrus",
+   "source": 2
+  },
+  {
+   "id": "e76b822ea6",
+   "text": "Some people have a perfect genius for doing nothing, and doing it assiduously.",
+   "author": "Thomas Chandler Haliburton",
+   "source": 0
+  },
+  {
+   "id": "e79ef31c88",
+   "text": "Poetry is the record of the best and happiest moments of the happiest and best minds.",
+   "author": "Percy Bysshe Shelley",
+   "source": 0
+  },
+  {
+   "id": "e7a1818bb4",
+   "text": "Power takes as ingratitude the writhings of its victims.",
+   "author": "Rabindranath Tagore",
+   "source": 3
+  },
+  {
+   "id": "e813e0de53",
+   "text": "He that will have a cake of the wheat must needs tarry the grinding.",
+   "author": "William Shakespeare",
+   "source": 0,
+   "mood": "work"
+  },
+  {
+   "id": "e842d45287",
+   "text": "The world is a fine thing to save, but a wretch to worship.",
+   "author": "George MacDonald",
+   "source": 0
+  },
+  {
+   "id": "e932940cef",
+   "text": "Lost time is never found again.",
+   "author": "Benjamin Franklin",
+   "source": 4,
+   "mood": "begin"
+  },
+  {
+   "id": "e95f003a13",
+   "text": "No evil propensity of the human heart is so powerful that it may not be subdued by discipline.",
+   "author": "Seneca",
+   "source": 0,
+   "mood": "work"
+  },
+  {
+   "id": "e99d2b5765",
+   "text": "Constant dropping wears away stones.",
+   "author": "Benjamin Franklin",
+   "source": 4,
+   "mood": "work"
+  },
+  {
+   "id": "ea5e20e490",
+   "text": "Let my thoughts come to you, when I am gone, like the afterglow of sunset at the margin of starry silence.",
+   "author": "Rabindranath Tagore",
+   "source": 3
+  },
+  {
+   "id": "ea6a9c67c8",
+   "text": "The Perfect decks itself in beauty for the love of the Imperfect.",
+   "author": "Rabindranath Tagore",
+   "source": 3
+  },
+  {
+   "id": "ea7c224116",
+   "text": "Do we not all agree to call rapid thought and noble impulse by the name of inspiration?",
+   "author": "George Eliot",
+   "source": 0
+  },
+  {
+   "id": "ea9cbdb036",
+   "text": "The cat in gloves catches no mice.",
+   "author": "Benjamin Franklin",
+   "source": 4
+  },
+  {
+   "id": "eb1022513e",
+   "text": "Flattery is false money, which would not be current were it not for our vanity.",
+   "author": "François de La Rochefoucauld",
+   "source": 0
+  },
+  {
+   "id": "eb906d478b",
+   "text": "Those from whom we are always learning are rightly called our masters; but not every one who teaches us deserves this title.",
+   "author": "Johann Wolfgang von Goethe",
+   "source": 7
+  },
+  {
+   "id": "eba35d2dad",
+   "text": "The generous who is always just, and the just who is always generous, may, unannounced, approach the throne of heaven.",
+   "author": "Johann Kaspar Lavater",
+   "source": 0
+  },
+  {
+   "id": "eba4e0c542",
+   "text": "The heart that has once been bathed in love's pure fountain retains the pulse of youth forever.",
+   "author": "Walter Savage Landor",
+   "source": 0
+  },
+  {
+   "id": "ec2747b234",
+   "text": "What I have tried to do in my life through false tendencies, I have at last learned to understand.",
+   "author": "Johann Wolfgang von Goethe",
+   "source": 7
+  },
+  {
+   "id": "ec9d479edd",
+   "text": "Labor! all labor is noble and holy! Let thy great deeds be thy prayer to thy God.",
+   "author": "Frances Sargent Osgood",
+   "source": 0,
+   "mood": "work"
+  },
+  {
+   "id": "ecae694bde",
+   "text": "Unless a tree has borne blossoms in spring, you will vainly look for fruit on it in autumn.",
+   "author": "Augustus William Hare",
+   "source": 0,
+   "mood": "work"
+  },
+  {
+   "id": "ece7586fed",
+   "text": "We need greater virtues to sustain good than evil fortune.",
+   "author": "François de La Rochefoucauld",
+   "source": 1
+  },
+  {
+   "id": "ed22f37a8d",
+   "text": "True delicacy, that most beautiful heart-leaf of humanity, exhibits itself most significantly in little things.",
+   "author": "Mary Howitt",
+   "source": 0
+  },
+  {
+   "id": "ed7914e629",
+   "text": "'Tis not in mortals to command success, But we'll do more, Sempronius; we'll deserve it.",
+   "author": "Joseph Addison",
+   "source": 0,
+   "mood": "begin"
+  },
+  {
+   "id": "ee01e6715b",
+   "text": "Keep thy shop, and thy shop will keep thee.",
+   "author": "Benjamin Franklin",
+   "source": 4
+  },
+  {
+   "id": "ee8c4902ff",
+   "text": "It is not the greatness of a man's means that makes him independent, so much as the smallness of his wants.",
+   "author": "William Cobbett",
+   "source": 0
+  },
+  {
+   "id": "ef7b4c5685",
+   "text": "Man's history is waiting in patience for the triumph of the insulted man.",
+   "author": "Rabindranath Tagore",
+   "source": 3
+  },
+  {
+   "id": "ef983d83e1",
+   "text": "We tire of those pleasures we take, but never of those we give.",
+   "author": "Jean Petit-Senn",
+   "source": 0
+  },
+  {
+   "id": "ef9bb3086d",
+   "text": "God's silence ripens man's thoughts into speech.",
+   "author": "Rabindranath Tagore",
+   "source": 3,
+   "mood": "work"
+  },
+  {
+   "id": "efad745577",
+   "text": "Felicity, not fluency, of language is a merit.",
+   "author": "Edwin Percy Whipple",
+   "source": 0
+  },
+  {
+   "id": "eff6aa8a03",
+   "text": "If you have great talents, industry will improve them; if moderate abilities, industry will supply their deficiencies.",
+   "author": "Joshua Reynolds",
+   "source": 0,
+   "mood": "work"
+  },
+  {
+   "id": "f024315f4c",
+   "text": "No nation gains the power of judgment except it can pass judgment on itself. But to attain this great privilege takes a very long time.",
+   "author": "Johann Wolfgang von Goethe",
+   "source": 7
+  },
+  {
+   "id": "f08ae58f1a",
+   "text": "Those who know their minds do not necessarily know their hearts.",
+   "author": "François de La Rochefoucauld",
+   "source": 1
+  },
+  {
+   "id": "f12083774c",
+   "text": "Leisure in its activity is work.",
+   "author": "Rabindranath Tagore",
+   "source": 3,
+   "mood": "work"
+  },
+  {
+   "id": "f1a98d25c4",
+   "text": "The moon has her light all over the sky, her dark spots to herself.",
+   "author": "Rabindranath Tagore",
+   "source": 3
+  },
+  {
+   "id": "f1aa7b3b28",
+   "text": "Life, that ever needs forgiveness, has, for its first duty, to forgive.",
+   "author": "Edward Bulwer-Lytton",
+   "source": 0
+  },
+  {
+   "id": "f24c3bf248",
+   "text": "Seek not proud wealth; but such as thou mayest get justly, use soberly, distribute cheerfully, and leave contentedly.",
+   "author": "Francis Bacon",
+   "source": 0
+  },
+  {
+   "id": "f290b1013d",
+   "text": "A beneficent person is like a fountain watering the earth and spreading fertility.",
+   "author": "Epicurus",
+   "source": 5
+  },
+  {
+   "id": "f2a7eec884",
+   "text": "A kiss from my mother made me a painter.",
+   "author": "Benjamin West",
+   "source": 0
+  },
+  {
+   "id": "f3b86ee91a",
+   "text": "We become so accustomed to disguise ourselves to others that at last we are disguised to ourselves.",
+   "author": "François de La Rochefoucauld",
+   "source": 1
+  },
+  {
+   "id": "f46b1094d9",
+   "text": "Without frugality none can be rich, and with it very few would be poor.",
+   "author": "Samuel Johnson",
+   "source": 0
+  },
+  {
+   "id": "f50cae4810",
+   "text": "Deliberate with caution, but act with decision; and yield with graciousness, or oppose with firmness.",
+   "author": "Charles Caleb Colton",
+   "source": 0,
+   "mood": "work"
+  },
+  {
+   "id": "f5ada80121",
+   "text": "The judgment of a great people is often wiser than the wisest men.",
+   "author": "Lajos Kossuth",
+   "source": 0
+  },
+  {
+   "id": "f5b5188bc4",
+   "text": "The night opens the flowers in secret and allows the day to get thanks.",
+   "author": "Rabindranath Tagore",
+   "source": 3
+  },
+  {
+   "id": "f6391fd8ac",
+   "text": "Every one has something in his nature which, if he were to express it openly, would of necessity give offence.",
+   "author": "Johann Wolfgang von Goethe",
+   "source": 7
+  },
+  {
+   "id": "f65d2c8b86",
+   "text": "Whence? whither? why? how?—these questions cover all philosophy.",
+   "author": "Joseph Joubert",
+   "source": 0
+  },
+  {
+   "id": "f6a0fd987c",
+   "text": "Thy sunshine smiles upon the winter days of my heart, never doubting of its spring flowers.",
+   "author": "Rabindranath Tagore",
+   "source": 3
+  },
+  {
+   "id": "f6e6155c3d",
+   "text": "Those who apply themselves too closely to little things often become incapable of great things.",
+   "author": "François de La Rochefoucauld",
+   "source": 1
+  },
+  {
+   "id": "f6f83573b6",
+   "text": "A man cannot leave a better legacy to the world than a well-educated family.",
+   "author": "Thomas Scott",
+   "source": 0
+  },
+  {
+   "id": "f7122fe4fe",
+   "text": "No government, any more than an individual, will long be respected without being truly respectable.",
+   "author": "James Madison",
+   "source": 0
+  },
+  {
+   "id": "f733beaa34",
+   "text": "Kicks only raise dust and not crops from the earth.",
+   "author": "Rabindranath Tagore",
+   "source": 3,
+   "mood": "work"
+  },
+  {
+   "id": "f74bf27b2f",
+   "text": "Do not ask if a man has been through college; ask if a college has been through him; if he is a walking university.",
+   "author": "Edwin Hubbell Chapin",
+   "source": 0
+  },
+  {
+   "id": "f78b707126",
+   "text": "Never leave that till to-morrow, which you can do to-day.",
+   "author": "Benjamin Franklin",
+   "source": 4,
+   "mood": "begin"
+  },
+  {
+   "id": "f7dabe8f57",
+   "text": "The great earth makes herself hospitable with the help of the grass.",
+   "author": "Rabindranath Tagore",
+   "source": 3
+  },
+  {
+   "id": "f7fc1c4881",
+   "text": "Let life be beautiful like summer flowers and death like autumn leaves.",
+   "author": "Rabindranath Tagore",
+   "source": 3,
+   "mood": "rest"
+  },
+  {
+   "id": "f81569c4f0",
+   "text": "Is not the world full enough of riddles already, without our making riddles too out of the simplest phenomena?",
+   "author": "Johann Wolfgang von Goethe",
+   "source": 7
+  },
+  {
+   "id": "f89d6934cc",
+   "text": "He who indulges in liberty of speech, will hear things in return which he will not like.",
+   "author": "Terence",
+   "source": 0
+  },
+  {
+   "id": "f8a6aca965",
+   "text": "Leisure is time for doing something useful.",
+   "author": "Benjamin Franklin",
+   "source": 4
+  },
+  {
+   "id": "f8b03668c9",
+   "text": "He that hath a trade, hath an estate; and he that hath a calling, hath an office of profit and honour.",
+   "author": "Benjamin Franklin",
+   "source": 4
+  },
+  {
+   "id": "f8ced74ba5",
+   "text": "Those are generally good at flattering who are good for nothing else.",
+   "author": "Robert South",
+   "source": 0
+  },
+  {
+   "id": "f8d1e8f426",
+   "text": "Man thinks, and at once becomes the master of the beings that do not think.",
+   "author": "Georges-Louis Leclerc, Comte de Buffon",
+   "source": 0
+  },
+  {
+   "id": "f93770642b",
+   "text": "Every mind was made for growth, for knowledge; and its nature is sinned against when it is doomed to ignorance.",
+   "author": "William Ellery Channing",
+   "source": 0
+  },
+  {
+   "id": "f942f5bbc2",
+   "text": "As it is the mark of great minds to say many things in a few words, so it is that of little minds to use many words to say nothing.",
+   "author": "François de La Rochefoucauld",
+   "source": 1
+  },
+  {
+   "id": "f972a18c28",
+   "text": "The greatest pleasures of which the human mind is susceptible are the pleasures of consciousness and sympathy.",
+   "author": "Parke Godwin",
+   "source": 0
+  },
+  {
+   "id": "f9a5415904",
+   "text": "Everything that frees our spirit without giving us control of ourselves is ruinous.",
+   "author": "Johann Wolfgang von Goethe",
+   "source": 7
+  },
+  {
+   "id": "f9c4c43eac",
+   "text": "We are interested in others, when they are interested in us.",
+   "author": "Publilius Syrus",
+   "source": 2
+  },
+  {
+   "id": "f9d28cfc4a",
+   "text": "Hypocrisy is folly. It is much easier, safer, and pleasanter to be the thing which a man aims to appear, than to keep up the appearance of being what he is not.",
+   "author": "Richard Cecil",
+   "source": 0
+  },
+  {
+   "id": "fa0ce06d6b",
+   "text": "A hero cannot be a hero unless in an heroic world.",
+   "author": "Nathaniel Hawthorne",
+   "source": 0
+  },
+  {
+   "id": "fa22fc0314",
+   "text": "Of all earthly music, that which reaches the farthest into heaven is the beating of a loving heart.",
+   "author": "Henry Ward Beecher",
+   "source": 0
+  },
+  {
+   "id": "fa261e4635",
+   "text": "Such is the patriot's boast, where'er we roam, His first, best country ever is at home.",
+   "author": "Oliver Goldsmith",
+   "source": 0
+  },
+  {
+   "id": "fa35ab2f06",
+   "text": "Gold adulterates one thing only,—the human heart.",
+   "author": "Marguerite de Valois",
+   "source": 0
+  },
+  {
+   "id": "fa4af6280d",
+   "text": "Diligence is the mother of good luck, and God gives all things to industry.",
+   "author": "Benjamin Franklin",
+   "source": 4,
+   "mood": "work"
+  },
+  {
+   "id": "fa7c34844b",
+   "text": "Pride is as loud a beggar as Want, and a great deal more saucy.",
+   "author": "Benjamin Franklin",
+   "source": 4
+  },
+  {
+   "id": "faa031981a",
+   "text": "The bird thinks it is an act of kindness to give the fish a lift in the air.",
+   "author": "Rabindranath Tagore",
+   "source": 3
+  },
+  {
+   "id": "fb05743ae2",
+   "text": "It is a happy disgrace that saves from a greater peril.",
+   "author": "Publilius Syrus",
+   "source": 2
+  },
+  {
+   "id": "fb841016bd",
+   "text": "Patience is the support of weakness; impatience is the ruin of strength.",
+   "author": "Charles Caleb Colton",
+   "source": 0
+  },
+  {
+   "id": "fbc5fa9b17",
+   "text": "O beauty, find thyself in love, not in the flattery of thy mirror.",
+   "author": "Rabindranath Tagore",
+   "source": 3
+  },
+  {
+   "id": "fc6feb6abf",
+   "text": "It is interesting to notice how some minds seem almost to create themselves, springing up under every disadvantage, and working their solitary but irresistible way through a thousand obstacles.",
+   "author": "Washington Irving",
+   "source": 0
+  },
+  {
+   "id": "fcbe7acf6e",
+   "text": "Pride is much the same in all men, the only difference is the method and manner of showing it.",
+   "author": "François de La Rochefoucauld",
+   "source": 1
+  },
+  {
+   "id": "fcc6c0c9f4",
+   "text": "Delusions, like dreams, are dispelled by our awaking to the stern realities of life.",
+   "author": "Alexander Robert Charles Dallas",
+   "source": 0
+  },
+  {
+   "id": "fcdf43c639",
+   "text": "We have more strength than will; and it is often merely for an excuse we say things are impossible.",
+   "author": "François de La Rochefoucauld",
+   "source": 1,
+   "mood": "work"
+  },
+  {
+   "id": "fcf1a027b3",
+   "text": "Learning passes for wisdom among those who want both.",
+   "author": "William Temple",
+   "source": 0
+  },
+  {
+   "id": "fcfc91fecb",
+   "text": "By touching you may kill, by keeping away you may possess.",
+   "author": "Rabindranath Tagore",
+   "source": 3
+  },
+  {
+   "id": "fcfd1956ea",
+   "text": "Suspicion cleaves to the dark side of things.",
+   "author": "Publilius Syrus",
+   "source": 2
+  },
+  {
+   "id": "fd85668b43",
+   "text": "If you would have your business done, go; if not, send.",
+   "author": "Benjamin Franklin",
+   "source": 4
+  },
+  {
+   "id": "fdc2fb9cfc",
+   "text": "If you would have a faithful servant, and one that you like,—serve yourself.",
+   "author": "Benjamin Franklin",
+   "source": 4
+  },
+  {
+   "id": "fdc40e2585",
+   "text": "Every man deems that he has precisely the trials and temptations which are the hardest of all for him to bear; but they are so, because they are the very ones he needs.",
+   "author": "Jean Paul Richter",
+   "source": 0
+  },
+  {
+   "id": "fdc8b5d785",
+   "text": "Those who give not till they die show that they would not then if they could keep it any longer.",
+   "author": "Joseph Hall",
+   "source": 0
+  },
+  {
+   "id": "fe803beaef",
+   "text": "It is only great souls that know how much glory there is in being good.",
+   "author": "Sophocles",
+   "source": 0
+  },
+  {
+   "id": "fea6b9238e",
+   "text": "Be not blind to a friend's faults, nor hate him for them.",
+   "author": "Publilius Syrus",
+   "source": 2
+  },
+  {
+   "id": "feae4b940c",
+   "text": "If you would know the value of money, go and try to borrow some; for he that goes a borrowing, goes a sorrowing.",
+   "author": "Benjamin Franklin",
+   "source": 4
+  },
+  {
+   "id": "fec82a554e",
+   "text": "Soar not too high to fall, but stoop to rise.",
+   "author": "Philip Massinger",
+   "source": 8
+  },
+  {
+   "id": "ff1eb5398b",
+   "text": "Men are not to be judged by their looks, habits, and appearances; but by the character of their lives and conversations, and by their works.",
+   "author": "Roger L'Estrange",
+   "source": 0
+  },
+  {
+   "id": "ffa381da0f",
+   "text": "Vessels large may venture more, but little boats should keep near shore.",
+   "author": "Benjamin Franklin",
+   "source": 4
+  },
+  {
+   "id": "ffd4197351",
+   "text": "We are anxious to avoid the faults which we are ashamed to have committed.",
+   "author": "Publilius Syrus",
+   "source": 2
+  },
+  {
+   "id": "ffe80264f1",
+   "text": "To be prepared for war is one of the most effectual means of preserving peace.",
+   "author": "George Washington",
+   "source": 0
+  }
+ ]
+}

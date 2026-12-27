@@ -1,3 +1,4 @@
+import { createEngine } from "../src/quotes.ts";
 import { chromium } from "playwright-core";
 import { once } from "node:events";
 import assert from "node:assert/strict";
@@ -19,6 +20,111 @@ try {
   page.on("pageerror", (e) => errors.push(e));
   page.setDefaultTimeout(12000);
 
+  {
+    const context = await browser.newContext({ reducedMotion: "reduce" });
+    context.setDefaultTimeout(12000);
+    const first = await context.newPage();
+    await first.clock.install();
+    await first.goto(url);
+    const quote = ".focus-quote blockquote";
+    const ready = (p, text) =>
+      p.waitForFunction(
+        ([selector, text]) =>
+          document.querySelector(selector)?.textContent === text,
+        [quote, text],
+      );
+    const state = () =>
+      first.evaluate(
+        () =>
+          new Promise((resolve) => {
+            const open = indexedDB.open("the-stoic");
+            open.onsuccess = () => {
+              const req = open.result
+                .transaction("state")
+                .objectStore("state")
+                .get("main");
+              req.onsuccess = () => {
+                resolve(req.result);
+                open.result.close();
+              };
+            };
+          }),
+      );
+    await first.locator(quote).waitFor();
+    await first.evaluate(async () => {
+      await navigator.serviceWorker.ready;
+    });
+    await first.waitForFunction(() => !!navigator.serviceWorker.controller);
+    const data = JSON.parse(await readFile("src/quotes.json", "utf8"));
+    const { seed } = (await state()).quotes;
+    const get = createEngine(
+      data.quotes.filter((q) => q.mood === "work"),
+      seed,
+    );
+    await first
+      .getByRole("button", { name: "Start focus", exact: true })
+      .click();
+    await ready(first, get(0).text);
+    await first.keyboard.press("q");
+    await ready(first, get(1).text);
+    await first.reload();
+    await ready(first, get(1).text);
+    const second = await context.newPage();
+    await second.goto(url);
+    await ready(second, get(1).text);
+    await first.keyboard.press("Control+k");
+    await first
+      .getByRole("dialog")
+      .getByRole("button", { name: "Next quote", exact: true })
+      .click();
+    await ready(second, get(2).text);
+    await ready(first, get(2).text);
+    const before = await state();
+    for (const p of [first, second])
+      await p.evaluate(() => {
+        window.writes = [];
+        for (const [proto, methods] of [
+          [IDBObjectStore.prototype, ["put", "add", "clear", "delete"]],
+          [Storage.prototype, ["setItem", "removeItem", "clear"]],
+        ])
+          for (const method of methods) {
+            const original = proto[method];
+            proto[method] = function (...args) {
+              window.writes.push(method);
+              return original.apply(this, args);
+            };
+          }
+      });
+    await first.clock.fastForward(601000);
+    for (const p of [first, second]) {
+      await ready(p, get(3).text);
+      assert.deepEqual(await p.evaluate(() => window.writes), []);
+      assert.equal(
+        await p.locator(".focus-quote [aria-live]").textContent(),
+        "",
+      );
+    }
+    assert.deepEqual(await state(), before);
+    await context.setOffline(true);
+    await first.bringToFront();
+    await first.mouse.move(20, 20); // Wake the controls after ten idle minutes.
+    await first
+      .getByRole("button", { name: "Settings", exact: true })
+      .first()
+      .click();
+    await first
+      .getByRole("combobox", { name: "Quotes", exact: true })
+      .selectOption({ label: "Full library" });
+    await first.keyboard.press("Escape");
+    await ready(first, createEngine(data.quotes, seed)(1).text);
+    await first.getByRole("button", { name: "Quote options" }).click();
+    await first.getByRole("button", { name: "Source", exact: true }).click();
+    await first.locator(".quote-options p").waitFor();
+    await context.close();
+    console.log(
+      "Quote reload, shared shuffle, idle writes and offline library passed",
+    );
+  }
   await page.goto(url);
   const button = (name, root = page) =>
     root.getByRole("button", { name, exact: true }).first();

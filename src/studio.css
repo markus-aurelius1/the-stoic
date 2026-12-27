@@ -233,11 +233,13 @@
 }
 .focus-quote {
   margin: clamp(20px, 5vh, 52px) 0 0;
-  max-width: min(35rem, 100%);
+  width: min(35rem, 100%);
   min-height: 5.4rem;
   position: relative;
 }
 .focus-quote blockquote {
+  min-height: 2lh;
+  align-content: end;
   margin: 0;
   font:
     500 1.0625rem/1.55 Manrope,
@@ -245,6 +247,8 @@
   text-wrap: balance;
 }
 .focus-quote figcaption {
+  padding-inline: 44px;
+  line-height: 24px;
   color: var(--muted);
   font-size: var(--text-small);
   margin-top: 6px;
@@ -252,14 +256,38 @@
 .focus-quote .icon {
   opacity: 0;
   position: absolute;
-  bottom: -24px;
-  left: calc(50% - 20px);
+  bottom: -6px;
+  left: 0;
+}
+.focus-quote .icon + .icon {
+  left: auto;
+  right: 0;
+}
+.quote-options {
+  background: var(--card);
+  color: var(--ink);
+  border: none;
+  border-radius: 14px;
+  padding: 12px;
+  max-width: min(22rem, 90vw);
+  box-shadow: var(--shadow);
+}
+.quote-options button + button {
+  margin-left: 8px;
+}
+.quote-options p {
+  margin: 12px 4px 4px;
+}
+@media (hover: none) {
+  .focus-quote .icon {
+    opacity: 1;
+  }
 }
 .focus-quote:hover .icon,
-.focus-quote .icon:focus-visible {
+.focus-quote:focus-within .icon {
   opacity: 1;
 }
-.focus-quote > div {
+.focus-quote > div:first-child {
   transition:
     opacity 420ms var(--ease-in-out),
     filter 420ms var(--ease-in-out);

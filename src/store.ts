@@ -85,7 +85,7 @@ function checked(value: unknown) {
   validateExtras(d);
   return d;
 }
-export async function load() {
+export async function load(): Promise<Data> {
   const base = await connect(),
     tx = base.transaction(["state", "media"], "readwrite");
   const state = tx.objectStore("state"),
@@ -116,7 +116,18 @@ export async function load() {
     await cleanup(clearWalls).catch(() => {
       cleanupDeferred = true;
     });
-  return attach(checked(data), index);
+  const workspace = attach(checked(data), index);
+  if (!Object.hasOwn(data, "quotes")) {
+    // Competing windows must adopt the seed committed by the first writer.
+    try {
+      return await change(workspace, () => {}, { passive: true });
+    } catch (error) {
+      if (error instanceof Error && error.message.startsWith("Another tab"))
+        return load();
+      throw error;
+    }
+  }
+  return workspace;
 }
 function placement() {
   try {

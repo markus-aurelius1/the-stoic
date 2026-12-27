@@ -266,7 +266,7 @@ function Tune({ look, adjust }: { look: Look; adjust: (l: Look) => void }) {
             on={(motion) => set({ motion })}
           />
           <Toggle
-            name="Reflections"
+            name="Show quotes"
             value={s.quotes}
             on={(quotes) => set({ quotes })}
           />

@@ -6,3 +6,5 @@ previews
 package-lock.json
 src/stations.json
 src/recordings.json
+src/quotes.json
+src/quotes-focus.json

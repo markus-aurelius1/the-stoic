@@ -80,6 +80,7 @@ import {
   type Settings as Prefs,
 } from "./model";
 import {
+  Choice,
   AppContext,
   useApp,
   Tabs,
@@ -383,7 +384,7 @@ function Appearance({
   );
 }
 function Preferences() {
-  const { d, open, set: commit } = useApp(),
+  const { d, open, save, set: commit } = useApp(),
     [s, local] = useState(d.settings);
   function set(patch: Partial<Prefs>) {
     local((v) => ({ ...v, ...patch }));
@@ -423,11 +424,53 @@ function Preferences() {
           />
         </div>
         <Appearance value={s.theme} pick={(theme) => set({ theme })} />
-        <Toggle
-          name="Show reflections"
-          value={s.quotes}
-          on={(quotes) => set({ quotes })}
-        />
+        <h3>Focus screen</h3>
+        <div className="two">
+          <Choice
+            name="Quotes"
+            value={
+              !d.settings.quotes
+                ? "Off"
+                : d.quotes.pool === "Focus"
+                  ? "For focus"
+                  : "Full library"
+            }
+            items={["Off", "For focus", "Full library"]}
+            on={(value) =>
+              save((v) => {
+                v.settings.quotes = value !== "Off";
+                if (v.settings.quotes)
+                  v.quotes.pool = value === "For focus" ? "Focus" : "Full";
+              }, "Quotes updated")
+            }
+          />
+          {d.settings.quotes && (
+            <Choice
+              name="Change every"
+              value={
+                d.quotes.every ? d.quotes.every + " minutes" : "Only when I ask"
+              }
+              items={[
+                "5 minutes",
+                "10 minutes",
+                "20 minutes",
+                "Only when I ask",
+              ]}
+              on={(value) =>
+                save((v) => {
+                  v.quotes.every =
+                    value === "5 minutes"
+                      ? 5
+                      : value === "10 minutes"
+                        ? 10
+                        : value === "20 minutes"
+                          ? 20
+                          : 0;
+                }, "Quote interval updated")
+              }
+            />
+          )}
+        </div>
         <Toggle
           name="Motion effects"
           value={s.motion}
@@ -470,6 +513,13 @@ function Preferences() {
             Focus environment
           </button>
         </div>
+        <details>
+          <summary>About</summary>
+          <p>
+            Each quote lists the book where it appeared. Some historical
+            attributions cannot be proven.
+          </p>
+        </details>
       </div>
     </Dialog>
   );
@@ -483,6 +533,19 @@ function Palette() {
     ["Reminders", () => open({ type: "alerts" })],
     ["New task (N)", () => open({ type: "task" })],
     ["Manual time entry (M)", () => open({ type: "entry" })],
+    [
+      "Next quote",
+      () => {
+        if (!d.settings.quotes) {
+          open({ type: "settings" });
+          return;
+        }
+        flushSync(() => go("Focus Studio"));
+        document
+          .querySelector<HTMLButtonElement>('.studio [data-key="q"]')
+          ?.click();
+      },
+    ],
     ["Timer controls (Space)", () => open({ type: "quick" })],
     ["Sound Studio (ambient sounds and radio)", () => open({ type: "sounds" })],
     ["Playlists (Sound Studio)", () => open({ type: "sounds", text: "Saved" })],
@@ -1304,19 +1367,24 @@ function App({ initial }: { initial: Data }) {
       }
       if (active?.from) {
         const slot = Math.floor(at / 10000);
-        if (slot !== Math.floor(stamp / 10000))
-          try {
-            localStorage.setItem(
-              "stoic-check",
-              JSON.stringify({ id: active.id, at }),
-            );
-          } catch {}
         document.title = display(current.current, at) + " · The Stoic";
         if (at >= endAt(active) || slot !== Math.floor(stamp / 10000)) tick(at);
       } else if (Math.floor(at / 15000) !== Math.floor(stamp / 15000)) tick(at);
       stamp = at;
       mono = m;
     };
+    // Keep the last verified clock reading on exit, before any gap on reload.
+    const rememberTimer = () => {
+      const active = current.current.timer;
+      if (active?.from && !active.limit && stamp >= active.from)
+        try {
+          localStorage.setItem(
+            "stoic-check",
+            JSON.stringify({ id: active.id, at: stamp }),
+          );
+        } catch {}
+    };
+    window.addEventListener("pagehide", rememberTimer);
     const timer = setInterval(checkClock, 500);
     const wake = (event: MessageEvent) => {
       if (event.data === "mini:wake") checkClock();
@@ -1324,6 +1392,7 @@ function App({ initial }: { initial: Data }) {
     desktopBridge?.addEventListener("message", wake);
     return () => {
       desktopBridge?.removeEventListener("message", wake);
+      window.removeEventListener("pagehide", rememberTimer);
       clearInterval(timer);
       channel?.removeEventListener("message", reload);
       window.removeEventListener("focus", reload);
@@ -1419,8 +1488,15 @@ function App({ initial }: { initial: Data }) {
   }, []);
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
+      const completionShuffle =
+        modal?.finished &&
+        page === "Focus Studio" &&
+        e.key.toLowerCase() === "q" &&
+        !e.ctrlKey &&
+        !e.metaKey &&
+        !e.altKey;
       if (
-        modal ||
+        (modal && !completionShuffle) ||
         document.querySelector("dialog[open]") ||
         (e.target as HTMLElement).closest(
           "input,textarea,select,[contenteditable]",

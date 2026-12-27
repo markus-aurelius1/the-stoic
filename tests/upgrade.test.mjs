@@ -526,3 +526,50 @@ test("undo after a restart reads an old scene and keeps the redo branch", async 
   const redone = await change(await load(), () => {}, { direction: "future" });
   assert.deepEqual(redone, { ...saved, rev: redone.rev });
 });
+
+test("quotes migrate once, preserve opt-out and keep clock positions out of undo", () => {
+  const old = initial();
+  assert.equal(old.settings.quotes, true);
+  old.settings.quotes = false;
+  delete old.quotes;
+  const d = restoreData(old);
+  assert.equal(d.settings.quotes, true);
+  assert.ok(d.quotes.seed);
+  assert.deepEqual(d.quotes, {
+    seed: d.quotes.seed,
+    at: { begin: 0, work: 0, rest: 0, done: 0, full: 0 },
+    every: 10,
+    pool: "Focus",
+  });
+  d.settings.quotes = false;
+  d.quotes.pool = "Full";
+  d.quotes.every = 5;
+  d.quotes.at.full = 8;
+  assert.deepEqual(restoreData(d), d);
+  d.settings.quotes = true;
+  begin(d, at, { mode: "Stopwatch" });
+  finish(d, at + 11 * MIN);
+  assert.equal(d.quotes.at.full, 11);
+  const before = structuredClone(d);
+  d.quotes.at.full++;
+  d.quotes.every = 0;
+  replay(d, inverse(before, d));
+  assert.equal(d.quotes.at.full, 12);
+  assert.equal(d.quotes.every, 5);
+});
+
+test("concurrent upgrades persist one shared shuffle seed", async () => {
+  const old = structuredClone(await fresh());
+  delete old.quotes;
+  old.settings.quotes = false;
+  // Seed the isolated fake database with a pre-upgrade workspace.
+  const { openDB } = await import("idb");
+  const db = await openDB("the-stoic", 2);
+  await db.put("state", old, "main");
+  db.close();
+  const [first, second] = await Promise.all([load(), load()]);
+  assert.equal(first.rev, old.rev + 1);
+  assert.equal(first.settings.quotes, true);
+  assert.deepEqual(second, first);
+  assert.deepEqual(await load(), first);
+});
