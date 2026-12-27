@@ -5,15 +5,13 @@
   display: block;
   pointer-events: none;
 }
-.immersive[data-drawn] :is(.topbar, .modes, .context, blockquote, .studiofoot) {
+.immersive[data-drawn] :is(.topbar, .modes, .about, blockquote, .studiofoot) {
   text-shadow:
     0 0 3px var(--ground),
     0 0 5px var(--ground),
     0 0 9px var(--ground);
 }
-.immersive[data-drawn] .hero .digits:not(.flip) {
-  background: transparent;
-}
+
 .hero .backdrop-panel {
   position: fixed;
   inset: auto auto 104px 50%;
@@ -114,9 +112,7 @@
   }
 }
 
-.immersive[data-drawn]
-  :is(.topbar, .modes, .context, blockquote, .dock, .daytotal, .scenelabel)
-  button {
+.immersive[data-drawn] :is(.topbar, .modes, .about, blockquote, .dock) button {
   text-shadow: inherit;
 }
 
@@ -124,34 +120,4 @@
   .backdrop-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-}
-:fullscreen .immersive .studio.idle:has(.backdrop-panel) .studiofoot {
-  opacity: 1;
-  pointer-events: auto;
-}
-
-@media (max-width: 480px) {
-  .studio .studiofoot .dock {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    width: min(340px, 94vw);
-  }
-  .studio .studiofoot .dock > button {
-    padding: 4px;
-    min-height: 44px;
-    gap: 3px;
-    font-size: 13px;
-  }
-  .studio .studiofoot .daytotal {
-    bottom: 110px;
-  }
-}
-@media (max-width: 480px) and (max-height: 700px) {
-  .studio .studiofoot .daytotal {
-    display: none;
-  }
-}
-
-:fullscreen .studio.idle .backdrop-panel button {
-  cursor: pointer;
 }

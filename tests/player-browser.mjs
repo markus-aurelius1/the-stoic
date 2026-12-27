@@ -40,6 +40,7 @@ try {
     await page.waitForTimeout(150);
   };
   const choose = async () => {
+    await click("Sound");
     await click("Sound Studio");
     await click("Radio");
     await click("Listen to Lofi Girl");
@@ -240,6 +241,7 @@ try {
   await offline.goto(page.url());
   const open = async (name) =>
     offline.getByRole("button", { name, exact: true }).first().click();
+  await open("Sound");
   await open("Sound Studio");
   await open("Radio");
   await offline.context().setOffline(true);

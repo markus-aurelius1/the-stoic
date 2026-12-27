@@ -18,6 +18,7 @@ try {
   const errors = [];
   page.on("pageerror", (e) => errors.push(e));
   page.setDefaultTimeout(12000);
+
   await page.goto(url);
   const button = (name, root = page) =>
     root.getByRole("button", { name, exact: true }).first();
@@ -32,6 +33,56 @@ try {
   const gone = () => modal.waitFor({ state: "hidden" });
   const wait = async (text) =>
     page.getByText(text, { exact: true }).first().waitFor();
+
+  {
+    const page = await browser.newPage({ serviceWorkers: "block" });
+    page.setDefaultTimeout(9000);
+    await page.clock.install();
+    await page.goto(url);
+    const button = (name) =>
+        page.getByRole("button", { name, exact: true }).first(),
+      click = (name) => button(name).click(),
+      modal = page.locator("dialog[open]");
+    await click("Clock");
+    await page.locator(".studio .controls").waitFor({ state: "hidden" });
+    assert.equal(await page.locator(".studio .controls").count(), 0);
+    await click("Pomodoro");
+    await click("Edit time 25:00");
+    await page.keyboard.type("100");
+    await page.keyboard.press("Escape");
+    await click("Edit time 25:00");
+    await page.keyboard.type("100");
+    await page.keyboard.press("Enter");
+    await button("Edit time 01:00").waitFor();
+    await click("Start focus");
+    await button("Pause").waitFor();
+    assert.match(
+      await page.locator(".about").innerText(),
+      /until .*round 1 of 4/,
+    );
+    await click("Pause");
+    await button("Resume").waitFor();
+    assert.match(await page.locator(".about").innerText(), /paused/);
+    await click("Resume");
+    await button("Pause").waitFor();
+    await page.clock.setSystemTime(new Date(Date.now() + 61000));
+    await button("Start break").waitFor();
+    assert.match(await page.locator(".about").innerText(), /saved/);
+    assert.equal(await modal.count(), 0);
+    await click("Start break");
+    await button("End break").waitFor();
+    assert.match(await page.locator(".about").innerText(), /Break\s+until/);
+    await click("End break");
+    await button("Start focus").waitFor();
+
+    await click("Start focus");
+    await button("Pause").waitFor();
+    await click("Today");
+    await page.clock.setSystemTime(new Date(Date.now() + 126000));
+    await page.getByRole("dialog", { name: "Session saved" }).waitFor();
+    await click("Done");
+    await page.close();
+  }
   await click("Progress");
   await click("Goals");
   await page.getByPlaceholder("New habit").fill("Read a book");
@@ -101,6 +152,7 @@ try {
     "Historical habits, reflection undo/redo, tag edits, reports, range selection, bulk completion and selective restoration passed",
   );
   await click("Focus");
+  await click("Backdrop");
   await click("Wallpapers");
   await modal
     .locator(".wall-import input")
@@ -123,6 +175,7 @@ try {
   assert.equal(copy.data.entries[0].tags, "C");
   assert.ok(copy.data.timer);
   await close();
+  await click("Notes");
   await click("Reset timer");
   await click("Confirm", modal);
   await button("Start focus").waitFor();
@@ -218,6 +271,10 @@ try {
   await dialog.getByRole("button", { name: "Physics" }).first().click();
   await dialog.waitFor({ state: "hidden" });
   await pb("Start focus").click();
+  await p
+    .getByText(/since /)
+    .first()
+    .waitFor();
   for (let i = 0; i < 2; i++) {
     await pauseGap();
     await pb("Pause").click();
@@ -227,7 +284,7 @@ try {
     await pb("Pause").waitFor();
   }
   await pauseGap();
-  await pb("Stop and save").click();
+  await pb("Finish session").click();
   await pb("Start focus").waitFor();
   const today = await p.evaluate(() => {
     const t = new Date();

@@ -50,6 +50,7 @@ try {
           };
         }),
     );
+  await click("Backdrop");
   await click("Wallpapers");
   await p.locator(".wall-import input").setInputFiles("public/icon-192.png");
   await dialog.waitFor({ state: "hidden" });
@@ -166,6 +167,15 @@ try {
   await Promise.all([p.waitForEvent("load"), click("Restore backup", dialog)]);
   await button("Start focus").waitFor();
   assert.equal((await read()).media.length, 2);
+  await click("Stopwatch");
+  await button("Edit time 00:00").waitFor();
+  await click("Start focus");
+  await button("Pause").waitFor();
+  await p.clock.setFixedTime(new Date(Date.now() + 7 * 60000));
+  await p.reload();
+  await p.getByRole("dialog", { name: "Check your timer" }).waitFor();
+  await click("Keep timing", dialog);
+  await button("Pause").waitFor();
   assert.deepEqual(errors, []);
   console.log(
     "Passed media backup, inline edits, presets, playlists, malformed import, startup recovery, storage isolation and full restore.",

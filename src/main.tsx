@@ -94,7 +94,6 @@ import {
 } from "./ui";
 import { Today, Goals, Targets, widgets } from "./today";
 import {
-  Hero,
   Environment,
   Clock,
   useReading,
@@ -123,6 +122,7 @@ import {
 import { Reports } from "./reports";
 import { unlock, chime } from "./sound";
 import { SoundStudio, SoundControls } from "./SoundStudio";
+import { FocusScreen } from "./FocusScreen.tsx";
 import { isScene } from "./snow.ts";
 import { useStudyWindow } from "./useStudyWindow";
 import { desktopBridge, miniState } from "./miniState";
@@ -1101,7 +1101,7 @@ function App({ initial }: { initial: Data }) {
       void document.exitFullscreen();
     message("");
     route(p);
-    open(null);
+    if (modal?.type !== "complete") open(null);
     window.scrollTo(0, 0);
   }
   const start: Context["start"] = (patch = {}) => {
@@ -1204,6 +1204,7 @@ function App({ initial }: { initial: Data }) {
       }
       open({
         type: "complete",
+        finished: { timer: t, used, auto },
         id: rest ? "break" : "focus",
         text:
           duration(used) +
@@ -1439,6 +1440,19 @@ function App({ initial }: { initial: Data }) {
         open({ type: "command" });
         return;
       }
+      if (page === "Focus Studio" && !e.altKey && !e.ctrlKey && !e.metaKey) {
+        const shortcut = e.key.toLowerCase();
+        if (["f", "s", "b", "q"].includes(shortcut)) {
+          e.preventDefault();
+          if (!e.repeat)
+            document
+              .querySelector<HTMLButtonElement>(
+                '.studio [data-key="' + shortcut + '"]',
+              )
+              ?.click();
+          return;
+        }
+      }
       if (e.key === "Escape") {
         if (
           !e.defaultPrevented &&
@@ -1555,7 +1569,7 @@ function App({ initial }: { initial: Data }) {
           <Tooltips key={page} />
           <Navigation />
           {page === "Focus Studio" ? (
-            <Hero studio />
+            <FocusScreen />
           ) : (
             <main id="content" tabIndex={-1} key={sectionFor(page)}>
               <Header />
@@ -1600,15 +1614,20 @@ function App({ initial }: { initial: Data }) {
               </div>,
               (pip ?? radio.host!).document.body,
             )}
-          {modal && modal.type !== "sounds" && (
-            <Modals
-              key={modal.type + (modal.entry?.id || modal.task?.id || "")}
-              m={modal}
-            />
-          )}
+          {modal &&
+            !(page === "Focus Studio" && modal.type === "complete") &&
+            modal.type !== "sounds" && (
+              <Modals
+                key={modal.type + (modal.entry?.id || modal.task?.id || "")}
+                m={modal}
+              />
+            )}
         </SoundStudio>
         {msg && !modal && (
-          <div role="status" className="toast">
+          <div
+            role={page === "Focus Studio" ? undefined : "status"}
+            className="toast"
+          >
             <span>{msg}</span>{" "}
             {reversible && <button onClick={() => undo()}>Undo</button>}
           </div>

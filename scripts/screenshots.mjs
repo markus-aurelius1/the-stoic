@@ -88,6 +88,7 @@ try {
     await shot(file);
   }
   await click("Focus");
+  await click("Sound");
   await click("Sound Studio");
   await shot("sound-studio");
   await page.keyboard.press("Escape");

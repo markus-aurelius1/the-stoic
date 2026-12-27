@@ -59,6 +59,7 @@ export type Page =
   | "Analytics"
   | "Goals";
 export type Modal = {
+  finished?: { timer: import("./model.ts").Timer; used: number; auto: boolean };
   type: string;
   collection?: import("./model").Collection;
   ids?: string[];

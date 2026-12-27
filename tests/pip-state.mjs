@@ -67,6 +67,7 @@ export async function checkHandoff(browser, url) {
     await p.goto(url);
     const click = (name) =>
       p.getByRole("button", { name, exact: true }).first().click();
+    await click("Sound");
     await click("Sound Studio");
     await click("Radio");
     await click("Listen to College Music");

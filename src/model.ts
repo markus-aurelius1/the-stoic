@@ -489,8 +489,9 @@ export function parts(t: Timer, now: number) {
 export function elapsed(t: Timer, now: number) {
   return total(parts(t, now));
 }
+// Typed seconds can be repeating fractions of a minute. Keep timestamps integral.
 export const limit = (d: Draft) =>
-  ["Stopwatch", "Flowtime"].includes(d.mode) ? 0 : d.minutes * MIN;
+  ["Stopwatch", "Flowtime"].includes(d.mode) ? 0 : Math.round(d.minutes * MIN);
 export function display(d: Data, now: number) {
   const t = d.timer,
     l = t ? t.limit : limit(d.draft),

@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import type { ReactNode } from "react";
 import { ImagePlus, Snowflake } from "lucide-react";
 import { createSnow, scenes, type Scene } from "./snow.ts";
 import { select, backdrops } from "./wallpaper.ts";
@@ -23,7 +24,7 @@ function colours(node: HTMLElement) {
 }
 
 export function Backdrop({ scene }: { scene: Scene }) {
-  const { d, page } = useApp(),
+  const { d, page, modal } = useApp(),
     { theme, accent, motion } = d.settings,
     { ground, amount: level } = d.wallpapers;
   const host = useRef<HTMLDivElement>(null),
@@ -50,6 +51,29 @@ export function Backdrop({ scene }: { scene: Scene }) {
     d.timer ?? undefined,
     Math.max(stamp, d.timer?.from ?? 0),
   );
+  const finished = modal?.finished;
+  const [bank, setBank] = useState<number>();
+  useLayoutEffect(() => {
+    if (!visible || !finished?.auto || !motion || reduced) {
+      setBank(undefined);
+      return;
+    }
+    setBank(1);
+    let frame = 0;
+    const delay = setTimeout(() => {
+      const start = performance.now();
+      function sink(now: number) {
+        const t = Math.min(1, Math.max(0, (now - start) / 520));
+        setBank(1 - t * t * (3 - 2 * t));
+        if (t < 1) frame = requestAnimationFrame(sink);
+      }
+      frame = requestAnimationFrame(sink);
+    }, 2000);
+    return () => {
+      clearTimeout(delay);
+      cancelAnimationFrame(frame);
+    };
+  }, [finished, visible, motion, reduced]);
   useLayoutEffect(() => {
     if (!visible) return;
     const canvas = document.createElement("canvas");
@@ -67,10 +91,21 @@ export function Backdrop({ scene }: { scene: Scene }) {
         ...colours(host.current!),
         scene,
         amount: amount(level),
-        progress: depth,
+        progress: bank ?? depth,
         still: !motion || reduced,
       });
-  }, [visible, theme, accent, ground, scene, level, depth, motion, reduced]);
+  }, [
+    visible,
+    theme,
+    accent,
+    ground,
+    scene,
+    level,
+    depth,
+    bank,
+    motion,
+    reduced,
+  ]);
   return <div className="backdrop" ref={host} aria-hidden="true" />;
 }
 
@@ -180,12 +215,19 @@ function Thumbnails({ upload }: { upload: () => void }) {
   );
 }
 
-export function BackdropButton() {
-  const { d, save, open, modal } = useApp(),
-    p = d.wallpapers,
-    images = d.photos.filter((a) => !a.archived);
-  const [shown, show] = useState(false),
-    [error, fail] = useState("");
+export function ToolPanel({
+  name,
+  shortcut,
+  icon,
+  children,
+}: {
+  name: string;
+  shortcut: string;
+  icon: ReactNode;
+  children: ReactNode;
+}) {
+  const { modal } = useApp(),
+    [shown, show] = useState(false);
   const button = useRef<HTMLButtonElement>(null),
     panel = useRef<HTMLElement>(null);
   function close() {
@@ -194,18 +236,28 @@ export function BackdropButton() {
   }
   useEffect(() => {
     if (!shown) return;
-    if (modal) {
+    if (modal && modal.type !== "complete") {
       show(false);
       return;
     }
     panel.current?.focus();
     function outside(e: Event) {
+      const target = e.target;
       if (
-        e.target instanceof Node &&
-        !panel.current?.contains(e.target) &&
-        !button.current?.contains(e.target)
+        !(target instanceof Element) ||
+        panel.current?.contains(target) ||
+        button.current?.contains(target)
       )
-        e.type === "focusin" ? show(false) : close();
+        return;
+      if (e.type === "focusin") {
+        show(false);
+        return;
+      }
+      close();
+      if (
+        !target.closest("a,button,input,select,textarea,summary,[tabindex='0']")
+      )
+        e.preventDefault();
     }
     function escape(e: KeyboardEvent) {
       if (e.key === "Escape") {
@@ -225,102 +277,122 @@ export function BackdropButton() {
   }, [shown, modal]);
   return (
     <>
-      <button ref={button} aria-expanded={shown} onClick={() => show(!shown)}>
-        <Snowflake />
-        Backdrop
+      <button
+        data-key={shortcut}
+        ref={button}
+        aria-expanded={shown}
+        onClick={() => (shown ? close() : show(true))}
+      >
+        {icon}
+        {name}
       </button>
       {shown && (
         <section
           ref={panel}
           tabIndex={-1}
           className="backdrop-panel"
-          aria-label="Backdrop"
+          aria-label={name}
         >
-          <h2>Backdrop</h2>
-          <Thumbnails
-            upload={() => panel.current?.querySelector("input")?.click()}
-          />
-          <ImportImage fail={fail} done={close} />
-          {error && <p role="alert">{error}</p>}
-          <div className="backdrop-row">
-            Amount
-            <div>
-              {(["Light", "Medium", "Heavy"] as const).map((value) => (
-                <button
-                  key={value}
-                  aria-pressed={p.amount === value}
-                  onClick={() =>
-                    void save((v) => {
-                      v.wallpapers.amount = value;
-                    }, "Amount changed")
-                  }
-                >
-                  {value}
-                </button>
-              ))}
-            </div>
-          </div>
-          <div className="backdrop-row">
-            Background colour
-            <div>
-              {(["Appearance", "Black"] as const).map((value) => (
-                <button
-                  key={value}
-                  aria-pressed={p.ground === value}
-                  onClick={() =>
-                    void save((v) => {
-                      v.wallpapers.ground = value;
-                    }, "Background colour changed")
-                  }
-                >
-                  {value === "Black" ? "Always black" : "Match appearance"}
-                </button>
-              ))}
-            </div>
-          </div>
-          {images.length > 0 && (
-            <>
-              <div className="backdrop-row">
-                <h3>Your images</h3>
-                <button onClick={() => open({ type: "scene", text: "Adjust" })}>
-                  Adjust
-                </button>
-              </div>
-              {images.map((a) => (
-                <div className="backdrop-row" key={a.id}>
-                  <button
-                    onClick={async () => {
-                      const file = (
-                        await environmentFiles(a.files).catch(() => undefined)
-                      )?.art;
-                      if (!file)
-                        return fail("Image missing. Choose another image.");
-                      await save(
-                        (v) => {
-                          v.settings.scene = "custom";
-                          v.wallpapers.photo = a.id;
-                          v.wallpapers.rotation = "Off";
-                        },
-                        "Image selected",
-                        { backup: true, media: [["scene", file]] },
-                      );
-                    }}
-                  >
-                    {a.name}
-                  </button>
-                  <button
-                    onClick={() =>
-                      open({ type: "manage", collection: "photos" })
-                    }
-                  >
-                    Rename or remove
-                  </button>
-                </div>
-              ))}
-            </>
-          )}
+          <h2>{name}</h2>
+          {children}
         </section>
       )}
     </>
+  );
+}
+export function BackdropButton() {
+  const { d, save, open } = useApp(),
+    p = d.wallpapers,
+    images = d.photos.filter((a) => !a.archived);
+  const [error, fail] = useState("");
+  const input = useRef<HTMLDivElement>(null);
+  return (
+    <ToolPanel name="Backdrop" shortcut="b" icon={<Snowflake />}>
+      <div ref={input}>
+        <Thumbnails
+          upload={() => input.current?.querySelector("input")?.click()}
+        />
+        <ImportImage fail={fail} />
+        {error && <p role="alert">{error}</p>}
+        <div className="backdrop-row">
+          Amount
+          <div>
+            {(["Light", "Medium", "Heavy"] as const).map((value) => (
+              <button
+                key={value}
+                aria-pressed={p.amount === value}
+                onClick={() =>
+                  void save((v) => {
+                    v.wallpapers.amount = value;
+                  }, "Amount changed")
+                }
+              >
+                {value}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="backdrop-row">
+          Background colour
+          <div>
+            {(["Appearance", "Black"] as const).map((value) => (
+              <button
+                key={value}
+                aria-pressed={p.ground === value}
+                onClick={() =>
+                  void save((v) => {
+                    v.wallpapers.ground = value;
+                  }, "Background colour changed")
+                }
+              >
+                {value === "Black" ? "Always black" : "Match appearance"}
+              </button>
+            ))}
+          </div>
+        </div>
+        {images.length > 0 && (
+          <>
+            <div className="backdrop-row">
+              <h3>Your images</h3>
+              <button onClick={() => open({ type: "scene", text: "Adjust" })}>
+                Adjust
+              </button>
+            </div>
+            {images.map((a) => (
+              <div className="backdrop-row" key={a.id}>
+                <button
+                  onClick={async () => {
+                    const file = (
+                      await environmentFiles(a.files).catch(() => undefined)
+                    )?.art;
+                    if (!file)
+                      return fail("Image missing. Choose another image.");
+                    await save(
+                      (v) => {
+                        v.settings.scene = "custom";
+                        v.wallpapers.photo = a.id;
+                        v.wallpapers.rotation = "Off";
+                      },
+                      "Image selected",
+                      { backup: true, media: [["scene", file]] },
+                    );
+                  }}
+                >
+                  {a.name}
+                </button>
+                <button
+                  onClick={() => open({ type: "manage", collection: "photos" })}
+                >
+                  Rename or remove
+                </button>
+              </div>
+            ))}
+          </>
+        )}
+        <button className="plain" onClick={() => open({ type: "scene" })}>
+          Wallpapers
+        </button>
+      </div>
+    </ToolPanel>
   );
 }

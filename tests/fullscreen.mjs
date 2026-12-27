@@ -24,23 +24,43 @@ try {
           : foot.opacity === "1" && cursor !== "none";
       },
       idle,
-      { timeout: idle ? 5000 : 1500 },
+      { timeout: idle ? 6500 : 1500 },
     );
   };
-  await click("Full screen focus");
-  await check(false);
+
+  await click("Start focus");
   await check(true);
   await page.mouse.move(330, 440);
   await check(false);
-  await click("Sound Studio");
-  await page.waitForTimeout(3500);
-  assert.equal(await page.locator(".studio.idle").count(), 0);
-  await click("Close");
+  await page.keyboard.press("f");
+  await page.waitForFunction(() => !!document.fullscreenElement);
   await check(true);
   await page.keyboard.press("Tab");
   await check(false);
+  await page.keyboard.press("s");
+  await page.locator(".backdrop-panel").waitFor();
+  await page.waitForTimeout(4900);
+  await check(false);
+  await page.keyboard.press("Escape");
+  assert.equal(
+    await page
+      .locator("button[data-key=s]")
+      .evaluate((b) => b === document.activeElement),
+    true,
+  );
+  await page.waitForTimeout(4900);
+  await check(false);
+  await click("Notes");
+  await page.waitForTimeout(4900);
+  await check(false);
+  await click("Close");
   await click("Exit fullscreen");
-  await page.waitForTimeout(3400);
+  await page.locator(".studio .controls button").first().focus();
+  await check(true);
+  await page.locator(".modes [aria-pressed=true]").focus();
+  await check(false);
+  await click("Pause");
+  await page.waitForTimeout(4900);
   await check(false);
   console.log(
     "Fullscreen mouse, keyboard, modal and ordinary window checks passed",

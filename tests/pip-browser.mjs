@@ -104,6 +104,7 @@ try {
     await ready();
   };
   await p.goto("http://127.0.0.1:" + server.address().port + "/");
+  await click("Sound");
   await click("Sound Studio");
   await click("Radio");
   await click("Listen to Lofi Girl");
@@ -164,6 +165,7 @@ try {
   await dock();
   await p.waitForFunction(() => !documentPictureInPicture.window);
   await pop();
+  await click("Sound");
   await click("Sound Studio");
   await click("Radio");
   await click("Play album");

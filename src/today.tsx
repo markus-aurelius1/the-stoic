@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   Target,
   Flame,
@@ -32,6 +32,7 @@ import {
   add,
   dates,
   inRange,
+  live,
   daily,
   total,
   focus,
@@ -51,7 +52,7 @@ import { groups } from "./analysis";
 import { TaskRow, Starter, dueToday, available } from "./planner";
 import { Allocation, Bars, Insights } from "./reports";
 import { Timeline } from "./history";
-import { Hero } from "./focus";
+import { Clock, Controls } from "./focus";
 export const widgets = [
   "Overview",
   "Today’s tasks",
@@ -63,6 +64,24 @@ export const widgets = [
 ];
 const sinceMap = (rows: import("./model").Entry[], sinceTime: number) =>
   daily(focus(since(rows, sinceTime)));
+function FocusTotal({ saved }: { saved: number }) {
+  const { d, today } = useApp(),
+    [time, tick] = useState(Date.now);
+  useEffect(() => {
+    if (!d.timer?.from || d.timer.kind !== "Focus") return;
+    tick(Date.now());
+    const id = setInterval(() => tick(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, [d.timer?.from, d.timer?.kind]);
+  const n = saved + total(focus(inRange(live(d, time), today)));
+  return (
+    <strong>
+      {n > 0 && n < MIN
+        ? duration(n)
+        : Math.floor(n / HOUR) + "h " + (Math.floor(n / MIN) % 60) + "m"}
+    </strong>
+  );
+}
 export function Today() {
   const { d, today, rows, go, open, start } = useApp(),
     s = d.settings,
@@ -97,7 +116,10 @@ export function Today() {
   return (
     <div className="stack home">
       <div className="front">
-        <Hero />
+        <section className="panel">
+          <Clock />
+          <Controls />
+        </section>
         {show(0) && (
           <div className="panel stats">
             <button
@@ -115,14 +137,7 @@ export function Today() {
               </span>
               <div>
                 <small>Focus time</small>
-                <strong>
-                  {n > 0 && n < MIN
-                    ? duration(n)
-                    : Math.floor(n / HOUR) +
-                      "h " +
-                      (Math.floor(n / MIN) % 60) +
-                      "m"}
-                </strong>
+                <FocusTotal saved={total(focus(inRange(d.entries, today)))} />
               </div>
             </button>
             <button onClick={() => open({ type: "targets" })}>

@@ -153,6 +153,7 @@ try {
       .waitFor();
     await page.keyboard.press("Escape");
   };
+  await click("Backdrop");
   await click("Wallpapers");
   await shot("gallery");
   await click("Favourite Lamplight");
@@ -162,6 +163,7 @@ try {
   await click("Full screen focus");
   await canvas.waitFor();
   await click("Exit fullscreen");
+  await click("Backdrop");
   await click("Wallpapers");
   await click("Adjust");
   const motion = page.getByRole("switch", { name: "Motion" });
@@ -216,6 +218,7 @@ try {
     await shot("view" + width, 960);
   }
   await page.setViewportSize({ width: 1366, height: 768 });
+  await click("Backdrop");
   await click("Wallpapers");
   await click("Stars");
   await selected("Stars");
@@ -223,15 +226,18 @@ try {
   await page.context().setOffline(true);
   await page.reload();
   await selected("Stars");
+  await click("Backdrop");
   await click("Wallpapers");
   await click("Favourites");
   await click("Lamplight");
   await selected("Lamplight");
   await page.context().setOffline(false);
+  await click("Backdrop");
   await click("Wallpapers");
   await page.locator(".wall-import input").setInputFiles("public/icon-192.png");
   const photo = page.locator(".app > .environment .wall-surface > img");
   await photo.waitFor();
+  await click("Backdrop");
   await click("Wallpapers");
   await click("Adjust");
   await shot("tune");
@@ -243,6 +249,7 @@ try {
   await recall("Rain desk");
   await photo.waitFor({ state: "detached" });
   await selected("Lamplight");
+  await click("Backdrop");
   await click("Wallpapers");
   await click("Environments");
   await recall("Local study test");
@@ -251,6 +258,7 @@ try {
   await page.reload();
   await photo.waitFor();
   assert.equal(await photo.evaluate((img) => img.naturalWidth), 192);
+  await click("Backdrop");
   await click("Wallpapers");
   await click("Adjust");
   await rotation.selectOption("New session");
@@ -260,6 +268,7 @@ try {
   await canvas.waitFor();
   await selected("Lamplight");
   await page.setViewportSize({ width: 390, height: 844 });
+  await click("Backdrop");
   await click("Wallpapers");
   await shot("mobile", 390);
   assert(

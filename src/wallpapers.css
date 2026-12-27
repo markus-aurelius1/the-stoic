@@ -13,11 +13,12 @@
   background: #000;
   pointer-events: none;
 }
-.wall-surface > span {
-  position: absolute;
-  top: 20%;
-  left: 10%;
-  right: 10%;
+.missing-image {
+  z-index: 4;
+  position: fixed;
+  top: var(--nav);
+  left: 50%;
+  translate: -50% 0;
   padding: 10px;
   background: var(--card);
   color: var(--ink);

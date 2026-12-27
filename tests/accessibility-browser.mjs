@@ -156,6 +156,21 @@ try {
     await page.getByRole("button", { name: /Study streak/ }).press("Enter");
     assert.equal(await button("Goals").getAttribute("aria-pressed"), "true");
     await button("Focus").click();
+    for (const key of ["b", "s"]) {
+      await page.keyboard.press(key);
+      await page.locator(".backdrop-panel").waitFor();
+      await record(key + " panel");
+      await page.keyboard.press("Escape");
+      assert.equal(
+        await page
+          .locator("button[data-key=" + key + "]")
+          .evaluate((el) => el === document.activeElement),
+        true,
+      );
+    }
+    await button("Edit time 25:00").press("Enter");
+    await record("typed duration");
+    await page.keyboard.press("Escape");
     await button("Start focus").click();
     await button("Pause").waitFor();
     await page.evaluate(() =>

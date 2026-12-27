@@ -85,7 +85,6 @@ const statusContext = createContext({
   localSong: undefined as File | undefined,
   restore: (_v: AudioScene, _name: string, _file?: File) => {},
 });
-export const useAudioStatus = () => useContext(statusContext).playing;
 export function SoundControls() {
   const { active, playing, toggle } = useContext(statusContext);
   return active ? (

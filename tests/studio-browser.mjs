@@ -80,6 +80,7 @@ try {
     };
   });
   await page.goto("http://127.0.0.1:" + server.address().port + "/");
+  await click("Sound");
   await click("Sound Studio");
   if (radio) {
     await click("Radio");
@@ -185,6 +186,7 @@ try {
     await page.getByText("Mix saved", { exact: true }).first().waitFor();
     await c.setOffline(true);
     await page.reload();
+    await click("Sound");
     await click("Sound Studio");
     await click("Saved");
     await page.getByText("Reading", { exact: true }).click();
@@ -204,6 +206,8 @@ try {
     await click("Start focus");
     await wait(() => window.layers === 3);
     await click("Today");
+    await click("Settings");
+    await click("Workspace menu");
     await click("Sound Studio");
     await click("Soundscapes");
     assert(await button("Pause Rainy café").isVisible());

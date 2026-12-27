@@ -138,6 +138,7 @@ try {
   await button("Pause").waitFor();
   await p.reload();
   await button("Pause").waitFor();
+  await click("Notes");
   await click("Reset timer");
   await click("Confirm", dialog);
   await button("Start focus").waitFor();

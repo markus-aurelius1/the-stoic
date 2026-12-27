@@ -36,6 +36,7 @@ const modal = () => page.locator("dialog[open]").first();
 const field = (name) => modal().getByLabel(name, { exact: true });
 const disappeared = () => modal().waitFor({ state: "hidden" });
 const saved = async () => {
+  await click("Sound");
   await click("Sound Studio");
   await click("Saved", modal());
 };

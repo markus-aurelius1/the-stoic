@@ -1,3 +1,4 @@
+import { createPortal } from "react-dom";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Heart, X, Headphones, ImagePlus } from "lucide-react";
 import { useApp, useAppDialog, Check as Toggle, Tabs } from "./ui";
@@ -65,6 +66,7 @@ function style(l: Look): CSSProperties {
   };
 }
 function Surface({ look, motion }: { look: Look; motion: boolean }) {
+  const { open, page } = useApp();
   const [frame, show] = useState<{ url: string; video: boolean }>();
   const [error, fail] = useState(false);
   const video = useRef<HTMLVideoElement>(null);
@@ -123,26 +125,31 @@ function Surface({ look, motion }: { look: Look; motion: boolean }) {
             onError={() => fail(true)}
           />
         ))}
-      <div className="wall-tint" style={{ opacity: look.dim / 100 }} />
-      {error && (
-        <span role="status">
-          Unable to display this file. Choose another image or video.
-        </span>
+      {!error && (
+        <div className="wall-tint" style={{ opacity: look.dim / 100 }} />
       )}
+      {error &&
+        page === "Focus Studio" &&
+        createPortal(
+          <button
+            className="missing-image"
+            onClick={() => open({ type: "scene" })}
+          >
+            Choose another image
+          </button>,
+          document.querySelector(".app")!,
+        )}
     </div>
   );
 }
-export function Environment({ embedded = false }: { embedded?: boolean }) {
+export function Environment() {
   const { d } = useApp(),
     s = d.settings;
   return (
-    <div
-      aria-hidden
-      className={embedded ? "environment embedded" : "environment"}
-    >
-      {!embedded && <Rotation />}
+    <div className="environment" aria-hidden>
+      <Rotation />
       {isScene(s.scene) ? (
-        !embedded && <Backdrop scene={s.scene} />
+        <Backdrop scene={s.scene} />
       ) : (
         <Surface look={d.wallpapers.look} motion={s.motion} />
       )}

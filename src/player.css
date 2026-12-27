@@ -322,7 +322,7 @@
     padding-bottom: 150px;
     --clock: min(22vw, 12dvh);
   }
-  .app:has(> .yt-panel) .studio :is(.rounds, .context) {
+  .app:has(> .yt-panel) .studio .about {
     margin-top: 12px;
   }
   .app:has(> .yt-panel) .studio blockquote {

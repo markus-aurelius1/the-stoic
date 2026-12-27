@@ -1,23 +1,13 @@
-import { BackdropButton } from "./Backdrop.tsx";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import {
   Play,
   Pause,
   Square,
   RotateCcw,
   SlidersHorizontal,
-  Maximize,
-  Minimize,
-  ChevronDown,
-  BookOpen,
-  ListChecks,
-  PictureInPicture2,
-  Image,
   Plus,
   NotebookPen,
-  AudioLines,
-  Expand,
-  Timer,
+  X,
 } from "lucide-react";
 import {
   useApp,
@@ -27,37 +17,19 @@ import {
   Icon,
   SubjectIcon,
   Choice,
-  Bar,
-} from "./ui";
+} from "./ui.tsx";
 import {
   modes,
   kinds,
   display,
   activeSubjects,
-  taskName,
   subjectName,
-  total,
-  focus,
-  inRange,
-  duration,
-  HOUR,
-  elapsed,
   metadata,
   type Draft,
   type Meta,
-} from "./model";
-import { useAudioStatus } from "./SoundStudio";
-import { Environment, sceneName } from "./Wallpapers";
-export { Environment, Scene } from "./Wallpapers";
-import { available } from "./planner";
-import { desktopBridge } from "./miniState";
-export const reflections = [
-  "Give your full attention to the work in front of you.",
-  "Choose what deserves your attention today.",
-  "A quiet mind begins with a single, deliberate act.",
-  "Leave the outcome open. Give care to the effort.",
-  "Let the next small action be enough.",
-];
+} from "./model.ts";
+export { Environment, Scene } from "./Wallpapers.tsx";
+import { available } from "./planner.tsx";
 export function useReading() {
   const { d, now } = useApp(),
     [value, refresh] = useState(Date.now);
@@ -68,45 +40,11 @@ export function useReading() {
   }, [d.timer?.from]);
   return display(d, Math.max(now, value));
 }
-function Flap({ value }: { value: string }) {
-  const last = useRef(value),
-    prev = last.current;
-  const [before, from] = useState(value);
-  useEffect(() => {
-    from(last.current);
-    last.current = value;
-  }, [value]);
-  const old = prev === value ? before : prev;
-  return (
-    <span className="flap">
-      <span>{value}</span>
-      {old !== value && (
-        <span key={value} className="leaves" aria-hidden>
-          <i className="lower">{old}</i>
-          <i className="out">{old}</i>
-          <i className="in">{value}</i>
-        </span>
-      )}
-    </span>
-  );
-}
 export function Clock() {
-  const { d } = useApp(),
-    value = useReading(),
-    parts = value.split(":");
+  const value = useReading();
   return (
-    <div
-      role="timer"
-      aria-label={value}
-      className={
-        "digits " +
-        (d.settings.flip ? "flip " : "") +
-        (parts.length > 2 ? "long" : "")
-      }
-    >
-      {d.settings.flip
-        ? parts.map((v, i) => <Flap key={i} value={v} />)
-        : parts.map((v, i) => <span key={i}>{v}</span>)}
+    <div role="timer" className="readout">
+      {value}
     </div>
   );
 }
@@ -145,254 +83,6 @@ export function Controls({ small = false }: { small?: boolean }) {
         </>
       )}
     </div>
-  );
-}
-export function Hero({ studio = false }: { studio?: boolean }) {
-  const { d, open, go, now, rows, today, setMini, mini, toast, modal } =
-      useApp(),
-    t = d.timer,
-    x = t || d.draft,
-    s = d.settings,
-    [full, fullscreen] = useState(!!document.fullscreenElement),
-    [idle, setIdle] = useState(false);
-  useEffect(() => {
-    const on = () => fullscreen(!!document.fullscreenElement);
-    document.addEventListener("fullscreenchange", on);
-    return () => document.removeEventListener("fullscreenchange", on);
-  }, []);
-  useEffect(() => {
-    if (!studio || !full || modal) return;
-    let timeout: number;
-    // WebView2 can resend the same pointer location after a layout change.
-    let x: number | undefined, y: number | undefined;
-    const wake = (event?: Event) => {
-      if (event?.type === "pointermove" && event instanceof PointerEvent) {
-        if (event.screenX === x && event.screenY === y) return;
-        x = event.screenX;
-        y = event.screenY;
-      }
-      setIdle(false);
-      window.clearTimeout(timeout);
-      timeout = window.setTimeout(() => setIdle(true), 3000);
-    };
-    const events = [
-      "pointermove",
-      "pointerdown",
-      "keydown",
-      "focusin",
-      "wheel",
-    ];
-    for (const event of events)
-      window.addEventListener(event, wake, { capture: true, passive: true });
-    wake();
-    return () => {
-      window.clearTimeout(timeout);
-      for (const event of events) window.removeEventListener(event, wake, true);
-      setIdle(false);
-    };
-  }, [studio, full, modal]);
-  const expand = () => {
-    if (document.fullscreenElement) {
-      void document.exitFullscreen();
-      return;
-    }
-    go("Focus Studio");
-    if (document.fullscreenEnabled)
-      void document.documentElement
-        .requestFullscreen()
-        .catch(() => toast("Fullscreen is unavailable here."));
-    else toast("Fullscreen is unavailable here.");
-  };
-  const playing = useAudioStatus();
-  const used = total(focus(inRange(rows, today))),
-    goal = s.rest.includes((new Date(now).getDay() + 6) % 7)
-      ? 0
-      : s.goal * HOUR;
-  const modeNames = modes.slice(0, 3).includes(x.mode)
-    ? modes.slice(0, 3)
-    : [x.mode, "Pomodoro", "Stopwatch"];
-  const task = taskName(d, x.task);
-  return (
-    <section
-      id={studio ? "content" : undefined}
-      tabIndex={studio ? -1 : undefined}
-      aria-label="Focus timer"
-      className={
-        studio ? "hero studio" + (idle ? " idle" : "") : "hero compact"
-      }
-    >
-      {!studio && (
-        <>
-          <Environment embedded />
-          <div className="row heroicons">
-            <Icon
-              i={Image}
-              label="Wallpapers"
-              act={() => open({ type: "scene" })}
-            />
-            <Icon
-              i={AudioLines}
-              label="Sound Studio"
-              act={() => open({ type: "sounds" })}
-            />
-            <Icon
-              i={Expand}
-              label="Open Focus"
-              act={() => go("Focus Studio")}
-            />
-            <Icon i={Maximize} label="Full screen focus" act={expand} />
-          </div>
-        </>
-      )}
-      <div className="timerbody">
-        <div className="row modes">
-          {t ? (
-            <>
-              <Mode name={t.kind === "Focus" ? t.mode : t.kind} />
-              <span>{t.from ? "In session" : "Paused"}</span>
-            </>
-          ) : (
-            <>
-              {modeNames.map((mode) => (
-                <Mode name={mode} key={mode} />
-              ))}
-              <Icon
-                i={ChevronDown}
-                label="All timer modes"
-                act={() => open({ type: "timer" })}
-              />
-            </>
-          )}
-        </div>
-        {studio && x.mode === "Pomodoro" && (
-          <div
-            className="rounds"
-            aria-label={"Round " + x.round + " of " + x.rounds}
-          >
-            {x.rounds <= 8
-              ? Array.from({ length: x.rounds }, (_, i) => (
-                  <i key={i} className={i < x.round ? "lit" : ""} />
-                ))
-              : null}
-            Session {x.round} of {x.rounds}
-          </div>
-        )}
-        <Clock />
-        {t && !!t.limit && <Bar n={elapsed(t, now)} max={t.limit} />}
-        <Controls />
-        <div className="row context">
-          <button
-            disabled={x.kind === "Break"}
-            aria-label="Select subject"
-            data-tip={x.subject ? subjectName(d, x.subject) : undefined}
-            onClick={() => open({ type: "chooseSubject" })}
-          >
-            <BookOpen />
-            <span>
-              {x.subject ? subjectName(d, x.subject) : "Select subject"}
-            </span>
-            <ChevronDown />
-          </button>
-          <button
-            disabled={x.kind === "Break"}
-            aria-label="Select task"
-            data-tip={task || undefined}
-            onClick={() => open({ type: "chooseTask" })}
-          >
-            <ListChecks />
-            <span>{task || "Select task"}</span>
-            <ChevronDown />
-          </button>
-        </div>
-      </div>
-      {studio && (
-        <>
-          {s.quotes && (
-            <blockquote>
-              {reflections[new Date(now).getDate() % reflections.length]}
-            </blockquote>
-          )}
-          <div className="studiofoot">
-            <button className="daytotal" onClick={() => go("Today")}>
-              <Timer />
-              {goal
-                ? duration(Math.max(0, goal - used)) + " left today"
-                : "Rest day"}
-            </button>
-            <div className="row dock">
-              <BackdropButton />
-              <button onClick={() => open({ type: "notes" })}>
-                <NotebookPen />
-                Notes
-              </button>
-              <button
-                aria-label="Sound Studio"
-                className={playing ? "playing" : ""}
-                onClick={() => open({ type: "sounds" })}
-              >
-                <AudioLines />
-                Sound
-              </button>
-              <button onClick={() => open({ type: "scene" })}>
-                <Image />
-                Wallpapers
-              </button>
-              <button
-                aria-label="Mini timer"
-                aria-pressed={mini}
-                onClick={() => {
-                  setMini(!mini);
-                  if (!desktopBridge) go("Today");
-                }}
-              >
-                <PictureInPicture2 />
-                Mini
-              </button>
-              <button
-                aria-label={full ? "Exit fullscreen" : "Full screen focus"}
-                onClick={expand}
-              >
-                {full ? <Minimize /> : <Maximize />}
-                {full ? "Exit" : "Full screen"}
-              </button>
-            </div>
-            <button
-              className="scenelabel"
-              onClick={() => open({ type: "scene" })}
-            >
-              <Image />
-              {sceneName(s.scene)}
-            </button>
-          </div>
-        </>
-      )}
-    </section>
-  );
-}
-function Mode({ name }: { name: string }) {
-  const { d, save, open } = useApp(),
-    x = d.timer || d.draft;
-  return (
-    <button
-      aria-pressed={!!d.timer || x.mode === name}
-      className={d.timer || x.mode === name ? "active" : ""}
-      onClick={() => {
-        if (d.timer) return open({ type: "notes" });
-        if (x.mode === name || !modes.slice(0, 2).some((m) => m === name))
-          return open({ type: "timer", text: name });
-        save((v) =>
-          Object.assign(v.draft, {
-            mode: name,
-            kind: "Focus",
-            minutes: 25,
-            round: 1,
-          }),
-        );
-      }}
-    >
-      {name}
-      {!d.timer && x.mode === name && x.kind !== "Focus" ? " · " + x.kind : ""}
-    </button>
   );
 }
 import { removeRows } from "./management";
@@ -436,7 +126,7 @@ export function TimerForm() {
             open(null);
         }}
       >
-        <div className="row wrap">
+        <div className="row wrap presets">
           <button
             type="button"
             onClick={() => open({ type: "manage", collection: "presets" })}
@@ -450,19 +140,17 @@ export function TimerForm() {
                 <button type="button" onClick={() => field(p)}>
                   {p.name}
                 </button>
-                <button
-                  type="button"
-                  aria-label={"Remove " + p.name}
-                  onClick={() =>
-                    save(
+                <Icon
+                  i={X}
+                  label={"Remove " + p.name}
+                  act={() =>
+                    void save(
                       (v) => removeRows(v, "presets", [p.name]),
                       "Moved to Trash",
                       true,
                     )
                   }
-                >
-                  ×
-                </button>
+                />
               </div>
             ))}
         </div>
@@ -488,6 +176,7 @@ export function TimerForm() {
             <Field
               type="number"
               name="Duration (minutes)"
+              step="any"
               value={x.minutes || ""}
               required
               min={1}
@@ -574,7 +263,12 @@ export function Picker({ tasks }: { tasks: boolean }) {
   const recent = (id: string) => latest.get(id) || 0;
   return (
     <Dialog name={tasks ? "Select task" : "Select subject"}>
-      <div className="choices">
+      <div className="choices focus-picker">
+        {!tasks && (
+          <button onClick={() => open({ type: "chooseTask" })}>
+            Select task
+          </button>
+        )}
         <button onClick={() => choose(tasks ? x.subject : "")}>
           {tasks ? "No task" : "General focus"}
         </button>
@@ -588,7 +282,11 @@ export function Picker({ tasks }: { tasks: boolean }) {
                   recent(b.id) - recent(a.id),
               )
               .map((t) => (
-                <button key={t.id} onClick={() => choose(t.subject, t.id)}>
+                <button
+                  aria-pressed={x.task === t.id}
+                  key={t.id}
+                  onClick={() => choose(t.subject, t.id)}
+                >
                   {t.name}
                   <span className="spacer" />
                   <small>{subjectName(d, t.subject)}</small>
@@ -600,12 +298,19 @@ export function Picker({ tasks }: { tasks: boolean }) {
                   Number(b.fav) - Number(a.fav) || recent(b.id) - recent(a.id),
               )
               .map((s) => (
-                <button key={s.id} onClick={() => choose(s.id)}>
+                <button
+                  aria-pressed={x.subject === s.id}
+                  key={s.id}
+                  onClick={() => choose(s.id)}
+                >
                   <SubjectIcon s={s} />
                   {s.name}
                 </button>
               ))}
-        <button onClick={() => open({ type: tasks ? "task" : "subject" })}>
+        <button
+          className="plain"
+          onClick={() => open({ type: tasks ? "task" : "subject" })}
+        >
           <Plus />
           New {tasks ? "task" : "subject"}
         </button>
@@ -642,21 +347,48 @@ export function Notes() {
             open(null);
         }}
       >
-        <Field
-          name="Title"
-          value={x.title || ""}
-          on={(title) => update({ ...x, title })}
-        />
+        <div className="row wrap">
+          {x.kind !== "Break" && (
+            <>
+              <button
+                type="button"
+                onClick={() => open({ type: "chooseSubject" })}
+              >
+                Select subject
+              </button>
+              <button
+                type="button"
+                onClick={() => open({ type: "chooseTask" })}
+              >
+                Select task
+              </button>
+            </>
+          )}
+          <button
+            type="button"
+            onClick={() => open({ type: d.timer ? "reset" : "timer" })}
+          >
+            {d.timer ? "Reset timer" : "Timer settings"}
+          </button>
+        </div>
+        <div className="two">
+          <Field
+            name="Title"
+            value={x.title || ""}
+            on={(title) => update({ ...x, title })}
+          />
+          <Field
+            name="Tags"
+            value={x.tags}
+            on={(tags) => update({ ...x, tags })}
+          />
+        </div>
         <Field
           name="Description"
           value={x.description}
           on={(description) => update({ ...x, description })}
         />
-        <Field
-          name="Tags"
-          value={x.tags}
-          on={(tags) => update({ ...x, tags })}
-        />
+
         <label>
           Notes
           <textarea
@@ -665,7 +397,7 @@ export function Notes() {
             onChange={(e) => update({ ...x, notes: e.target.value })}
           />
         </label>
-        <Footer />
+        <Footer label="Save details" />
       </form>
     </Dialog>
   );

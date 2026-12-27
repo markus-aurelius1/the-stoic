@@ -4,6 +4,8 @@
 
 ### Changed
 
+- Focus now has editable numerals, snow that settles above the minutes and hours, a clock display, and in-place completion choices. The tools fade while you work. Today keeps a plain timer.
+
 - Focus now opens with Snowfall in new workspaces. Backdrop offers seven drawn scenes and imported images, with a progress bank behind the timer. Older workspaces and backups now use the new backdrops. Imported images, videos, adjustments and saved environments carry over.
 - Sound Studio and radio use text lists. The app has a new icon.
 

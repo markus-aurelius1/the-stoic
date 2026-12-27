@@ -254,3 +254,13 @@ test("activity reports clip partial hours, distinguish breaks and avoid unearned
   assert.match(insights(d, r, "2026-05-27", "2026-05-27")[0], /8:00 and 9:00/);
   assert.equal(insights(d, [], "2026-05-27", "2026-05-27").length, 1);
 });
+
+test("Second-precision typed durations survive restore and cap on expiry", () => {
+  const d = initial();
+  begin(d, at, { minutes: 62 / 60 });
+  const copy = restoreData(d);
+  verify(copy, at);
+  assert.equal(display(copy, at), "01:02");
+  finish(copy, at + 2 * MIN);
+  assert.equal(total(copy.entries), 62000);
+});
