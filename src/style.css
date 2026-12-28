@@ -17,7 +17,9 @@ body {
     var(--text-body)/1.5 Inter,
     system-ui,
     sans-serif;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.006em;
+  font-optical-sizing: auto;
+  font-variant-numeric: tabular-nums;
   --gap: var(--space-5);
   --nav: 64px;
   --bottom: 0px;
@@ -38,6 +40,7 @@ textarea {
   background: var(--well);
   padding: 9px 12px;
   transition:
+    scale 320ms var(--spring),
     color var(--quick),
     background-color var(--quick),
     box-shadow var(--quick);
@@ -65,6 +68,8 @@ button {
 }
 button:enabled:active,
 summary:active {
+  scale: 0.97;
+  transition-duration: 80ms;
   box-shadow: inset 0 0 0 1px var(--fill);
 }
 :is(button, input, textarea, select):disabled,
@@ -249,10 +254,14 @@ h3 {
 }
 h1 {
   font-size: var(--text-title);
+  font-weight: 620;
+  line-height: 1.2;
 }
 h2 {
-  font-size: 1rem;
-  letter-spacing: -0.015em;
+  font-size: 17px;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  font-weight: 600;
 }
 h2 > svg {
   margin-right: 8px;
@@ -370,7 +379,7 @@ main > .tabs {
 .bar span {
   display: block;
   height: 100%;
-  background: var(--accent);
+  background: var(--ice);
   border-radius: inherit;
   transition: width var(--reveal) var(--ease-out);
 }
@@ -401,7 +410,7 @@ body:has(dialog[open]) {
   overflow: hidden;
 }
 dialog[open] {
-  animation: open-dialog var(--normal) var(--ease-out);
+  animation: open-dialog 340ms var(--spring);
 }
 .toast {
   animation: arrive var(--normal) var(--ease-out);
@@ -591,14 +600,71 @@ kbd {
 @keyframes open-dialog {
   from {
     opacity: 0;
-    transform: scale(0.985);
+    transform: scale(0.96);
   }
 }
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation-duration: var(--slow);
-  animation-timing-function: var(--ease-out);
+:root {
+  view-transition-name: none;
 }
+main:not(.studio) {
+  view-transition-name: work;
+}
+::view-transition-old(work) {
+  animation: exit-work 90ms both;
+}
+::view-transition-new(work) {
+  animation: enter-work 200ms both;
+}
+::view-transition-group(activity) {
+  animation-duration: 320ms;
+  animation-timing-function: var(--settle);
+}
+::view-transition {
+  pointer-events: none;
+}
+@keyframes exit-work {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes enter-work {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+.measure {
+  display: inline-flex;
+  align-items: baseline;
+  white-space: pre;
+}
+.measure em {
+  font-size: max(12px, 0.5em);
+  font-weight: 550;
+  font-style: normal;
+  color: var(--muted);
+  letter-spacing: 0;
+}
+.measure span {
+  animation: roll 420ms var(--settle);
+}
+@keyframes roll {
+  from {
+    opacity: 0;
+    transform: translateY(0.3em);
+  }
+}
+.swatch {
+  background: var(--tone) !important;
+  width: 32px;
+  aspect-ratio: 1;
+  padding: 0;
+}
+.swatch[aria-pressed="true"] {
+  outline: 2px solid;
+  outline-offset: 2px;
+}
+
 @media (forced-colors: active) {
   canvas {
     display: none !important;
@@ -621,4 +687,130 @@ kbd {
   button[aria-pressed="true"] {
     text-decoration: underline;
   }
+}
+
+.ribbon {
+  position: relative;
+  height: 20px;
+  min-width: 0;
+  isolation: isolate;
+  width: 100%;
+}
+.ribbon.hair {
+  height: 6px;
+}
+.ribbon.stage {
+  height: 96px;
+  margin-bottom: 30px;
+}
+.ribbon small {
+  position: absolute;
+  top: calc(100% + 6px);
+  translate: -50%;
+  font-size: 12px;
+}
+.ribbon small:first-child {
+  translate: 0;
+}
+.ribbon small:nth-child(5) {
+  translate: -100%;
+}
+.recordlane,
+.planlane,
+.ribbon .piece,
+.ribbon .invite {
+  position: absolute;
+  height: 100%;
+  bottom: 0;
+  background: var(--well);
+  border-radius: 5px;
+  inset-inline: 0;
+  padding: 0;
+}
+.stage :is(.recordlane, .piece) {
+  height: 46px;
+}
+.stage :is(.planlane, .planned, .invite) {
+  bottom: auto;
+  top: 0;
+  height: 38px;
+}
+.ribbon .invite {
+  margin: auto;
+  max-width: fit-content;
+  padding-inline: 14px;
+  background: transparent;
+}
+.ribbon .piece {
+  right: auto;
+  background: var(--tone);
+  container-type: inline-size;
+  touch-action: pan-y;
+  min-height: 0;
+  min-width: 0;
+  box-shadow:
+    inset 1px 0 var(--bg),
+    inset -1px 0 var(--bg);
+}
+.ribbon .piece:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  min-width: 8px;
+  left: 50%;
+  translate: -50%;
+}
+.ribbon .planned {
+  background: none;
+  border: 2px solid var(--tone);
+}
+.ribbon .pause {
+  height: 2px;
+  background: var(--fill);
+}
+.ribbon .piece:is(:hover, :focus-visible, [data-hot]) {
+  outline: 2px solid var(--ink);
+  z-index: 2;
+}
+.ribbon .piece span {
+  display: none;
+}
+@container (min-width:85px) {
+  .ribbon .piece:not(.pause) span {
+    display: block;
+    max-width: 95%;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    background: var(--bg);
+    border-radius: 3px;
+    padding: 1px 5px;
+  }
+}
+.ribbon-now {
+  position: absolute;
+  background: var(--ember);
+  width: 2px;
+  inset-block: -3px;
+  pointer-events: none;
+}
+.ribbon-now:before {
+  content: "";
+  display: block;
+  width: 6px;
+  height: 6px;
+  background: inherit;
+  border-radius: 50%;
+  translate: -2px -2px;
+}
+:is(.tabs, .topbar nav, .modes) button:is(.selected, [aria-current]) {
+  position: relative;
+  isolation: isolate;
+}
+:is(.tabs, .topbar nav, .modes) button:is(.selected, [aria-current]):before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
 }

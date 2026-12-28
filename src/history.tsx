@@ -64,7 +64,7 @@ import {
   type Session,
 } from "./analysis";
 import { context, More } from "./Manager";
-import { segments } from "./Charts";
+import { segments, subjectColor } from "./Charts";
 export function EntryEditor({ entry }: { entry: Entry }) {
   const { d, save, open, toast } = useApp(),
     [x, set] = useState(entry),
@@ -1178,8 +1178,7 @@ export function Timeline({
                 ...style(x.start, x.end),
                 background:
                   x.kind === "Focus"
-                    ? d.subjects.find((s) => s.id === x.subject)?.color ||
-                      "var(--accent)"
+                    ? subjectColor(d, x.subject)
                     : "var(--muted)",
               }}
               onClick={() => {
@@ -1479,9 +1478,7 @@ export function Calendar() {
                       <i
                         key={x.id}
                         style={{
-                          background:
-                            d.subjects.find((s) => s.id === x.subject)?.color ||
-                            "var(--accent)",
+                          background: subjectColor(d, x.subject),
                         }}
                       />
                     ))}

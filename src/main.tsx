@@ -899,6 +899,68 @@ function App({ initial, created }: { initial: Data; created: boolean }) {
     () => customColors(s) as React.CSSProperties | undefined,
     [s.theme, s.accent],
   );
+  useLayoutEffect(() => {
+    if (!s.motion || matchMedia("(prefers-reduced-motion: reduce)").matches)
+      return;
+    const selector =
+      ".tabs button.selected,.topbar nav button[aria-current],.modes button.selected";
+    const positions = new WeakMap<Element, DOMRect>();
+    function update(el: Element) {
+      const parent = el.parentElement!;
+      const old = positions.get(parent),
+        next = el.getBoundingClientRect();
+      positions.set(parent, next);
+      if (
+        old &&
+        next.width &&
+        old.width &&
+        (old.left !== next.left || old.top !== next.top)
+      ) {
+        const color = getComputedStyle(el).backgroundColor;
+        el.animate(
+          [
+            { backgroundColor: "transparent" },
+            { backgroundColor: "transparent" },
+          ],
+          280,
+        );
+        el.animate(
+          [
+            {
+              backgroundColor: color,
+              transform:
+                "translate(" +
+                (old.left - next.left) +
+                "px," +
+                (old.top - next.top) +
+                "px) scaleX(" +
+                old.width / next.width +
+                ")",
+            },
+            { backgroundColor: color, transform: "none" },
+          ],
+          {
+            duration: 280,
+            easing: getComputedStyle(el).getPropertyValue("--settle"),
+            pseudoElement: "::before",
+          },
+        );
+      }
+    }
+    document.querySelectorAll(selector).forEach(update);
+    const observer = new MutationObserver((records) => {
+      for (const record of records) {
+        const el = record.target;
+        if (el instanceof Element && el.matches(selector)) update(el);
+      }
+    });
+    observer.observe(document.body, {
+      subtree: true,
+      attributes: true,
+      attributeFilter: ["class", "aria-current"],
+    });
+    return () => observer.disconnect();
+  }, [s.motion]);
   useLayoutEffect(() => rememberAppearance(s.theme), [s.theme]);
   function open(m: Modal | null) {
     if (m) message("");
@@ -1029,7 +1091,16 @@ function App({ initial, created }: { initial: Data; created: boolean }) {
     if (p !== "Focus Studio" && document.fullscreenElement)
       void document.exitFullscreen();
     message("");
-    route(p);
+    if (
+      page !== p &&
+      s.motion &&
+      !matchMedia("(prefers-reduced-motion: reduce)").matches &&
+      document.startViewTransition &&
+      page !== "Focus Studio" &&
+      p !== "Focus Studio"
+    ) {
+      document.startViewTransition(() => flushSync(() => route(p)));
+    } else route(p);
     if (modal?.type !== "complete") open(null);
     window.scrollTo(0, 0);
   }

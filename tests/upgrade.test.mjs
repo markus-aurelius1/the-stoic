@@ -619,3 +619,29 @@ test("fade controls defaults on for older saves and keeps an explicit opt-out", 
   restored.settings.fade = false;
   assert.deepEqual(restoreData(restored), restored);
 });
+
+test("old settings and unrated entries survive restore, including time off and quality when present", () => {
+  const d = initial(),
+    old = structuredClone(d);
+  delete old.settings.away;
+  old.subjects[0].color = "#537bc6";
+  old.entries.push({
+    ...blank,
+    id: uid(),
+    group: uid(),
+    start: at,
+    end: at + MIN,
+  });
+  for (const version of [1, 2]) {
+    const copy = restoreData({ ...old, version });
+    assert.deepEqual(copy.settings.away, []);
+    assert.equal(copy.subjects[0].color, "#537bc6");
+    assert.equal(copy.entries[0].quality, undefined);
+    copy.entries[0].quality = 3;
+    copy.settings.away = [{ from: "2025-01-21", to: "2025-01-25" }];
+    assert.deepEqual(restoreData(copy), copy);
+    assert.throws(() =>
+      restoreData({ ...copy, entries: [{ ...copy.entries[0], quality: 4 }] }),
+    );
+  }
+});

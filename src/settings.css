@@ -14,7 +14,7 @@
 }
 .first-run h1 {
   font:
-    600 clamp(2.5rem, 6vw, 4rem)/1.12 Manrope,
+    600 clamp(2.5rem, 6vw, 4rem)/1.12 Inter,
     sans-serif;
   letter-spacing: -0.05em;
   margin: 0;

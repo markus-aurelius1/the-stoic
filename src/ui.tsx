@@ -1,3 +1,4 @@
+import { tone, subjectTone, darkTheme } from "./tones.ts";
 import {
   createContext,
   useContext,
@@ -160,6 +161,16 @@ export function useAppDialog(visible: boolean, close: () => void) {
       if (opener instanceof HTMLElement && opener.isConnected)
         opener.focus({ preventScroll: true });
     }
+    if (opener instanceof HTMLElement) {
+      const r = opener.getBoundingClientRect();
+      dialog.style.transformOrigin =
+        r.x +
+        r.width / 2 -
+        innerWidth / 2 +
+        "px " +
+        (r.y + r.height / 2 - innerHeight / 2) +
+        "px";
+    }
     const target = dialog.querySelector<HTMLElement>("[data-autofocus]");
     if (!floating) {
       dialog.showModal();
@@ -268,8 +279,15 @@ export function Tabs<T extends string>({
   );
 }
 export function SubjectIcon({ s, size = 17 }: { s?: Subject; size?: number }) {
+  const useAppTheme = useApp().d.settings.theme;
   const I = s && Object.hasOwn(icons, s.icon) ? icons[s.icon] : BookOpen;
-  return <I size={size} color={s?.color} />;
+  return (
+    <I
+      size={size}
+      color={s ? subjectTone(s.color, darkTheme(useAppTheme)) : undefined}
+      data-subject={s?.id}
+    />
+  );
 }
 export function Tag({ id }: { id: string }) {
   const { d } = useApp(),
@@ -277,8 +295,9 @@ export function Tag({ id }: { id: string }) {
   return (
     <span
       className="tag"
+      data-subject={id}
       title={subjectName(d, id)}
-      style={{ "--color": s?.color || "var(--accent)" } as CSSProperties}
+      style={{ "--color": tone(d, id) } as CSSProperties}
     >
       <i />
       <span className="truncate">{subjectName(d, id)}</span>
@@ -513,5 +532,17 @@ export function WorkLinks() {
       <button onClick={() => open({ type: "library" })}>Subjects</button>
       <button onClick={() => open({ type: "quick" })}>Open timer</button>
     </>
+  );
+}
+
+export function Measure({ value }: { value: string | number }) {
+  return (
+    <span className="measure" aria-label={String(value)}>
+      {String(value)
+        .split(/([hms%])/)
+        .map((x, i) =>
+          i % 2 ? <em key={i}>{x}</em> : <span key={i + ":" + x}>{x}</span>,
+        )}
+    </span>
   );
 }

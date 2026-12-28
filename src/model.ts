@@ -1,3 +1,4 @@
+import { palette } from "./tones.ts";
 import { steps } from "./quotes.ts";
 import { scenes as backdrops } from "./snow.ts";
 import { z } from "zod";
@@ -149,6 +150,7 @@ const meta = z.object({
 });
 const times = z.object({ start: num, end: num });
 const entry = meta.extend({
+  quality: z.union([z.literal(1), z.literal(2), z.literal(3)]).optional(),
   ...optionalArchive,
   id,
   group: id,
@@ -264,6 +266,13 @@ const settings = z.object({
   monthly: num,
   yearly: num,
   rest: z.array(num),
+  away: z
+    .array(
+      z
+        .object({ from: z.iso.date(), to: z.iso.date() })
+        .refine((x) => x.from <= x.to),
+    )
+    .default([]),
   hidden: z.array(str),
   reminder: num,
   idle: num,
@@ -455,7 +464,7 @@ export function initial(): Data {
     (name, i) => ({
       id: uid(),
       name,
-      color: ["#537bc6", "#9071c8", "#c87b44", "#42896c"][i],
+      color: palette[i],
       icon: ["Calculator", "Atom", "Book", "Leaf"][i],
       project: "",
       fav: false,
@@ -524,6 +533,7 @@ export function initial(): Data {
       monthly: 100,
       yearly: 1200,
       rest: [],
+      away: [],
       hidden: [],
       reminder: 120,
       idle: 0,
@@ -699,10 +709,15 @@ export function daily(rows: Entry[]) {
   }
   return map;
 }
+export const awayOn = (ranges: Settings["away"], date: string) =>
+  ranges.some((x) => x.from <= date && x.to >= date);
+export const off = (s: Settings, date: string) =>
+  s.rest.includes(weekday(date)) || awayOn(s.away, date);
 export function streak(
   map: Record<string, Entry[]>,
   d: string,
   rest: number[],
+  away: Settings["away"] = [],
 ) {
   const keys = Object.keys(map)
     .filter((k) => total(map[k]) >= MIN && k <= d)
@@ -711,6 +726,7 @@ export function streak(
     best = 0;
   if (keys.length)
     for (const k of dates(keys[0], d)) {
+      if (awayOn(away, k)) continue;
       if (total(map[k] || []) >= MIN) best = Math.max(best, ++current);
       else if (k !== d && !rest.includes(weekday(k))) current = 0;
     }

@@ -135,7 +135,7 @@ dialog:has(.sound-shell) #dialog-error:not(:empty) {
 }
 .summary strong {
   font:
-    750 15px Manrope,
+    750 15px Inter,
     sans-serif;
   letter-spacing: -0.02em;
   margin-bottom: 2px;

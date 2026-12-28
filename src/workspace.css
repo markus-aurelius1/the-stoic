@@ -2,13 +2,14 @@ html {
   scroll-padding-top: 85px;
 }
 main {
-  width: min(986px, 92%);
+  width: min(clamp(1120px, calc(30vw + 736px), 1240px), 92%);
   margin: 0 auto;
   padding: 40px 0 var(--space-8);
 }
 /* A surface holds one subject. Surfaces never nest. */
 .card {
   background: var(--card);
+  box-shadow: var(--lift);
   border-radius: var(--round-panel);
   padding: var(--space-5);
   min-width: 0;
@@ -260,7 +261,7 @@ main {
   border-radius: 16px;
 }
 .column.current {
-  box-shadow: inset 0 0 0 1.5px var(--hot);
+  box-shadow: inset 0 0 0 1.5px var(--ember);
 }
 .taskcard {
   flex-wrap: wrap;
@@ -518,14 +519,14 @@ thead {
   background: var(--well);
 }
 .heat .today {
-  box-shadow: 0 0 0 1.5px var(--hot);
+  box-shadow: 0 0 0 1.5px var(--ember);
 }
 .heat.hours button:not(.plain) {
   border-radius: 7px;
   aspect-ratio: auto;
 }
 .heat button:hover {
-  outline: 2px solid var(--hot);
+  outline: 2px solid var(--ember);
   outline-offset: 1px;
 }
 .heat small {
@@ -676,14 +677,14 @@ thead {
 }
 .agenda span,
 .agenda.current:after {
-  border-left: 3px solid var(--color, var(--hot));
+  border-left: 3px solid var(--color, var(--ember));
   padding: 8px 12px;
 }
 .agenda.planned span {
   border-left-style: dashed;
 }
 .agenda.current {
-  color: var(--hot);
+  color: var(--ember);
   font-size: var(--text-small);
 }
 .agenda.current:after {
@@ -881,7 +882,7 @@ main .bulkbar {
   margin-left: -1px;
   border-radius: 2px;
   inset-block: -5px;
-  background: var(--hot);
+  background: var(--ember);
   pointer-events: none;
   z-index: 1;
 }

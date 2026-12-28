@@ -1,3 +1,4 @@
+import { awayOn, off } from "./model.ts";
 import { since, available } from "./management.ts";
 import {
   day,
@@ -292,7 +293,7 @@ export function reportData(
     scheduled = days.filter(
       (k) =>
         (!d.analyticsSince || k >= day(d.analyticsSince)) &&
-        !d.settings.rest.includes(weekday(k)),
+        !off(d.settings, k),
     ),
     goals = scheduled.filter(
       (k) => total(map[k] || []) >= d.settings.goal * HOUR,
@@ -302,6 +303,7 @@ export function reportData(
     d.streakSince ? daily(since(f, d.streakSince)) : map,
     to,
     d.settings.rest,
+    d.settings.away,
   ).best;
   const plan = d.tasks
     .filter(
@@ -380,7 +382,7 @@ export function goalData(d: Data, rows: Entry[], today: string) {
     mr = inRange(r, month, today),
     pace = total(mr) / +today.slice(-2),
     map = daily(since(r, d.streakSince)),
-    record = streak(map, today, s.rest),
+    record = streak(map, today, s.rest, s.away),
     best = groups(r, (x) => x.group)[0]?.n || 0,
     days = dates(week(today), add(week(today), 6));
   const remainingDays =

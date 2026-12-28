@@ -1,3 +1,4 @@
+import { awayOn, off } from "./model.ts";
 // Everything the Progress pages and the Focus screen show is worked out here
 // from saved sessions. Nothing on those screens is stored separately.
 import {
@@ -26,7 +27,7 @@ const amount = (map: Record<string, Entry[]>, k: string) => total(map[k] || []);
 export function todayData(d: Data, rows: Entry[], today: string) {
   const r = focus(inRange(rows, today)),
     n = total(r),
-    rest = d.settings.rest.includes(weekday(today)),
+    rest = off(d.settings, today),
     goal = rest ? 0 : d.settings.goal * HOUR;
   return {
     r,
@@ -66,13 +67,13 @@ export function streakPath(current: number) {
 }
 export function streakData(d: Data, rows: Entry[], today: string) {
   const map = daily(since(focus(rows), d.streakSince)),
-    record = streak(map, today, d.settings.rest),
-    done = amount(map, today) >= MIN,
+    record = streak(map, today, d.settings.rest, d.settings.away),
+    done = !awayOn(d.settings.away, today) && amount(map, today) >= MIN,
     // The last seven days, so the run always ends on today.
     days = dates(add(today, -6), today).map((k) => ({
       k,
-      on: amount(map, k) >= MIN,
-      rest: d.settings.rest.includes(weekday(k)),
+      on: !awayOn(d.settings.away, k) && amount(map, k) >= MIN,
+      rest: off(d.settings, k),
       r: map[k] || [],
     }));
   return { ...record, done, days, map, ...streakPath(record.current) };
@@ -197,7 +198,7 @@ export function medals(d: Data, rows: Entry[], today: string): Medal[] {
     keys = Object.keys(all).sort(),
     list = groups(r, (x) => x.group),
     streaks = daily(since(r, d.streakSince)),
-    record = streak(streaks, today, d.settings.rest);
+    record = streak(streaks, today, d.settings.rest, d.settings.away);
   // The day a running total first reached each amount.
   let sum = 0;
   const reached: [number, string][] = keys.map((k) => [
@@ -212,9 +213,10 @@ export function medals(d: Data, rows: Entry[], today: string): Medal[] {
     .sort();
   if (studied.length)
     for (const k of dates(studied[0], today)) {
+      if (awayOn(d.settings.away, k)) continue;
       if (amount(streaks, k) >= MIN) {
         if (!runs.has(++run)) runs.set(run, k);
-      } else if (k !== today && !d.settings.rest.includes(weekday(k))) run = 0;
+      } else if (k !== today && !off(d.settings, k)) run = 0;
     }
   const ends = list
     .map((g) => day(Math.max(...g.items.map((e) => e.end))))
@@ -225,7 +227,11 @@ export function medals(d: Data, rows: Entry[], today: string): Medal[] {
       { k: "", n: 0 },
     );
   const goal = d.settings.goal * HOUR,
-    met = goal ? keys.filter((k) => amount(all, k) >= goal) : [];
+    met = goal
+      ? keys.filter(
+          (k) => !awayOn(d.settings.away, k) && amount(all, k) >= goal,
+        )
+      : [];
   const between = (test: (hour: number) => boolean) =>
     new Set(
       r

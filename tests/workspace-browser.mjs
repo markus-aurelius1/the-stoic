@@ -219,6 +219,13 @@ try {
   assert.equal(await page.locator(".plot").count(), 3);
   await click("90D, last 90 days");
   assert.equal(await page.locator(".plot").first().locator(".hit").count(), 90);
+  const zero = page.locator(".plot i.zero");
+  assert.ok(await zero.count());
+  assert.ok(
+    await zero.evaluateAll((nodes) =>
+      nodes.every((n) => n.getBoundingClientRect().height <= 4),
+    ),
+  );
   await click("Achievements");
   assert.equal(await page.locator(".medals > li").count(), 32);
   await click("Analytics");

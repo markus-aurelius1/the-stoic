@@ -1,3 +1,4 @@
+import { palette, subjectTone, darkTheme, unused } from "./tones.ts";
 import { useState } from "react";
 import {
   Plus,
@@ -449,7 +450,7 @@ export function LibraryEditor({ s, p }: { s?: Subject; p?: Project }) {
         exam: "",
         project: "",
         icon: "Book",
-        color: "#527c65",
+        color: unused(d),
         description: "",
         fav: false,
       },
@@ -523,12 +524,44 @@ export function LibraryEditor({ s, p }: { s?: Subject; p?: Project }) {
               cls={a.icon === k ? "selected" : ""}
             />
           ))}
-          <input
-            type="color"
-            aria-label={sub ? "Subject color" : "Project color"}
-            value={a.color || "#527c65"}
-            onChange={(e) => put({ color: e.target.value })}
-          />
+        </div>
+        <div className="row wrap">
+          {sub &&
+            palette.map((v, i) => (
+              <button
+                type="button"
+                className="swatch"
+                style={
+                  {
+                    "--tone": subjectTone(v, darkTheme(d.settings.theme)),
+                  } as React.CSSProperties
+                }
+                aria-label={
+                  [
+                    "Sky",
+                    "Amber",
+                    "Violet",
+                    "Green",
+                    "Rose",
+                    "Gold",
+                    "Teal",
+                    "Magenta",
+                  ][i]
+                }
+                key={v}
+                aria-pressed={subjectTone(a.color || "#527c65", true) === v}
+                onClick={() => put({ color: v })}
+              />
+            ))}
+          <label>
+            Custom
+            <input
+              type="color"
+              aria-label={sub ? "Subject color" : "Project color"}
+              value={a.color || "#527c65"}
+              onChange={(e) => put({ color: e.target.value })}
+            />
+          </label>
         </div>
         {!sub && "exam" in a && (
           <Field

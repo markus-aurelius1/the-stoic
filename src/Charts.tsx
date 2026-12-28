@@ -1,3 +1,4 @@
+import { tone } from "./tones.ts";
 import {
   useEffect,
   useRef,
@@ -18,7 +19,7 @@ import {
   ridgePath,
 } from "./analysis.ts";
 
-function navigate(e: KeyboardEvent<Element>) {
+export function navigate(e: KeyboardEvent<Element>) {
   const targets = Array.from(
     e.currentTarget.querySelectorAll<HTMLElement | SVGElement>(".hit"),
   );
@@ -51,7 +52,7 @@ export function useSeen<T extends Element>() {
   useEffect(() => {
     if (seen || !ref.current) return;
     const watch = new IntersectionObserver(
-      ([entry]) => entry.isIntersecting && see(true),
+      ([entry]) => entry.intersectionRatio >= 0.2 && see(true),
       { threshold: 0.2 },
     );
     watch.observe(ref.current);
@@ -60,15 +61,22 @@ export function useSeen<T extends Element>() {
   return [ref, seen] as const;
 }
 
-export const subjectColor = (d: Data, id: string) =>
-  d.subjects.find((s) => s.id === id)?.color || "var(--fill)";
-export const segments = (d: Data, rows: Entry[]) =>
-  groups(rows, (x) => x.subject).map((x) => ({
-    key: x.key,
-    n: x.n,
-    color: subjectColor(d, x.key),
-  }));
-
+export const subjectColor = tone;
+export function segments(d: Data, rows: Entry[], scope = rows) {
+  const parts = groups(rows, (x) => x.subject);
+  const keys = scope === rows ? parts : groups(scope, (x) => x.subject);
+  const keep = new Set(
+    keys.slice(0, keys.length > 8 ? 7 : 8).map((x) => x.key),
+  );
+  const order = d.subjects.map((x) => x.id);
+  const out = parts
+    .filter((x) => keep.has(x.key))
+    .sort((a, b) => order.indexOf(a.key) - order.indexOf(b.key))
+    .map(({ key, n }) => ({ key, n, color: tone(d, key) }));
+  const other = parts.reduce((n, x) => (keep.has(x.key) ? n : n + x.n), 0);
+  if (other) out.push({ key: "Other", n: other, color: "var(--fill)" });
+  return out;
+}
 export type Column = {
   k: string;
   n: number;
@@ -177,13 +185,14 @@ export function Columns({
                 )}
                 {bars ? (
                   <i
-                    className={p.n ? undefined : "empty"}
+                    className={p.n ? undefined : "zero"}
                     style={{ height: p.n ? `max(4px, ${up(p.n)}%)` : 4 }}
                   >
                     {p.parts &&
                       p.parts.map((s) => (
                         <i
                           key={s.key}
+                          data-subject={s.key}
                           style={{ flexGrow: s.n, background: s.color }}
                         />
                       ))}
