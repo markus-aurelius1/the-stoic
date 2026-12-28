@@ -226,3 +226,6 @@ export function insights(d: Data, rows: Entry[], from: string, to: string) {
     );
   return out;
 }
+
+export const workTime = (ms: number) =>
+  duration(ms).replace("h", " h").replace("m", " min").replace("s", " s");

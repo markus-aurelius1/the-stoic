@@ -484,7 +484,7 @@ try {
   await pb("Pause").click();
   await pb("Resume").waitFor();
   await go("Today");
-  await p.locator(".stats button").first().click();
+  await p.locator(".daytotal button").first().click();
   await dialog.waitFor();
   const rows = await dialog.locator(".entries .entry").allInnerTexts();
   const active = rows.filter((x) => x.includes("Active")).length;
@@ -512,7 +512,7 @@ try {
   await pb("Resume").click();
   await pb("Pause").waitFor();
   await go("Today");
-  const focusTime = p.locator(".stats button").first().locator("strong");
+  const focusTime = p.locator(".daytotal button").first().locator("strong");
   const before = await focusTime.innerText();
   let after = before;
   for (let i = 0; i < 16 && after === before; i++) {
@@ -520,7 +520,7 @@ try {
     after = await focusTime.innerText();
   }
   check(after !== before, "Today focus time stayed at " + before);
-  await p.locator(".stats button").first().click();
+  await p.locator(".daytotal button").first().click();
   await dialog.waitFor();
   const listed = await dialog.locator(".entries .entry").allInnerTexts();
   check(

@@ -142,24 +142,6 @@
   }
 }
 @media (max-width: 970px) {
-  .front {
-    grid-template-columns: 1fr !important;
-  }
-  .front .stats {
-    grid-template-columns: repeat(4, 1fr);
-    gap: 10px;
-  }
-  .front .stats button {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-  .front .stats strong {
-    font-size: 18px;
-  }
-  .dashboard {
-    grid-template-columns: 1fr;
-  }
   .sessionGroup > summary {
     flex-wrap: wrap;
   }
@@ -186,9 +168,7 @@
   .board:not(.schedule) {
     grid-template-columns: 1fr;
   }
-  .front .stats {
-    grid-template-columns: repeat(2, 1fr);
-  }
+
   .tabs button {
     font-size: var(--text-small);
     padding: 8px 10px;
@@ -335,9 +315,7 @@
     font-size: var(--text-small);
     padding: 8px;
   }
-  .front .stats button {
-    gap: 6px;
-  }
+
   .habitdays {
     gap: 4px;
   }

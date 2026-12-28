@@ -242,8 +242,6 @@ h1,
 h2,
 h3,
 .brand,
-.weeknum,
-.stats strong,
 .metrics strong,
 .records strong {
   font-family: Manrope, Inter, sans-serif;
@@ -313,13 +311,11 @@ strong {
   min-width: 0;
 }
 .stack > *,
-.pair > *,
-.dashboard > * {
+.pair > * {
   min-width: 0;
 }
 .two,
-.pair,
-.dashboard {
+.pair {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--gap);
@@ -327,13 +323,11 @@ strong {
 .two {
   gap: 16px;
 }
-.pair,
-.dashboard {
+.pair {
   column-gap: 4%;
   row-gap: 32px;
 }
-.pair > :only-child,
-.dashboard > :only-child {
+.pair > :only-child {
   grid-column: 1/-1;
 }
 .panel > .heading {

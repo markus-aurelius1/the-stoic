@@ -12,8 +12,6 @@ import { createPortal, flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import {
   Sun,
-  Sunrise,
-  Sunset,
   Timer,
   CalendarDays,
   ListChecks,
@@ -94,7 +92,7 @@ import {
   type Modal,
   type Page,
 } from "./ui";
-import { Today, Goals, Targets, widgets } from "./today";
+import { Today, Goals, Targets, widgets, TodayMore } from "./today";
 import {
   Environment,
   Clock,
@@ -283,69 +281,23 @@ function WorkspaceMenu() {
   );
 }
 function Header() {
-  const { page, d, now, today, open } = useApp(),
-    hour = new Date(now).getHours(),
-    greeting =
-      hour < 12
-        ? "Good morning"
-        : hour < 17
-          ? "Good afternoon"
-          : "Good evening",
-    SunIcon = hour < 12 ? Sunrise : hour < 17 ? Sun : Sunset;
-  const home = page === "Today",
-    I = navigation[sectionFor(page)];
+  const { page, open } = useApp();
+  if (page === "Today") return null;
   return (
     <div className="pagehead row between">
-      <div>
-        <h1>
-          {home ? (
-            <>
-              {greeting}
-              {d.settings.name ? ", " + d.settings.name : ""}{" "}
-              <SunIcon className="sun" />
-            </>
-          ) : (
-            <>
-              <I />
-              {pageLabel(sectionFor(page))}
-            </>
-          )}
-        </h1>
-        {home && (
-          <small>
-            {format(today, {
-              weekday: "long",
-              month: "long",
-              day: "numeric",
-              year: "numeric",
-            })}
-          </small>
-        )}
-      </div>
+      <h1>{pageLabel(sectionFor(page))}</h1>
       <div className="row">
-        {home ? (
-          <button onClick={() => open({ type: "widgets" })}>
-            <SlidersHorizontal />
-            Customize
-          </button>
-        ) : (
-          <>
-            <button
-              className="plain librarylink"
-              onClick={() => open({ type: "library" })}
-            >
-              <BookOpen />
-              Subjects
-            </button>
-            <button
-              onClick={() => open({ type: "quick" })}
-              aria-label="Open timer"
-            >
-              <Timer />
-              <Readout />
-            </button>
-          </>
-        )}
+        <button
+          className="plain librarylink"
+          onClick={() => open({ type: "library" })}
+        >
+          <BookOpen />
+          Subjects
+        </button>
+        <button onClick={() => open({ type: "quick" })} aria-label="Open timer">
+          <Timer />
+          <Readout />
+        </button>
       </div>
     </div>
   );
@@ -805,7 +757,8 @@ function Modals({ m }: { m: Modal }) {
       return <Targets />;
     case "widgets":
       return (
-        <Dialog name="Customize Today">
+        <Dialog name="More for today">
+          <TodayMore />
           <div className="stack">
             {widgets.map((w) => (
               <Toggle
@@ -1190,15 +1143,18 @@ function App({ initial }: { initial: Data }) {
     tick(stamp);
     lastInput.current = stamp;
     open(null);
-    onStart(
-      save(
-        (v) => {
-          if (v.timer?.id !== t?.id) throw Error("Timer already changed.");
-          begin(v, stamp, patch);
-        },
-        t ? "Previous session saved · Timer started" : "Timer started",
-      ),
+    const started = save(
+      (v) => {
+        if (v.timer?.id !== t?.id) throw Error("Timer already changed.");
+        begin(v, stamp, patch);
+      },
+      t ? "Previous session saved · Timer started" : "Timer started",
     );
+    onStart(started);
+    if (page === "Today")
+      void started.then((ok) => {
+        if (ok) go("Focus Studio");
+      });
   };
   const pause = () => {
     unlock();

@@ -4,29 +4,14 @@ import {
   Flame,
   CheckCircle2,
   Plus,
-  ArrowUpRight,
-  ChevronRight,
-  Clock3,
-  ArrowRight,
-  Play,
   Trophy,
   Flower2,
   NotebookPen,
-  ListChecks,
-  CalendarDays,
 } from "lucide-react";
+import { useApp, Bar, Dialog, Field, Footer, Check, Tabs } from "./ui";
 import {
-  useApp,
-  Bar,
-  Icon,
-  Dialog,
-  Field,
-  Footer,
-  Check,
-  Tabs,
-  Empty,
-} from "./ui";
-import {
+  title,
+  time,
   week,
   weekday,
   add,
@@ -37,7 +22,6 @@ import {
   total,
   focus,
   count,
-  percent,
   streak,
   duration,
   uid,
@@ -48,11 +32,10 @@ import {
 import { More } from "./Manager";
 import { since } from "./management";
 import { projectOf, activeSubjects } from "./model";
-import { groups } from "./analysis";
+import { workTime, groups } from "./analysis";
 import { TaskRow, Starter, dueToday, available } from "./planner";
 import { Allocation, Bars, Insights } from "./reports";
-import { Timeline } from "./history";
-import { Clock, Controls } from "./focus";
+
 export const widgets = [
   "Overview",
   "Today’s tasks",
@@ -64,260 +47,241 @@ export const widgets = [
 ];
 const sinceMap = (rows: import("./model").Entry[], sinceTime: number) =>
   daily(focus(since(rows, sinceTime)));
-function FocusTotal({ saved }: { saved: number }) {
-  const { d, today } = useApp(),
-    [time, tick] = useState(Date.now);
-  useEffect(() => {
-    if (!d.timer?.from || d.timer.kind !== "Focus") return;
-    tick(Date.now());
-    const id = setInterval(() => tick(Date.now()), 1000);
-    return () => clearInterval(id);
-  }, [d.timer?.from, d.timer?.kind]);
-  const n = saved + total(focus(inRange(live(d, time), today)));
-  return (
-    <strong>
-      {n > 0 && n < MIN
-        ? duration(n)
-        : Math.floor(n / HOUR) + "h " + (Math.floor(n / MIN) % 60) + "m"}
-    </strong>
-  );
-}
-export function Today() {
-  const { d, today, rows, go, open, start } = useApp(),
-    s = d.settings,
-    r = inRange(rows, today),
-    f = focus(r),
-    n = total(f),
+
+export function TodayMore() {
+  const { d, today, go, open, rows } = useApp(),
+    tasks = d.tasks
+      .filter((t) => available(d, t) && !t.done && t.due > today)
+      .sort((a, b) => a.due.localeCompare(b.due)),
     days = dates(week(today), add(week(today), 6)),
-    wr = focus(inRange(rows, days[0], days[6])),
-    record = streak(sinceMap(rows, d.streakSince), today, s.rest);
-  const goal = s.rest.includes(weekday(today)) ? 0 : s.goal * HOUR,
-    tasks = d.tasks.filter((t) => available(d, t)),
-    due = dueToday(tasks, today).sort(
-      (a, b) => Number(!!a.done) - Number(!!b.done),
-    ),
-    done = due.filter((t) => t.done).length,
-    upcoming = tasks
-      .filter((t) => t.due > today && !t.done)
-      .sort((a, b) => a.due.localeCompare(b.due));
-  const show = (i: number) => !s.hidden.includes(widgets[i]);
-  const exams = d.projects
-    .filter((p) => !p.archived && p.exam >= today)
-    .sort((a, b) => a.exam.localeCompare(b.exam));
-  const priority = due
-    .filter((t) => !t.done)
-    .sort(
-      (a, b) =>
-        a.due.localeCompare(b.due) ||
-        ["High", "Normal", "Low"].indexOf(a.priority) -
-          ["High", "Normal", "Low"].indexOf(b.priority),
-    )[0];
-  const addTask = () => open({ type: "task" });
+    show = (i: number) => !d.settings.hidden.includes(widgets[i]);
   return (
-    <div className="stack home">
-      <div className="front">
-        <section className="panel">
-          <Clock />
-          <Controls />
-        </section>
-        {show(0) && (
-          <div className="panel stats">
-            <button
-              onClick={() =>
-                open({
-                  type: "sessions",
-                  text: "Focus today",
-                  rows: f,
-                  date: today,
-                })
-              }
-            >
-              <span className="statIcon">
-                <Clock3 />
-              </span>
-              <div>
-                <small>Focus time</small>
-                <FocusTotal saved={total(focus(inRange(d.entries, today)))} />
-              </div>
-            </button>
-            <button onClick={() => open({ type: "targets" })}>
-              <span className="statIcon">
-                <Target />
-              </span>
-              <div>
-                <small>Daily goal</small>
-                <strong>
-                  {goal ? percent(n, goal) + "%" : "Rest"}{" "}
-                  {!!goal && <small>of {duration(goal)}</small>}
-                </strong>
-                {!!goal && <Bar n={n} max={goal} />}
-              </div>
-            </button>
-            <button onClick={() => go("Tasks")}>
-              <span className="statIcon">
-                <CheckCircle2 />
-              </span>
-              <div>
-                <small>Tasks done</small>
-                <strong>
-                  {done} <em>/ {due.length}</em>
-                </strong>
-              </div>
-            </button>
-            <button
-              onClick={() => go("Goals")}
-              title={"Best · " + record.best + " days"}
-            >
-              <span className="statIcon">
-                <Flame />
-              </span>
-              <div>
-                <small>Study streak</small>
-                <strong>
-                  {record.current} {record.current === 1 ? "day" : "days"}
-                </strong>
-              </div>
-            </button>
-          </div>
+    <div className="stack">
+      <div className="row wrap">
+        <button onClick={() => go("Goals")}>Study streak</button>
+        <button onClick={() => go("Analytics")}>Open progress</button>
+        <button onClick={() => open({ type: "reset" })}>Reset timer</button>
+        <button onClick={() => open({ type: d.timer ? "notes" : "timer" })}>
+          {d.timer ? "Session notes" : "Timer settings"}
+        </button>
+        {d.timer && (
+          <button onClick={() => open({ type: "quick" })}>Open timer</button>
         )}
       </div>
-      <div className="dashboard">
-        {show(1) && (
-          <div className="panel taskpanel">
-            <div className="row between heading">
-              <h2>
-                <ListChecks />
-                Today’s tasks
-              </h2>
-              <button className="add plain" onClick={addTask}>
-                <Plus />
-                Add task
-              </button>
-            </div>
-            {due.length ? (
-              due.slice(0, 5).map((t) => <TaskRow key={t.id} t={t} compact />)
-            ) : (
-              <Empty label="Add task" act={addTask}>
-                A clear day. What would you like to study?
-              </Empty>
-            )}
-            <div className="row between wrap taskfoot">
-              <button className="plain" onClick={() => go("Tasks")}>
-                View all tasks <ArrowRight size={15} />
-              </button>
-              <Starter />
-            </div>
-          </div>
-        )}
-        {show(2) && (
-          <div className="panel weekly">
-            <div className="row between heading">
-              <h2>
-                <CalendarDays />
-                Weekly focus
-              </h2>
-              <Icon
-                i={ArrowUpRight}
-                label="Open analytics"
-                act={() => go("Analytics")}
-              />
-            </div>
-            <div className="weeknum">
-              <b>
-                {total(wr) > 0 && total(wr) < MIN
-                  ? duration(total(wr))
-                  : Math.floor(total(wr) / HOUR) +
-                    "h " +
-                    (Math.floor(total(wr) / MIN) % 60) +
-                    "m"}
-              </b>{" "}
-              <small>of {duration(s.weekly * HOUR)} goal</small>
-            </div>
-            <Bars rows={wr} days={days} simple />
-          </div>
-        )}
-        {show(3) && (
-          <div className="panel">
-            <div className="row between heading">
-              <h2>
-                <Clock3 />
-                Today’s timeline
-              </h2>
-              <button className="plain" onClick={() => open({ type: "entry" })}>
-                <Plus />
-                Add time
-              </button>
-            </div>
-            <Timeline date={today} rows={r} />
-            <button className="plain" onClick={() => go("Time log")}>
-              {count(f)} focus {count(f) === 1 ? "session" : "sessions"}{" "}
-              <ChevronRight size={15} />
-            </button>
-          </div>
-        )}
-        {show(4) && <Allocation rows={f} />}
-        {show(5) && (
-          <Insights from={days[0]} to={today} rows={rows}>
-            {priority && (
+      {show(6) && (
+        <section>
+          <h2>Upcoming</h2>
+          {d.projects
+            .filter((p) => !p.archived && p.exam >= today)
+            .sort((a, b) => a.exam.localeCompare(b.exam))
+            .map((p) => (
               <button
-                className="priority"
-                onClick={() =>
-                  start({
-                    subject: priority.subject,
-                    task: priority.id,
-                    kind: "Focus",
-                    notes: "",
-                    tags: "",
-                    description: "",
-                  })
-                }
-              >
-                <Play />
-                Up next · {priority.name}
-              </button>
-            )}
-          </Insights>
-        )}
-        {show(6) && (
-          <div className="panel">
-            <h2>Upcoming</h2>
-            {exams.map((p) => (
-              <button
-                className="progress"
                 key={p.id}
                 onClick={() => open({ type: "project", project: p })}
               >
-                <span className="row between">
-                  {p.name}{" "}
-                  <small>
-                    {p.exam === today
-                      ? "Today"
-                      : Math.round(
-                          (Date.parse(p.exam) - Date.parse(today)) / 86400000,
-                        ) + " days left"}
-                  </small>
-                </span>
+                {p.name} {p.exam}
               </button>
             ))}
-            {upcoming.length
-              ? upcoming
-                  .slice(0, 4)
-                  .map((t) => <TaskRow key={t.id} t={t} compact />)
-              : !exams.length && (
-                  <Empty
-                    label="Plan ahead"
-                    act={() =>
-                      open({ type: "task", task: newTask(add(today, 1)) })
-                    }
-                  >
-                    No upcoming deadlines.
-                  </Empty>
-                )}
-          </div>
+          {tasks.slice(0, 4).map((t) => (
+            <TaskRow key={t.id} t={t} compact />
+          ))}
+          <button
+            onClick={() => open({ type: "task", task: newTask(add(today, 1)) })}
+          >
+            Plan ahead
+          </button>
+        </section>
+      )}
+      {show(2) && (
+        <section>
+          <h2>Weekly focus</h2>
+          <Bars
+            rows={focus(inRange(rows, days[0], days[6]))}
+            days={days}
+            simple
+          />
+        </section>
+      )}
+      {show(4) && <Allocation rows={focus(inRange(rows, today))} />}
+      {show(5) && <Insights from={days[0]} to={today} rows={rows} />}
+      <h2>Customize today</h2>
+    </div>
+  );
+}
+export function Today() {
+  const { d, rows, today, now, save, open, go, start, toggle, stop } = useApp(),
+    s = d.settings,
+    goal = s.rest.includes(weekday(today)) ? 0 : s.goal * HOUR,
+    tasks = dueToday(
+      d.tasks.filter((t) => available(d, t)),
+      today,
+    ).sort((a, b) => Number(!!a.done) - Number(!!b.done)),
+    r = inRange(rows, today),
+    f = focus(r),
+    show = (i: number) => !s.hidden.includes(widgets[i]),
+    [stamp, tick] = useState(Date.now);
+  useEffect(() => {
+    if (!d.timer?.from) return;
+    const id = setInterval(() => tick(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, [d.timer?.from]);
+  const n =
+      total(focus(inRange(d.entries, today))) +
+      total(focus(inRange(live(d, Math.max(now, stamp)), today))),
+    events = [
+      ...r.map((x) => ({
+        id: x.id,
+        at: x.start,
+        name: title(d, x),
+        length: x.end - x.start,
+        act: () => {
+          const entry = d.entries.find((e) => e.id === x.id);
+          open(entry ? { type: "entry", entry } : { type: "notes" });
+        },
+      })),
+      ...tasks
+        .filter((t) => t.at && t.due === today)
+        .map((task) => ({
+          id: task.id,
+          at: Date.parse(today + "T" + task.at),
+          name: task.name,
+          length: task.estimate * MIN,
+          act: () => open({ type: "task", task }),
+          planned: true,
+        })),
+      { at: now, id: "now" },
+    ].sort((a, b) => a.at - b.at);
+  return (
+    <div className="home">
+      <div className="workbar">
+        <h1>
+          {new Date(today + "T12:00").toLocaleDateString("en-GB", {
+            weekday: "long",
+            day: "numeric",
+            month: "long",
+          })}
+        </h1>
+        {d.timer && <button onClick={stop}>Stop and save</button>}
+        <button
+          className="primary"
+          onClick={() => (d.timer ? toggle() : start({ kind: "Focus" }))}
+        >
+          {d.timer ? (d.timer.from ? "Pause" : "Resume") : "Start focus"}
+        </button>
+        <button onClick={() => open({ type: "widgets" })}>More</button>
+      </div>
+      {show(0) && (
+        <div className="row daytotal">
+          <button
+            className="plain"
+            title="Focus today"
+            onClick={() =>
+              open({
+                type: "sessions",
+                text: "Focus today",
+                rows: f,
+                date: today,
+              })
+            }
+          >
+            <strong>{workTime(n)}</strong>
+          </button>
+          <button
+            className="plain"
+            title="Edit goals"
+            onClick={() => open({ type: "targets" })}
+          >
+            {goal ? "of " + workTime(goal) : "Rest day"}
+          </button>
+          {!!goal && <Bar n={n} max={goal} />}
+        </div>
+      )}
+      <div className="pair">
+        {show(1) && (
+          <section>
+            <h2>To do</h2>
+            {!tasks.length && <p>Add a task to plan your day.</p>}
+            {tasks.map((t) => (
+              <TaskRow key={t.id} t={t} compact />
+            ))}
+            <button className="plain" onClick={() => open({ type: "task" })}>
+              Add a task…
+            </button>
+            <div className="row between wrap taskfoot">
+              <button className="plain" onClick={() => go("Tasks")}>
+                View all tasks
+              </button>
+              <Starter />
+            </div>
+          </section>
         )}
+        <section>
+          {show(3) && (
+            <>
+              <h2>Your day</h2>
+              {events.length === 1 && (
+                <p>Start focus or add time to see your day here.</p>
+              )}
+              {events.map((x) =>
+                "name" in x ? (
+                  <button
+                    key={x.id}
+                    className={"agenda" + ("planned" in x ? " planned" : "")}
+                    onClick={x.act}
+                  >
+                    <small>{time(x.at)}</small>
+                    <span className="truncate" title={x.name}>
+                      {x.name}
+                    </span>
+                    <small>{workTime(x.length)}</small>
+                  </button>
+                ) : (
+                  <div key="now" className="agenda current">
+                    <small>{time(now)}</small>Now
+                  </div>
+                ),
+              )}
+              <div className="row between">
+                <button
+                  className="plain"
+                  onClick={() => open({ type: "entry" })}
+                >
+                  Add time
+                </button>
+                <button className="plain" onClick={() => go("Time log")}>
+                  Time log
+                </button>
+              </div>
+            </>
+          )}
+          {(new Date(now).getHours() >= 17 || d.journal[today]) && (
+            <label>
+              Reflection
+              <textarea
+                key={today + d.journal[today]}
+                rows={3}
+                placeholder="What helped you focus today?"
+                defaultValue={d.journal[today]}
+                onBlur={(e) => {
+                  const value = e.target.value;
+                  if (value !== (d.journal[today] || "")) void saveNote(value);
+                }}
+              />
+            </label>
+          )}
+        </section>
       </div>
     </div>
   );
+  function saveNote(value: string) {
+    return save(
+      (v) => {
+        if (value.trim()) v.journal[today] = value;
+        else delete v.journal[today];
+      },
+      value.trim() ? "Reflection saved" : "Reflection cleared",
+    );
+  }
 }
 export function Targets() {
   const { d, save, open } = useApp(),

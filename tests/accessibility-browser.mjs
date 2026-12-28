@@ -153,6 +153,10 @@ try {
       }
     }
     await button("Today").press("Enter");
+    await page
+      .locator("main")
+      .getByRole("button", { name: "More", exact: true })
+      .press("Enter");
     await page.getByRole("button", { name: /Study streak/ }).press("Enter");
     assert.equal(await button("Goals").getAttribute("aria-pressed"), "true");
     await button("Focus").click();

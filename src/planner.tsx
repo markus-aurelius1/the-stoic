@@ -141,6 +141,7 @@ export function TaskRow({
       </button>
       <button
         className="taskname"
+        title={t.name}
         onClick={() => open({ type: "task", task: t })}
       >
         <span>
