@@ -241,9 +241,7 @@ blockquote {
 h1,
 h2,
 h3,
-.brand,
-.metrics strong,
-.records strong {
+.brand {
   font-family: Manrope, Inter, sans-serif;
   letter-spacing: -0.035em;
   line-height: 1.3;

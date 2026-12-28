@@ -4,13 +4,15 @@
 
 ### Changed
 
+- Today now opens Focus when you start a task. Tasks has saved project and tag filters, Calendar distinguishes planned and recorded time, and Time log groups sessions by day. Progress brings reports and goals together and shows 90 days of focus in This season.
+
 - The radio always shows the timer below the video. Start or pause your session there and use More for YouTube controls.
 
 - The mini timer follows running and paused sessions across Windows apps. In supported browsers, Start opens Picture-in-Picture. You can turn this off in Settings.
 
 - Focus now offers 185 quotes matched to the timer or all 1,000 sourced quotes, with a shared shuffle order and adjustable timing.
 
-- Focus now has editable numerals, snow that settles above the minutes and hours, a clock display, and in-place completion choices. The tools fade while you work. Today keeps a plain timer.
+- Focus now has editable numerals, snow that settles above the minutes and hours, a clock display, and in-place completion choices. The tools fade while you work.
 
 - Focus now opens with Snowfall in new workspaces. Backdrop offers seven drawn scenes and imported images, with a progress bank behind the timer. Older workspaces and backups now use the new backdrops. Imported images, videos, adjustments and saved environments carry over.
 - Sound Studio and radio use text lists. The app has a new icon.

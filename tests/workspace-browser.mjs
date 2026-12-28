@@ -190,11 +190,26 @@ try {
     await page.close();
   }
   await click("Progress");
+  const ridge = page.locator(".season .hit");
+  assert.equal(await ridge.count(), 90);
+  assert.equal(await page.locator(".season tbody tr").count(), 90);
+  await ridge.last().press("ArrowLeft");
+  assert.ok(
+    await ridge.nth(88).evaluate((el) => document.activeElement === el),
+  );
+  const bars = page.locator(".plot").last().locator(".hit");
+  await bars.first().press("ArrowRight");
+  assert.ok(await bars.nth(1).evaluate((el) => document.activeElement === el));
+  assert.match(await bars.nth(1).getAttribute("aria-label"), /\d+ (min|h|s)/);
+  await bars.nth(1).press("Enter");
+  await modal.waitFor();
+  await page.keyboard.press("Escape");
+  await gone();
   await click("Goals");
   await page.getByPlaceholder("New habit").fill("Read a book");
   await click("Add habit");
   await page.getByLabel("Habit week", { exact: true }).fill("2025-02-10");
-  await click("Read a book · 2025-02-11");
+  await click("Read a book, 2025-02-11");
   await page.locator(".habitdays button[aria-pressed=true]").waitFor();
   await page.getByLabel("Reflection date").fill("2025-02-10");
   const note = page.getByPlaceholder("What helped you study?", {
@@ -229,11 +244,11 @@ try {
   await wait("Entries updated");
   await click("Progress");
   await page.getByLabel("Report period").selectOption("All time");
-  await page.getByText("More filters", { exact: true }).click();
+  await click("Filter");
   await page.getByLabel("Report tag").selectOption("C");
-  assert.equal(await page.locator(".reporthero .net strong").innerText(), "1h");
+  assert.equal(await page.locator(".reportRange strong").innerText(), "1h");
   await page.getByLabel("Report tag").selectOption("A");
-  assert.equal(await page.locator(".reporthero .net strong").innerText(), "0m");
+  assert.equal(await page.locator(".reportRange strong").innerText(), "0m");
   await click("Settings");
   await click("Manage records", modal);
   await field("Record type").selectOption("tasks");

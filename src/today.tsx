@@ -1,13 +1,5 @@
 import { useState, useEffect } from "react";
-import {
-  Target,
-  Flame,
-  CheckCircle2,
-  Plus,
-  Trophy,
-  Flower2,
-  NotebookPen,
-} from "lucide-react";
+import { Plus, ChevronLeft, ChevronRight } from "lucide-react";
 import { useApp, Bar, Dialog, Field, Footer, Check, Tabs } from "./ui";
 import {
   title,
@@ -18,23 +10,19 @@ import {
   dates,
   inRange,
   live,
-  daily,
-  total,
   focus,
-  count,
-  streak,
-  duration,
   uid,
   MIN,
   HOUR,
   newTask,
 } from "./model";
 import { More } from "./Manager";
-import { since } from "./management";
+
 import { projectOf, activeSubjects } from "./model";
-import { workTime, groups } from "./analysis";
+import { workTime, goalData, total, count, daily, duration } from "./analysis";
 import { TaskRow, Starter, dueToday, available } from "./planner";
-import { Allocation, Bars, Insights } from "./reports";
+import { Allocation, Insights } from "./reports";
+import { Bars } from "./Charts.tsx";
 
 export const widgets = [
   "Overview",
@@ -45,9 +33,6 @@ export const widgets = [
   "Study insights",
   "Upcoming",
 ];
-const sinceMap = (rows: import("./model").Entry[], sinceTime: number) =>
-  daily(focus(since(rows, sinceTime)));
-
 export function TodayMore() {
   const { d, today, go, open, rows } = useApp(),
     tasks = d.tasks
@@ -95,11 +80,7 @@ export function TodayMore() {
       {show(2) && (
         <section>
           <h2>Weekly focus</h2>
-          <Bars
-            rows={focus(inRange(rows, days[0], days[6]))}
-            days={days}
-            simple
-          />
+          <Bars rows={focus(inRange(rows, days[0], days[6]))} days={days} />
         </section>
       )}
       {show(4) && <Allocation rows={focus(inRange(rows, today))} />}
@@ -330,7 +311,7 @@ export function Targets() {
           ))}
         </div>
         <Check
-          name="Garden and achievements"
+          name="This season and achievements"
           value={s.game}
           on={(game) => set({ ...s, game })}
         />
@@ -351,14 +332,11 @@ export function Targets() {
 export function Goals() {
   const { d, save, open, today, rows } = useApp(),
     s = d.settings,
-    r = focus(rows),
-    month = today.slice(0, 7) + "-01",
-    mr = inRange(r, month, today),
-    pace = total(mr) / +today.slice(-2),
-    map = sinceMap(r, d.streakSince),
-    record = streak(map, today, s.rest),
-    best = groups(r, (x) => x.group)[0]?.n || 0,
-    days = dates(week(today), add(week(today), 6)),
+    { r, mr, map, record, best, days, outlook, milestones } = goalData(
+      d,
+      rows,
+      today,
+    ),
     [habitDate, pickWeek] = useState(""),
     habitStart = week(habitDate || today),
     habitDays = dates(habitStart, add(habitStart, 6)),
@@ -377,7 +355,9 @@ export function Goals() {
       onClick={() => open({ type: "sessions", text: name, rows: list })}
     >
       <div className="row between">
-        <b>{name}</b>
+        <b className="truncate" title={name}>
+          {name}
+        </b>
         <span>
           {duration(total(list))} /{" "}
           {target ? duration(target * HOUR) : "Rest day"}
@@ -386,45 +366,22 @@ export function Goals() {
       <Bar n={total(list)} max={target * HOUR} />
     </button>
   );
-  const remainingDays =
-    new Date(
-      new Date(today + "T12:00").getFullYear(),
-      new Date(today + "T12:00").getMonth() + 1,
-      0,
-    ).getDate() - Number(today.slice(-2));
-  const forecast = Math.ceil((s.monthly * HOUR - total(mr)) / pace);
-  const level = Math.floor(total(r) / (5 * HOUR));
   return (
     <div className="stack goals">
-      <div className="row wrap between records">
-        <div className="row">
-          <div>
-            <small>Current streak</small>
-            <strong>
-              {record.current} {record.current === 1 ? "day" : "days"}
-            </strong>
-          </div>
-        </div>
-        <div>
-          <small>Best streak</small>
-          <strong>
-            {record.best} {record.best === 1 ? "day" : "days"}
-          </strong>
-        </div>
-        <div>
-          <small>Longest focus</small>
-          <strong>{duration(best)}</strong>
-        </div>
+      <div className="row wrap between">
+        <p>
+          Your current streak is {record.current}{" "}
+          {record.current === 1 ? "day" : "days"}. Your best is {record.best}{" "}
+          {record.best === 1 ? "day" : "days"}. Your longest focus session was{" "}
+          {duration(best)}.
+        </p>
         <button className="primary" onClick={() => open({ type: "targets" })}>
           Edit goals
         </button>
       </div>
       <div className="pair">
-        <div className="panel">
-          <h2>
-            <Target />
-            Study targets
-          </h2>
+        <div className="goalSection">
+          <h2>Study targets</h2>
           {progress(
             "Today",
             s.rest.includes(weekday(today)) ? 0 : s.goal,
@@ -437,51 +394,12 @@ export function Goals() {
             s.yearly,
             inRange(r, today.slice(0, 4) + "-01-01", today),
           )}
-          {pace > 0 && (
-            <p>
-              {total(mr) >= s.monthly * HOUR
-                ? "Monthly target reached."
-                : forecast <= remainingDays
-                  ? "At this month’s pace, about " +
-                    forecast +
-                    " more days to your target."
-                  : "To reach this month’s target, plan " +
-                    duration(
-                      (s.monthly * HOUR - total(mr)) / (remainingDays + 1),
-                    ) +
-                    " per day, including today."}
-            </p>
-          )}
+          {outlook && <p>{outlook}</p>}
         </div>
-        {s.game && (
-          <div className="garden">
-            <h2>Focus garden</h2>
-            <p>
-              {level} {level === 1 ? "bloom" : "blooms"}. One for every 5 hours
-              of focus
-            </p>
-            <div className="flowers">
-              {Array.from({ length: Math.min(level, 40) }, (_, i) => (
-                <span
-                  key={i}
-                  style={{
-                    left: ((i * 47) % 98) + "%",
-                    bottom: ((i * 7) % 19) + "%",
-                  }}
-                >
-                  <Flower2 size={22} />
-                </span>
-              ))}
-            </div>
-          </div>
-        )}
       </div>
-      <div className="panel">
+      <div className="goalSection">
         <div className="row wrap between">
-          <h2>
-            <Trophy />
-            Goals &amp; milestones
-          </h2>
+          <h2>Goals &amp; milestones</h2>
           <button onClick={() => open({ type: "manage", collection: "goals" })}>
             Manage
           </button>
@@ -505,7 +423,7 @@ export function Goals() {
               <div className="row line" key={g.id}>
                 <div className="spacer">
                   {progress(
-                    (g.milestone ? "Milestone · " : "") + g.name,
+                    (g.milestone ? "Milestone, " : "") + g.name,
                     g.target,
                     list,
                   )}
@@ -522,12 +440,9 @@ export function Goals() {
             );
           })}
       </div>
-      <div className="panel habits">
+      <div className="goalSection habits">
         <div className="row between">
-          <h2>
-            <CheckCircle2 />
-            Habit tracker
-          </h2>
+          <h2>Habit tracker</h2>
           <button className="plain" onClick={() => pickWeek("")}>
             This week
           </button>
@@ -537,7 +452,7 @@ export function Goals() {
             aria-label="Previous habit week"
             onClick={() => pickWeek(add(habitStart, -7))}
           >
-            ‹
+            <ChevronLeft />
           </button>
           <input
             type="date"
@@ -553,7 +468,7 @@ export function Goals() {
             disabled={habitStart >= week(today)}
             onClick={() => pickWeek(add(habitStart, 7))}
           >
-            ›
+            <ChevronRight />
           </button>
           <button
             onClick={() => open({ type: "manage", collection: "habits" })}
@@ -561,15 +476,20 @@ export function Goals() {
             Manage habits
           </button>
         </div>
+        {!d.habits.some((h) => !h.archived) && (
+          <p>Add a habit to track it by day.</p>
+        )}
         {d.habits
           .filter((x) => !x.archived)
           .map((h) => (
             <div key={h.id} className="row wrap line habitdays">
-              <b className="spacer">{h.name}</b>
+              <b className="spacer truncate" title={h.name}>
+                {h.name}
+              </b>
               {habitDays.map((k, i) => (
                 <button
                   key={k}
-                  aria-label={h.name + " · " + k}
+                  aria-label={h.name + ", " + k}
                   title={k}
                   aria-pressed={h.days.includes(k)}
                   disabled={k > today}
@@ -615,16 +535,15 @@ export function Goals() {
         </form>
       </div>
       <div className="pair">
-        <div className="panel">
-          <h2>
-            <Flame />
-            Study streak
-          </h2>
+        <div className="goalSection">
+          <h2>Study streak</h2>
           <div className="row streakdays">
             {days.map((k, i) => (
               <button
                 key={k}
-                aria-label={k + " · " + duration(total(map[k] || []))}
+                aria-label={
+                  "MTWTFSS"[i] + ", " + k + ", " + duration(total(map[k] || []))
+                }
                 onClick={() =>
                   open({
                     type: "sessions",
@@ -635,7 +554,6 @@ export function Goals() {
                 }
                 className={total(map[k] || []) >= MIN ? "selected" : ""}
               >
-                <Flame />
                 {"MTWTFSS"[i]}
               </button>
             ))}
@@ -644,18 +562,15 @@ export function Goals() {
           {s.game && (
             <>
               <h3>Milestones</h3>
-              {[1, 10, 50, 100].map((n) => (
+              {milestones.map(({ n, remaining }) => (
                 <p
                   className={
-                    "row milestone " + (total(r) >= n * HOUR ? "reached" : "")
+                    "row milestone " + (remaining <= 0 ? "reached" : "")
                   }
                   key={n}
                 >
-                  <Trophy size={17} />
-                  {n}h ·{" "}
-                  {total(r) >= n * HOUR
-                    ? "Reached"
-                    : duration(n * HOUR - total(r)) + " to go"}
+                  {n} h,{" "}
+                  {remaining <= 0 ? "Reached" : duration(remaining) + " to go"}
                 </p>
               ))}
               {!!s.challenge && (
@@ -666,11 +581,8 @@ export function Goals() {
             </>
           )}
         </div>
-        <div className="panel">
-          <h2>
-            <NotebookPen />
-            Reflection
-          </h2>
+        <div className="goalSection">
+          <h2>Reflection</h2>
           <Tabs options={["Week", "Month"]} value={period} pick={change} />
           <div className="row wrap">
             <input
@@ -691,7 +603,7 @@ export function Goals() {
           </small>
           <p>
             {duration(total(rr))} in {count(rr)}{" "}
-            {count(rr) === 1 ? "session" : "sessions"} ·{" "}
+            {count(rr) === 1 ? "session" : "sessions"},{" "}
             {Object.keys(daily(rr)).length} active{" "}
             {Object.keys(daily(rr)).length === 1 ? "day" : "days"}
           </p>
@@ -715,7 +627,7 @@ export function Goals() {
           <small>Saved when you leave the field.</small>
         </div>
       </div>
-      <div className="panel">
+      <div className="goalSection">
         <div className="row between">
           <h2>Subject and project targets</h2>
           <button onClick={() => open({ type: "library" })}>Manage</button>

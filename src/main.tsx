@@ -82,7 +82,6 @@ import {
   Choice,
   AppContext,
   useApp,
-  Tabs,
   Dialog,
   SubjectIcon,
   Field,
@@ -278,28 +277,6 @@ function WorkspaceMenu() {
         </button>
       </div>
     </Dialog>
-  );
-}
-function Header() {
-  const { page, open } = useApp();
-  if (page !== "Analytics" && page !== "Goals") return null;
-  return (
-    <div className="pagehead row between">
-      <h1>{pageLabel(sectionFor(page))}</h1>
-      <div className="row">
-        <button
-          className="plain librarylink"
-          onClick={() => open({ type: "library" })}
-        >
-          <BookOpen />
-          Subjects
-        </button>
-        <button onClick={() => open({ type: "quick" })} aria-label="Open timer">
-          <Timer />
-          <Readout />
-        </button>
-      </div>
-    </div>
   );
 }
 function Appearance({
@@ -926,7 +903,7 @@ function Tooltips() {
       const target =
         e.target instanceof Element &&
         e.target.closest<HTMLElement>(
-          "[data-tip], :is(.heat, .timeline, .consistency, .month, .streakdays) button[aria-label], button.icon[aria-label]",
+          "[data-tip], :is(.heat, .timeline, .month, .streakdays) button[aria-label], button.icon[aria-label]",
         );
       if (!target || target.matches(":disabled")) return clear();
       if (e.type === "focusin" && !target.matches(":focus-visible"))
@@ -1647,15 +1624,6 @@ function App({ initial }: { initial: Data }) {
             <FocusScreen />
           ) : (
             <main id="content" tabIndex={-1} key={sectionFor(page)}>
-              <Header />
-              {(page === "Analytics" || page === "Goals") && (
-                <Tabs
-                  label="Progress"
-                  options={["Reports", "Goals"]}
-                  value={page === "Analytics" ? "Reports" : "Goals"}
-                  pick={(tab) => go(tab === "Reports" ? "Analytics" : "Goals")}
-                />
-              )}
               {page === "Today" ? (
                 <Today />
               ) : page === "Tasks" ? (
@@ -1664,10 +1632,8 @@ function App({ initial }: { initial: Data }) {
                 <Log />
               ) : page === "Calendar" ? (
                 <Calendar />
-              ) : page === "Analytics" ? (
-                <Reports />
               ) : (
-                <Goals />
+                <Reports goals={<Goals />} />
               )}
             </main>
           )}

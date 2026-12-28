@@ -136,7 +136,7 @@ try {
       await field.waitFor({ state: "hidden" });
       if (name === "Goals" || name === "Progress") {
         assert.equal(
-          await button(name === "Goals" ? "Goals" : "Reports").getAttribute(
+          await button(name === "Goals" ? "Goals" : "Overview").getAttribute(
             "aria-pressed",
           ),
           "true",

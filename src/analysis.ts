@@ -1,5 +1,10 @@
+import { since, available } from "./management.ts";
 import {
   day,
+  weekday,
+  tagsOf,
+  streak,
+  count,
   daily,
   dates,
   add,
@@ -229,3 +234,257 @@ export function insights(d: Data, rows: Entry[], from: string, to: string) {
 
 export const workTime = (ms: number) =>
   duration(ms).replace("h", " h").replace("m", " min").replace("s", " s");
+
+export { total, count, daily, share, percent, duration };
+export function reportData(
+  d: Data,
+  rows: Entry[],
+  today: string,
+  filters: {
+    subject: string;
+    project: string;
+    tag: string;
+    task: string;
+    range: string;
+    a: string;
+    b: string;
+    unit: string;
+    year: string;
+  },
+) {
+  const { subject, project, task, tag, range, a, b, unit, year } = filters;
+  const projectMap = new Map(d.subjects.map((s) => [s.id, s.project]));
+  const filtered = since(rows, d.analyticsSince).filter(
+      (x) =>
+        (!subject || x.subject === subject) &&
+        (!project || project === (x.project ?? projectMap.get(x.subject))) &&
+        (!task || x.task === task) &&
+        (!tag || tagsOf(x.tags).includes(tag)),
+    ),
+    first = day(
+      filtered.reduce(
+        (n, e) => Math.min(n, e.start),
+        new Date(today + "T12:00").getTime(),
+      ),
+    );
+  const [requested, end] =
+    range === "Custom" ? [a, b] : period(range, today, first);
+  const { from, to, beforeCutoff } = reportingPeriod(
+    requested,
+    end,
+    d.analyticsSince,
+  );
+  const valid =
+    from && to && from <= to && +to.slice(0, 4) - +from.slice(0, 4) < 100;
+  const days = valid ? dates(from, to) : [],
+    r = valid ? inRange(filtered, from, to) : [],
+    f = focus(r),
+    n = total(f),
+    sessions = groups(f, (e) => e.group),
+    breaks = total(r.filter((e) => e.kind === "Break")),
+    previous = valid
+      ? total(focus(inRange(filtered, add(from, -days.length), add(from, -1))))
+      : 0;
+  const map = daily(f),
+    scheduled = days.filter(
+      (k) =>
+        (!d.analyticsSince || k >= day(d.analyticsSince)) &&
+        !d.settings.rest.includes(weekday(k)),
+    ),
+    goals = scheduled.filter(
+      (k) => total(map[k] || []) >= d.settings.goal * HOUR,
+    ),
+    studied = days.filter((k) => total(map[k] || []) >= MIN);
+  const bestStreak = streak(
+    d.streakSince ? daily(since(f, d.streakSince)) : map,
+    to,
+    d.settings.rest,
+  ).best;
+  const plan = d.tasks
+    .filter(
+      (t) =>
+        available(d, t) &&
+        (!d.analyticsSince || t.due >= day(d.analyticsSince)) &&
+        t.due >= from &&
+        t.due <= to &&
+        (!project || projectMap.get(t.subject) === project) &&
+        (!task || task === t.id) &&
+        (!subject || subject === t.subject),
+    )
+    .reduce((sum, t) => sum + t.estimate * MIN, 0);
+  const metrics = [
+    ["Total tracked", duration(total(r))],
+    ["Net focus", duration(n)],
+    ["Daily average", duration(n / (days.length || 1))],
+    ["Sessions", sessions.length],
+    ["Average session", duration(n / (sessions.length || 1))],
+    ["Longest session", duration(sessions[0]?.n || 0)],
+    ["Break / focus", n ? percent(breaks, n) + "%" : "—"],
+    ["Days studied", studied.length + " / " + days.length],
+    [
+      "Daily goals",
+      scheduled.length ? percent(goals.length, scheduled.length) + "%" : "—",
+    ],
+    ["Best streak", bestStreak + (bestStreak === 1 ? " day" : " days")],
+    ["Planned", tag ? "—" : duration(plan)],
+    ["Actual vs plan", !tag && plan ? percent(n, plan) + "%" : "—"],
+  ];
+  if (previous > 0)
+    metrics.push([
+      "Previous " + days.length + (days.length === 1 ? " day" : " days"),
+      duration(previous) + " (" + percent(n - previous, previous) + "% change)",
+    ]);
+  const selectedYear =
+    year >= from.slice(0, 4) && year <= to.slice(0, 4) ? year : to.slice(0, 4);
+  const granularity =
+    days.length > 1500 && ["Day", "Week"].includes(unit)
+      ? "Month"
+      : days.length > 150 && unit === "Day"
+        ? "Week"
+        : unit;
+
+  return {
+    from,
+    to,
+    valid,
+    beforeCutoff,
+    days,
+    r,
+    f,
+    n,
+    metrics,
+    selectedYear,
+    granularity,
+    map,
+    filtered,
+  };
+}
+export function goalData(d: Data, rows: Entry[], today: string) {
+  const s = d.settings,
+    r = focus(rows),
+    month = today.slice(0, 7) + "-01",
+    mr = inRange(r, month, today),
+    pace = total(mr) / +today.slice(-2),
+    map = daily(since(r, d.streakSince)),
+    record = streak(map, today, s.rest),
+    best = groups(r, (x) => x.group)[0]?.n || 0,
+    days = dates(week(today), add(week(today), 6));
+  const remainingDays =
+    new Date(
+      new Date(today + "T12:00").getFullYear(),
+      new Date(today + "T12:00").getMonth() + 1,
+      0,
+    ).getDate() - Number(today.slice(-2));
+  const forecast = Math.ceil((s.monthly * HOUR - total(mr)) / pace);
+
+  const outlook = !pace
+    ? ""
+    : total(mr) >= s.monthly * HOUR
+      ? "Monthly target reached."
+      : forecast <= remainingDays
+        ? "At this month’s pace, about " +
+          forecast +
+          " more days to your target."
+        : "To reach this month’s target, plan " +
+          duration((s.monthly * HOUR - total(mr)) / (remainingDays + 1)) +
+          " per day, including today.";
+  const milestones = [1, 10, 50, 100].map((n) => ({
+    n,
+    remaining: n * HOUR - total(r),
+  }));
+  return { r, mr, map, record, best, days, outlook, milestones };
+}
+export function series(
+  rows: Entry[],
+  days: string[],
+  unit: string,
+  style: string,
+) {
+  const map = daily(rows),
+    bins = new Map<string, Entry[]>();
+  for (const k of days) {
+    const b =
+      unit === "Day"
+        ? k
+        : unit === "Week"
+          ? week(k)
+          : unit === "Month"
+            ? k.slice(0, 7) + "-01"
+            : k.slice(0, 4) + "-01-01";
+    if (!bins.has(b)) bins.set(b, []);
+    bins.get(b)!.push(...(map[k] || []));
+  }
+  let sum = 0;
+  const points = Array.from(bins, ([k, r]) => {
+    let n = total(r);
+    sum += n;
+    return { k, r, n: style === "Growth" ? sum : n };
+  });
+
+  return points;
+}
+export function openingSentence(rows: Entry[], today: string) {
+  const start = week(today),
+    r = focus(rows),
+    current = total(inRange(r, start, today)),
+    prior = total(inRange(r, add(start, -7), add(start, -1)));
+  if (!current && !prior)
+    return "You haven’t recorded any focus time this week.";
+  const intro = "You focused for " + workTime(current) + " this week";
+  if (!prior && !r.some((x) => day(x.start) < start)) return intro + ".";
+  const delta = current - prior;
+  return (
+    intro +
+    (delta === 0
+      ? ", the same as last week."
+      : ", " +
+        workTime(Math.abs(delta)) +
+        (delta > 0 ? " more" : " less") +
+        " than last week.")
+  );
+}
+export function seasonHeights(totals: readonly number[]) {
+  const peak = Math.max(0, ...totals);
+  return totals.map((n) => (n > 0 ? 1 + (99 * n) / peak : 1));
+}
+export function season(rows: Entry[], today: string) {
+  const days = dates(add(today, -89), today),
+    map = daily(focus(inRange(rows, days[0], today)));
+  return days.map((k) => ({ k, r: map[k] || [], n: total(map[k] || []) }));
+}
+export function ridgePath(heights: readonly number[]) {
+  return heights
+    .map((h, i) =>
+      i
+        ? "C" +
+          (i - 0.5) +
+          " " +
+          (100 - heights[i - 1]) +
+          " " +
+          (i - 0.5) +
+          " " +
+          (100 - h) +
+          " " +
+          i +
+          " " +
+          (100 - h)
+        : "M0 " + (100 - h),
+    )
+    .join(" ");
+}
+
+export function hourly(rows: Entry[]) {
+  const matrix = hours(rows),
+    points = Array.from({ length: 24 }, (_, i) => {
+      const r = matrix.flatMap((day) => day[i]);
+      return { k: i + ":00", r, n: total(r) };
+    });
+  return { matrix, points };
+}
+export function intensity(rows: Entry[], year: string) {
+  const map = daily(rows),
+    start = year + "-01-01",
+    days = dates(start, year + "-12-31"),
+    max = Math.max(HOUR, ...days.map((k) => total(map[k] || [])));
+  return { map, start, days, max };
+}

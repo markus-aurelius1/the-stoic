@@ -154,16 +154,6 @@
     width: calc(100% - 32px);
     padding: var(--space-4) 0 var(--space-6);
   }
-  .pagehead {
-    flex-wrap: wrap;
-  }
-  .pagehead button {
-    font-size: var(--text-small);
-    padding: 9px;
-  }
-  .librarylink {
-    display: none;
-  }
   .pair,
   .board:not(.schedule) {
     grid-template-columns: 1fr;
@@ -215,21 +205,6 @@
     border: 10px solid transparent;
     background-clip: padding-box;
   }
-  .report > .screen:first-child .tabs {
-    order: -1;
-  }
-  .report > .screen:first-child .spacer {
-    display: none;
-  }
-  .report > .screen:first-child {
-    gap: 6px;
-  }
-  .report > .screen:first-child button {
-    padding-inline: 9px;
-  }
-  .report > .screen:first-child select {
-    font-size: var(--text-small);
-  }
   .task:not(.taskcard) .tag,
   .entry .tag {
     margin-left: 25px;
@@ -270,15 +245,6 @@
   .month {
     gap: 2px;
   }
-  .metrics {
-    grid-template-columns: 1fr 1fr;
-  }
-  .report .reporthero {
-    grid-template-columns: 1fr;
-  }
-  .reporthero .metrics {
-    grid-template-columns: 1fr 1fr;
-  }
   .cal .dayline {
     grid-template-columns: 1fr;
     gap: 0;
@@ -288,9 +254,6 @@
   }
   .cal .dayline:not(:last-of-type) .timeline .row {
     display: none;
-  }
-  .report .historyhead {
-    gap: 8px;
   }
   .habitdays .spacer {
     flex-basis: 100%;
@@ -358,7 +321,6 @@
   }
   .topbar,
   .environment,
-  .pagehead > .row,
   .tip,
   .screen,
   .toast,
@@ -386,39 +348,23 @@
     gap: 12px;
   }
   h1:before {
-    content: "The Stoic · ";
+    content: "The Stoic, ";
   }
   .panel {
     break-inside: avoid;
     box-shadow: none;
     padding: 13px !important;
   }
-  .metrics {
-    grid-template-columns: repeat(4, 1fr);
-  }
   .report .pair {
     grid-template-columns: 1fr 1fr;
   }
-  .slices {
-    max-height: none;
-  }
-  .chart,
+  .plot svg,
   .heatmonths,
-  .consistency,
   .heat {
     min-width: 0 !important;
   }
-  .chart .barcol:nth-child(2n) small {
-    display: none;
-  }
-  .graph {
-    overflow: visible;
-  }
-  .report .panel:last-child {
-    break-inside: auto;
-  }
-  .report .barcol small {
-    display: none;
+  .report section {
+    break-inside: avoid;
   }
   .print p {
     font-size: var(--text-small);

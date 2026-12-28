@@ -60,6 +60,7 @@ import {
   order,
   completed,
   bySubject,
+  intensity,
   type Session,
 } from "./analysis";
 import { context, More } from "./Manager";
@@ -1049,10 +1050,7 @@ export function Timeline({
 }
 export function YearGrid({ year, rows }: { year: string; rows: Entry[] }) {
   const { open } = useApp(),
-    map = daily(rows),
-    start = year + "-01-01",
-    days = dates(start, year + "-12-31"),
-    max = Math.max(HOUR, ...days.map((k) => total(map[k] || [])));
+    { map, start, days, max } = intensity(rows, year);
   return (
     <div className="scroll">
       <div className="heatmonths">
@@ -1074,16 +1072,21 @@ export function YearGrid({ year, rows }: { year: string; rows: Entry[] }) {
               style={{
                 gridColumn: Math.floor((i + weekday(start)) / 7) + 1,
                 gridRow: weekday(k) + 1,
-                background:
-                  "color-mix(in srgb, var(--accent) " +
-                  (n ? Math.round(20 + (80 * n) / max) : 0) +
-                  "%, var(--soft))",
               }}
               aria-label={format(k) + ", " + duration(n)}
               onClick={() =>
                 open({ type: "sessions", date: k, rows: r, text: format(k) })
               }
-            />
+            >
+              <svg aria-hidden="true" width="100%" height="100%">
+                <rect
+                  width="100%"
+                  height="100%"
+                  fill="var(--accent)"
+                  opacity={n ? 0.2 + (0.8 * n) / max : 0}
+                />
+              </svg>
+            </button>
           );
         })}
       </div>
