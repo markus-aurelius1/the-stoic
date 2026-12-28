@@ -486,6 +486,14 @@ export function merge(d: Data, ids: string[]) {
     throw Error(
       "Select adjacent entries with the same project, category, subject and task. Gaps cannot count as work.",
     );
+  const rated = items.filter((x) => x.quality);
+  if (rated.length) {
+    const weight = rated.reduce((n, x) => n + x.end - x.start, 0);
+    const quality = Math.round(
+      rated.reduce((n, x) => n + x.quality! * (x.end - x.start), 0) / weight,
+    ) as Entry["quality"];
+    for (const x of d.entries) if (x.group === a.group) x.quality = quality;
+  }
   a.end = items.at(-1)!.end;
   for (const key of ["title", "notes", "description"] as const)
     a[key] = [...new Set(items.map((x) => x[key]).filter(Boolean))].join(", ");

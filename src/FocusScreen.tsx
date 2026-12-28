@@ -1,3 +1,5 @@
+import { Recap } from "./Recap.tsx";
+import { newTask } from "./model.ts";
 import { flushSync } from "react-dom";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
@@ -54,7 +56,7 @@ function useIdle(active: boolean) {
       timeout = window.setTimeout(() => {
         if (
           !document.querySelector(
-            ".topbar:focus-within,.studiofoot:focus-within,.modes:focus-within,.focustoday:focus-within,.backdrop-panel,dialog[open]",
+            ".topbar:focus-within,.studiofoot:focus-within,.modes:focus-within,.focustoday:focus-within,.backdrop-panel,.capture,dialog[open]",
           )
         )
           setIdle(true);
@@ -387,8 +389,75 @@ function About() {
     </div>
   );
 }
-function Actions() {
-  const { d, open, toggle, stop, modal } = useApp(),
+function Intention() {
+  const { d, save, toggle } = useApp();
+  return (
+    <input
+      className="intention"
+      aria-label="What will you finish?"
+      placeholder="What will you finish?"
+      defaultValue={d.draft.title || ""}
+      onBlur={(e) => {
+        const title = e.currentTarget.value.trim();
+        if (title !== (d.draft.title || ""))
+          void save((v) => {
+            if (!v.timer) v.draft.title = title;
+          }, "Intention saved");
+      }}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" && !e.nativeEvent.isComposing) {
+          e.currentTarget.blur();
+          toggle();
+        }
+      }}
+    />
+  );
+}
+function Capture() {
+  const { d, save } = useApp(),
+    [show, set] = useState(false);
+  return (
+    <>
+      <button hidden data-key="c" onClick={() => set(true)}>
+        Capture a thought
+      </button>
+      {show && (
+        <form
+          className="capture"
+          onSubmit={async (e) => {
+            e.preventDefault();
+            const name = String(
+              new FormData(e.currentTarget).get("thought"),
+            ).trim();
+            if (
+              name &&
+              (await save((v) => {
+                v.tasks.push({
+                  ...newTask("", (d.timer ?? d.draft).subject),
+                  name,
+                });
+              }, "Task added"))
+            )
+              set(false);
+          }}
+        >
+          <input
+            name="thought"
+            placeholder="Capture a thought"
+            aria-label="Capture a thought"
+            autoFocus
+            onKeyDown={(e) => {
+              if (e.key === "Escape") set(false);
+            }}
+          />
+          <button>Add</button>
+        </form>
+      )}
+    </>
+  );
+}
+function Actions({ time }: { time: number }) {
+  const { d, open, toggle, stop, modal, save } = useApp(),
     t = d.timer;
   if (modal?.finished)
     return (
@@ -422,6 +491,33 @@ function Actions() {
         {t?.from ? <Pause /> : <Play />}
         {t?.from ? "Pause" : t ? "Resume" : "Start"}
       </button>
+      {t?.from &&
+      t.kind === "Focus" &&
+      t.mode !== "Exam" &&
+      t.limit > 0 &&
+      t.minutes <= 1435 &&
+      endAt(t) - time <= 2 * MIN &&
+      endAt(t) > time ? (
+        <button
+          onClick={() =>
+            void save((v) => {
+              const x = v.timer;
+              if (
+                !x ||
+                x.id !== t.id ||
+                x.from !== t.from ||
+                x.limit !== t.limit ||
+                Date.now() >= endAt(x)
+              )
+                throw Error("Timer already changed.");
+              x.minutes += 5;
+              x.limit += 5 * MIN;
+            }, "Added 5 min")
+          }
+        >
+          Add 5 min
+        </button>
+      ) : null}
       {t && (
         <Icon
           i={Square}
@@ -530,12 +626,11 @@ export function FocusScreen() {
       tabIndex={-1}
       aria-label="Focus timer"
       className={
-        "hero studio" +
-        (idle ? " idle" : "") +
-        (finished?.auto ? " finished" : "")
+        "hero studio" + (idle ? " idle" : "") + (finished ? " finished" : "")
       }
     >
       <div className="timerbody">
+        {t?.title && <p className="intent">{t.title}</p>}
         <div className="modes" role="group" aria-label="Timer mode">
           {(
             [
@@ -609,16 +704,24 @@ export function FocusScreen() {
               </div>
             ) : (
               <>
-                <About />
-                <Actions />
+                {finished?.timer.kind === "Focus" ? (
+                  <Recap />
+                ) : (
+                  <>
+                    <About />
+                    {ready && x.kind === "Focus" && <Intention />}
+                    <Actions time={time} />
+                  </>
+                )}
               </>
             )}
           </>
         )}
-        <FocusToday />
+        {finished?.timer.kind !== "Focus" && <FocusToday />}
         {d.settings.quotes && <FocusQuote time={time} finished={!!finished} />}
       </div>
       <Tools />
+      <Capture />
       <span role="status" className="focus-status">
         {notice && !modal ? notice : announcement}
       </span>

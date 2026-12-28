@@ -54,9 +54,12 @@ export function Backdrop({ scene }: { scene: Scene }) {
     return () => query.removeEventListener("change", update);
   }, []);
   useEffect(() => {
-    if (!visible || !d.timer?.from) return;
+    if (!visible) return;
     tick(Date.now());
-    const interval = setInterval(() => tick(Date.now()), 1000);
+    const interval = setInterval(
+      () => tick(Date.now()),
+      d.timer?.from ? 1000 : 60000,
+    );
     return () => clearInterval(interval);
   }, [visible, d.timer?.from]);
   const depth = progress(
@@ -66,7 +69,7 @@ export function Backdrop({ scene }: { scene: Scene }) {
   const finished = modal?.finished;
   const [bank, setBank] = useState<number>();
   useLayoutEffect(() => {
-    if (!visible || !finished?.auto || !motion || reduced) {
+    if (!visible || !finished || !motion || reduced) {
       setBank(undefined);
       return;
     }
@@ -80,8 +83,15 @@ export function Backdrop({ scene }: { scene: Scene }) {
         if (t < 1) frame = requestAnimationFrame(sink);
       }
       frame = requestAnimationFrame(sink);
-    }, 2000);
+    }, 100);
+    const skip = () => {
+      clearTimeout(delay);
+      cancelAnimationFrame(frame);
+      setBank(0);
+    };
+    window.addEventListener("skip-recap", skip);
     return () => {
+      window.removeEventListener("skip-recap", skip);
       clearTimeout(delay);
       cancelAnimationFrame(frame);
     };
@@ -102,6 +112,7 @@ export function Backdrop({ scene }: { scene: Scene }) {
       snow.current?.draw({
         ...colours(host.current!),
         scene,
+        horizon: ground === "Black" ? 0 : new Date(stamp).getHours(),
         amount: amount(level),
         progress: bank ?? depth,
         still: !motion || reduced,
@@ -114,6 +125,7 @@ export function Backdrop({ scene }: { scene: Scene }) {
     scene,
     level,
     depth,
+    Math.floor(stamp / 60000),
     bank,
     motion,
     reduced,

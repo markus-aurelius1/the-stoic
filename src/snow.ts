@@ -104,6 +104,7 @@ export function isScene(id: string): id is Scene {
 }
 export type Look = {
   scene: Scene;
+  horizon?: number;
   flake: string;
   shade: string;
   snow?: string;
@@ -141,7 +142,7 @@ void main(){
   vec2 o=corner*half_;
   vec2 q=move.w>1.?p+vec2(o.x*dir.y+o.y*dir.x,o.y*dir.y-o.x*dir.x):p+o;
   uv=corner; along=corner.y;
-  soft=near>.5?1.:mix(.45,.8,b.y);
+  soft=near>.5?1.:mix(.32,.65,b.y);
   alpha=near>.5?mix(.06,.15,b.y):mix(.16,1.,mix(b.y*b.y,z,.5));
   alpha*=mix(1.,extra.z,step(.001,extra.z));
   if(extra.y>.5) alpha*=mix(.35,1.,a.z*a.z)*(.78+.22*sin(time*(.35+b.x*.9)+a.w*6.283));
@@ -172,7 +173,7 @@ layout(location=0) in vec2 corner; void main(){gl_Position=vec4(corner,0,1);}`;
 // black-to-grey ramps band badly on OLED panels.
 const ground = `#version 300 es
 precision highp float;
-uniform vec2 view; uniform float dpr, bank, lamp, glow; uniform vec3 snow, shade, air; uniform vec4 light;
+uniform vec2 view; uniform float dpr, bank, lamp, glow; uniform vec3 snow, shade, air; uniform vec4 light,horizon;
 out vec4 color;
 float h1(float n){return fract(sin(n)*43758.5453);}
 float h2(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
@@ -188,11 +189,11 @@ float drift(vec2 p){
 void main(){
   vec2 p=vec2(gl_FragCoord.x,view.y*dpr-gl_FragCoord.y)/dpr;
   float dither=(h2(gl_FragCoord.xy)-.5)/255.;
-  vec4 c=vec4(0);
+  vec4 c=horizon*smoothstep(.667,1.,p.y/view.y);
   if(lamp>.5){
     vec2 l=(p-vec2(view.x*.5,-view.y*.16))/view.y;
     float cone=exp(-pow(l.x/(.2+l.y*.42),2.)*1.7)*exp(-l.y*1.25)*glow;
-    c=vec4(light.rgb*cone,cone*light.a);
+    c+=vec4(light.rgb*cone,cone*light.a);
   }
   if(bank>.5){
     float up=view.y-p.y, x=p.x/900.;
@@ -385,11 +386,30 @@ export function createSnow(canvas: HTMLCanvasElement) {
       gl.uniform3f(flakes.at("flake"), ...flake);
       particles = n;
     }
-    if ("near" in s && (bank || s.lamp)) {
+    const hour = look.horizon ?? 0;
+    const tint =
+      hour >= 4 && hour < 6
+        ? [0.28, 0.54, 0.84]
+        : hour >= 6 && hour < 8
+          ? [1, 0.79, 0.38]
+          : hour >= 17 && hour < 20
+            ? [1, 0.38, 0.12]
+            : null;
+    if ("near" in s && (bank || s.lamp || tint)) {
       floor.use();
       gl.uniform2f(floor.at("view"), w, h);
       gl.uniform1f(floor.at("dpr"), ratio);
       gl.uniform1f(floor.at("bank"), bank);
+      const opacity = tint ? 0.055 : 0;
+      gl.uniform4f(
+        floor.at("horizon"),
+        ...((tint || [0, 0, 0]).map((x) => x * opacity) as [
+          number,
+          number,
+          number,
+        ]),
+        opacity,
+      );
       gl.uniform1f(floor.at("lamp"), s.lamp || 0);
       gl.uniform1f(floor.at("glow"), look.glow ?? 0.16);
       gl.uniform3f(floor.at("snow"), ...rgb(look.snow || look.flake));

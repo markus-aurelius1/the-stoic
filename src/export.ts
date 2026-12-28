@@ -21,7 +21,7 @@ export function csv(rows: Entry[], d: Data) {
   const escape = (s: string) =>
     '"' + (/^[\s]*[=+@-]/.test(s) ? "'" : "") + s.replaceAll('"', '""') + '"';
   return [
-    "Start UTC,End UTC,Seconds,Activity,Subject,Task,Description,Notes,Tags,Session ID,Title,Project,Entry ID,Archived",
+    "Start UTC,End UTC,Seconds,Activity,Subject,Task,Description,Notes,Tags,Session ID,Title,Project,Entry ID,Archived,Quality",
     ...rows.map((x) =>
       [
         new Date(x.start).toISOString(),
@@ -38,6 +38,7 @@ export function csv(rows: Entry[], d: Data) {
         d.projects.find((p) => p.id === projectOf(d, x))?.name || "",
         x.id,
         x.archived ? "Yes" : "No",
+        String(x.quality ?? ""),
       ]
         .map(escape)
         .join(","),

@@ -314,6 +314,7 @@ try {
   await key("Escape");
   await tabTo(button("Finish session"));
   await key("Enter");
+  await button("Done").click();
   await button("Start focus").waitFor();
   await tabTo(button("Progress"));
   await key("Enter");

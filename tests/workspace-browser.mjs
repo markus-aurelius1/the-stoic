@@ -458,6 +458,7 @@ try {
   }
   await pauseGap();
   await pb("Finish session").click();
+  await pb("Done").click();
   await pb("Start focus").waitFor();
   const today = await p.evaluate(() => {
     const t = new Date();

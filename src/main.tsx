@@ -1,3 +1,4 @@
+import { Recap } from "./Recap.tsx";
 import "./tokens.css";
 import {
   useState,
@@ -746,6 +747,12 @@ function Modals({ m }: { m: Modal }) {
         </Dialog>
       );
     case "complete":
+      if (m.finished?.timer.kind === "Focus")
+        return (
+          <Dialog name="Session saved">
+            <Recap />
+          </Dialog>
+        );
       return (
         <Dialog name={m.id === "break" ? "Break complete" : "Session saved"}>
           <div className="success">
@@ -1118,7 +1125,7 @@ function App({ initial, created }: { initial: Data; created: boolean }) {
       t ? "Previous session saved, Timer started" : "Timer started",
     );
     onStart(started);
-    if (page === "Today" || page === "Analytics")
+    if (page === "Today" || page === "Analytics" || modal?.finished)
       void started.then((ok) => {
         if (ok) go("Focus Studio");
       });
@@ -1163,7 +1170,12 @@ function App({ initial, created }: { initial: Data; created: boolean }) {
         ? t.long
         : t.short;
     const ok = await save((v) => {
-      if (v.timer?.id !== t.id) throw Error("Timer already changed.");
+      if (
+        v.timer?.id !== t.id ||
+        v.timer.limit !== t.limit ||
+        v.timer.from !== t.from
+      )
+        throw Error("Timer already changed.");
       finish(v, stamp);
       if (
         (pomo && auto && t.kind === "Focus") ||
@@ -1175,7 +1187,7 @@ function App({ initial, created }: { initial: Data; created: boolean }) {
     busy.current = false;
     if (!ok) return;
     if (auto && s.chime) chime(d.studio.bell);
-    if (auto || (flow && !rest)) {
+    if (auto || t.kind === "Focus" || (flow && !rest)) {
       const action =
         rest && pomo
           ? () => {
@@ -1208,7 +1220,10 @@ function App({ initial, created }: { initial: Data; created: boolean }) {
               }
             : undefined;
       // An expiry should not throw away an unrelated form that is being edited.
-      if (modal && !["quick", "review", "reset"].includes(modal.type)) {
+      if (
+        (modal && !["quick", "review", "reset"].includes(modal.type)) ||
+        (document.querySelector("dialog[open]") && !modal)
+      ) {
         toast(duration(used) + " saved to Sessions");
         return;
       }
@@ -1468,7 +1483,7 @@ function App({ initial, created }: { initial: Data; created: boolean }) {
       }
       if (page === "Focus Studio" && !e.altKey && !e.ctrlKey && !e.metaKey) {
         const shortcut = e.key.toLowerCase();
-        if (["f", "s", "b", "q"].includes(shortcut)) {
+        if (["f", "s", "b", "q", "c"].includes(shortcut)) {
           e.preventDefault();
           if (!e.repeat)
             document

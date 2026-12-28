@@ -500,7 +500,16 @@
 .dock > [aria-expanded="true"] svg {
   color: var(--accent);
 }
-.immersive:has(.studio.idle) :is(.topbar, .studiofoot, .modes, .focustoday) {
+.immersive:has(.studio.idle)
+  :is(
+    .topbar,
+    .studiofoot,
+    .modes,
+    .focustoday,
+    .about,
+    .controls,
+    .focus-quote
+  ) {
   transition: opacity 700ms var(--ease-out);
   opacity: 0;
   pointer-events: none;
@@ -510,7 +519,7 @@
   cursor: none;
 }
 .finished .digits {
-  animation: settle var(--slow) var(--ease-in-out);
+  animation: settle 520ms var(--ease-in-out);
 }
 @keyframes settle {
   from {
@@ -518,7 +527,7 @@
   }
 }
 .finished .about {
-  animation: saved var(--slow) 2s var(--ease-in-out) backwards;
+  animation: saved 520ms 180ms var(--ease-in-out) backwards;
 }
 @keyframes saved {
   from {
@@ -739,4 +748,123 @@
 }
 .studio .dock .backdrop-row [aria-pressed="true"] {
   background: var(--card);
+}
+
+.studio [hidden] {
+  display: none;
+}
+.studio .intention {
+  width: min(100%, 38ch);
+  text-align: center;
+  background: none;
+  padding: 4px;
+  margin: -16px 0 12px;
+  font-size: 14px;
+}
+.studio .intention:focus {
+  background: var(--well);
+}
+.intent {
+  max-width: 90%;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+  margin-bottom: 10px;
+}
+.capture {
+  position: fixed;
+  bottom: calc(12px + var(--bottom));
+  z-index: 7;
+  left: 50%;
+  translate: -50%;
+  display: flex;
+  gap: 8px;
+  width: min(420px, 94vw);
+  padding: 8px;
+  border-radius: 18px;
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+.capture input {
+  flex: 1;
+}
+.recap {
+  width: min(100%, 440px);
+  margin: auto;
+  display: grid;
+  justify-items: center;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  text-align: center;
+}
+.studio .recap {
+  margin: 0;
+}
+.recap .about {
+  margin: 0;
+  white-space: normal;
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
+}
+.recap .between,
+.recap .goaltrack {
+  width: 100%;
+}
+.recap .controls {
+  gap: 6px;
+}
+.recap .controls button {
+  width: auto !important;
+  padding: 10px;
+}
+.recap .landing,
+.recap .goaltrack,
+.recap .measure {
+  animation: land 520ms 360ms var(--spring) backwards;
+  transform-origin: left;
+}
+.recap p,
+.recap .tabs {
+  animation: saved 320ms 760ms backwards;
+}
+@keyframes land {
+  from {
+    opacity: 0;
+    transform: scale(0.75) translateY(-8px);
+  }
+}
+.skipped * {
+  animation: none !important;
+}
+.finished {
+  --clock: min(14vh, 16vw);
+}
+.finished .modes {
+  display: none;
+}
+@media (max-height: 740px) {
+  .finished .focus-quote {
+    display: none;
+  }
+  .studio .intention {
+    margin: -10px 0 5px;
+  }
+}
+@media (max-height: 600px) {
+  .finished .digits,
+  .studio .focus-quote {
+    display: none;
+  }
+  .studio .modes {
+    margin-bottom: 6px;
+  }
+  .studio .about {
+    margin: 2px 0 10px;
+  }
+  .studio .intention {
+    padding: 2px;
+  }
+  .recap {
+    gap: 6px;
+  }
 }

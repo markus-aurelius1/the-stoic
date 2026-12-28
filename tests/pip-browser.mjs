@@ -252,6 +252,7 @@ async function checkFollow() {
       false,
     );
     await button("Finish session").click();
+    await button("Done").click();
     await button("Start focus").click();
     await face();
     await p.evaluate(() => documentPictureInPicture.window.close());
@@ -260,6 +261,7 @@ async function checkFollow() {
       await p.reload();
       await button("Pause").waitFor();
       await button("Finish session").click();
+      await button("Done").click();
       await button("Start focus").waitFor();
       await button("Settings").click();
       await p
@@ -358,6 +360,7 @@ async function checkDesktopFollow() {
     assert.equal(await shown(), before);
     await signal("app:back");
     await click("Finish session");
+    await click("Done");
     await click("Start focus");
     await click("Sound");
     await click("Open Sound Studio");

@@ -1,3 +1,4 @@
+import { ratings } from "./Recap.tsx";
 import { csv, download } from "./export.ts";
 import { useLayoutEffect, useRef, useState } from "react";
 import { Play, Copy, Scissors } from "lucide-react";
@@ -108,6 +109,9 @@ export function EntryEditor({ entry }: { entry: Entry }) {
           if (
             await save(
               (v) => {
+                if (x.quality !== entry.quality)
+                  for (const row of v.entries)
+                    if (row.group === x.group) row.quality = x.quality;
                 v.entries = v.entries.filter((a) => a.id !== x.id);
                 v.entries.push({ ...x, end: split ? point : x.end });
                 if (split)
@@ -147,6 +151,27 @@ export function EntryEditor({ entry }: { entry: Entry }) {
             </select>
           </label>
         </div>
+        {x.kind === "Focus" && (
+          <label>
+            How was your focus?
+            <select
+              value={x.quality ?? ""}
+              onChange={(e) =>
+                patch({
+                  quality: (Number(e.target.value) ||
+                    undefined) as Entry["quality"],
+                })
+              }
+            >
+              <option value="">Unrated</option>
+              {ratings.map((name, i) => (
+                <option key={name} value={i + 1}>
+                  {name}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
         <Field
           name="Description"
           value={x.description}

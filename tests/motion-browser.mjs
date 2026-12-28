@@ -84,7 +84,7 @@ try {
   await click("Start");
   await p.waitForFunction(() => framesDrawn > 2);
   await click("Settings");
-  await animation("open-dialog", "0.24s");
+  await animation("open-dialog", "0.34s");
   // New workspaces open in Dark, so a change of theme starts from there.
   await click("Light");
   await p.waitForFunction(() =>
@@ -164,7 +164,10 @@ try {
     ([_, v]) => v === Math.max(...bank.map((x) => x[1])),
   );
   assert(bank.at(-1)[1] < bank[peak][1]);
-  assert(bank.at(-1)[0] - bank[peak][0] > 2350);
+  assert(
+    bank.at(-1)[0] - bank[peak][0] >= 500 &&
+      bank.at(-1)[0] - bank[peak][0] <= 1600,
+  );
   await click("Done");
   for (const system of [true, false]) {
     if (system) await p.emulateMedia({ reducedMotion: "reduce" });
@@ -195,6 +198,7 @@ try {
     await p.waitForTimeout(1300);
     assert((await count())[0] - a[0] <= 2);
     await click("Finish session");
+    await click("Done");
     await btn("Start focus").waitFor();
   }
   console.log(

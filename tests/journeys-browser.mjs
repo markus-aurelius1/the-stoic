@@ -81,6 +81,7 @@ try {
   await wait("Pause");
   await p.clock.fastForward(2 * MIN);
   await click("Finish session");
+  await click("Done");
   await wait("Start focus");
   const night = (await state()).entries.at(-1);
   assert.equal(day(night.start), "2026-02-10");
@@ -103,6 +104,7 @@ try {
   assert.equal((await state()).timer.from, 0);
   await second.close();
   await click("Finish session");
+  await click("Done");
   await wait("Start focus");
   await p.reload();
   await wait("Start focus");
