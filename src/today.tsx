@@ -1,3 +1,4 @@
+import { DayRibbon } from "./DayRibbon.tsx";
 import { off, format, day, type Entry } from "./model.ts";
 import { runway } from "./pace.ts";
 import { useState, useEffect } from "react";
@@ -101,6 +102,7 @@ export function Today() {
       d.tasks.filter((t) => available(d, t)),
       today,
     ).sort((a, b) => Number(!!a.done) - Number(!!b.done)),
+    next = tasks.find((t) => !t.done && !t.event),
     r = inRange(rows, today),
     f = focus(r),
     show = (i: number) => !s.hidden.includes(widgets[i]),
@@ -150,13 +152,23 @@ export function Today() {
         </h1>
         {d.timer && <button onClick={stop}>Stop and save</button>}
         <button
-          className="primary"
+          className={next && !d.timer ? "" : "primary"}
           onClick={() => (d.timer ? toggle() : start({ kind: "Focus" }))}
         >
           {d.timer ? (d.timer.from ? "Pause" : "Resume") : "Start focus"}
         </button>
         <button onClick={() => open({ type: "widgets" })}>More</button>
       </div>
+      {show(3) && (
+        <DayRibbon
+          date={today}
+          rows={r}
+          size="stage"
+          invite={() =>
+            open({ type: "task", task: { ...newTask(today), at: time(now) } })
+          }
+        />
+      )}
       {show(0) && (
         <div className="row daytotal">
           <button
@@ -183,9 +195,9 @@ export function Today() {
         </div>
       )}
       {show(0) && <GoalTrack rows={f} goal={goal} />}
-      <div className="pair">
+      <div className="spread">
         {show(1) && (
-          <section className="card">
+          <section>
             <h2>To do</h2>
             {!tasks.length && (
               <p>
@@ -206,7 +218,31 @@ export function Today() {
             </div>
           </section>
         )}
-        <section className="card">
+        <section>
+          {next && !d.timer && show(1) && (
+            <>
+              <h2>Up next</h2>
+              <div className="row between line">
+                <b>{next.name}</b>
+                <button
+                  className="primary"
+                  onClick={() =>
+                    start({
+                      subject: next.subject,
+                      task: next.id,
+                      title: next.name,
+                      kind: "Focus",
+                      tags: next.tags,
+                      description: "",
+                      notes: "",
+                    })
+                  }
+                >
+                  Start
+                </button>
+              </div>
+            </>
+          )}
           {show(3) && (
             <>
               <h2>Your day</h2>
@@ -301,6 +337,48 @@ export function Targets() {
             />
           ))}
         </div>
+        <div className="row between">
+          <h3>Time off</h3>
+          <button
+            type="button"
+            onClick={() =>
+              set({ ...s, away: [...s.away, { from: day(), to: day() }] })
+            }
+          >
+            Add time off
+          </button>
+        </div>
+        {s.away.map((range, i) => (
+          <div key={i} className="row wrap">
+            {(["from", "to"] as const).map((k) => (
+              <label key={k}>
+                {k === "from" ? "From" : "Through"}
+                <input
+                  required
+                  type="date"
+                  value={range[k]}
+                  min={k === "to" ? range.from : undefined}
+                  onChange={(e) =>
+                    set({
+                      ...s,
+                      away: s.away.map((x, j) =>
+                        i === j ? { ...x, [k]: e.target.value } : x,
+                      ),
+                    })
+                  }
+                />
+              </label>
+            ))}
+            <button
+              type="button"
+              onClick={() =>
+                set({ ...s, away: s.away.filter((_, j) => j !== i) })
+              }
+            >
+              Remove
+            </button>
+          </div>
+        ))}
         <label>Rest days</label>
         <div className="row wrap">
           {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((k, i) => (
@@ -415,6 +493,9 @@ export function Goals() {
             What you are working towards, and the habits that get you there.
           </p>
         </div>
+        <button onClick={() => open({ type: "weekReview" })}>
+          Week in review
+        </button>
         <button className="primary" onClick={() => open({ type: "targets" })}>
           Edit goals
         </button>

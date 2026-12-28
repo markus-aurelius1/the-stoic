@@ -1,3 +1,6 @@
+import { quickAdd, estimates } from "./pace.ts";
+import { tone } from "./tones.ts";
+import { activeSubjects } from "./model.ts";
 import { palette, subjectTone, darkTheme, unused } from "./tones.ts";
 import { useState } from "react";
 import {
@@ -91,6 +94,7 @@ export function TaskRow({
     parent = taskName(d, t.parent);
   return (
     <div
+      style={{ "--spine": tone(d, t.subject) } as React.CSSProperties}
       draggable
       onContextMenu={(e) => context(e, open, "tasks", t.id)}
       onDragStart={(e) => e.dataTransfer.setData("text/plain", t.id)}
@@ -161,6 +165,20 @@ export function TaskRow({
           )}{" "}
           {t.name}
         </span>
+        {!!tracked && (
+          <span
+            className="taskmeter"
+            aria-label={duration(tracked) + " recorded"}
+          >
+            <i
+              style={{
+                width:
+                  Math.min(100, (tracked / (t.estimate * MIN || 1)) * 100) +
+                  "%",
+              }}
+            />
+          </span>
+        )}
         {(!compact || parent || t.due !== today || t.at) && (
           <small>
             {[
@@ -247,6 +265,9 @@ export function Starter() {
 export function TaskEditor({ task }: { task: Task }) {
   const { d, save, open, toast } = useApp(),
     [t, update] = useState(task),
+    [accepted, accept] = useState(false),
+    ratio = estimates(d.tasks, d.entries).ratio,
+    suggestion = Math.min(1440, Math.max(1, Math.round(t.estimate * ratio))),
     edit = d.tasks.some((x) => x.id === t.id);
   const field = (p: Partial<Task>) => update({ ...t, ...p });
   function allowed(x: Task) {
@@ -352,6 +373,20 @@ export function TaskEditor({ task }: { task: Task }) {
             required
             on={(v) => field({ estimate: +v })}
           />
+          {!!ratio &&
+            !!t.estimate &&
+            !accepted &&
+            suggestion !== t.estimate && (
+              <button
+                type="button"
+                onClick={() => {
+                  field({ estimate: suggestion });
+                  accept(true);
+                }}
+              >
+                Your usual pace suggests {suggestion} min
+              </button>
+            )}
           <Choice
             name="Priority"
             items={["High", "Normal", "Low"]}
@@ -799,7 +834,19 @@ export function Planner() {
     [priority, prioritize] = useState("Any priority"),
     [name, setName] = useState(""),
     [selection, select] = useState<string[]>([]),
-    [sort, order] = useState("Manual");
+    [sort, order] = useState("Manual"),
+    [line, type] = useState(""),
+    parsed = quickAdd(line, activeSubjects(d), today);
+  const bucket = (t: Task) =>
+    !t.due
+      ? "No date"
+      : t.due < today
+        ? "Overdue"
+        : t.due === today
+          ? "Today"
+          : t.due <= add(today, 7)
+            ? "Next 7 days"
+            : "Later";
   const items = d.tasks
     .filter(
       (t) =>
@@ -1077,22 +1124,81 @@ export function Planner() {
         <>
           {!items.length && view !== "List" && empty}
           {view === "List" ? (
-            <div className="tasklist card">
-              {nested.length
-                ? nested.map((t) => (
-                    <TaskRow
-                      key={t.id}
-                      t={t}
-                      selected={selected.has(t.id)}
-                      select={() =>
-                        select(
-                          selected.has(t.id)
-                            ? selection.filter((x) => x !== t.id)
-                            : [...selection, t.id],
+            <div className="tasklist">
+              <form
+                className="quickAdd"
+                onSubmit={async (e) => {
+                  e.preventDefault();
+                  if (!parsed.name) return toast("Add a task name.");
+                  const task = {
+                    ...newTask(
+                      filter === "Inbox"
+                        ? ""
+                        : filter === "Upcoming"
+                          ? add(today, 1)
+                          : today,
+                      subject,
+                    ),
+                    ...parsed.patch,
+                    name: parsed.name,
+                  };
+                  if (task.estimate > 1440)
+                    return toast("Choose a duration of up to 1440 minutes.");
+                  if (await save((v) => v.tasks.push(task), "Task added"))
+                    type("");
+                }}
+              >
+                <input
+                  aria-label="Quick add"
+                  placeholder="Quick add a task…"
+                  value={line}
+                  onChange={(e) => type(e.target.value)}
+                />
+                <div className="row wrap">
+                  {parsed.tokens.map((x) => (
+                    <button
+                      key={x.index}
+                      type="button"
+                      aria-label={"Remove " + x.label}
+                      onClick={() =>
+                        type(
+                          line.slice(0, x.index) +
+                            line.slice(x.index + x.raw.length),
                         )
                       }
-                    />
-                  ))
+                    >
+                      {x.label} ×
+                    </button>
+                  ))}
+                </div>
+              </form>
+              {nested.length
+                ? ["Overdue", "Today", "Next 7 days", "Later", "No date"].map(
+                    (label) => {
+                      const group = nested.filter((t) => bucket(t) === label);
+                      return group.length ? (
+                        <section key={label}>
+                          <h2>
+                            {label} <small>{group.length}</small>
+                          </h2>
+                          {group.map((t) => (
+                            <TaskRow
+                              key={t.id}
+                              t={t}
+                              selected={selected.has(t.id)}
+                              select={() =>
+                                select(
+                                  selected.has(t.id)
+                                    ? selection.filter((x) => x !== t.id)
+                                    : [...selection, t.id],
+                                )
+                              }
+                            />
+                          ))}
+                        </section>
+                      ) : null;
+                    },
+                  )
                 : empty}
               <Starter />
             </div>

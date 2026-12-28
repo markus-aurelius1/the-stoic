@@ -1,3 +1,4 @@
+import { Schedule } from "./Schedule.tsx";
 import { DayRibbon } from "./DayRibbon.tsx";
 import { Tabs as ViewTabs } from "./ui.tsx";
 import { ratings } from "./Recap.tsx";
@@ -1204,8 +1205,7 @@ export function Timeline({
             <button
               key={x.id}
               title={title(d, x) + ", " + time(x.start) + " – " + time(x.end)}
-              draggable={d.timer?.id !== x.group}
-              onDragStart={(e) => e.dataTransfer.setData("stoic-entry", x.id)}
+
               aria-label={
                 title(d, x) + ", " + time(x.start) + " – " + time(x.end)
               }
@@ -1334,6 +1334,12 @@ export function YearGrid({
   );
 }
 export function Calendar() {
+  const [wide, setWide] = useState(innerWidth >= 760);
+  useLayoutEffect(() => {
+    const update = () => setWide(innerWidth >= 760);
+    window.addEventListener("resize", update);
+    return () => window.removeEventListener("resize", update);
+  }, []);
   const { d, rows, today, open, now, save } = useApp(),
     { trigger, panel, close } = usePanels(),
     [view, change] = useState("Week"),
@@ -1374,28 +1380,16 @@ export function Calendar() {
   };
   const moveBlock = (e: React.DragEvent, date: string) => {
     e.preventDefault();
-    const id = e.dataTransfer.getData("stoic-entry"),
-      task = e.dataTransfer.getData("stoic-plan");
-    if (!id && !task) return;
+    const task = e.dataTransfer.getData("stoic-plan");
+    if (!task) return;
     void save(
       (v) => {
-        if (task) {
-          const plan = v.tasks.find((t) => t.id === task);
-          if (!plan) throw Error("This plan has changed.");
-          reschedule(plan, date);
-          plan.starter = false;
-        } else {
-          const entry = v.entries.find((x) => x.id === id);
-          if (!entry)
-            throw Error("Stop the active timer before moving this entry.");
-          const start = Date.parse(date + local(entry.start).slice(10));
-          entry.end += start - entry.start;
-          entry.start = start;
-          if (entry.end > Date.now())
-            throw Error("Tracked time cannot be moved to the future.");
-        }
+        const plan = v.tasks.find((t) => t.id === task);
+        if (!plan) throw Error("Plan already changed.");
+        reschedule(plan, date);
+        plan.starter = false;
       },
-      task ? "Plan moved" : "Entry moved",
+      "Plan moved",
       true,
     );
   };
@@ -1514,7 +1508,7 @@ export function Calendar() {
             <YearGrid year={year} rows={focus(selected)} />
           </section>
         ) : view === "Month" ? (
-          <div className="month card">
+          <div className="month">
             {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((x) => (
               <small key={x}>{x}</small>
             ))}
@@ -1542,19 +1536,10 @@ export function Calendar() {
                 >
                   {Number(k.slice(-2))}
                   <small>{n ? duration(n) : ""}</small>
-                  <span>
-                    {plans.some((t) => t.due === k) && (
-                      <i className="monthplan" title="Planned" />
-                    )}
-                    {r.slice(0, 4).map((x) => (
-                      <i
-                        key={x.id}
-                        style={{
-                          background: subjectColor(d, x.subject),
-                        }}
-                      />
-                    ))}
-                  </span>
+                  {plans.some((t) => t.due === k) && (
+                    <i className="monthplan" title="Planned" />
+                  )}
+                  <DayRibbon date={k} rows={r} size="hair" passive />
                 </button>
               );
             })}
@@ -1608,34 +1593,49 @@ export function Calendar() {
                 {view.toLowerCase()}.
               </p>
             </div>
-            <div className="card daylines">
-              {days.map((k) => (
-                <section
-                  className={"dayline " + (k === today ? "current" : "")}
-                  onDragOver={(e) => e.preventDefault()}
-                  onDrop={(e) => moveBlock(e, k)}
-                  key={k}
-                >
-                  <button className="plain daypick" onClick={() => openDay(k)}>
-                    <strong>{+k.slice(-2)}</strong>
-                    <span>
-                      {format(k, { weekday: "short" })},{" "}
-                      {format(k, { month: "short" })}
-                      <small>{duration(total(focus(map[k] || [])))}</small>
-                    </span>
-                  </button>
-                  <Timeline
-                    date={k}
-                    rows={map[k] || []}
-                    planned={plan}
-                    subject={subject}
-                  />
-                </section>
-              ))}
-            </div>
+            {wide ? (
+              <Schedule
+                days={days}
+                plans={plans}
+                map={map}
+                subject={subject}
+                pick={openDay}
+              />
+            ) : (
+              <div className="daylines">
+                {days.map((k) => (
+                  <section
+                    className={"dayline " + (k === today ? "current" : "")}
+                    onDragOver={(e) => e.preventDefault()}
+                    onDrop={(e) => moveBlock(e, k)}
+                    key={k}
+                  >
+                    <button
+                      className="plain daypick"
+                      onClick={() => openDay(k)}
+                    >
+                      <strong>{+k.slice(-2)}</strong>
+                      <span>
+                        {format(k, { weekday: "short" })},{" "}
+                        {format(k, { month: "short" })}
+                        <small>{duration(total(focus(map[k] || [])))}</small>
+                      </span>
+                    </button>
+                    <Timeline
+                      date={k}
+                      rows={map[k] || []}
+                      planned={plan}
+                      subject={subject}
+                    />
+                  </section>
+                ))}
+              </div>
+            )}
             <small>
-              Outlines show plans. Filled blocks show recorded time. Drag a
-              block to another day to move its start date.
+              Outlines show plans. Filled blocks show recorded time.{" "}
+              {wide
+                ? "Drag to plan, move or resize. Open a block to edit it."
+                : "Drag a plan to another day."}
             </small>
             {view === "Day" && (
               <div className="card dayentries">

@@ -214,9 +214,11 @@ try {
     await page.close();
   }
   await click("Progress");
-  // The streak card, three charts and the year are drawn from saved sessions.
+  // The streak card, two column charts, dial, daily curve and year use saved sessions.
   assert.equal(await page.locator(".streakdays button").count(), 7);
-  assert.equal(await page.locator(".plot").count(), 3);
+  assert.equal(await page.locator(".plot").count(), 2);
+  assert.equal(await page.locator(".hourDial .hit").count(), 24);
+  assert.equal(await page.locator(".curve .hit").count(), 97);
   await click("90D, last 90 days");
   assert.equal(await page.locator(".plot").first().locator(".hit").count(), 90);
   const zero = page.locator(".plot i.zero");
@@ -236,7 +238,7 @@ try {
   assert.ok(
     await ridge.nth(88).evaluate((el) => document.activeElement === el),
   );
-  const bars = page.locator(".plot").last().locator(".hit");
+  const bars = page.locator(".overview .plot .hit");
   await bars.first().press("ArrowRight");
   assert.ok(await bars.nth(1).evaluate((el) => document.activeElement === el));
   assert.match(await bars.nth(1).getAttribute("aria-label"), /\d+ (min|h|s)/);

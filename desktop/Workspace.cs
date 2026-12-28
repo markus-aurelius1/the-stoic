@@ -190,7 +190,41 @@ sealed partial class Workspace : Form {
     }
     [DllImport("user32.dll")] static extern bool ReleaseCapture();
     [DllImport("user32.dll")] static extern IntPtr SendMessage(IntPtr w,int msg,IntPtr a,IntPtr b);
+    [ComImport, Guid("EA1AFB91-9E28-4B86-90E9-9E9F8A5EEA84"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    interface ITaskbarList3 {
+        void HrInit();
+        void AddTab(IntPtr window);
+        void DeleteTab(IntPtr window);
+        void ActivateTab(IntPtr window);
+        void SetActiveAlt(IntPtr window);
+        void MarkFullscreenWindow(IntPtr window, int fullscreen);
+        void SetProgressValue(IntPtr window, ulong completed, ulong total);
+        void SetProgressState(IntPtr window, uint state);
+    }
+    ITaskbarList3 taskbar;
+    void Progress(string message){
+        var fields=message.Split(' ');
+        uint amount;
+        if(fields.Length!=3 || !uint.TryParse(fields[2],out amount) || amount>10000)return;
+        uint state;
+        switch(fields[1]){
+            case "clear": state=0; break;
+            case "indeterminate": state=1; break;
+            case "running": state=2; break;
+            case "paused": state=8; break;
+            default:return;
+        }
+        try{
+            if(taskbar==null){
+                taskbar=(ITaskbarList3)Activator.CreateInstance(Type.GetTypeFromCLSID(new Guid("56FDF344-FD6D-11D0-958A-006097C9A090")));
+                taskbar.HrInit();
+            }
+            taskbar.SetProgressState(Handle,state);
+            if(state==2 || state==8)taskbar.SetProgressValue(Handle,Math.Max(1u,amount),10000);
+        }catch{taskbar=null;}
+    }
     void Message(string msg){
+        if(msg.StartsWith("progress ",StringComparison.Ordinal)){Progress(msg);return;}
         if(msg=="app:ready"){WatchForeground();return;}
         if(msg.StartsWith("mini-show ",StringComparison.Ordinal)){ShowMini(msg.Substring(10));return;}
         if(msg=="mini-hide"){HideMini();return;}

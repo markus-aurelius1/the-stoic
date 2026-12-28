@@ -1,3 +1,4 @@
+import { WeekReview } from "./WeekReview.tsx";
 import { Recap } from "./Recap.tsx";
 import "./tokens.css";
 import {
@@ -278,7 +279,9 @@ function WorkspaceMenu() {
     </Dialog>
   );
 }
+let recent: string[] = [];
 function Palette() {
+  const [index, move] = useState(0);
   const { d, open, go, start, undo, save, mini, setMini } = useApp(),
     [q, query] = useState("");
   type Command = [string, () => void, boolean?];
@@ -388,6 +391,53 @@ function Palette() {
         .slice(0, 65),
     }))
     .filter((g) => g.items.length);
+  const typed = /^(\d{1,4})\s+(.+)$/i.exec(q.trim());
+  const match =
+    typed &&
+    activeSubjects(d).find((x) =>
+      x.name.toLowerCase().startsWith(typed[2].toLowerCase()),
+    );
+  const actions = results
+    .flatMap((g) => g.items)
+    .sort(([a], [b]) => {
+      const score = (name: string) =>
+        q.trim()
+          ? name.toLowerCase() === q.trim().toLowerCase()
+            ? -2
+            : name.toLowerCase().startsWith(q.trim().toLowerCase())
+              ? -1
+              : 0
+          : recent.includes(name)
+            ? recent.indexOf(name) - 10
+            : 0;
+      return score(a) - score(b);
+    });
+  if (typed && match && +typed[1] >= 1 && +typed[1] <= 1440)
+    actions.unshift([
+      "Start " + typed[1] + " min of " + match.name,
+      () =>
+        start({
+          ...blank,
+          subject: match.id,
+          minutes: +typed[1],
+          mode: "Countdown",
+        }),
+    ]);
+  function run(i: number) {
+    const command = actions[i];
+    if (!command) return;
+    recent = [command[0], ...recent.filter((x) => x !== command[0])].slice(
+      0,
+      6,
+    );
+    command[1]();
+  }
+  useLayoutEffect(() => {
+    document
+      .querySelector(".commands .selected")
+      ?.scrollIntoView({ block: "nearest" });
+  }, [index, q]);
+
   return (
     <Dialog name="Quick actions">
       <input
@@ -395,26 +445,48 @@ function Palette() {
         aria-label="Search pages, tasks and actions"
         placeholder="Search pages, tasks and actions…"
         value={q}
-        onChange={(e) => query(e.target.value)}
+        onChange={(e) => {
+          move(0);
+          query(e.target.value);
+        }}
+        aria-controls="commands"
+        aria-activedescendant={actions.length ? "command" + index : undefined}
         onKeyDown={(e) => {
-          if (e.key !== "Enter" || e.nativeEvent.isComposing) return;
-          e.preventDefault();
-          if (!e.repeat) results[0]?.items[0][1]();
+          if (e.nativeEvent.isComposing) return;
+          if (e.key === "Enter") {
+            e.preventDefault();
+            if (!e.repeat) run(index);
+          } else if (
+            actions.length &&
+            ["ArrowDown", "ArrowUp"].includes(e.key)
+          ) {
+            e.preventDefault();
+            move(
+              (index + actions.length + (e.key === "ArrowDown" ? 1 : -1)) %
+                actions.length,
+            );
+          }
         }}
       />
-      <div className="choices">
-        {results.map(({ group, items }) => (
-          <section key={group} aria-label={group} className="choices">
-            <h3>{group}</h3>
-            {items.map(([k, fn, state], i) => (
-              <button key={i} aria-pressed={state} onClick={fn}>
-                {k}
-                {state !== undefined && <strong>{state ? "On" : "Off"}</strong>}
-              </button>
-            ))}
-          </section>
-        ))}
-        {!results.length && (
+      <div className="choices commands" id="commands">
+        {actions.map(([name, fn, state], i) => {
+          const shortcut = / \((Ctrl (?:Shift )?Z|N|M|Space)\)$/.exec(name);
+          return (
+            <button
+              key={i}
+              id={"command" + i}
+              className={index === i ? "selected" : ""}
+              aria-label={name}
+              aria-pressed={state}
+              onClick={() => run(i)}
+            >
+              {shortcut ? name.slice(0, -shortcut[0].length) : name}
+              {shortcut && <kbd>{shortcut[1]}</kbd>}
+              {state !== undefined && <strong>{state ? "On" : "Off"}</strong>}
+            </button>
+          );
+        })}
+        {!actions.length && (
           <Empty act={() => query("")} label="Clear search">
             No matching actions. Try another word.
           </Empty>
@@ -746,6 +818,8 @@ function Modals({ m }: { m: Modal }) {
           </footer>
         </Dialog>
       );
+    case "weekReview":
+      return <WeekReview />;
     case "complete":
       if (m.finished?.timer.kind === "Focus")
         return (
@@ -887,6 +961,33 @@ function App({ initial, created }: { initial: Data; created: boolean }) {
     lastInput = useRef(initial.timer?.from || now),
     seen = useRef(new Set<string>()),
     busy = useRef(false);
+  useEffect(() => {
+    if (!desktopBridge) return;
+    const timer = d.timer;
+    function send() {
+      try {
+        const mode = !timer
+          ? "clear"
+          : !timer.from
+            ? "paused"
+            : timer.limit
+              ? "running"
+              : "indeterminate";
+        const value = timer?.limit
+          ? Math.min(
+              10000,
+              Math.floor((10000 * elapsed(timer, Date.now())) / timer.limit),
+            )
+          : 0;
+        desktopBridge?.postMessage("progress " + mode + " " + value);
+      } catch {}
+    }
+    send();
+    if (timer?.from && timer.limit) {
+      const id = setInterval(send, 1000);
+      return () => clearInterval(id);
+    }
+  }, [d.timer]);
   const { pip, mini, pop, onStart, radio, floating } = useStudyWindow(
     toast,
     d.settings.follow,
@@ -1125,7 +1226,12 @@ function App({ initial, created }: { initial: Data; created: boolean }) {
       t ? "Previous session saved, Timer started" : "Timer started",
     );
     onStart(started);
-    if (page === "Today" || page === "Analytics" || modal?.finished)
+    if (
+      page === "Today" ||
+      page === "Analytics" ||
+      modal?.finished ||
+      modal?.type === "command"
+    )
       void started.then((ok) => {
         if (ok) go("Focus Studio");
       });
