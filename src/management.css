@@ -131,6 +131,39 @@ button.destructive:hover {
 dialog input[type="color"] {
   min-height: 38px;
 }
+@media (max-width: 759px) {
+  .app :is(.dataPane .row, .entry, .task) input[type="checkbox"] {
+    appearance: none;
+    width: 40px;
+    height: 40px;
+    padding: 10px;
+    background: none;
+    display: grid;
+    place-items: center;
+  }
+  .app :is(.dataPane .row, .entry, .task) input[type="checkbox"]::before {
+    content: "";
+    width: 16px;
+    height: 16px;
+    border: 1px solid var(--muted);
+    border-radius: 4px;
+  }
+  .app
+    :is(.dataPane .row, .entry, .task)
+    input[type="checkbox"]:checked::before {
+    background: var(--accent);
+    box-shadow: inset 0 0 0 3px var(--bg);
+    border-color: var(--accent);
+  }
+  @media (forced-colors: active) {
+    .app :is(.dataPane .row, .entry, .task) input[type="checkbox"] {
+      appearance: auto;
+    }
+    .app :is(.dataPane .row, .entry, .task) input[type="checkbox"]::before {
+      display: none;
+    }
+  }
+}
 @media (max-width: 640px) {
   .resetGrid {
     grid-template-columns: 1fr;
@@ -149,10 +182,6 @@ dialog input[type="color"] {
   .bulkbar input,
   .bulkbar select {
     max-width: 100%;
-  }
-  .entry .moreButton,
-  .task .moreButton {
-    width: 25px;
   }
   .dataPane .recordRow {
     gap: 7px;

@@ -59,6 +59,7 @@
   color: var(--ink);
 }
 .studio .modes button[aria-pressed="true"] {
+  font-weight: 650;
   color: var(--accent-text);
 }
 .digits {
@@ -125,6 +126,10 @@
 }
 .digits .edit-clock:hover {
   box-shadow: inset 0 -2px var(--accent);
+}
+.editor input::selection {
+  color: var(--on-accent);
+  background: var(--accent);
 }
 .editor input {
   font: inherit;
@@ -213,14 +218,21 @@
   height: 48px;
   font-size: var(--text-body);
   font-weight: 650;
-  padding: 0 28px;
-  min-width: 132px;
+  width: 140px;
+  padding-inline: 16px;
   border-radius: var(--round-full);
   gap: 9px;
 }
 .studio .controls .primary svg {
   fill: currentColor;
   stroke: none;
+}
+.transport {
+  position: relative;
+}
+.transport .icon {
+  position: absolute;
+  left: calc(100% + var(--space-2));
 }
 .studio .controls .icon {
   width: 48px;
@@ -236,6 +248,14 @@
   width: min(35rem, 100%);
   min-height: 5.4rem;
   position: relative;
+}
+@media (max-width: 600px) {
+  .focus-quote {
+    min-height: 8.5rem;
+  }
+  .studio .focus-quote blockquote {
+    font-size: 1rem;
+  }
 }
 .focus-quote blockquote {
   min-height: 2lh;
@@ -267,8 +287,8 @@
   background: var(--card);
   color: var(--ink);
   border: none;
-  border-radius: 14px;
-  padding: 12px;
+  border-radius: var(--round-panel);
+  padding: var(--space-4);
   max-width: min(22rem, 90vw);
   box-shadow: var(--shadow);
 }
@@ -362,6 +382,14 @@
 .presets .row {
   gap: 0;
 }
+.backdrop-panel[inert] {
+  animation: panel-close var(--quick) var(--ease-out) forwards;
+}
+@keyframes panel-close {
+  to {
+    opacity: 0;
+  }
+}
 .backdrop-panel {
   animation: panel-up 240ms var(--ease-out);
 }
@@ -449,10 +477,6 @@
   }
 }
 @media (forced-colors: active) {
-  .caps,
-  .backdrop canvas {
-    display: none;
-  }
   .studio button,
   .flip .number {
     border: 1px solid ButtonText;
@@ -467,12 +491,11 @@
 
 @media (max-width: 759px) and (min-height: 741px) {
   .timerbody {
-    padding-top: 52px;
+    padding-top: 72px;
   }
 }
 @media (max-width: 340px) {
   .studio .dock > button {
-    font-size: 11px;
     padding-inline: 2px;
   }
   .timerbody {

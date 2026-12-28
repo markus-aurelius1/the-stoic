@@ -218,6 +218,7 @@ main {
   scroll-snap-align: start;
 }
 .column {
+  min-width: 0;
   padding: 14px 0;
   min-height: 140px;
   border-top: 1px solid var(--line);
@@ -231,13 +232,13 @@ main {
   cursor: grab;
 }
 .taskcard .taskname {
-  flex-basis: calc(100% - 32px);
+  flex-basis: calc(100% - 52px);
   font-size: var(--text-small);
 }
 .taskcard .estimate {
   margin-left: auto;
 }
-.taskcard .tag {
+.board .taskcard .tag {
   max-width: 55%;
   margin-right: auto;
 }
@@ -552,10 +553,10 @@ thead {
 
 .workbar {
   display: flex;
-  gap: 8px;
+  gap: var(--space-2);
   align-items: center;
   flex-wrap: wrap;
-  margin-bottom: 16px;
+  margin-bottom: var(--space-3);
 }
 .workbar h1 {
   margin-right: auto;
@@ -726,9 +727,22 @@ main .library {
   .home .task:not(.taskcard) .taskname {
     overflow: hidden;
   }
+  .board .taskcard .tag {
+    margin-left: 46px;
+    max-width: calc(100% - 155px);
+  }
+  .board.schedule .taskcard .tag {
+    margin-left: 0;
+    max-width: 45%;
+  }
+  .tasklist .taskname span,
+  .taskcard .taskname span {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
   .tasklist .task {
     display: grid;
-    grid-template-columns: 28px 40px minmax(0, 1fr) 40px 40px;
+    grid-template-columns: 40px 40px minmax(0, 1fr) 40px 40px;
     gap: 4px;
   }
   .tasklist .task:not(.taskcard) .tag {
@@ -769,12 +783,16 @@ main .library {
 .task .tag {
   min-width: 0;
 }
+.task.ticking .tick:disabled {
+  opacity: 1;
+}
 .task.ticking .tick svg {
   stroke-dasharray: 30;
   animation: draw-check 240ms var(--ease-out);
 }
 .task.ticking {
-  animation: close-task 240ms var(--ease-out);
+  overflow: hidden;
+  animation: close-task 240ms var(--ease-out) forwards;
 }
 @keyframes draw-check {
   from {
@@ -843,16 +861,28 @@ main .library {
     padding-inline: 0;
   }
   .cal .month button small {
-    font-size: 11px;
+    font-size: 12px;
   }
   .cal .dayline .daypick {
     padding: 4px 0;
   }
-  .cal .timeline .track {
+  .timeline .track {
     height: 40px;
+    isolation: isolate;
   }
-  .cal .timeline button {
+  .timeline .track button {
     min-height: 100%;
+    filter: none;
+  }
+  /* Extend taps into empty space without covering adjacent sessions. */
+  .timeline .track button::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset-block: 0;
+    left: 50%;
+    width: 40px;
+    margin-left: -20px;
   }
 }
 
@@ -891,7 +921,7 @@ main .library {
 @media (max-width: 730px) {
   .log .entry {
     display: grid;
-    grid-template-columns: 24px minmax(0, 1fr) 40px auto 40px;
+    grid-template-columns: 40px minmax(0, 1fr) 40px auto 40px;
     gap: 4px;
   }
   .log .entry .tag {
@@ -1113,9 +1143,6 @@ main .library {
 }
 .heat.hours button:not(.plain) {
   height: 40px;
-}
-.heat svg {
-  display: block;
 }
 @media (max-width: 760px) {
   .heat.year,

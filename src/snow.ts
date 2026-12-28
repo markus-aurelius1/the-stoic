@@ -457,11 +457,6 @@ export function createSnow(canvas: HTMLCanvasElement) {
       look = options;
       if (restart || !frame) run();
     },
-    stats: () => ({ time, quality, running: !!frame }),
-    seek(t: number) {
-      time = t;
-      paint();
-    },
     destroy() {
       dead = true;
       cancelAnimationFrame(frame);

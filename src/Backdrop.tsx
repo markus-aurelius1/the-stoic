@@ -34,7 +34,16 @@ export function Backdrop({ scene }: { scene: Scene }) {
     () => matchMedia("(prefers-reduced-motion: reduce)").matches,
   );
   const [stamp, tick] = useState(Date.now);
-  const visible = page === "Focus Studio";
+  const [contrast, setContrast] = useState(
+    () => matchMedia("(forced-colors: active)").matches,
+  );
+  useEffect(() => {
+    const query = matchMedia("(forced-colors: active)");
+    const update = () => setContrast(query.matches);
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
+  const visible = page === "Focus Studio" && !contrast;
   useEffect(() => {
     const query = matchMedia("(prefers-reduced-motion: reduce)");
     const update = () => flushSync(() => reduce(query.matches));
@@ -227,13 +236,32 @@ export function ToolPanel({
   icon: ReactNode;
   children: ReactNode;
 }) {
-  const { modal } = useApp(),
-    [shown, show] = useState(false);
+  const { modal, d } = useApp(),
+    [shown, show] = useState(false),
+    [closing, fade] = useState(false);
+  useEffect(() => {
+    if (!closing) return;
+    const id = setTimeout(() => fade(false), 140);
+    function replace(e: FocusEvent) {
+      const next =
+        e.target instanceof Element && e.target.closest(".backdrop-panel");
+      if (next && next !== panel.current) fade(false);
+    }
+    document.addEventListener("focusin", replace);
+    return () => {
+      clearTimeout(id);
+      document.removeEventListener("focusin", replace);
+    };
+  }, [closing]);
   const button = useRef<HTMLButtonElement>(null),
     panel = useRef<HTMLElement>(null);
-  function close() {
+  function close(restore = true) {
+    fade(
+      d.settings.motion &&
+        !matchMedia("(prefers-reduced-motion: reduce)").matches,
+    );
     show(false);
-    button.current?.focus();
+    if (restore) button.current?.focus();
   }
   useEffect(() => {
     if (!shown) return;
@@ -251,7 +279,7 @@ export function ToolPanel({
       )
         return;
       if (e.type === "focusin") {
-        show(false);
+        close(false);
         return;
       }
       close();
@@ -282,13 +310,20 @@ export function ToolPanel({
         data-key={shortcut}
         ref={button}
         aria-expanded={shown}
-        onClick={() => (shown ? close() : show(true))}
+        onClick={() => {
+          if (shown) close();
+          else {
+            fade(false);
+            show(true);
+          }
+        }}
       >
         {icon}
         {name}
       </button>
-      {shown && (
+      {(shown || closing) && (
         <section
+          inert={closing}
           ref={panel}
           tabIndex={-1}
           className="backdrop-panel"

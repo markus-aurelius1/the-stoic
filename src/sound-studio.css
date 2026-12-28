@@ -447,8 +447,8 @@ dialog:has(.sound-shell) #dialog-error:not(:empty) {
     flex-wrap: wrap;
   }
   .sound-transport .transport-play {
-    width: 36px;
-    height: 36px;
+    width: 40px;
+    height: 40px;
   }
   .summary strong {
     font-size: var(--text-small);
@@ -604,6 +604,9 @@ dialog:has(.sound-shell) #dialog-error:not(:empty) {
   font-size: var(--text-small);
   font-weight: 550;
 }
+.quick-sound input[type="range"] {
+  min-height: 40px;
+}
 .quick-sound input[type="range"],
 .tick-controls input[type="range"] {
   display: block;
@@ -685,7 +688,15 @@ dialog:has(.sound-shell) #dialog-error:not(:empty) {
   .sound-tabs .icon {
     justify-self: center;
   }
+  .sound-settings a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+  }
   .sound-shell button {
     min-height: 40px;
+  }
+  .studio .quick-sound .row button {
+    min-width: 40px;
   }
 }

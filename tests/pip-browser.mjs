@@ -262,7 +262,10 @@ async function checkFollow() {
       await button("Finish session").click();
       await button("Start focus").waitFor();
       await button("Settings").click();
-      await button("Timer").click();
+      await p
+        .getByRole("dialog", { name: "Settings" })
+        .getByRole("button", { name: "Timer", exact: true })
+        .click();
       await p
         .getByLabel("When I switch to another app")
         .selectOption(mode === "off" ? "Do nothing" : "Show the mini timer");

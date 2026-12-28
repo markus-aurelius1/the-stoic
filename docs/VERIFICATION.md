@@ -1,5 +1,17 @@
 # Verification matrix
 
+## Motion, layout and performance
+
+Build first. Use temporary profiles and run these commands from the project directory.
+
+- `node scripts/screenshots.mjs --matrix --pass=1` captures the six appearances at 1440 × 900 and 390 × 844. Add `--themes=Light,OLED --widths=390` for a subset. The script uses a local Vite fixture to reach dialogs and recovery. Check the images and layout flags in each folder under `tmp/matrix-1`. A flagged control can have a larger clickable label.
+- `node scripts/screenshots.mjs --windows --pass=1` adds browser picture-in-picture and simulated desktop radio windows. External video is blank by design. Repeat both commands with `--pass=2` for the second review.
+- `npm run test:browser` includes keyboard navigation, emulated forced colours, double-scale layout, motion timing, simulated time changes and restoring a 1.4.0 export. Run `npm run test:radio`, `npm run test:player` and `npm run test:pip` with internet access for real playback checks.
+- `node scripts/performance.mjs --window` seeds four sessions per day for five years and relaunches Edge with the saved database. It measures from navigation to paint and enabled clock controls, draw calls per second and click to next frame. Leave the window unobstructed while it runs. This excludes Windows host startup.
+- `node scripts/performance.mjs --soak` samples retained JavaScript heap after garbage collection and DOM counts once per minute for 30 minutes. This excludes native and GPU memory.
+
+The source audit keeps theme colours in tokens. Black and white in accent calculations select readable text. Starter subjects and the planner use editable colour data. The video surface and picture tint use black. The volume track uses a solid gradient sized to the filled percentage. Randomness in sound playback varies samples, rate, offset and overlap. Small relative units are for dimensions, tracking and motion. The smallest text is 12 px at the default scale.
+
 The desktop application and web app share the React workspace. Verification uses temporary Edge profiles, test IndexedDB databases and a separate WebView2 verification build. Never point reset tests at a personal profile.
 
 | Area                         | Issue found                                                                                                               | Implemented behavior                                                                                                                                                        | Verification                                                                                                                                       |

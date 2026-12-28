@@ -128,7 +128,7 @@ export interface Station {
   external?: boolean;
   url: string;
 }
-export const videoUrl = (id: string) => "https://www.youtube.com/watch?v=" + id;
+const videoUrl = (id: string) => "https://www.youtube.com/watch?v=" + id;
 export const stations: Station[] = sources.map((s) => {
   const { genre, mood, activity } = s;
   return {

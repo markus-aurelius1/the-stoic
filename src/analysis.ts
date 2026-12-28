@@ -104,7 +104,7 @@ export function sessions(rows: Entry[]): Session[] {
     map.get(k)!.push(x);
   }
   return Array.from(map, ([key, list]) => {
-    const r = [...list].sort((a, b) => a.start - b.start);
+    const r = list.sort((a, b) => a.start - b.start);
     let end = r[0].end,
       pauses = 0;
     for (const x of r.slice(1)) {
@@ -118,7 +118,7 @@ export function sessions(rows: Entry[]): Session[] {
       subject: r[0].subject,
       first: r[0],
       rows: r,
-      ids: [...new Set(r.map((x) => x.id))],
+      ids: r.length === 1 ? [r[0].id] : [...new Set(r.map((x) => x.id))],
       start: r[0].start,
       end,
       n: total(r),

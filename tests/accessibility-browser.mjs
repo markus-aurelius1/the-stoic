@@ -249,6 +249,91 @@ try {
     assert.deepEqual(errors, []);
     await page.close();
   }
+
+  // Keyboard only, including first run and the focus and log journeys.
+  const p = await browser.newPage({ reducedMotion: "reduce" });
+  await p.addInitScript(() =>
+    Object.defineProperty(window, "documentPictureInPicture", {
+      value: undefined,
+    }),
+  );
+  await p.goto("http://127.0.0.1:" + server.address().port + "/");
+  const key = (k) => p.keyboard.press(k);
+  const tabTo = async (target) => {
+    await target.waitFor();
+    for (let i = 0; i < 55; i++) {
+      if (await target.evaluate((el) => el === document.activeElement)) return;
+      await key("Tab");
+    }
+    throw Error("Unreachable " + target);
+  };
+  const button = (name) => p.getByRole("button", { name, exact: true }).first();
+  await p.getByLabel("Your name (optional)").waitFor();
+  await p.keyboard.type("Alex");
+  await key("Enter");
+  await tabTo(button("Edit time 25:00"));
+  await key("Enter");
+  await p.keyboard.type("1500");
+  await key("Enter");
+  await button("Edit time 15:00").waitFor();
+  await tabTo(button("Start focus"));
+  await key("Enter");
+  await button("Pause").waitFor();
+  await p.waitForTimeout(1200);
+  await tabTo(button("Pause"));
+  await key("Enter");
+  await button("Resume").waitFor();
+  const quote = p.locator("blockquote");
+  const before = await quote.innerText();
+  await key("q");
+  await p.waitForFunction(
+    (text) => document.querySelector("blockquote").innerText !== text,
+    before,
+  );
+  await key("b");
+  await tabTo(button("First snow"));
+  await key("Enter");
+  await p
+    .locator(".backdrop-grid button[aria-pressed=true] [data-scene=first]")
+    .waitFor();
+  await key("Escape");
+  await tabTo(button("Finish session"));
+  await key("Enter");
+  await button("Start focus").waitFor();
+  await tabTo(button("Time log"));
+  await key("Enter");
+  await p.locator(".log .entry").first().waitFor();
+  await tabTo(button("Focus"));
+  await key("Enter");
+  await p.emulateMedia({ forcedColors: "active" });
+  await p.locator(".backdrop canvas").waitFor({ state: "hidden" });
+  assert.equal(
+    await button("Start focus").evaluate(
+      (el) => getComputedStyle(el).borderTopStyle,
+    ),
+    "solid",
+  );
+  assert.match(await p.locator(".digits").ariaSnapshot(), /timer "15:00"/);
+  await p.emulateMedia({ forcedColors: "none" });
+  // Chromium's layout viewport and device scale at 200% on a 1440×900 display.
+  const session = await p.context().newCDPSession(p);
+  await session.send("Emulation.setDeviceMetricsOverride", {
+    width: 720,
+    height: 450,
+    deviceScaleFactor: 2,
+    mobile: false,
+  });
+  for (const name of pages) {
+    await key("Control+k");
+    const search = p.getByPlaceholder("Search pages, tasks and actions…");
+    await search.waitFor();
+    await p.keyboard.type(name);
+    await key("Enter");
+    await search.waitFor({ state: "hidden" });
+    for (const problem of await p.evaluate(audit))
+      found.push("200% " + name + ": " + problem);
+  }
+  await p.close();
   assert.deepEqual(found, []);
   console.log("Accessibility structure checks passed on desktop and phone.");
 } finally {

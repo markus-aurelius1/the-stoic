@@ -322,6 +322,34 @@ export function EntryEditor({ entry }: { entry: Entry }) {
     </Dialog>
   );
 }
+// Build only the days needed for the visible rows and the Show more button.
+// Sorting by duration still needs the longest session from every day.
+function logDays(
+  rows: Entry[],
+  sort: string,
+  full: Map<string, string[]>,
+  limit: number,
+) {
+  const map = daily(rows),
+    dates = Object.keys(map).sort();
+  if (sort === "Newest") dates.reverse();
+  const sections = [];
+  let count = 0;
+  for (const key of dates) {
+    const entries = map[key];
+    const items = order(sessions(entries), sort).map((s) => ({
+      ...s,
+      ids: full.get(s.key) ?? s.ids,
+      key: key + s.key,
+    }));
+    sections.push({ key, n: total(entries), items });
+    count += items.length;
+    if (count > limit && sort !== "Longest") break;
+  }
+  return sort === "Longest"
+    ? sections.sort((a, b) => b.items[0].n - a.items[0].n)
+    : sections;
+}
 export function EntryList({
   rows,
   bulk = false,
@@ -348,34 +376,20 @@ export function EntryList({
     [days, shift] = useState(0),
     [task, assign] = useState("*"),
     [project, group] = useState("*");
-  const list = order(sessions(completed(rows, d)), sort),
+  const list = order(sessions(grouped ? rows : completed(rows, d)), sort),
     full = new Map(list.map((s) => [s.key, s.ids])),
     originals = new Map(d.entries.map((e) => [e.id, e])),
     keys = [...new Set(list.flatMap((s) => s.ids))],
     checked = new Set(ids),
     valid = keys.filter((x) => checked.has(x)),
     selected = new Set(valid),
-    picked = list.filter((s) => s.ids.every((x) => selected.has(x))).length,
+    picked = !valid.length
+      ? 0
+      : list.filter((s) => s.ids.every((x) => selected.has(x))).length,
     sections = !grouped
       ? []
       : byDay
-        ? Object.entries(daily(rows))
-            .map(([key, entries]) => ({
-              key,
-              n: total(entries),
-              items: order(sessions(entries), sort).map((s) => ({
-                ...s,
-                ids: full.get(s.key) ?? s.ids,
-                key: key + s.key,
-              })),
-            }))
-            .sort((a, b) =>
-              sort === "Oldest"
-                ? a.key.localeCompare(b.key)
-                : sort === "Longest"
-                  ? b.items[0].n - a.items[0].n
-                  : b.key.localeCompare(a.key),
-            )
+        ? logDays(rows, sort, full, n)
         : bySubject(list, sort),
     shown = grouped ? sections.flatMap((g) => g.items) : list;
   const row = (s: Session) => {
@@ -824,7 +838,7 @@ export function SessionDetails({ ids }: { ids: string[] }) {
   );
 }
 export function Log() {
-  const { d, rows, open } = useApp(),
+  const { d, open } = useApp(),
     { panel, trigger } = usePanels(),
     [q, query] = useState(""),
     [subject, pick] = useState(""),
@@ -834,7 +848,7 @@ export function Log() {
     [status, show] = useState("Active");
   const tasks = new Map(d.tasks.map((t) => [t.id, t]));
   const text = q.trim().toLowerCase();
-  const items = completed(rows, d).filter(
+  const items = d.entries.filter(
     (e) =>
       (status === "All" || !!e.archived === (status === "Archived")) &&
       (!subject || subject === e.subject) &&
@@ -856,11 +870,14 @@ export function Log() {
           .toLowerCase()
           .includes(text)),
   );
-  const ranged = clip(
-    items,
-    from ? midnight(from) : 0,
-    to ? midnight(add(to, 1)) : Infinity,
-  );
+  const ranged =
+    !from && !to
+      ? items
+      : clip(
+          items,
+          from ? midnight(from) : 0,
+          to ? midnight(add(to, 1)) : Infinity,
+        );
   const filters = [subject, kind, status !== "Active"].filter(Boolean).length;
   function clear() {
     pick("");
@@ -1050,9 +1067,14 @@ export function Timeline({
     </div>
   );
 }
+export const heatColor = (level: number) =>
+  level
+    ? "color-mix(in srgb, var(--accent) " + level * 100 + "%, var(--soft))"
+    : undefined;
 export function YearGrid({ year, rows }: { year: string; rows: Entry[] }) {
   const { open } = useApp(),
-    { map, start, days, max } = intensity(rows, year);
+    { map, start, days, max } = intensity(rows, year),
+    offset = weekday(start);
   return (
     <div className="scroll">
       <div className="heatmonths">
@@ -1072,23 +1094,15 @@ export function YearGrid({ year, rows }: { year: string; rows: Entry[] }) {
             <button
               key={k}
               style={{
-                gridColumn: Math.floor((i + weekday(start)) / 7) + 1,
-                gridRow: weekday(k) + 1,
+                gridColumn: Math.floor((i + offset) / 7) + 1,
+                gridRow: ((i + offset) % 7) + 1,
+                backgroundColor: heatColor(n ? 0.2 + (0.8 * n) / max : 0),
               }}
               aria-label={format(k) + ", " + duration(n)}
               onClick={() =>
                 open({ type: "sessions", date: k, rows: r, text: format(k) })
               }
-            >
-              <svg aria-hidden="true" width="100%" height="100%">
-                <rect
-                  width="100%"
-                  height="100%"
-                  fill="var(--accent)"
-                  opacity={n ? 0.2 + (0.8 * n) / max : 0}
-                />
-              </svg>
-            </button>
+            />
           );
         })}
       </div>

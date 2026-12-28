@@ -94,7 +94,8 @@ function Caps() {
     let cancelled = false,
       timeout: number;
     function draw() {
-      if (cancelled) return;
+      clearTimeout(timeout);
+      if (cancelled || document.hidden || !canvas.clientWidth) return;
       const css = getComputedStyle(canvas);
       const falling = renderer.draw(
         Array.from(host.querySelectorAll<HTMLElement>("[data-place]")),
@@ -107,20 +108,35 @@ function Caps() {
           under: css.getPropertyValue("--flake-under").trim(),
         },
       );
-      timeout = window.setTimeout(draw, falling ? 34 : 1000);
+      if (falling || timer.current?.from)
+        timeout = window.setTimeout(draw, falling ? 16 : 1000);
     }
     function reset() {
-      renderer.clear();
+      if (!document.hidden) renderer.clear();
+      draw();
     }
+    const watch = new ResizeObserver(draw);
+    watch.observe(canvas);
+    document.addEventListener("visibilitychange", draw);
+    media.addEventListener("change", draw);
     document.fonts.addEventListener("loadingdone", reset);
     void document.fonts.ready.then(draw);
     return () => {
       cancelled = true;
       clearTimeout(timeout);
+      watch.disconnect();
+      document.removeEventListener("visibilitychange", draw);
+      media.removeEventListener("change", draw);
       document.fonts.removeEventListener("loadingdone", reset);
-      renderer.clear();
     };
-  }, [d.timer?.id, motion, flip]);
+  }, [
+    d.timer?.id,
+    d.timer?.from,
+    motion,
+    flip,
+    d.settings.theme,
+    d.wallpapers.ground,
+  ]);
   return <canvas aria-hidden ref={ref} className="caps" />;
 }
 
@@ -370,7 +386,7 @@ function Actions() {
       </div>
     );
   return (
-    <div className="controls row">
+    <div className="controls row transport">
       <button
         className="primary"
         aria-label={!t ? "Start " + d.draft.kind.toLowerCase() : undefined}

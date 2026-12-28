@@ -54,6 +54,11 @@
 .topbar nav button:active {
   background: var(--tint);
 }
+.topbar nav button[aria-current],
+.topbar nav [data-current="true"] {
+  font-weight: 650;
+  color: var(--accent-text);
+}
 .topbar nav button[aria-current]::after,
 .topbar nav [data-current="true"]::after {
   content: "";
@@ -101,6 +106,7 @@
   }
   .topbar nav button,
   .topbar nav .more {
+    border-radius: var(--round-control);
     display: flex;
     flex-direction: column;
     gap: 4px;
@@ -135,6 +141,9 @@
     min-height: 40px;
     min-width: 40px;
   }
+  .app .tabs button,
+  .app .daytotal button,
+  .app dialog .row button[aria-pressed],
   button.icon,
   button.tick {
     min-width: 40px;
@@ -156,7 +165,7 @@
   }
   .pair,
   .board:not(.schedule) {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .tabs button {
@@ -275,10 +284,6 @@
     font-size: 18px;
   }
 
-  .mixer button {
-    padding: 3px;
-    font-size: var(--text-small);
-  }
   .task:not(.taskcard) .tag {
     margin-left: 0;
     max-width: 30%;
@@ -349,11 +354,6 @@
   }
   h1:before {
     content: "The Stoic, ";
-  }
-  .panel {
-    break-inside: avoid;
-    box-shadow: none;
-    padding: 13px !important;
   }
   .report .pair {
     grid-template-columns: 1fr 1fr;

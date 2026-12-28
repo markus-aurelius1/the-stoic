@@ -202,6 +202,13 @@ export async function checkFace(browser, preview) {
       await page.waitForFunction(() => commands.includes("ready"));
       assert.equal(await timer.textContent(), "07:28");
       await waitForControls("0");
+      assert.deepEqual(
+        await actions.evaluate((el) => {
+          const s = getComputedStyle(el);
+          return [s.transitionDuration, s.transitionTimingFunction];
+        }),
+        ["0.14s", "linear"],
+      );
       const box = await timer.boundingBox();
       await shot(theme, "rest");
       await page.keyboard.press("Tab");
@@ -278,7 +285,7 @@ export async function checkFace(browser, preview) {
   }
 }
 
-function mockPlayer(ctx, origin) {
+export function mockPlayer(ctx, origin) {
   return ctx.addInitScript(installPlayer, origin);
 }
 function installPlayer(allowed) {
@@ -333,7 +340,7 @@ function installPlayer(allowed) {
   };
 }
 
-export async function checkRadio(browser, url, desktop, preview) {
+export async function checkRadio(browser, url, desktop, preview, capture) {
   const origin = desktop ? "https://app.thestoic.local" : url;
   const ctx = await browser.newContext({
     viewport: { width: 1440, height: 900 },
@@ -382,7 +389,10 @@ export async function checkRadio(browser, url, desktop, preview) {
     const click = (name) =>
       p.getByRole("button", { name, exact: true }).first().click();
     await click("Settings");
-    await click("Timer");
+    await p
+      .getByRole("dialog", { name: "Settings" })
+      .getByRole("button", { name: "Timer", exact: true })
+      .click();
     await p
       .getByLabel("When I switch to another app")
       .selectOption("Do nothing");
@@ -424,6 +434,8 @@ export async function checkRadio(browser, url, desktop, preview) {
         : (await pip).frameLocator('iframe[title="The Stoic · Study radio"]');
       await child.getByLabel("Dock radio in The Stoic").waitFor();
       await compare(child);
+      if (capture && label === "Ready")
+        await capture(p, desktop ? player : await pip, child);
       if (desktop)
         assert(
           await p.evaluate(

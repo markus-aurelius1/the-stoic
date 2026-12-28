@@ -35,7 +35,7 @@ import {
   share,
   duration,
 } from "./analysis.ts";
-import { EntryList, YearGrid, Timeline } from "./history.tsx";
+import { EntryList, YearGrid, heatColor, Timeline } from "./history.tsx";
 import { download, csv } from "./export.ts";
 import { Bars, Season, Hours } from "./Charts.tsx";
 export function Insights({
@@ -200,6 +200,11 @@ function Heat({ rows }: { rows: Entry[] }) {
               {a.map((r, h) => (
                 <button
                   key={h}
+                  style={{
+                    backgroundColor: heatColor(
+                      total(r) / (i === 7 ? peak : max),
+                    ),
+                  }}
                   aria-label={
                     (days[i] || "All") + ", " + h + ":00, " + duration(total(r))
                   }
@@ -207,16 +212,7 @@ function Heat({ rows }: { rows: Entry[] }) {
                   onClick={() =>
                     open({ type: "sessions", rows: r, text: h + ":00" })
                   }
-                >
-                  <svg aria-hidden="true" width="100%" height="100%">
-                    <rect
-                      width="100%"
-                      height="100%"
-                      fill="var(--accent)"
-                      opacity={total(r) / (i === 7 ? peak : max)}
-                    />
-                  </svg>
-                </button>
+                />
               ))}
             </div>
           ))}

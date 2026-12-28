@@ -140,7 +140,7 @@
   text-overflow: ellipsis;
 }
 .yt-move [role="alert"] {
-  font-size: 11px;
+  font-size: var(--text-small);
   color: var(--warm);
 }
 

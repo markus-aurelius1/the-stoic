@@ -26,10 +26,19 @@ export function dates(a: string, b: string) {
 }
 export const weekday = (d: string) => (new Date(midnight(d)).getDay() + 6) % 7;
 export const week = (d: string) => add(d, -weekday(d));
-export const format = (
+const formats = new Map<string, Intl.DateTimeFormat>();
+export function format(
   d: string,
   opts: Intl.DateTimeFormatOptions = { month: "short", day: "numeric" },
-) => new Date(midnight(d)).toLocaleDateString("en-US", opts);
+) {
+  const key = JSON.stringify(opts);
+  let formatter = formats.get(key);
+  if (!formatter) {
+    formatter = new Intl.DateTimeFormat("en-US", opts);
+    formats.set(key, formatter);
+  }
+  return formatter.format(midnight(d));
+}
 export const time = (t: number) => new Date(t).toTimeString().slice(0, 5);
 export const local = (t: number) =>
   day(t) +
@@ -491,7 +500,7 @@ export function initial(): Data {
     tasks: [
       "Practice integration problems",
       "Review thermodynamics notes",
-      "Read Meditations · Book II",
+      "Read Meditations, Book II",
       "Revise cell structure",
     ].map((name, i) => ({
       ...newTask(day(), subjects[i].id),
@@ -672,10 +681,18 @@ export function clip(rows: Entry[], start: number, end: number) {
 }
 export function daily(rows: Entry[]) {
   const map: Record<string, Entry[]> = {};
+  let key = "",
+    lower = 0,
+    upper = 0;
   for (const e of rows) {
     for (let start = e.start; start < e.end;) {
-      let key = day(start),
-        end = Math.min(midnight(add(key, 1)), e.end);
+      if (start < lower || start >= upper) {
+        const date = new Date(start);
+        key = day(start);
+        lower = date.setHours(0, 0, 0, 0);
+        upper = date.setHours(24, 0, 0, 0);
+      }
+      const end = Math.min(upper, e.end);
       (map[key] ??= []).push({ ...e, start, end });
       start = end;
     }

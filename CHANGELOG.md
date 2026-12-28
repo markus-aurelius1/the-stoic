@@ -4,6 +4,8 @@
 
 ### Changed
 
+- Focus keeps the start and pause buttons in place. Selected sections are clearer, task cards fit narrow screens, and Time log and Progress open faster with years of history. Snow stops drawing when the page is hidden.
+
 - Search across seven settings sections, choose an appearance on first use and open shortcuts from About. Phone dialogs fill the screen. Recovery now explains how to restore a backup when there are no snapshots.
 
 - Today now opens Focus when you start a task. Tasks has saved project and tag filters, Calendar distinguishes planned and recorded time, and Time log groups sessions by day. Progress brings reports and goals together and shows 90 days of focus in This season.

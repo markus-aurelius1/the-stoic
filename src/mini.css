@@ -59,7 +59,7 @@
 }
 .mini-info {
   text-align: right;
-  padding: 0 16px 0 14px;
+  padding: 0 16px 0 12px;
 }
 .mini-info b {
   display: block;
@@ -74,6 +74,7 @@
 .mini-actions {
   position: absolute;
   right: 10px;
+  align-items: center;
   display: flex;
   gap: 2px;
 }
@@ -92,6 +93,12 @@
   font: inherit;
   color: inherit;
   cursor: pointer;
+}
+@media (min-width: 330px) {
+  .mini-face .mini-actions button {
+    width: 40px;
+    height: 40px;
+  }
 }
 .mini-face svg {
   width: 16px;
@@ -140,6 +147,11 @@
   justify-content: space-between;
   gap: 8px;
 }
+@media (min-height: 240px) {
+  .mini-face section :is(button, label) {
+    height: 40px;
+  }
+}
 .mini-face input {
   min-width: 0;
   flex: 1;
@@ -176,7 +188,7 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .mini-face[data-motion="true"] :is(.mini-info, .mini-actions) {
-    transition: opacity var(--quick);
+    transition: opacity var(--quick) linear;
   }
   .mini-face[data-motion="true"][data-finished="true"] i {
     animation: mini-pulse var(--slow) 2;

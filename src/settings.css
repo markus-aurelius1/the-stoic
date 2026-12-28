@@ -75,7 +75,7 @@ dialog.wide:has(.preferences) {
 .settings-results {
   overflow: auto;
   overscroll-behavior: contain;
-  padding: 5px 12px 8px var(--space-5);
+  padding: 5px var(--space-4) 8px var(--space-5);
   border-left: 1px solid var(--line);
   overflow-wrap: anywhere;
 }
@@ -221,6 +221,7 @@ dialog .actionGrid button:hover {
     display: inline-flex;
   }
   .settings-results {
+    scroll-padding: var(--space-2);
     border: none;
     padding: 6px;
   }

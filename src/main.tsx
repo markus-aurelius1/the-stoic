@@ -891,7 +891,10 @@ function App({ initial, created }: { initial: Data; created: boolean }) {
   const today = day(now),
     t = d.timer,
     s = d.settings,
-    rows = useMemo(() => [...d.entries, ...live(d, now)], [d, t ? now : 0]);
+    rows = useMemo(
+      () => (t ? [...d.entries, ...live(d, now)] : d.entries),
+      [d, t ? now : 0],
+    );
   const accentStyle = useMemo(
     () => customColors(s) as React.CSSProperties | undefined,
     [s.theme, s.accent],

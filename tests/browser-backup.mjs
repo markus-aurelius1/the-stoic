@@ -41,6 +41,30 @@ try {
   console.log(
     "Fresh browser workspace backup passed the restore validator with the timer intact",
   );
+
+  // Created by exportBackup from c2f5980 in a disposable empty workspace.
+  const legacy = await b.newPage({ serviceWorkers: "block" });
+  await legacy.goto(url);
+  const click = (name) =>
+    legacy.getByRole("button", { name, exact: true }).first().click();
+  for (const label of ["Start", "Settings", "Your data", "Data and storage"])
+    await click(label);
+  await legacy
+    .locator("dialog input[type=file]")
+    .setInputFiles("tests/fixtures/1.4.0.json");
+  await Promise.all([legacy.waitForEvent("load"), click("Restore backup")]);
+  await legacy.locator('.app[data-theme="Cozy"] .backdrop canvas').waitFor();
+  await click("Time log");
+  await legacy
+    .getByText(/Ancient history/)
+    .first()
+    .waitFor();
+  await click("Settings");
+  assert.equal(
+    await legacy.getByLabel("Your name", { exact: true }).inputValue(),
+    "Archive reader",
+  );
+  console.log("1.4.0 restore preserved the appearance, name and time log");
 } finally {
   await b.close();
   server.close();

@@ -1,5 +1,5 @@
 export type Placement = { x: number; y: number; width: number };
-export type Viewport = { width: number; height: number };
+type Viewport = { width: number; height: number };
 export const chromeHeight = 78;
 export const gutter = 8;
 const bound = (v: number, min: number, max: number) =>

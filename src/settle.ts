@@ -226,7 +226,7 @@ export function createSettle(canvas: HTMLCanvasElement) {
         p.vy += 210 * dt;
         p.x += p.vx * dt;
         p.y += p.vy * dt;
-        p.life -= dt * 1.15;
+        p.life -= dt / 0.9;
         g.globalAlpha = Math.max(0, p.life);
         g.beginPath();
         g.arc(p.x, p.y, p.r, 0, 7);
