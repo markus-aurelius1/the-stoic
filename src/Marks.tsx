@@ -62,31 +62,74 @@ export function Medallion({
   group,
   on = true,
   part = 0,
+  tier = 3,
 }: {
   group: string;
   on?: boolean;
   part?: number;
+  tier?: number;
 }) {
   const Shape = shapes[group] ?? Star,
     rim =
-      "M50 3Q54 3 57.5 5L87.5 22.500Q94 26.3 94 34V70Q94 77.7 87.5 81.500L57.5 99Q50 103.3 42.5 99L12.5 81.500Q6 77.7 6 70V34Q6 26.3 12.5 22.500L42.5 5Q46 3 50 3Z";
+      group === "Hours"
+        ? "M50 4a48 48 0 1 1 0 96 48 48 0 1 1 0-96"
+        : group === "Streaks"
+          ? "M50 2L97 27 91 73 50 102 9 73 3 27Z"
+          : group === "Sessions"
+            ? "M24 5H76L97 26V78L76 99H24L3 78V26Z"
+            : "M50 3Q54 3 57.5 5L87.5 22.500Q94 26.3 94 34V70Q94 77.7 87.5 81.500L57.5 99Q50 103.3 42.5 99L12.5 81.500Q6 77.7 6 70V34Q6 26.3 12.5 22.500L42.5 5Q46 3 50 3Z";
   return (
-    <span className={"medal" + (on ? " on" : "")} data-group={group}>
+    <span
+      className={"medal" + (on ? " on" : "")}
+      data-group={group}
+      style={
+        {
+          "--metal": ["#a7afb7", "#d59660", "#d9e2ea", "#f4bf48"][tier],
+        } as CSSProperties
+      }
+      onPointerMove={(e) => {
+        if (
+          !on ||
+          matchMedia("(prefers-reduced-motion: reduce)").matches ||
+          e.currentTarget.closest(".still")
+        )
+          return;
+        const r = e.currentTarget.getBoundingClientRect(),
+          x = (e.clientX - r.left) / r.width - 0.5,
+          y = (e.clientY - r.top) / r.height - 0.5;
+        e.currentTarget.style.transform =
+          "perspective(200px) rotateY(" +
+          x * 12 +
+          "deg) rotateX(" +
+          -y * 12 +
+          "deg)";
+        e.currentTarget.style.setProperty("--shine", x * 16 + "px");
+      }}
+      onPointerLeave={(e) => {
+        e.currentTarget.style.transform = "";
+        e.currentTarget.style.removeProperty("--shine");
+      }}
+    >
       <svg viewBox="0 0 100 104" aria-hidden>
         <path className="body" d={rim} />
         {on ? (
           <>
+            <path className="dark" d={rim} transform="translate(0 2)" />
             <path
               className="light"
-              d="M50 52L10 25Q11 23.3 12.5 22.500L42.5 5Q46 3 50 3Z"
-            />
-            <path
-              className="dark"
-              d="M50 52L90 79Q89 80.7 87.5 81.500L57.5 99Q54 101 50 101Z"
+              d={rim}
+              transform="translate(2 1) scale(.96)"
             />
             <path
               className="face"
-              d="M50 15L79 32Q82 34 82 37V67Q82 70 79 72L50 89L21 72Q18 70 18 67V37Q18 34 21 32Z"
+              d={rim}
+              transform="translate(6 6) scale(.88)"
+            />{" "}
+            <path
+              className="glint"
+              fill="white"
+              opacity=".45"
+              d="M30 22Q50 8 70 22Q50 16 30 22"
             />
           </>
         ) : (
@@ -135,6 +178,22 @@ export function Ring({
         opacity={part > 0 ? 1 : 0}
         style={{ strokeDashoffset: 100 - Math.min(1, part) * 100 }}
       />
+      {part > 1 &&
+        [width + 3, width].map((w) => (
+          <circle
+            key={w}
+            className="value full"
+            cx={size / 2}
+            cy={size / 2}
+            r={r - 2}
+            strokeWidth={w}
+            pathLength="100"
+            style={{
+              stroke: w > width ? "var(--bg)" : undefined,
+              strokeDashoffset: 100 - 100 * Math.min(1, part - 1),
+            }}
+          />
+        ))}{" "}
     </svg>
   );
 }

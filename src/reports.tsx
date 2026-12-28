@@ -1,3 +1,7 @@
+import { estimates, quantile } from "./pace.ts";
+import { off, MIN, focus, daily, count } from "./model.ts";
+import { Measure } from "./ui.tsx";
+import { ratings } from "./Recap.tsx";
 import { useMemo, useState } from "react";
 import { useApp, Tabs, Subjects, Field, WorkLinks, usePanels } from "./ui.tsx";
 import {
@@ -34,7 +38,7 @@ import { download, csv } from "./export.ts";
 import {
   Bars,
   Columns,
-  Hours,
+  Dial,
   Season,
   segments,
   subjectColor,
@@ -67,7 +71,17 @@ export function Allocation({ rows }: { rows: Entry[] }) {
     [by, pick] = useState("Subject"),
     task = by === "Task",
     [all, more] = useState(false),
-    slices = groups(rows, (x) => (task ? x.task : x.subject)),
+    parts = segments(d, rows),
+    slices = task
+      ? groups(rows, (x) => x.task)
+      : parts.map((s) => ({
+          ...s,
+          items: rows.filter((x) =>
+            s.key === "Other"
+              ? !parts.some((p) => p.key === x.subject)
+              : x.subject === s.key,
+          ),
+        })),
     n = total(rows);
   return (
     <section className="allocation">
@@ -85,12 +99,15 @@ export function Allocation({ rows }: { rows: Entry[] }) {
       {(all ? slices : slices.slice(0, 7)).map((x) => {
         const name = task
           ? taskName(d, x.key) || "Unassigned"
-          : subjectName(d, x.key);
+          : x.key === "Other"
+            ? "Other"
+            : subjectName(d, x.key);
         return (
           <button
             key={x.key}
             type="button"
             className="slice"
+            data-subject={task ? x.items[0].subject : x.key}
             title={name}
             onClick={() =>
               open({ type: "sessions", rows: x.items, text: name })
@@ -109,7 +126,8 @@ export function Allocation({ rows }: { rows: Entry[] }) {
             <span className="bar">
               <span
                 style={{
-                  width: (x.n / slices[0].n) * 100 + "%",
+                  width:
+                    (x.n / Math.max(...slices.map((a) => a.n))) * 100 + "%",
                   background: task
                     ? subjectColor(d, x.items[0].subject)
                     : subjectColor(d, x.key),
@@ -140,7 +158,7 @@ function Week({ rows, recorded }: { rows: Entry[]; recorded: Entry[] }) {
     r = days.flatMap((x) => x.r),
     widest = Math.max(24, ...days.map((x) => x.dots.length));
   return (
-    <section className="card week">
+    <section className="week">
       <div className="row between wrap">
         <h2>Where the week went</h2>
         <Tabs options={["Last 7 days", "Before"]} value={when} pick={pick} />
@@ -175,6 +193,7 @@ function Week({ rows, recorded }: { rows: Entry[]; recorded: Entry[] }) {
             <span>
               {Array.from({ length: widest }, (_, i) => (
                 <i
+                  data-subject={x.dots[i]}
                   key={i}
                   style={{
                     background:
@@ -200,8 +219,10 @@ export function Legend({ rows }: { rows: Entry[] }) {
     <ul className="legend">
       {list.map((s) => (
         <li key={s.key}>
-          <i style={{ background: s.color }} />
-          {subjectName(d, s.key)}
+          <button className="plain" data-subject={s.key}>
+            <i style={{ background: s.color }} />
+            {s.key === "Other" ? "Other" : subjectName(d, s.key)}
+          </button>
         </li>
       ))}
     </ul>
@@ -267,7 +288,7 @@ function Consistency({
     goal = d.settings.goal * HOUR,
     list = days.slice(-35);
   return (
-    <section className="card">
+    <section>
       <div className="row between wrap">
         <h2>Daily goal progress</h2>
         <small>
@@ -279,7 +300,7 @@ function Consistency({
         {list.map((k) => {
           const r = map[k] || [],
             n = total(r),
-            rest = d.settings.rest.includes(weekday(k)),
+            rest = off(d.settings, k),
             tip =
               format(k, { weekday: "short", day: "numeric", month: "short" }) +
               ", " +
@@ -290,14 +311,16 @@ function Consistency({
             <button
               key={k}
               type="button"
-              className={n >= goal ? "met" : rest ? "rest" : ""}
+              className={rest ? "rest" : goal && n >= goal ? "met" : ""}
               aria-label={tip}
               data-tip={tip}
               onClick={() =>
                 open({ type: "sessions", date: k, rows: r, text: format(k) })
               }
             >
-              <i style={{ height: Math.min(100, (n / goal) * 100) + "%" }} />
+              <i
+                style={{ height: Math.min(100, (n / (goal || 1)) * 100) + "%" }}
+              />
               <span>{+k.slice(-2)}</span>
             </button>
           );
@@ -312,12 +335,26 @@ function Heat({ rows }: { rows: Entry[] }) {
     max = Math.max(1, ...m.flat().map(total)),
     days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
     byHour = points.map((p) => p.r),
-    peak = Math.max(1, ...byHour.map(total));
+    peak = Math.max(1, ...byHour.map(total)),
+    [full, expand] = useState(false),
+    start = full ? 0 : Math.max(0, points.findIndex((p) => p.n > 0) - 1),
+    end =
+      full || peak === 1
+        ? 24
+        : Math.min(24, points.findLastIndex((p) => p.n > 0) + 2);
   return (
-    <section className="card patterns">
-      <h2>Weekday and hour</h2>
+    <section className="patterns">
+      <div className="row between wrap">
+        <h2>Weekday and hour</h2>
+        <button aria-pressed={full} onClick={() => expand(!full)}>
+          {full ? "Active hours" : "Show 24 hours"}
+        </button>
+      </div>
       <div className="scroll">
-        <div className="heat hours">
+        <div
+          className="heat hours"
+          style={{ "--hours": end - start } as React.CSSProperties}
+        >
           {[...m, byHour].map((a, i) => (
             <div key={i}>
               <button
@@ -329,29 +366,41 @@ function Heat({ rows }: { rows: Entry[] }) {
               >
                 {days[i] || "All"}
               </button>
-              {a.map((r, h) => (
-                <button
-                  key={h}
-                  style={{
-                    backgroundColor: heatColor(
-                      total(r) / (i === 7 ? peak : max),
-                    ),
-                  }}
-                  aria-label={
-                    (days[i] || "All") + ", " + h + ":00, " + duration(total(r))
-                  }
-                  onClick={() =>
-                    open({ type: "sessions", rows: r, text: h + ":00" })
-                  }
-                />
-              ))}
+              {a.map(
+                (r, h) =>
+                  h >= start &&
+                  h < end && (
+                    <button
+                      key={h}
+                      style={{
+                        backgroundColor: heatColor(
+                          total(r) / (i === 7 ? peak : max),
+                        ),
+                      }}
+                      aria-label={
+                        (days[i] || "All") +
+                        ", " +
+                        h +
+                        ":00, " +
+                        duration(total(r))
+                      }
+                      onClick={() =>
+                        open({ type: "sessions", rows: r, text: h + ":00" })
+                      }
+                    />
+                  ),
+              )}
             </div>
           ))}
           <div>
             <span />
-            {byHour.map((_, i) => (
-              <small key={i}>{i % 3 ? "" : i}</small>
-            ))}
+            {byHour.map(
+              (_, i) =>
+                i >= start &&
+                i < end && (
+                  <small key={i}>{i !== start && i % 3 ? "" : i}</small>
+                ),
+            )}
           </div>
         </div>
       </div>
@@ -615,7 +664,9 @@ export function Reports({ state }: { state: ReturnType<typeof useReport> }) {
                 : range}
               {description ? ", " + description : ""}
             </p>
-            <strong className="heroic">{duration(n)}</strong>
+            <strong className="heroic">
+              <Measure value={duration(n)} />
+            </strong>
             <p>
               {!r.length ? (
                 filters ? (
@@ -674,7 +725,15 @@ export function Reports({ state }: { state: ReturnType<typeof useReport> }) {
               note={"daily average " + duration(n / (days.length || 1))}
             />
           </div>
-          <section className="card overview">
+          <Chapter
+            name="How much"
+            text={
+              x.sessions >= 5
+                ? workTime(n / (days.length || 1)) + " a day across " + span
+                : "Focus across " + span
+            }
+          />
+          <section className="overview">
             <div className="row between wrap">
               <h2>Study by {granularity.toLowerCase()}</h2>
               <div className="row wrap screen">
@@ -725,23 +784,12 @@ export function Reports({ state }: { state: ReturnType<typeof useReport> }) {
               style === "Growth" && <small>Cumulative focus.</small>
             )}
           </section>
-          <div className="pair">
-            <div className="card">
-              <Allocation rows={f} />
-            </div>
-            <div className="card">
-              <Weekly rows={recorded} />
-            </div>
+          <div className="spread">
+            <Consistency days={days} map={map} />
+            <Weekly rows={recorded} />
           </div>
-          <Week rows={recorded} recorded={recorded} />
-          <div className="pair">
-            <Hours rows={f} />
-            <BestDays rows={f} />
-          </div>
-          <Heat rows={f} />
-          {d.settings.game && <Season rows={filtered} />}
-          <Consistency days={days} map={map} />
-          <section className="card">
+          <Season rows={recorded} />
+          <section>
             <div className="row between">
               <h2>Calendar intensity</h2>
               <select
@@ -758,10 +806,15 @@ export function Reports({ state }: { state: ReturnType<typeof useReport> }) {
                   ))}
               </select>
             </div>
-            <YearGrid year={selectedYear} rows={f} />
+            <YearGrid year={selectedYear} rows={recorded} from={from} to={to} />
           </section>
-          <div className="card">
-            <Insights from={from} to={to} rows={filtered} />
+          <MoreChapters
+            rows={f}
+            recorded={recorded}
+            days={days}
+            breaks={x.breaks}
+          />
+          <div>
             <details className="figures">
               <summary>All figures</summary>
               <table className="summary">
@@ -787,5 +840,249 @@ export function Reports({ state }: { state: ReturnType<typeof useReport> }) {
         </>
       )}
     </div>
+  );
+}
+
+function Chapter({ name, text }: { name: string; text: string }) {
+  return (
+    <header className="chapter">
+      <small>{name}</small>
+      <h2>{text}</h2>
+    </header>
+  );
+}
+function MoreChapters({
+  rows,
+  recorded,
+  days,
+  breaks,
+}: {
+  rows: Entry[];
+  recorded: Entry[];
+  days: string[];
+  breaks: number;
+}) {
+  const { d, open } = useApp(),
+    list = joined(rows),
+    rated = list.filter((s) => s.first.quality),
+    top = groups(rows, (x) => x.subject)[0],
+    hours = hourly(rows).points,
+    peak = hours.reduce((a, x) => (x.n > a.n ? x : a));
+  const labels = [
+    "Under 15 min",
+    "15–29 min",
+    "30–59 min",
+    "60–89 min",
+    "90 min or more",
+  ];
+  const length = (n: number) =>
+    [15, 30, 60, 90, Infinity].findIndex((v) => n < v * MIN);
+  const bins = labels.map((k, i) => ({
+    k,
+    r: list.filter((x) => length(x.n) === i),
+  }));
+  const { items, ratio } = estimates(d.tasks, rows);
+  const parts = segments(d, rows),
+    segmentsFor = new Set(parts.map((x) => x.key)),
+    trends = parts.map((s) => {
+      const points = daily(
+        rows.filter(
+          (x) =>
+            x.subject === s.key ||
+            (s.key === "Other" && !segmentsFor.has(x.subject)),
+        ),
+      );
+      return { ...s, points: days.map((k) => total(points[k] || [])) };
+    });
+  const max = trends.reduce((m, s) => Math.max(m, ...s.points), 1);
+  const enough = list.length >= 5;
+  return (
+    <>
+      <Chapter
+        name="On what"
+        text={
+          enough && top
+            ? subjectName(d, top.key) +
+              " accounted for " +
+              percent(top.n, total(rows)) +
+              "% of focus"
+            : "Time by subject and task"
+        }
+      />
+      <div className="spread reverse">
+        <Allocation rows={rows} />
+        <section>
+          <h2>Daily trends</h2>
+          <small>Same scale for all subjects, up to {workTime(max)}</small>
+          {trends.map((s) => (
+            <button
+              key={s.key}
+              className="trend"
+              data-subject={s.key}
+              aria-label={
+                (s.key === "Other" ? "Other" : subjectName(d, s.key)) +
+                ", " +
+                workTime(s.n)
+              }
+            >
+              <span>{s.key === "Other" ? "Other" : subjectName(d, s.key)}</span>
+              <svg viewBox="0 0 100 32" preserveAspectRatio="none">
+                <polyline
+                  points={s.points
+                    .map(
+                      (n, i) =>
+                        (i * 100) / Math.max(1, days.length - 1) +
+                        "," +
+                        (31 - (n * 30) / max),
+                    )
+                    .join(" ")}
+                  stroke={s.color}
+                />
+              </svg>
+            </button>
+          ))}
+        </section>
+      </div>
+      <Week rows={recorded} recorded={recorded} />
+      <section>
+        <h2>Estimates</h2>
+        <p>
+          {ratio
+            ? "Your tasks take about " +
+              ratio.toFixed(1) +
+              " times your estimate."
+            : "Complete five timed tasks with estimates to see your usual pace."}
+        </p>
+        {items.map(({ task, actual, planned }) => (
+          <button
+            className="estimate"
+            key={task.id}
+            data-subject={task.subject}
+            onClick={() => open({ type: "task", task })}
+          >
+            <span>{task.name}</span>
+            <small>{duration(planned)} planned</small>
+            <span className="bar">
+              <span
+                style={{
+                  width: (100 * actual) / Math.max(actual, planned) + "%",
+                  background: subjectColor(d, task.subject),
+                }}
+              />
+            </span>
+            <b>{duration(actual)} recorded</b>
+          </button>
+        ))}
+      </section>
+      <Chapter
+        name="When"
+        text={
+          enough
+            ? "Your busiest hour starts at " + peak.k
+            : "When you make time for study"
+        }
+      />
+      <div className="spread reverse">
+        <Dial rows={rows} />
+        <Heat rows={rows} />
+      </div>
+      <BestDays rows={rows} end={days.at(-1)} span={days.length} />
+      <Chapter
+        name="How well"
+        text={
+          enough
+            ? "Your median session lasts " +
+              workTime(quantile(list.map((x) => x.n)))
+            : "Session length and focus"
+        }
+      />
+      <div className="spread">
+        <section>
+          <h2>Session length</h2>
+          <Columns
+            label="Session counts by length"
+            points={bins.map(({ k, r }, i) => ({
+              k,
+              n: r.length,
+              tip:
+                k +
+                ", " +
+                r.length +
+                " sessions, " +
+                workTime(r.reduce((a, s) => a + s.n, 0)),
+              label: ["<15", "15–29", "30–59", "60–89", "90+"][i],
+              r: r.flatMap((x) => x.rows),
+              value: r.length ? String(r.length) : undefined,
+            }))}
+            pick={(p) => open({ type: "sessions", text: p.k, rows: p.r })}
+          />
+          <small>Minutes per session</small>
+        </section>
+        <section>
+          <h2>Breaks against focus</h2>
+          <p className="figure">
+            <strong>
+              <Measure value={duration(breaks)} />
+            </strong>{" "}
+            on breaks
+          </p>
+          <p>{duration(total(rows))} of focus</p>
+          <div className="bar">
+            <span
+              style={{
+                width: (100 * total(rows)) / (breaks + total(rows) || 1) + "%",
+              }}
+            />
+          </div>
+          <small>Focus in ice, breaks in grey</small>
+        </section>
+      </div>
+      {rated.length < 10 ? (
+        <p>
+          Rate {10 - rated.length} more sessions in this period to compare focus
+          by time and length.
+        </p>
+      ) : (
+        <div className="pair">
+          {[["Before 6", "Morning", "Afternoon", "Evening"], labels].map(
+            (names, j) => (
+              <section key={j}>
+                <h2>{j ? "Focus by length" : "Focus by time of day"}</h2>
+                {names.map((name, i) => {
+                  const a = rated.filter(
+                    (x) =>
+                      (j
+                        ? length(x.n)
+                        : Math.floor(new Date(x.start).getHours() / 6)) === i,
+                  );
+                  return (
+                    a.length > 0 && (
+                      <div className="line" key={name}>
+                        <b>
+                          {name} ({a.length})
+                        </b>
+                        <div className="row wrap">
+                          {ratings.map((q, k) => (
+                            <small key={q}>
+                              {q}{" "}
+                              {percent(
+                                a.filter((x) => x.first.quality === k + 1)
+                                  .length,
+                                a.length,
+                              )}
+                              %
+                            </small>
+                          ))}
+                        </div>
+                      </div>
+                    )
+                  );
+                })}
+              </section>
+            ),
+          )}
+        </div>
+      )}
+    </>
   );
 }

@@ -1,3 +1,5 @@
+import { DayRibbon } from "./DayRibbon.tsx";
+import { Tabs as ViewTabs } from "./ui.tsx";
 import { ratings } from "./Recap.tsx";
 import { csv, download } from "./export.ts";
 import { useLayoutEffect, useRef, useState } from "react";
@@ -394,6 +396,7 @@ export function EntryList({
     [ids, select] = useState<string[]>([]),
     [kind, category] = useState(""),
     [subject, pick] = useState("*"),
+    [hot, highlight] = useState(""),
     [byDay, groupDays] = useState(true),
     [sort, sortBy] = useState("Newest"),
     [tags, tag] = useState(""),
@@ -416,7 +419,11 @@ export function EntryList({
       ? []
       : byDay
         ? logDays(rows, sort, full, n)
-        : bySubject(list, sort),
+        : bySubject(list, sort).sort(
+            (a, b) =>
+              d.subjects.findIndex((s) => s.id === a.key) -
+              d.subjects.findIndex((s) => s.id === b.key),
+          ),
     shown = grouped ? sections.flatMap((g) => g.items) : list;
   const row = (s: Session) => {
     const x = s.first,
@@ -425,6 +432,13 @@ export function EntryList({
       <div
         key={s.key}
         className="row line entry"
+        data-subject={x.subject}
+        data-hot={hot === s.group || undefined}
+        onPointerEnter={() => highlight(s.group)}
+        onPointerLeave={() => highlight("")}
+        onFocus={() => highlight(s.group)}
+        onBlur={() => highlight("")}
+        style={{ "--spine": subjectColor(d, x.subject) } as React.CSSProperties}
         onContextMenu={(e) => single && context(e, open, "entries", single.id)}
       >
         {bulk && (
@@ -467,7 +481,8 @@ export function EntryList({
             {s.pauses
               ? `, ${s.pauses} ${s.pauses === 1 ? "pause" : "pauses"}`
               : ""}
-            {s.rows.every((y) => y.archived) ? ", archived" : ""} {x.tags}
+            {s.rows.every((y) => y.archived) ? ", archived" : ""} {x.tags}{" "}
+            {x.quality ? ratings[x.quality - 1] : ""}
           </small>
         </button>
         <Tag id={s.subject} />
@@ -744,10 +759,15 @@ export function EntryList({
                       year: "numeric",
                     })}
                   </span>
-                  <DayBand rows={g.items.flatMap((s) => s.rows)} />
+                  <DayRibbon
+                    date={g.key}
+                    rows={g.items.flatMap((s) => s.rows)}
+                    hot={hot}
+                    highlight={highlight}
+                  />
                   <b>{duration(g.n)}</b>
                 </h2>
-                <div className="card">{g.page.map(row)}</div>
+                <div>{g.page.map(row)}</div>
               </section>
             ) : (
               <details
@@ -787,16 +807,6 @@ export function EntryList({
         <button onClick={() => more(n + 60)}>Show more</button>
       )}
     </div>
-  );
-}
-function DayBand({ rows }: { rows: Entry[] }) {
-  const { d } = useApp();
-  return (
-    <span className="dayband" aria-hidden>
-      {segments(d, rows).map((s) => (
-        <i key={s.key} style={{ flexGrow: s.n, background: s.color }} />
-      ))}
-    </span>
   );
 }
 export function SessionDetails({ ids }: { ids: string[] }) {
@@ -1223,15 +1233,22 @@ export function Timeline({
   );
 }
 export const heatColor = (level: number) =>
-  level
-    ? "color-mix(in srgb, var(--ink) " +
-      Math.round(18 + 82 * Math.min(1, level)) +
-      "%, var(--card))"
-    : undefined;
-/** Five steps read more clearly than a continuous ramp. */
+  level ? "var(--ice" + Math.min(4, Math.ceil(level * 4)) + ")" : "var(--well)";
 const step = (level: number) => (level ? Math.ceil(level * 4) / 4 : 0);
-export function YearGrid({ year, rows }: { year: string; rows: Entry[] }) {
-  const { open, today } = useApp(),
+export function YearGrid({
+  year,
+  rows,
+  from,
+  to,
+}: {
+  year: string;
+  rows: Entry[];
+  from?: string;
+  to?: string;
+}) {
+  const [mode, pick] = useState("Total"),
+    [hover, set] = useState(""),
+    { d, open, today } = useApp(),
     { map, start, days, max } = intensity(rows, year),
     offset = weekday(start),
     scroller = useRef<HTMLDivElement>(null);
@@ -1244,6 +1261,22 @@ export function YearGrid({ year, rows }: { year: string; rows: Entry[] }) {
   }, [year]);
   return (
     <>
+      <div className="row between wrap">
+        <ViewTabs options={["Total", "Subjects"]} value={mode} pick={pick} />
+        {hover && (
+          <div className="yearDetail">
+            <small>
+              {format(hover)} {duration(total(map[hover] || []))}
+            </small>
+            <DayRibbon
+              size="hair"
+              rows={map[hover] || []}
+              date={hover}
+              passive
+            />
+          </div>
+        )}
+      </div>
       <div className="scroll" ref={scroller}>
         <div className="heatmonths">
           {Array.from({ length: 12 }, (_, i) => (
@@ -1257,15 +1290,29 @@ export function YearGrid({ year, rows }: { year: string; rows: Entry[] }) {
         <div className="heat year">
           {days.map((k, i) => {
             const r = map[k] || [],
-              n = total(r);
+              n = total(r),
+              leader =
+                mode === "Subjects"
+                  ? segments(d, r).sort((a, b) => b.n - a.n)[0]
+                  : undefined;
             return (
               <button
                 key={k}
                 className={k === today ? "today" : undefined}
+                data-subject={leader?.key}
+                data-range={(from && to && k >= from && k <= to) || undefined}
+                onPointerEnter={() => set(k)}
+                onFocus={() => set(k)}
                 style={{
                   gridColumn: Math.floor((i + offset) / 7) + 1,
                   gridRow: ((i + offset) % 7) + 1,
-                  backgroundColor: heatColor(step(n / max)),
+                  backgroundColor: leader
+                    ? "color-mix(in srgb," +
+                      leader.color +
+                      " " +
+                      step(n / max) * 100 +
+                      "%,var(--bg))"
+                    : heatColor(step(n / max)),
                 }}
                 aria-label={format(k) + ", " + duration(n)}
                 onClick={() =>

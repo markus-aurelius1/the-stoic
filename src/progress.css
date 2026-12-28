@@ -211,22 +211,20 @@ button.stat:hover strong {
   display: grid;
   justify-items: center;
   text-align: center;
-  padding-top: 112px;
+  padding-top: 126px;
 }
 .streaknumber .flame {
+  height: 120px;
   position: absolute;
   top: 0;
 }
 .streaknumber strong {
   position: relative;
   font-size: 4.5rem;
-  font-weight: 200;
+  font-weight: 620;
   line-height: 1;
   letter-spacing: -0.05em;
   font-variant-numeric: tabular-nums;
-  /* The number stands in front of the flame, cut out by the card. */
-  -webkit-text-stroke: 9px var(--card);
-  paint-order: stroke fill;
 }
 .streaknumber span {
   font-size: 0.875rem;
@@ -582,7 +580,10 @@ button.stat:hover strong {
 }
 
 .season .ridge {
-  fill: var(--fill);
+  fill: none;
+  stroke: var(--ice);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
   transform-origin: bottom;
 }
 .season.seen .ridge {
@@ -711,17 +712,16 @@ button.stat:hover strong {
 .goaldays i {
   position: absolute;
   inset: auto 0 0;
-  background: color-mix(in srgb, var(--ink) 18%, transparent);
-  transition: height var(--reveal) var(--ease-out);
+  background: var(--ice);
 }
 .goaldays span {
   position: relative;
-}
-.goaldays .met {
-  color: var(--on-accent);
+  background: var(--bg);
+  border-radius: 4px;
+  padding: 1px 4px;
 }
 .goaldays .met i {
-  background: var(--accent);
+  background: var(--pine);
 }
 .goaldays .rest {
   background: none;
@@ -797,14 +797,14 @@ button.stat:hover strong {
   stroke: var(--raise);
 }
 .ring .value {
-  stroke: var(--ink);
+  stroke: var(--ice);
   stroke-linecap: round;
   stroke-dasharray: 100 200;
   transition: stroke-dashoffset var(--reveal) var(--ease-out);
   animation: sweep var(--reveal) var(--ease-out);
 }
 .ring .full {
-  stroke: var(--ember);
+  stroke: var(--pine);
 }
 @keyframes sweep {
   from {
@@ -841,23 +841,18 @@ button.stat:hover strong {
   stroke-linecap: round;
 }
 .medal.on {
-  --metal: #c9d0d9;
   color: #14171b;
+  transition: transform 140ms;
 }
-.medal.on[data-group="Hours"] {
-  --metal: #f4b740;
+.medal .glint {
+  translate: var(--shine, 0) 0;
 }
-.medal.on[data-group="Streaks"] {
-  --metal: #fb8a3c;
-}
-.medal.on[data-group="Consistency"] {
-  --metal: #7cc4a4;
-}
-.medal.on[data-group="This month"] {
-  --metal: #9db8f2;
+.medal:not(.on) .body {
+  fill: none;
+  stroke: var(--fill);
+  stroke-width: 2;
 }
 .medal.on[data-group="Rank"] {
-  --metal: #fb8a3c;
   width: 118px;
 }
 .medal.on .body {
@@ -1003,7 +998,11 @@ button.stat:hover strong {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 14px;
 }
-.medals .card {
+.medals button {
+  background: none;
+  border-radius: 14px;
+  justify-items: center;
+  width: 100%;
   display: grid;
   align-content: start;
   gap: 4px;
@@ -1015,7 +1014,7 @@ button.stat:hover strong {
 .medals b {
   font-weight: 500;
 }
-.medals li:not(.won) b {
+.medals button:not(.won) b {
   color: var(--muted);
 }
 .medals small {
@@ -1026,7 +1025,7 @@ button.stat:hover strong {
   margin-top: 8px;
   color: var(--ink);
 }
-.medals li:not(.won) .when {
+.medals button:not(.won) .when {
   color: var(--muted);
 }
 
@@ -1143,7 +1142,7 @@ button.stat:hover strong {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
   }
-  .medals .card {
+  .medals button {
     padding: 16px;
   }
   .ranks {
@@ -1216,5 +1215,151 @@ button.stat:hover strong {
 @media print {
   .plot .stem > i {
     transform: none !important;
+  }
+}
+
+.progresspage [data-faded] {
+  opacity: 0.25;
+}
+.spread {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 24px;
+  align-items: center;
+}
+.spread.reverse {
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+}
+.heroGrid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-bottom: 24px;
+}
+.heroGrid .stats {
+  margin-top: 24px;
+}
+.heroGrid .stat strong {
+  font-size: clamp(16px, 1.55vw, 24px);
+}
+.heroGrid .heroic {
+  margin: 8px 0 12px;
+}
+.chapter,
+.activity,
+.activity + .spread,
+.activity + .spread + section,
+.goalSection + .goalSection {
+  margin-top: 48px;
+}
+.chapter h2 {
+  font-size: clamp(22px, 2.4vw, 30px);
+  letter-spacing: -0.022em;
+  line-height: 1.2;
+  margin: 8px 0;
+}
+.activity .plot,
+.overview .plot {
+  view-transition-name: activity;
+}
+.curve svg,
+.trend svg,
+.runway svg {
+  display: block;
+  width: 100%;
+  height: 184px;
+  margin: 12px 0;
+}
+:is(.curve, .trend, .runway) :is(path, polyline),
+.mean polyline {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.mean {
+  z-index: 1;
+  stroke: var(--ice);
+}
+.cols {
+  touch-action: pan-y;
+}
+.plot .hit[data-selected] {
+  background: var(--raise);
+}
+.hourDial {
+  display: block;
+  margin: auto;
+  width: min(100%, 300px);
+}
+.hourDial text {
+  font: 500 12px Inter;
+  fill: var(--muted);
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+.hourDial .big {
+  font-size: 22px;
+  fill: var(--ink);
+}
+.hourDial .hit,
+.curve .hit {
+  cursor: pointer;
+}
+.hourDial .hit:hover rect:first-child {
+  stroke: var(--muted);
+}
+.legend button {
+  padding: 4px;
+}
+.runway,
+.trend,
+.estimate {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  width: 100%;
+  gap: 12px;
+  background: none;
+  text-align: left;
+  border-radius: 8px;
+}
+.runway {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  font-size: 15px;
+}
+.runway svg {
+  height: 110px;
+}
+.trend svg {
+  height: 36px;
+  margin: 0;
+}
+.estimate {
+  grid-template-columns: 1fr auto 2fr auto;
+}
+.habitHistory {
+  display: grid;
+  grid-template-rows: repeat(7, 7px);
+  grid-auto-flow: column;
+  gap: 2px;
+}
+.habitHistory i {
+  width: 7px;
+  background: var(--well);
+  border-radius: 2px;
+}
+.habitHistory .met {
+  background: var(--pine);
+}
+@media (max-width: 900px) {
+  .spread,
+  .spread.reverse,
+  .runway {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .estimate {
+    grid-template-columns: 1fr 1fr;
+  }
+  .heroGrid .stat strong {
+    font-size: 20px;
   }
 }

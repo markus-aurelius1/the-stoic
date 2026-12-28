@@ -1,3 +1,9 @@
+import { usual } from "./pace.ts";
+import { Tabs, Measure, Dialog } from "./ui.tsx";
+import { weekday, pad } from "./model.ts";
+import { Dial, navigate } from "./Charts.tsx";
+import { Legend } from "./reports.tsx";
+import { DayRibbon } from "./DayRibbon.tsx";
 import { useMemo, useState, type CSSProperties } from "react";
 import {
   Award,
@@ -88,7 +94,7 @@ export function Stat({
       <small>{name}</small>
       <strong>
         {lit && <Flame />}
-        {value}
+        <Measure value={value} />
       </strong>
       {note && <small>{note}</small>}
     </>
@@ -122,7 +128,12 @@ export function GoalTrack({ rows, goal }: { rows: Entry[]; goal: number }) {
       {segments(d, rows).map((s) => (
         <span
           key={s.key || "none"}
-          data-tip={subjectName(d, s.key) + ", " + workTime(s.n)}
+          data-subject={s.key}
+          data-tip={
+            (s.key === "Other" ? "Other" : subjectName(d, s.key)) +
+            ", " +
+            workTime(s.n)
+          }
           style={{
             width: max ? (s.n / max) * 100 + "%" : 0,
             background: s.color,
@@ -147,7 +158,7 @@ export function StreakCard() {
   // Neighbouring days join into one band, so a run reads as a single shape.
   const joined = (i: number) => {
     const x = s.days[i];
-    return !!x && i < 6 && (x.on || (x.rest && i > 0 && s.current > 6 - i));
+    return !!x && i < 6 && (x.on || x.rest);
   };
   return (
     <section className="card streakcard" aria-label="Study streak">
@@ -239,14 +250,16 @@ export function StreakCard() {
 
 const spans = [7, 14, 30, 90] as const;
 function Activity({ rows }: { rows: Entry[] }) {
-  const { today } = useApp(),
+  const { today, go } = useApp(),
+    [mode, switchTo] = useState("Subjects"),
     [n, set] = useState<(typeof spans)[number]>(14),
     days = dates(add(today, 1 - n), today),
     r = inRange(rows, days[0], today);
   return (
-    <section className="card">
+    <section className="activity">
       <div className="row between wrap">
         <h2>Study activity</h2>
+        <Tabs options={["Subjects", "Total"]} value={mode} pick={switchTo} />
         <div className="tabs small" role="group" aria-label="Study activity">
           {spans.map((x) => (
             <button
@@ -265,7 +278,19 @@ function Activity({ rows }: { rows: Entry[] }) {
       <p className="figure">
         <strong>{duration(total(r))}</strong> in the last {n} days
       </p>
-      <Bars rows={r} days={days} />
+      <Bars
+        rows={r}
+        days={days}
+        color={mode === "Subjects"}
+        average={n >= 30}
+      />
+      <div className="row wrap between">
+        {mode === "Subjects" && <Legend rows={r} />}
+        {n >= 30 && <small>Line shows the seven-day average</small>}
+        <button className="plain" onClick={() => go("Reports")}>
+          Explore analytics
+        </button>
+      </div>
     </section>
   );
 }
@@ -279,15 +304,23 @@ const names = [
   "Saturday",
   "Sunday",
 ];
-export function BestDays({ rows }: { rows: Entry[] }) {
+export function BestDays({
+  rows,
+  end,
+  span,
+}: {
+  rows: Entry[];
+  end?: string;
+  span?: number;
+}) {
   const { today, open } = useApp(),
-    list = weekdays(rows, today),
+    list = weekdays(rows, end || today, span),
     best = list.reduce((a, x) => (x.n > a.n ? x : a), list[0]);
   return (
-    <section className="card">
+    <section>
       <h2>Best days</h2>
       <p className="lead">
-        {best?.n
+        {best?.n && count(rows) >= 5
           ? workTime(best.n) + " on an average " + names[best.i]
           : "Your strongest weekday shows here."}
       </p>
@@ -312,8 +345,14 @@ function Months({ rows }: { rows: Entry[] }) {
     list = monthly(rows, today),
     last = list[list.length - 1];
   return (
-    <section className="card">
+    <section>
       <h2>Month by month</h2>
+      <p className="figure">
+        <strong>
+          <Measure value={duration(last.n / +today.slice(-2))} />
+        </strong>{" "}
+        daily average
+      </p>
       <p className="lead">
         {last.n
           ? workTime(last.n) + " so far in " + format(last.k, { month: "long" })
@@ -355,12 +394,144 @@ export function delta(n: number, before: number, than: string) {
   );
 }
 
+function DayCurve({
+  curve,
+  goal,
+  index,
+}: {
+  curve: ReturnType<typeof usual>;
+  goal: number;
+  index: number;
+}) {
+  const [hot, set] = useState(-1);
+  const max = Math.max(
+    goal,
+    1,
+    ...curve.map((p) => Math.max(p.n, p.band?.[2] || 0)),
+  );
+  const y = (n: number) => 98 - (94 * n) / max,
+    x = (i: number) => (i * 100) / 96,
+    line = (values: number[]) =>
+      values.map((n, i) => x(i) + "," + y(n)).join(" ");
+  const time = (i: number) => pad(Math.floor(i / 4)) + ":" + pad((i % 4) * 15);
+  const band = curve[0].band;
+  const { open, today, rows } = useApp();
+  return (
+    <section className="curve">
+      <div className="row between">
+        <h2>Your day</h2>
+        <small>
+          {hot < 0
+            ? band
+              ? "Usual range and median"
+              : "Today"
+            : time(hot) + " · " + workTime(curve[hot].n)}
+        </small>
+      </div>
+      <svg
+        viewBox="0 0 100 100"
+        preserveAspectRatio="none"
+        aria-label="Cumulative focus by time"
+        role="group"
+        onKeyDown={navigate}
+        onPointerLeave={() => set(-1)}
+        onBlur={() => set(-1)}
+      >
+        {band && (
+          <>
+            <polygon
+              points={
+                line(curve.map((p) => p.band![0])) +
+                " " +
+                curve
+                  .map((p, i) => x(i) + "," + y(p.band![2]))
+                  .reverse()
+                  .join(" ")
+              }
+              fill="var(--well)"
+            />
+            <polyline
+              points={line(curve.map((p) => p.band![1]))}
+              stroke="var(--ice)"
+            />
+          </>
+        )}
+        {!!goal && (
+          <path
+            d={"M0 " + y(goal) + "h100"}
+            stroke="var(--muted)"
+            strokeDasharray="3 5"
+          />
+        )}
+        <polyline
+          points={line(curve.slice(0, index + 1).map((p) => p.n))}
+          stroke="var(--ink)"
+          strokeWidth="2"
+        />
+        {curve.map((p, i) => {
+          const label =
+            time(i) +
+            (i <= index ? ", " + workTime(p.n) : "") +
+            (p.band
+              ? ", usual " +
+                workTime(p.band[1]) +
+                ", range " +
+                workTime(p.band[0]) +
+                " to " +
+                workTime(p.band[2])
+              : "");
+          return (
+            <rect
+              className="hit"
+              role="button"
+              aria-label={label}
+              data-tip={label}
+              key={i}
+              tabIndex={i === (hot < 0 ? index : hot) ? 0 : -1}
+              x={x(i) - 0.52}
+              width="1.05"
+              height="100"
+              fill={i === hot ? "var(--raise)" : "transparent"}
+              onPointerEnter={() => set(i)}
+              onFocus={() => set(i)}
+              onClick={() =>
+                open({
+                  type: "sessions",
+                  date: today,
+                  rows: focus(inRange(rows, today)),
+                  text: "Today",
+                })
+              }
+            />
+          );
+        })}
+      </svg>
+      <div className="row between">
+        {["00", "06", "12", "18", "24"].map((x) => (
+          <small key={x}>{x}</small>
+        ))}
+      </div>
+      <small>
+        {goal ? "Dashed line shows your " + workTime(goal) + " goal. " : ""}
+        {band
+          ? "The band covers the middle half of your active days."
+          : "Your usual range appears after seven study days in four weeks."}
+      </small>
+    </section>
+  );
+}
 export function Dashboard() {
   const { d, rows, today, start, go, open } = useApp(),
     [picked, setYear] = useState(""),
     all = useMemo(() => focus(rows), [rows]),
     t = todayData(d, rows, today),
-    yesterday = inRange(all, add(today, -1)),
+    curve = useMemo(
+      () => usual(all, today, d.settings),
+      [all, today, d.settings],
+    ),
+    stamp = new Date(useApp().now),
+    index = stamp.getHours() * 4 + Math.floor(stamp.getMinutes() / 15),
+    band = curve[index].band,
     wk = inRange(all, week(today), today),
     mo = inRange(all, today.slice(0, 7) + "-01", today),
     sum = total(all),
@@ -380,7 +551,12 @@ export function Dashboard() {
       <header className="pagehead">
         <div>
           <h1>Dashboard</h1>
-          <p>Today, your streak and your whole year in one place.</p>
+          {((weekday(today) === 6 && stamp.getHours() >= 17) ||
+            weekday(today) === 0) && (
+            <button onClick={() => open({ type: "weekReview" })}>
+              Week in review
+            </button>
+          )}
         </div>
         <button
           className="primary"
@@ -392,67 +568,85 @@ export function Dashboard() {
           {d.timer ? "Open timer" : "Start focus"}
         </button>
       </header>
-      <section className="total">
-        <p>Focus today</p>
-        <strong className="heroic">{duration(t.n)}</strong>
-        <p>
-          {delta(t.n, total(yesterday), "yesterday") ??
-            "Start focus and your day fills in here."}
-        </p>
-        <button
-          type="button"
-          className="daygoal"
-          onClick={() => open({ type: "targets" })}
-        >
-          <GoalTrack rows={t.r} goal={t.goal} />
-          <span className="row between">
-            <span>
-              {t.goal
-                ? Math.floor((t.n / t.goal) * 100) + "% of " + workTime(t.goal)
-                : "Rest day"}
-            </span>
-            <span>
-              {!t.goal
-                ? "Edit goals"
-                : t.left
-                  ? workTime(t.left) + " to go"
-                  : "Goal reached"}
-            </span>
-          </span>
-        </button>
-      </section>
-      <div className="stats">
-        <Stat
-          name="This week"
-          value={duration(total(wk))}
-          note={plural(count(wk))}
-          act={shown(wk, "This week")}
-        />
-        <Stat
-          name="This month"
-          value={duration(total(mo))}
-          note={plural(count(mo))}
-          act={shown(mo, "This month")}
-        />
-        <Stat
-          name="All time"
-          value={duration(sum)}
-          note={plural(sessions)}
-          act={() => go("Time log")}
-        />
-        <Stat
-          name="Average session"
-          value={duration(sessions ? sum / sessions : 0)}
-          note="focus time"
-        />
+      <div className="spread heroGrid">
+        <div>
+          <section className="total">
+            <p>Focus today</p>
+            <strong className="heroic">
+              <Measure value={duration(t.n)} />
+            </strong>
+            <p>
+              {t.rest
+                ? "Today is a rest day."
+                : !band
+                  ? t.n
+                    ? workTime(t.n) + " of focus today."
+                    : "Start focus and your day fills in here."
+                  : t.n > band[2]
+                    ? workTime(t.n - band[1]) + " ahead of your usual by now"
+                    : t.n >= band[0]
+                      ? "About your usual for this time"
+                      : "Your usual by now is " + workTime(band[1])}
+            </p>
+            <button
+              type="button"
+              className="daygoal"
+              onClick={() => open({ type: "targets" })}
+            >
+              <GoalTrack rows={t.r} goal={t.goal} />
+              <span className="row between">
+                <span>
+                  {t.goal
+                    ? Math.floor((t.n / t.goal) * 100) +
+                      "% of " +
+                      workTime(t.goal)
+                    : "Rest day"}
+                </span>
+                <span>
+                  {!t.goal
+                    ? "Edit goals"
+                    : t.left
+                      ? workTime(t.left) + " to go"
+                      : "Goal reached"}
+                </span>
+              </span>
+            </button>
+          </section>
+          <div className="stats">
+            <Stat
+              name="This week"
+              value={duration(total(wk))}
+              note={plural(count(wk))}
+              act={shown(wk, "This week")}
+            />
+            <Stat
+              name="This month"
+              value={duration(total(mo))}
+              note={plural(count(mo))}
+              act={shown(mo, "This month")}
+            />
+            <Stat
+              name="All time"
+              value={duration(sum)}
+              note={plural(sessions)}
+              act={() => go("Time log")}
+            />
+            <Stat
+              name="Average session"
+              value={duration(sessions ? sum / sessions : 0)}
+              note="focus time"
+            />
+          </div>
+        </div>
+        <DayCurve curve={curve} index={index} goal={t.goal} />
       </div>
       <StreakCard />
       <Activity rows={all} />
-      <div className="pair">
+      <div className="spread">
         <Months rows={all} />
-        <BestDays rows={all} />
+        <Dial rows={inRange(all, add(today, -27), today)} />
       </div>
-      <section className="card">
+      <section>
         <div className="row between">
           <h2>Your year</h2>
           {years.length > 1 && (
@@ -482,6 +676,7 @@ const progressText = (m: Medal) =>
   amount(m, Math.min(m.have, m.need)) + " of " + amount(m, m.need);
 export function Achievements() {
   const { d, rows, today } = useApp(),
+    [chosen, choose] = useState<Medal>(),
     all = useMemo(() => focus(rows), [rows]),
     level = levelData(total(all)),
     list = useMemo(() => medals(d, rows, today), [d, rows, today]),
@@ -500,6 +695,23 @@ export function Achievements() {
       <header className="pagehead">
         <div>
           <h1>Achievements</h1>
+          {chosen && (
+            <Dialog name={chosen.name} dismiss={() => choose(undefined)}>
+              <p>{chosen.text}</p>
+              <p>{progressText(chosen)}</p>
+              {chosen.on && (
+                <>
+                  <h3>Earned {format(chosen.on, { dateStyle: "long" })}</h3>
+                  <DayRibbon date={chosen.on} rows={all} />
+                  {inRange(all, chosen.on).map((x) => (
+                    <p key={x.id}>
+                      {subjectName(d, x.subject)} {workTime(x.end - x.start)}
+                    </p>
+                  ))}
+                </>
+              )}
+            </Dialog>
+          )}
           <p>Levels and medals for the hours you study.</p>
         </div>
       </header>
@@ -544,7 +756,7 @@ export function Achievements() {
         </ol>
       </section>
       {closest.length > 0 && (
-        <section className="card">
+        <section>
           <h2>Closest</h2>
           <ul className="closest">
             {closest.map((m) => (
@@ -611,26 +823,32 @@ export function Achievements() {
               {visible
                 .filter((m) => m.group === g)
                 .map((m) => (
-                  <li key={m.id} className={earned(m) ? "card won" : "card"}>
-                    <Medallion
-                      group={m.group}
-                      on={earned(m)}
-                      part={m.have / m.need}
-                    />
-                    <b>{m.name}</b>
-                    <small>{m.text}</small>
-                    <small className="when">
-                      {earned(m)
-                        ? m.on
-                          ? "Earned " +
-                            format(m.on, {
-                              day: "numeric",
-                              month: "short",
-                              year: "numeric",
-                            })
-                          : "Earned"
-                        : progressText(m)}
-                    </small>
+                  <li key={m.id}>
+                    <button
+                      onClick={() => choose(m)}
+                      className={earned(m) ? "won" : ""}
+                    >
+                      <Medallion
+                        group={m.group}
+                        on={earned(m)}
+                        tier={Math.floor((items.indexOf(m) * 4) / items.length)}
+                        part={m.have / m.need}
+                      />
+                      <b>{m.name}</b>
+                      <small>{m.text}</small>
+                      <small className="when">
+                        {earned(m)
+                          ? m.on
+                            ? "Earned " +
+                              format(m.on, {
+                                day: "numeric",
+                                month: "short",
+                                year: "numeric",
+                              })
+                            : "Earned"
+                          : progressText(m)}
+                      </small>
+                    </button>
                   </li>
                 ))}
             </ul>

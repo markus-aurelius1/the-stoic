@@ -1,3 +1,5 @@
+import { off, format, day, type Entry } from "./model.ts";
+import { runway } from "./pace.ts";
 import { useState, useEffect } from "react";
 import { Plus, ChevronLeft, ChevronRight } from "lucide-react";
 import { useApp, Bar, Dialog, Field, Footer, Check, Tabs } from "./ui";
@@ -94,7 +96,7 @@ export function TodayMore() {
 export function Today() {
   const { d, rows, today, now, save, open, go, start, toggle, stop } = useApp(),
     s = d.settings,
-    goal = s.rest.includes(weekday(today)) ? 0 : s.goal * HOUR,
+    goal = off(s, today) ? 0 : s.goal * HOUR,
     tasks = dueToday(
       d.tasks.filter((t) => available(d, t)),
       today,
@@ -375,9 +377,20 @@ export function Goals() {
       </button>
     );
   };
-  const progress = (name: string, target: number, list: typeof r) => (
+  const progress = (
+    name: string,
+    target: number,
+    list: typeof r,
+    subject?: string,
+  ) => (
     <button
       className="progress"
+      data-subject={subject}
+      style={
+        subject
+          ? ({ "--ice": subjectColor(d, subject) } as React.CSSProperties)
+          : undefined
+      }
       key={name}
       onClick={() => open({ type: "sessions", text: name, rows: list })}
     >
@@ -406,14 +419,10 @@ export function Goals() {
           Edit goals
         </button>
       </header>
-      <div className="card goalSection">
+      <div className="goalSection">
         <h2>Study targets</h2>
         <div className="gauges">
-          {gauge(
-            "Today",
-            s.rest.includes(weekday(today)) ? 0 : s.goal,
-            inRange(r, today),
-          )}
+          {gauge("Today", off(s, today) ? 0 : s.goal, inRange(r, today))}
           {gauge("This week", s.weekly, inRange(r, days[0], today))}
           {gauge("This month", s.monthly, mr)}
           {gauge(
@@ -434,7 +443,7 @@ export function Goals() {
           </p>
         )}
       </div>
-      <div className="card goalSection">
+      <div className="goalSection">
         <div className="row wrap">
           <h2 className="spacer">Goals &amp; milestones</h2>
           <button onClick={() => open({ type: "manage", collection: "goals" })}>
@@ -477,7 +486,58 @@ export function Goals() {
             );
           })}
       </div>
-      <div className="card goalSection habits">
+      <section className="goalSection">
+        <h2>Runway</h2>
+        {d.projects
+          .filter((x) => !x.archived)
+          .map((x) =>
+            x.exam && x.target ? (
+              <Runway
+                key={x.id}
+                name={x.name}
+                rows={r.filter((e) => projectOf(d, e) === x.id)}
+                due={x.exam}
+                target={x.target}
+              />
+            ) : (
+              <button
+                key={x.id}
+                onClick={() => open({ type: "project", project: x })}
+              >
+                {x.name}, add {x.exam ? "a target" : "an exam date"}
+              </button>
+            ),
+          )}
+        {d.goals
+          .filter((x) => !x.archived)
+          .map((x) =>
+            x.due ? (
+              <Runway
+                key={x.id}
+                name={x.name}
+                rows={r.filter((e) => !x.subject || e.subject === x.subject)}
+                from={x.from}
+                due={x.due}
+                target={x.target}
+              />
+            ) : (
+              <button
+                key={x.id}
+                onClick={() =>
+                  open({ type: "record", collection: "goals", id: x.id })
+                }
+              >
+                {x.name}, add a date
+              </button>
+            ),
+          )}
+        {!d.projects.length && !d.goals.length && (
+          <button onClick={() => open({ type: "library" })}>
+            Add an exam and study target
+          </button>
+        )}
+      </section>
+      <div className="goalSection habits">
         <div className="row between">
           <h2>Habit tracker</h2>
           <button className="plain" onClick={() => pickWeek("")}>
@@ -523,6 +583,15 @@ export function Goals() {
               <b className="spacer truncate" title={h.name}>
                 {h.name}
               </b>
+              <div className="habitHistory" aria-label="Last twelve weeks">
+                {dates(add(habitStart, -77), add(habitStart, 6)).map((k) => (
+                  <i
+                    key={k}
+                    data-tip={k + (h.days.includes(k) ? ", done" : "")}
+                    className={h.days.includes(k) ? "met" : ""}
+                  />
+                ))}
+              </div>
               {habitDays.map((k, i) => (
                 <button
                   key={k}
@@ -572,7 +641,7 @@ export function Goals() {
         </form>
       </div>
       <div className="pair">
-        <div className="card goalSection">
+        <div className="goalSection">
           <h2>Reflection</h2>
           <Tabs options={["Week", "Month"]} value={period} pick={change} />
           <div className="row wrap">
@@ -617,7 +686,7 @@ export function Goals() {
           />
           <small>Saved when you leave the field.</small>
         </div>
-        <div className="card goalSection">
+        <div className="goalSection">
           <div className="row between">
             <h2>Subject and project targets</h2>
             <button onClick={() => open({ type: "library" })}>Manage</button>
@@ -629,6 +698,7 @@ export function Goals() {
                 x.name,
                 x.target,
                 r.filter((e) => e.subject === x.id),
+                x.id,
               ),
             )}
           {d.projects
@@ -644,5 +714,90 @@ export function Goals() {
         </div>
       </div>
     </div>
+  );
+}
+
+function Runway({
+  rows,
+  target,
+  from = "",
+  due,
+  name,
+}: {
+  rows: Entry[];
+  target: number;
+  from?: string;
+  due: string;
+  name: string;
+}) {
+  const { today, open } = useApp(),
+    goal = target * HOUR,
+    { points, sum, weekly, remaining, projected } = runway(
+      inRange(rows, from || "1970-01-01", due),
+      from,
+      due,
+      today < due ? today : due,
+      goal,
+    );
+  const max = Math.max(sum, goal, projected),
+    scale = (n: number) => 98 - (94 * n) / max,
+    step = 100 / (points.length + remaining || 1),
+    now = points.length * step;
+  return (
+    <button
+      className="runway line"
+      onClick={() =>
+        open({
+          type: "sessions",
+          text: name,
+          rows: inRange(rows, from || "1970-01-01", due),
+        })
+      }
+    >
+      <span>
+        <b>{name}</b>
+        <p>
+          {sum >= goal
+            ? "Target reached"
+            : due < today
+              ? "Ended"
+              : workTime(weekly) + " a week reaches " + target + " h"}{" "}
+          by {format(due, { day: "numeric", month: "long" })}
+        </p>
+        <small>
+          {workTime(sum)} recorded
+          {due >= today
+            ? " · " +
+              workTime(projected) +
+              " projected at your last 14 days’ pace"
+            : ""}
+        </small>
+      </span>
+      <svg
+        viewBox="0 0 100 100"
+        preserveAspectRatio="none"
+        aria-label="Solid line recorded, dotted line target, dashed line projection"
+      >
+        <path
+          d={"M0 98L100 " + scale(goal)}
+          stroke="var(--muted)"
+          strokeDasharray="2 4"
+        />
+        <polyline
+          points={
+            "0,98 " +
+            points.map((p, i) => (i + 1) * step + "," + scale(p.n)).join(" ")
+          }
+          stroke={sum >= goal ? "var(--pine)" : "var(--ice)"}
+        />
+        {due >= today && (
+          <path
+            d={"M" + now + " " + scale(sum) + "L100 " + scale(projected)}
+            stroke="var(--ice)"
+            strokeDasharray="6 4"
+          />
+        )}
+      </svg>
+    </button>
   );
 }

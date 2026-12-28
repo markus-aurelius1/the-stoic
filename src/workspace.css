@@ -509,7 +509,7 @@ thead {
 }
 .heat.hours > div {
   display: grid;
-  grid-template-columns: 55px repeat(24, 1fr);
+  grid-template-columns: 55px repeat(var(--hours, 24), 1fr);
   gap: 5px;
 }
 .heat button:not(.plain) {
@@ -959,9 +959,33 @@ main .bulkbar {
   font-size: 0.875rem;
   font-variant-numeric: tabular-nums;
 }
-.logday .card {
-  padding-block: 12px;
+.logday h2 > span,
+.logday h2 > b {
+  flex: none;
 }
+.entry {
+  border-left: 3px solid var(--spine);
+  padding-left: 10px;
+}
+.entry[data-hot] {
+  background: var(--well);
+}
+@media (hover: hover) {
+  .entry:not(:hover, :focus-within) > .icon {
+    opacity: 0;
+  }
+}
+.heat.hours {
+  min-width: calc(60px + var(--hours) * 22px);
+}
+.heat [data-range] {
+  outline: 1px solid var(--muted);
+  outline-offset: 1px;
+}
+.yearDetail {
+  width: min(45%, 240px);
+}
+
 .logday + .logday {
   margin-top: 18px;
 }

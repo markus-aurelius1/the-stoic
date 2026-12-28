@@ -8,7 +8,16 @@ import {
   type ReactNode,
 } from "react";
 import { useApp } from "./ui.tsx";
-import { HOUR, duration, format, type Data, type Entry } from "./model.ts";
+import {
+  total,
+  subjectName,
+  pad,
+  HOUR,
+  duration,
+  format,
+  type Data,
+  type Entry,
+} from "./model.ts";
 import {
   groups,
   series,
@@ -95,6 +104,7 @@ export function Columns({
   points,
   label,
   height = 170,
+  average = false,
   goal = 0,
   style = "Bars",
   pick,
@@ -103,12 +113,16 @@ export function Columns({
   points: Column[];
   label: string;
   height?: number;
+  average?: boolean;
   goal?: number;
   style?: string;
   pick: (p: Column, i: number) => void;
   children?: ReactNode;
 }) {
-  const [active, set] = useState(-1),
+  const { open } = useApp(),
+    drag = useRef<number | null>(null),
+    [range, select] = useState<number[]>([]),
+    [active, set] = useState(-1),
     [ref, seen] = useSeen<HTMLDivElement>();
   const max = Math.max(goal || 1, ...points.map((p) => p.n)),
     low = Math.max(0, ...points.map((p) => p.below || 0)),
@@ -117,6 +131,11 @@ export function Columns({
     // Tab lands on the newest column, which is usually the interesting one.
     stop = active < 0 ? points.length - 1 : Math.min(active, points.length - 1);
   const x = (i: number) => ((i + 0.5) / points.length) * 100;
+  const selected = range.length
+    ? points
+        .slice(Math.min(...range), Math.max(...range) + 1)
+        .flatMap((p) => p.r)
+    : [];
   const path = points
     .map((p, i) => {
       if (!i) return "M" + x(0) + " " + (100 - up(p.n));
@@ -132,6 +151,41 @@ export function Columns({
       <div className="scroll">
         <div
           className="cols"
+          onPointerDown={(e) => {
+            if (e.button !== 0) return;
+            const el = e.currentTarget,
+              r = el.getBoundingClientRect();
+            drag.current = Math.floor(
+              ((e.clientX - r.left) * points.length) / r.width,
+            );
+            select([]);
+            el.setPointerCapture(e.pointerId);
+          }}
+          onPointerMove={(e) => {
+            const r = e.currentTarget.getBoundingClientRect(),
+              i = Math.max(
+                0,
+                Math.min(
+                  points.length - 1,
+                  Math.floor(((e.clientX - r.left) * points.length) / r.width),
+                ),
+              );
+            set(i);
+            if (drag.current !== null && i !== drag.current)
+              select([drag.current, i]);
+          }}
+          onPointerUp={(e) => {
+            if (
+              drag.current !== null &&
+              !range.length &&
+              points[drag.current]
+            ) {
+              const i = drag.current;
+              pick(points[i], i);
+            }
+            drag.current = null;
+          }}
+          onPointerCancel={() => (drag.current = null)}
           role="group"
           aria-label={label}
           onKeyDown={navigate}
@@ -144,6 +198,28 @@ export function Columns({
             } as CSSProperties
           }
         >
+          {average && (
+            <svg
+              className="mean"
+              viewBox="0 0 100 100"
+              preserveAspectRatio="none"
+              aria-label="Seven-day average"
+            >
+              <polyline
+                points={points
+                  .map((p, i) => {
+                    const list = points.slice(Math.max(0, i - 6), i + 1);
+                    return (
+                      x(i) +
+                      "," +
+                      (100 -
+                        up(list.reduce((n, x) => n + x.n, 0) / list.length))
+                    );
+                  })
+                  .join(" ")}
+              />
+            </svg>
+          )}
           {!bars && (
             <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
               {style !== "Line" && (
@@ -176,7 +252,15 @@ export function Columns({
               }
               data-tip={p.tip}
               onFocus={() => set(i)}
-              onClick={() => pick(p, i)}
+              data-selected={
+                (range.length > 0 &&
+                  i >= Math.min(...range) &&
+                  i <= Math.max(...range)) ||
+                undefined
+              }
+              onClick={(e) => {
+                if (!e.detail) pick(p, i);
+              }}
               style={{ "--i": i / points.length } as CSSProperties}
             >
               <span className="stem">
@@ -217,6 +301,19 @@ export function Columns({
           ))}
         </div>
       </div>
+      {range.length > 0 && (
+        <div className="row wrap">
+          <b>{workTime(total(selected))}</b>
+          <button
+            onClick={() =>
+              open({ type: "sessions", text: "Selected range", rows: selected })
+            }
+          >
+            Open sessions
+          </button>
+          <button onClick={() => select([])}>Clear selection</button>
+        </div>
+      )}
       {children}
     </div>
   );
@@ -230,6 +327,7 @@ export function Bars({
   style = "Bars",
   unit = "Day",
   color = false,
+  average = false,
   breaks,
 }: {
   rows: Entry[];
@@ -237,6 +335,7 @@ export function Bars({
   style?: string;
   unit?: string;
   color?: boolean;
+  average?: boolean;
   breaks?: Entry[];
 }) {
   const { d, today, open } = useApp(),
@@ -271,16 +370,28 @@ export function Bars({
   return (
     <Columns
       label="Focus history"
+      average={average}
       style={style}
       goal={unit === "Day" && style !== "Growth" ? d.settings.goal * HOUR : 0}
       points={points.map((p, i) => ({
         ...p,
         label: label(p.k, i),
-        tone: unit === "Day" && p.k === today ? "now" : undefined,
-        parts: color && style === "Bars" ? segments(d, p.r) : undefined,
+
+        parts: color && style === "Bars" ? segments(d, p.r, rows) : undefined,
         below: rest ? rest[i].n : undefined,
         tip:
           name(p.k) +
+          (color
+            ? segments(d, p.r, rows)
+                .map(
+                  (x) =>
+                    ", " +
+                    (x.key === "Other" ? "Other" : subjectName(d, x.key)) +
+                    " " +
+                    workTime(x.n),
+                )
+                .join("")
+            : "") +
           ", " +
           workTime(p.n) +
           (style === "Growth" ? " in total" : "") +
@@ -303,8 +414,12 @@ export function Bars({
 export function Season({ rows }: { rows: Entry[] }) {
   const { today, open } = useApp(),
     points = season(rows, today),
-    heights = seasonHeights(points.map((p) => p.n)),
-    path = ridgePath(heights),
+    values = points.map((p, i) => {
+      const a = points.slice(Math.max(0, i - 6), i + 1);
+      return a.reduce((s, x) => s + x.n, 0) / a.length;
+    }),
+    max = Math.max(1, ...points.map((p) => p.n)),
+    path = ridgePath(values.map((n) => (100 * n) / max)),
     [active, set] = useState(89),
     [ref, seen] = useSeen<HTMLElement>();
   const label = ({ k, n }: { k: string; n: number }) =>
@@ -312,9 +427,10 @@ export function Season({ rows }: { rows: Entry[] }) {
     ", " +
     workTime(n);
   return (
-    <section ref={ref} className={"card season" + (seen ? " seen" : "")}>
+    <section ref={ref} className={"season" + (seen ? " seen" : "")}>
       <div className="row between wrap">
         <h2>This season</h2>
+        <small>Daily focus and seven-day average</small>
         <small>{label(points[active])}</small>
       </div>
       <svg
@@ -326,7 +442,18 @@ export function Season({ rows }: { rows: Entry[] }) {
         aria-label="Focus over the last 90 days"
         onKeyDown={navigate}
       >
-        <path className="ridge" d={path + " L89 100 L0 100 Z"} />
+        {points.map((p, i) => (
+          <rect
+            key={i}
+            x={i - 0.35}
+            width=".7"
+            y={100 - (100 * p.n) / max}
+            height={(100 * p.n) / max}
+            fill="var(--ice)"
+            opacity=".28"
+          />
+        ))}
+        <path className="ridge" d={path} />
         {points.map((p, i) => (
           <rect
             className="hit"
@@ -377,28 +504,100 @@ export function Season({ rows }: { rows: Entry[] }) {
     </section>
   );
 }
-export function Hours({ rows }: { rows: Entry[] }) {
-  const { open } = useApp(),
+export function Dial({ rows }: { rows: Entry[] }) {
+  const { d, now, open } = useApp(),
     { points } = hourly(rows),
-    peak = points.reduce((a, p) => (p.n > a.n ? p : a), points[0]);
-  const hour = (k: string) => k.padStart(5, "0");
+    peak = points.reduce((a, p) => (p.n > a.n ? p : a)),
+    [active, set] = useState(-1);
+  const stamp = new Date(now),
+    hand = 15 * (stamp.getHours() + stamp.getMinutes() / 60);
   return (
-    <section className="card">
-      <div className="row between">
-        <h2>Time of day</h2>
-        {peak.n > 0 && <small>Peak at {hour(peak.k)}</small>}
-      </div>
-      <Columns
-        label="Focus by hour"
-        height={150}
-        points={points.map((p, i) => ({
-          ...p,
-          label: i % 6 === 0 ? hour(p.k) : i === 23 ? "24:00" : undefined,
-          tone: p.n && p === peak ? "best" : undefined,
-          tip: hour(p.k) + ", " + workTime(p.n),
-        }))}
-        pick={(p) => open({ type: "sessions", text: hour(p.k), rows: p.r })}
-      />
+    <section>
+      <h2>When you focus</h2>
+      <svg
+        className="hourDial"
+        viewBox="-152 -152 304 304"
+        role="group"
+        aria-label="24 hours, midnight at the top"
+        onKeyDown={navigate}
+        onPointerLeave={() => set(-1)}
+        onBlur={() => set(-1)}
+      >
+        {points.map((p, i) => {
+          const parts = segments(d, p.r, rows),
+            label =
+              pad(i) +
+              ":00, " +
+              workTime(p.n) +
+              parts
+                .map(
+                  (x) =>
+                    ", " +
+                    (x.key === "Other" ? "Other" : subjectName(d, x.key)) +
+                    " " +
+                    workTime(x.n),
+                )
+                .join("");
+          let y = 62;
+          return (
+            <g
+              key={i}
+              transform={"rotate(" + i * 15 + ")"}
+              role="button"
+              className="hit"
+              aria-label={label}
+              data-tip={label}
+              tabIndex={i === (active < 0 ? 0 : active) ? 0 : -1}
+              onFocus={() => set(i)}
+              onPointerEnter={() => set(i)}
+              onClick={() => open({ type: "sessions", rows: p.r, text: p.k })}
+            >
+              <rect
+                x="-7"
+                y="-126"
+                width="14"
+                height="64"
+                rx="5"
+                fill="var(--well)"
+              />
+              {parts.map((x) => {
+                const h = (x.n / (peak.n || 1)) * 64;
+                y += h;
+                return (
+                  <rect
+                    key={x.key}
+                    data-subject={x.key}
+                    x="-7"
+                    y={-y}
+                    width="14"
+                    height={Math.max(0.4, h - 1.5)}
+                    rx="3"
+                    fill={x.color}
+                  />
+                );
+              })}
+              {i % 3 === 0 && (
+                <text y="-139" transform={"rotate(" + -i * 15 + " 0 -139)"}>
+                  {pad(i)}
+                </text>
+              )}
+            </g>
+          );
+        })}
+        <path
+          transform={"rotate(" + hand + ")"}
+          d="M0 -53V-134"
+          stroke="var(--ember)"
+          strokeWidth={2}
+          pointerEvents="none"
+        />
+        <text y="-15">{active < 0 ? "Peak" : "Hour"}</text>
+        <text y="5" className="big">
+          {active < 0 && !peak.n ? "—" : (points[active] ?? peak).k}
+        </text>
+        <text y="25">{workTime((points[active] ?? peak).n)}</text>
+      </svg>
+      <small>Midnight at the top. Each spoke totals one hour of the day.</small>
     </section>
   );
 }
