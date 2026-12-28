@@ -58,6 +58,15 @@ export function customColors({
   };
 }
 
+export function recoveryTheme() {
+  const hint = document.documentElement.style
+    .getPropertyValue("--startup")
+    .toLowerCase();
+  return (
+    themes.find((theme) => colorsFor(theme).bg.toLowerCase() === hint) ??
+    "Light"
+  );
+}
 export function rememberAppearance(theme: string) {
   const root = document.documentElement,
     bg = colorsFor(theme).bg;

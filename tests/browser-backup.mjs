@@ -12,6 +12,7 @@ try {
   const page = await b.newPage({ serviceWorkers: "block" });
   const url = "http://127.0.0.1:" + server.address().port;
   await page.goto(url);
+  await page.getByRole("button", { name: "Start", exact: true }).press("Enter");
   await page.getByRole("button", { name: "Start focus", exact: true }).click();
   await page
     .getByRole("button", { name: "Pause", exact: true })

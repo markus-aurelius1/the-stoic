@@ -53,6 +53,12 @@ try {
     };
   });
   await page.goto("http://127.0.0.1:" + server.address().port + "/");
+  await page.locator(".first-run").waitFor();
+  await page.waitForFunction(
+    () => document.querySelector(".backdrop canvas")?.frames > 1,
+  );
+  await page.keyboard.press("Enter");
+  await page.locator(".studio").waitFor();
   const click = (name) =>
     page.getByRole("button", { name, exact: true }).first().click();
   const wait = (ms) => page.waitForTimeout(ms);
@@ -65,8 +71,10 @@ try {
   };
   const canvas = page.locator(".backdrop canvas");
   await canvas.waitFor();
+  const welcomeFrames = await canvas.evaluate((c) => c.frames);
   await page.waitForFunction(
-    () => document.querySelector(".backdrop canvas")?.frames > 1,
+    (n) => document.querySelector(".backdrop canvas")?.frames > n + 1,
+    welcomeFrames,
   );
   await page.emulateMedia({ reducedMotion: "reduce" });
   await wait(400);

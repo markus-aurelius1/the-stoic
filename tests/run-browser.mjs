@@ -12,6 +12,7 @@ const suites = [
   "studio-browser.mjs",
   "browser-backup.mjs",
   "fullscreen.mjs",
+  "dialogs-browser.mjs",
 ];
 const failed = suites.filter((name) => {
   console.log("\n== " + name);

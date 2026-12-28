@@ -87,6 +87,12 @@ try {
       if (/Content Security Policy/i.test(m.text())) errors.push(m.text());
     });
     await page.goto("http://127.0.0.1:" + server.address().port + "/");
+    const nameField = page.getByLabel("Your name (optional)");
+    await nameField.waitFor();
+    assert.ok(await nameField.evaluate((el) => el === document.activeElement));
+    assert.equal(await page.locator(".first-run .swatches button").count(), 6);
+    await page.locator(".backdrop canvas").waitFor();
+    await page.keyboard.press("Enter");
     const button = (name) =>
       page
         .getByRole("button", { name, exact: true })
@@ -119,6 +125,34 @@ try {
         })
         .waitFor();
       await record(name + " dialog");
+      if (name === "Settings") {
+        const search = page.getByRole("searchbox", { name: "Search settings" });
+        if (viewport.width === 390) {
+          assert.equal(
+            await page.locator(".settings-results").isVisible(),
+            false,
+          );
+          await button("Focus screen").click();
+          await button("Back").click();
+          await button("Appearance").waitFor();
+        }
+        await search.fill("inactivity");
+        await page.getByLabel("Inactivity check (min)").waitFor();
+        assert.equal(await page.locator(".setting-row").count(), 1);
+        await search.fill("missing preference");
+        await button("Clear search").click();
+      } else {
+        for (const group of ["Pages", "Actions", "Library", "Tasks"])
+          await page
+            .getByRole("region", { name: group, exact: true })
+            .waitFor();
+        await button("Change backdrop").waitFor();
+        assert.equal(
+          await button("Ticking Off").getAttribute("aria-pressed"),
+          "false",
+        );
+        await button("Show mini timer Off").waitFor();
+      }
       await page.keyboard.press("Escape");
       assert.equal(
         await page.locator("dialog[open]").count(),

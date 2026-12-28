@@ -4,6 +4,8 @@
 
 ### Changed
 
+- Search across seven settings sections, choose an appearance on first use and open shortcuts from About. Phone dialogs fill the screen. Recovery now explains how to restore a backup when there are no snapshots.
+
 - Today now opens Focus when you start a task. Tasks has saved project and tag filters, Calendar distinguishes planned and recorded time, and Time log groups sessions by day. Progress brings reports and goals together and shows 90 days of focus in This season.
 
 - The radio always shows the timer below the video. Start or pause your session there and use More for YouTube controls.

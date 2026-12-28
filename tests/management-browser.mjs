@@ -22,6 +22,7 @@ try {
   });
   const url = "http://127.0.0.1:" + server.address().port;
   await p.goto(url);
+  await p.getByRole("button", { name: "Start", exact: true }).press("Enter");
   const button = (name, root = p) =>
     root.getByRole("button", { name, exact: true }).first();
   const click = (name, root) => button(name, root).click();
@@ -31,7 +32,8 @@ try {
   const gone = () => dialog.waitFor({ state: "hidden" });
   const storage = async () => {
     await click("Settings");
-    await click("Data & Storage", dialog);
+    await click("Your data");
+    await click("Data and storage", dialog);
   };
   const state = async () => {
     const data = await p.evaluate(
@@ -97,6 +99,13 @@ try {
   assert.equal((await state()).entries.length, 1);
   await click("Subjects");
   await click("Calculus", dialog);
+  await click("Delete", dialog);
+  await p.getByRole("dialog", { name: "Delete ‘Calculus’?" }).waitFor();
+  await dialog.getByText(/One session moves to General/).waitFor();
+  await button("Delete subject", dialog).waitFor();
+  await click("Cancel", dialog);
+  await click("Subjects");
+  await click("Calculus", dialog);
   await click("Merge into…", dialog);
   await dialog.locator("select").selectOption({ label: "Physics" });
   await click("Merge subjects", dialog);
@@ -105,6 +114,7 @@ try {
   assert.equal(merged.entries[0].subject, merged.subjects[0].id);
   assert.equal(merged.subjects.length, 3);
   await click("Settings");
+  await click("Your data");
   await click("Trash (1)", dialog);
   await click("Restore", dialog);
   await p.getByText("Trash is empty.").waitFor();
@@ -132,7 +142,7 @@ try {
   await click("New");
   await click("Add event");
   await field("Event").fill("Exam");
-  await click("Add task", dialog);
+  await click("Add event", dialog);
   await gone();
   await click("Progress");
   await click("Sessions");
@@ -144,7 +154,7 @@ try {
   await button("Pause").waitFor();
   await click("Notes");
   await click("Reset timer");
-  await click("Confirm", dialog);
+  await click("Reset timer", dialog);
   await button("Start focus").waitFor();
   assert.equal((await state()).trash.length, 1);
   await storage();
@@ -156,7 +166,10 @@ try {
   const bytes = await readFile(await download.path());
   assert.equal(JSON.parse(bytes).data.entries.length, 1);
   await click("Study history", dialog);
-  await Promise.all([p.waitForEvent("load"), click("Confirm reset", dialog)]);
+  await Promise.all([
+    p.waitForEvent("load"),
+    click("Reset study history", dialog),
+  ]);
   await button("Start focus").waitFor();
   assert.equal((await state()).entries.length, 0);
   await storage();

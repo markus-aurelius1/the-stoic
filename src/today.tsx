@@ -181,7 +181,11 @@ export function Today() {
         {show(1) && (
           <section>
             <h2>To do</h2>
-            {!tasks.length && <p>Add a task to plan your day.</p>}
+            {!tasks.length && (
+              <p>
+                No tasks for today. Add one, or start a timer without a task.
+              </p>
+            )}
             {tasks.map((t) => (
               <TaskRow key={t.id} t={t} compact />
             ))}

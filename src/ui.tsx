@@ -66,6 +66,7 @@ export type Modal = {
   ids?: string[];
   files?: File[];
   transfer?: boolean;
+  reset?: import("./management.ts").Reset;
   task?: Task;
   subject?: Subject;
   project?: Project;
@@ -104,6 +105,7 @@ export type Context = {
   modal: Modal | null;
   mini: boolean;
   floating: boolean;
+  miniOptions: () => void;
   setMini: (v: boolean) => void;
 };
 export const AppContext = createContext<Context>(null!);
@@ -148,11 +150,19 @@ export function useAppDialog(visible: boolean, close: () => void) {
   useLayoutEffect(() => {
     if (!visible) return;
     const dialog = ref.current!;
+    const active = document.activeElement;
+    const opener =
+      active?.closest(".backdrop-panel")?.previousElementSibling ?? active;
+    function restore() {
+      dialog.close();
+      if (opener instanceof HTMLElement && opener.isConnected)
+        opener.focus({ preventScroll: true });
+    }
     const target = dialog.querySelector<HTMLElement>("[data-autofocus]");
     if (!floating) {
       dialog.showModal();
       target?.focus();
-      return () => dialog.close();
+      return restore;
     }
     const workspace = dialog.parentElement!;
     const background = Array.from(workspace.children).filter(
@@ -170,7 +180,7 @@ export function useAppDialog(visible: boolean, close: () => void) {
     return () => {
       window.removeEventListener("keydown", escape);
       background.forEach((el) => (el.inert = false));
-      dialog.close();
+      restore();
     };
   }, [floating, visible]);
   const shade = visible && floating && (
@@ -182,13 +192,16 @@ export function Dialog({
   name,
   children,
   wide = false,
+  dismiss,
 }: {
   name: string;
   children: ReactNode;
   wide?: boolean;
+  dismiss?: () => void;
 }) {
-  const { open, notice, reversible, undo } = useApp();
-  const { ref, shade } = useAppDialog(true, () => open(null));
+  const app = useApp();
+  const close = dismiss ?? (() => app.open(null));
+  const { ref, shade } = useAppDialog(true, close);
   return (
     <>
       {shade}
@@ -196,22 +209,25 @@ export function Dialog({
         ref={ref}
         aria-label={name}
         className={wide ? "wide" : ""}
-        onCancel={() => open(null)}
+        onCancel={(e) => {
+          e.preventDefault();
+          close();
+        }}
         onClick={(e) => {
-          if (e.target === ref.current) open(null);
+          if (e.target === ref.current) close();
         }}
       >
         <article>
           <div className="row between dialoghead">
-            <h2>{name}</h2>
-            <Icon i={X} label="Close" act={() => open(null)} />
+            <h2 title={name}>{name}</h2>
+            <Icon i={X} label="Close" act={close} />
           </div>
           {children}
-          {notice && (
+          {app?.notice && (
             <div className="notice row wrap" role="status">
-              <span>{notice}</span>
-              {reversible && (
-                <button type="button" onClick={() => undo()}>
+              <span>{app.notice}</span>
+              {app.reversible && (
+                <button type="button" onClick={() => app.undo()}>
                   Undo
                 </button>
               )}
@@ -410,7 +426,7 @@ export function Empty({
       <p>{children}</p>
       {act && (
         <button type="button" className="plain" onClick={act}>
-          <Plus />
+          {label?.startsWith("New ") && <Plus />}
           {label}
         </button>
       )}

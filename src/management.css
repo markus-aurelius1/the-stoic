@@ -28,31 +28,15 @@
 }
 .summaryBox,
 .warningBox,
-.bulkbar,
-.notice {
-  border-radius: var(--round-panel);
-  padding: 16px;
-  background: var(--soft);
-}
-.summaryBox {
-  background: var(--tint);
-  gap: 16px;
+.bulkbar {
+  padding: var(--space-3) 0;
+  gap: var(--space-3);
 }
 .summaryBox > svg {
   color: var(--accent-text);
 }
-.summaryBox button,
-.bulkbar button,
-.bulkbar input,
-.bulkbar select,
-.warningBox button:not(.selected, .destructive) {
-  background: var(--card);
-}
 .bulkbar {
-  margin: 8px 0;
-}
-.warningBox {
-  background: color-mix(in srgb, var(--warm) 8%, var(--card));
+  border-block: 1px solid var(--line);
 }
 .warningBox h3 {
   margin: 0;
@@ -120,6 +104,8 @@ button.destructive:hover {
   margin-left: 8px;
 }
 .notice {
+  padding: var(--space-3);
+  border-radius: var(--round-control);
   position: sticky;
   bottom: 4px;
   z-index: 6;
@@ -171,7 +157,7 @@ dialog input[type="color"] {
   .dataPane .recordRow {
     gap: 7px;
   }
-  .library.panel {
+  .library {
     padding: 10px;
   }
   .library section > .line:not(:first-child) {

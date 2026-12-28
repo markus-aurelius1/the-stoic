@@ -26,6 +26,9 @@ try {
     const first = await context.newPage();
     await first.clock.install();
     await first.goto(url);
+    await first
+      .getByRole("button", { name: "Start", exact: true })
+      .press("Enter");
     const quote = ".focus-quote blockquote";
     const ready = (p, text) =>
       p.waitForFunction(
@@ -113,6 +116,9 @@ try {
       .first()
       .click();
     await first
+      .getByRole("button", { name: "Focus screen", exact: true })
+      .click();
+    await first
       .getByRole("combobox", { name: "Quotes", exact: true })
       .selectOption({ label: "Full library" });
     await first.keyboard.press("Escape");
@@ -126,6 +132,20 @@ try {
     );
   }
   await page.goto(url);
+  await page.getByRole("button", { name: "Pastel", exact: true }).click();
+  await page.locator('.app[data-theme="Pastel"]').waitFor();
+  await page.getByLabel("Your name (optional)").fill("Sam");
+  await page.keyboard.press("Enter");
+  await page.locator(".studio").waitFor();
+  await page.reload();
+  await page.locator('.app[data-theme="Pastel"] .studio').waitFor();
+  assert.equal(await page.locator(".first-run").count(), 0);
+  await page.getByRole("button", { name: "Settings", exact: true }).click();
+  assert.equal(
+    await page.getByLabel("Your name", { exact: true }).inputValue(),
+    "Sam",
+  );
+  await page.keyboard.press("Escape");
   const button = (name, root = page) =>
     root.getByRole("button", { name, exact: true }).first();
   const click = (name, root) => button(name, root).click();
@@ -134,7 +154,8 @@ try {
   const close = () => click("Close", modal);
   const storage = async () => {
     await click("Settings");
-    await click("Data & Storage", modal);
+    await click("Your data");
+    await click("Data and storage", modal);
   };
   const gone = () => modal.waitFor({ state: "hidden" });
   const wait = async (text) =>
@@ -145,6 +166,9 @@ try {
     page.setDefaultTimeout(9000);
     await page.clock.install();
     await page.goto(url);
+    await page
+      .getByRole("button", { name: "Start", exact: true })
+      .press("Enter");
     const button = (name) =>
         page.getByRole("button", { name, exact: true }).first(),
       click = (name) => button(name).click(),
@@ -250,6 +274,7 @@ try {
   await page.getByLabel("Report tag").selectOption("A");
   assert.equal(await page.locator(".reportRange strong").innerText(), "0m");
   await click("Settings");
+  await click("Your data");
   await click("Manage records", modal);
   await field("Record type").selectOption("tasks");
   const checks = modal.locator(".recordRow input[type=checkbox]");
@@ -260,9 +285,10 @@ try {
   await wait("3 records updated");
   await click("Select all (4)", modal);
   await click("Delete", modal);
-  await click("Move to Trash", modal);
+  await click("Delete tasks", modal);
   await gone();
   await click("Settings");
+  await click("Your data");
   await click("Trash (1)", modal);
   await click("Review items", modal);
   assert.equal(
@@ -303,7 +329,7 @@ try {
   await close();
   await click("Notes");
   await click("Reset timer");
-  await click("Confirm", modal);
+  await click("Reset timer", modal);
   await button("Start focus").waitFor();
   await storage();
   await modal.locator("input[type=file]").setInputFiles({
@@ -342,6 +368,7 @@ try {
   p.on("pageerror", (e) => errors.push(e));
   p.setDefaultTimeout(12000);
   await p.goto(url);
+  await p.getByRole("button", { name: "Start", exact: true }).press("Enter");
   const nav = p.locator("nav[aria-label=Workspace]");
   await nav.waitFor();
   await p.evaluate(

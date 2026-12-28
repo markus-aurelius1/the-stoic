@@ -124,6 +124,7 @@ async function live() {
     await ready();
   };
   await p.goto("http://127.0.0.1:" + server.address().port + "/");
+  await p.getByRole("button", { name: "Start", exact: true }).press("Enter");
   await click("Sound");
   await click("Open Sound Studio");
   await click("Radio");
@@ -165,6 +166,7 @@ async function live() {
   });
   await click("Tasks");
   await click("Settings");
+
   await click("Close");
   await check();
   await click(/^Focus \d+:\d{2}/);
@@ -229,6 +231,7 @@ async function checkFollow() {
   p.setDefaultTimeout(8000);
   try {
     await p.goto("http://127.0.0.1:" + server.address().port + "/");
+    await p.getByRole("button", { name: "Start", exact: true }).press("Enter");
     const button = (name) =>
       p.getByRole("button", { name, exact: true }).first();
     const face = () =>
@@ -259,6 +262,7 @@ async function checkFollow() {
       await button("Finish session").click();
       await button("Start focus").waitFor();
       await button("Settings").click();
+      await button("Timer").click();
       await p
         .getByLabel("When I switch to another app")
         .selectOption(mode === "off" ? "Do nothing" : "Show the mini timer");
@@ -322,6 +326,7 @@ async function checkDesktopFollow() {
     const p = await ctx.newPage();
     p.setDefaultTimeout(8000);
     await p.goto(origin + "/");
+    await p.getByRole("button", { name: "Start", exact: true }).press("Enter");
     const click = (name) =>
       p.getByRole("button", { name, exact: true }).first().click();
     const signal = async (data) =>

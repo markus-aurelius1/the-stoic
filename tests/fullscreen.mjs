@@ -8,6 +8,7 @@ const browser = await chromium.launch({ channel: "msedge", headless: true });
 try {
   const page = await browser.newPage();
   await page.goto("http://127.0.0.1:" + server.address().port + "/");
+  await page.getByRole("button", { name: "Start", exact: true }).press("Enter");
   const click = (name) =>
     page.getByRole("button", { name, exact: true }).first().click();
   const check = async (idle) => {

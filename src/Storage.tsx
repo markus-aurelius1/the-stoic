@@ -56,11 +56,11 @@ export function statistics(d: Data) {
   ].join("\r\n");
 }
 export function Storage() {
-  const { d, radio, open, save, toast, undo } = useApp();
+  const { d, radio, modal, open, save, toast, undo } = useApp();
   const edits = historyFor(d);
   const [keys, setKeys] = useState<number[]>([]),
     [busy, setBusy] = useState(""),
-    [reset, pick] = useState<Reset>(),
+    [reset, pick] = useState<Reset | undefined>(modal?.reset),
     [word, type] = useState(""),
     [copy, preview] = useState<Snapshot>();
   useEffect(() => {
@@ -98,14 +98,30 @@ export function Storage() {
     );
   }
   const confirm = !!copy || !!reset;
+  const resetName =
+    reset === undefined
+      ? ""
+      : reset === "factory"
+        ? "Reset The Stoic"
+        : "Reset " + resetLabels[reset][0].toLowerCase();
+  useEffect(() => {
+    if (confirm)
+      document
+        .querySelector<HTMLButtonElement>("dialog .dialoghead button")
+        ?.focus();
+    else if (modal?.id)
+      document
+        .querySelector<HTMLElement>('dialog [data-storage="' + modal.id + '"]')
+        ?.focus();
+  }, [confirm, modal?.id]);
   return (
     <Dialog
       name={
         reset
-          ? resetLabels[reset][0]
+          ? resetName + "?"
           : copy
             ? "Restore workspace"
-            : "Data & Storage"
+            : "Data and storage"
       }
       wide
     >
@@ -123,9 +139,9 @@ export function Storage() {
               {copy ? (
                 <>
                   <b>
-                    {copy.data.entries.length} time entries ·{" "}
-                    {copy.data.tasks.length} tasks · {copy.data.subjects.length}{" "}
-                    subjects · {copy.data.trash.length} in Trash
+                    {copy.data.entries.length} time entries,{" "}
+                    {copy.data.tasks.length} tasks, {copy.data.subjects.length}{" "}
+                    subjects, {copy.data.trash.length} in Trash
                   </b>
                   {!!copy.missing?.length && (
                     <strong>
@@ -199,11 +215,7 @@ export function Storage() {
                   })
                 }
               >
-                {copy
-                  ? "Restore backup"
-                  : reset === "factory"
-                    ? "Reset The Stoic"
-                    : "Confirm reset"}
+                {copy ? "Restore backup" : resetName}
               </button>
             </footer>
           </>
@@ -215,8 +227,8 @@ export function Storage() {
                 <b>{d.settings.workspace || "Personal"}</b>
                 <small>
                   {d.entries.length}{" "}
-                  {d.entries.length === 1 ? "entry" : "entries"} ·{" "}
-                  {d.tasks.length} {d.tasks.length === 1 ? "task" : "tasks"} ·{" "}
+                  {d.entries.length === 1 ? "entry" : "entries"},{" "}
+                  {d.tasks.length} {d.tasks.length === 1 ? "task" : "tasks"},{" "}
                   {d.subjects.length}{" "}
                   {d.subjects.length === 1 ? "subject" : "subjects"}
                 </small>
@@ -228,7 +240,7 @@ export function Storage() {
             </div>
             <section className="stack">
               <h3>
-                <ShieldCheck /> Backup & recovery
+                <ShieldCheck /> Backup and recovery
               </h3>
               <small>
                 Saved in {radio.pin ? "the Windows app" : "this browser"} on
@@ -239,7 +251,11 @@ export function Storage() {
                 in small chunks.
               </small>
               <div className="row wrap">
-                <button className="primary" onClick={backup}>
+                <button
+                  className="primary"
+                  data-storage="backup"
+                  onClick={backup}
+                >
                   <Download />
                   Download full backup
                 </button>
@@ -254,6 +270,7 @@ export function Storage() {
                 Restore JSON backup or .stoic archive
                 <input
                   type="file"
+                  data-storage="restore"
                   accept=".json,.stoic"
                   onChange={(e) => {
                     const f = e.target.files?.[0];
@@ -265,12 +282,17 @@ export function Storage() {
                   }}
                 />
               </label>
-              <details>
-                <summary>Automatic snapshots ({keys.length})</summary>
+              <details open={modal?.id === "snapshots"}>
+                <summary data-storage="snapshots">
+                  Automatic snapshots ({keys.length})
+                </summary>
                 <p>
                   Up to 12 local copies, saved hourly on changes and before
                   destructive actions. Reset The Stoic removes these copies.
                 </p>
+                {!keys.length && (
+                  <p>No snapshots yet. Download a backup to keep a copy now.</p>
+                )}
                 {keys.map((k) => (
                   <button
                     className="row line"
@@ -313,14 +335,14 @@ export function Storage() {
                 </button>
               </div>
               <small>
-                {Intl.DateTimeFormat().resolvedOptions().timeZone} · All saved
+                {Intl.DateTimeFormat().resolvedOptions().timeZone}, All saved
                 entries, including archived time. Dates follow your device.
                 Timestamps stay fixed.
               </small>
             </section>
-            <details className="editHistory">
-              <summary>
-                Edit history · {edits.past.length} undo · {edits.future.length}{" "}
+            <details className="editHistory" open={modal?.id === "edits"}>
+              <summary data-storage="edits">
+                Edit history, {edits.past.length} undo, {edits.future.length}{" "}
                 redo
               </summary>
               <p>
@@ -344,6 +366,7 @@ export function Storage() {
                   onClick={() =>
                     open({
                       type: "confirm",
+                      id: "Clear edit history",
                       text: "Permanently clear undo and redo history on this device? Your records and backups stay unchanged.",
                       action: () =>
                         save(() => {}, "History cleared", {
@@ -416,6 +439,12 @@ export function Trash() {
     ),
     set = new Set(ids),
     valid = items.filter((x) => set.has(x.id)).map((x) => x.id);
+  useEffect(() => {
+    if (purge.length)
+      document
+        .querySelector<HTMLButtonElement>("dialog .warningBox button")
+        ?.focus();
+  }, [purge]);
   async function restore(ids: string[]) {
     if (await save((v) => restoreBins(v, ids), "Restored from Trash", true))
       select([]);
@@ -425,7 +454,13 @@ export function Trash() {
       <div className="stack dataPane">
         {purge.length ? (
           <div className="stack warningBox">
-            <h3>Delete {purge.length} groups permanently?</h3>
+            <h3>
+              Delete{" "}
+              {purge.length === 1
+                ? "‘" + d.trash.find((b) => b.id === purge[0])?.name + "’"
+                : purge.length + " groups"}{" "}
+              permanently?
+            </h3>
             <p>
               This removes the selected records and their attached files from
               Trash. You can’t undo this. Rolling backups may still contain
@@ -459,7 +494,7 @@ export function Trash() {
           <>
             <div className="row wrap">
               <button onClick={() => open({ type: "storage" })}>
-                Data &amp; Storage
+                Data and storage
               </button>
               <span className="spacer" />
               <label>
@@ -479,6 +514,7 @@ export function Trash() {
                     if (n)
                       open({
                         type: "confirm",
+                        id: "Enable automatic cleanup",
                         text:
                           "Permanently remove items older than " +
                           n +
@@ -557,7 +593,7 @@ export function Trash() {
                   <div className="spacer">
                     <b>{b.name}</b>
                     <small>
-                      {new Date(b.at).toLocaleString()} · {b.items.length}{" "}
+                      {new Date(b.at).toLocaleString()}, {b.items.length}{" "}
                       records
                     </small>
                   </div>
@@ -588,7 +624,7 @@ export function Trash() {
                             <small>
                               {labels[i.collection]}
                               {"start" in i.value
-                                ? " · " +
+                                ? ", " +
                                   new Date(i.value.start).toLocaleString()
                                 : ""}
                             </small>
@@ -622,7 +658,12 @@ export function Trash() {
                 </div>
               ))}
               {!items.length && (
-                <Empty>{q ? "No matches." : "Trash is empty."}</Empty>
+                <Empty
+                  label={q ? "Clear search" : "Close"}
+                  act={() => (q ? filter("") : open(null))}
+                >
+                  {q ? "No matches. Try another name." : "Trash is empty."}
+                </Empty>
               )}
             </div>
           </>

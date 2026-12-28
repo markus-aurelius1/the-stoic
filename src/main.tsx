@@ -31,7 +31,13 @@ import {
 
 import "./style.css";
 import { TimerFace } from "./TimerFace.tsx";
-import { focusColors, customColors, rememberAppearance } from "./appearance.ts";
+import {
+  colorsFor,
+  focusColors,
+  customColors,
+  rememberAppearance,
+  recoveryTheme,
+} from "./appearance.ts";
 import "./studio.css";
 import "./workspace.css";
 import "./layout.css";
@@ -53,6 +59,7 @@ import { Storage, Trash } from "./Storage";
 import { Manager, RecordActions, RecordEditor, DeleteDialog } from "./Manager";
 import { discard, labels, collections } from "./management";
 import "./management.css";
+import { Appearance, Preferences, FirstRun, Shortcuts } from "./Settings.tsx";
 import {
   day,
   format,
@@ -74,17 +81,16 @@ import {
   focus,
   total,
   projectOf,
-  themes,
+  movements,
   type Data,
   type Settings as Prefs,
 } from "./model";
 import {
-  Choice,
+  Empty,
   AppContext,
   useApp,
   Dialog,
   SubjectIcon,
-  Field,
   Icon,
   Check as Toggle,
   type Context,
@@ -279,250 +285,108 @@ function WorkspaceMenu() {
     </Dialog>
   );
 }
-function Appearance({
-  value,
-  pick,
-}: {
-  value: string;
-  pick: (theme: string) => void;
-}) {
-  const { accent } = useApp().d.settings;
-  return (
-    <div>
-      <h3>Appearance</h3>
-      <div className="swatches" role="group" aria-label="Appearance">
-        {themes.map((theme) => (
-          <button
-            type="button"
-            key={theme}
-            data-theme={theme}
-            style={
-              customColors({ theme, accent }) as React.CSSProperties | undefined
-            }
-            aria-pressed={theme === value}
-            onClick={() => pick(theme)}
-          >
-            <span aria-hidden="true">
-              25:00
-              <i />
-            </span>
-            {theme}
-          </button>
-        ))}
-      </div>
-    </div>
-  );
-}
-function Preferences() {
-  const { d, open, save, set: commit } = useApp(),
-    [s, local] = useState(d.settings);
-  function set(patch: Partial<Prefs>) {
-    local((v) => ({ ...v, ...patch }));
-    commit(patch);
-  }
-  return (
-    <Dialog name="Settings" wide>
-      <div className="stack preferences">
-        <div className="row wrap">
-          <button onClick={() => open({ type: "more" })}>Workspace menu</button>
-          <button onClick={() => open({ type: "storage" })}>
-            Data &amp; Storage
-          </button>
-          <button onClick={() => open({ type: "manage" })}>
-            Manage records
-          </button>
-          <button onClick={() => open({ type: "trash" })}>
-            Trash ({d.trash.length})
-          </button>
-        </div>
-        <button
-          onClick={() => open({ type: "manage", collection: "profiles" })}
-        >
-          Custom themes &amp; preference profiles
-        </button>
-        <div className="two">
-          <Field
-            name="Your name"
-            value={s.name}
-            on={(name) => set({ name })}
-            placeholder="Optional"
-          />
-          <Field
-            name="Workspace"
-            value={s.workspace}
-            on={(workspace) => set({ workspace })}
-          />
-        </div>
-        <Appearance value={s.theme} pick={(theme) => set({ theme })} />
-        <h3>Focus screen</h3>
-        <div className="two">
-          <Choice
-            name="Quotes"
-            value={
-              !d.settings.quotes
-                ? "Off"
-                : d.quotes.pool === "Focus"
-                  ? "For focus"
-                  : "Full library"
-            }
-            items={["Off", "For focus", "Full library"]}
-            on={(value) =>
-              save((v) => {
-                v.settings.quotes = value !== "Off";
-                if (v.settings.quotes)
-                  v.quotes.pool = value === "For focus" ? "Focus" : "Full";
-              }, "Quotes updated")
-            }
-          />
-          {d.settings.quotes && (
-            <Choice
-              name="Change every"
-              value={
-                d.quotes.every ? d.quotes.every + " minutes" : "Only when I ask"
-              }
-              items={[
-                "5 minutes",
-                "10 minutes",
-                "20 minutes",
-                "Only when I ask",
-              ]}
-              on={(value) =>
-                save((v) => {
-                  v.quotes.every =
-                    value === "5 minutes"
-                      ? 5
-                      : value === "10 minutes"
-                        ? 10
-                        : value === "20 minutes"
-                          ? 20
-                          : 0;
-                }, "Quote interval updated")
-              }
-            />
-          )}
-        </div>
-        <Toggle
-          name="Motion effects"
-          value={s.motion}
-          on={(motion) => set({ motion })}
-        />
-        <h3>Timer</h3>
-        <Choice
-          name="When I switch to another app"
-          value={s.follow ? "Show the mini timer" : "Do nothing"}
-          items={["Show the mini timer", "Do nothing"]}
-          on={(value) => set({ follow: value === "Show the mini timer" })}
-        />
-        {!desktopBridge && (
-          <small>
-            In a browser, the small window opens when a timer starts if this
-            setting is on.
-          </small>
-        )}
-        <Toggle
-          name="Timer completion sound"
-          value={s.chime}
-          on={(chime) => set({ chime })}
-        />
-        <div className="two">
-          <Field
-            name="Timer reminder (min)"
-            type="number"
-            min={0}
-            value={s.reminder}
-            on={(v) => set({ reminder: Math.max(0, +v) })}
-          />
-          <Field
-            name="Inactivity check (min)"
-            min={0}
-            type="number"
-            value={s.idle}
-            on={(v) => set({ idle: Math.max(0, +v) })}
-          />
-        </div>
-        <small>
-          Zero disables a check. Inactivity uses input in this tab only.
-          Reminders appear while the app is open.
-        </small>
-        <div className="row wrap">
-          <button onClick={() => open({ type: "welcome" })}>
-            Getting started
-          </button>
-          <button onClick={() => open({ type: "library" })}>
-            Projects & subjects
-          </button>
-          <button onClick={() => open({ type: "targets" })}>Study goals</button>
-          <button onClick={() => open({ type: "scene" })}>
-            Focus environment
-          </button>
-        </div>
-        <details>
-          <summary>About</summary>
-          <p>
-            Each quote lists the book where it appeared. Some historical
-            attributions cannot be proven.
-          </p>
-        </details>
-      </div>
-    </Dialog>
-  );
-}
 function Palette() {
-  const { d, open, go, start, undo } = useApp(),
+  const { d, open, go, start, undo, save, mini, setMini } = useApp(),
     [q, query] = useState("");
-  const actions: [string, () => void][] = [
-    ...pages.map((k) => [pageLabel(k), () => go(k)] as [string, () => void]),
-    ["Goals", () => go("Goals")],
-    ["Reminders", () => open({ type: "alerts" })],
-    ["New task (N)", () => open({ type: "task" })],
-    ["Manual time entry (M)", () => open({ type: "entry" })],
-    [
-      "Next quote",
-      () => {
-        if (!d.settings.quotes) {
-          open({ type: "settings" });
-          return;
-        }
-        flushSync(() => go("Focus Studio"));
-        document
-          .querySelector<HTMLButtonElement>('.studio [data-key="q"]')
-          ?.click();
-      },
+  type Command = [string, () => void, boolean?];
+  const ticking = d.studio.tick.kind !== "Off";
+  const groups: Record<string, Command[]> = {
+    Pages: [
+      ...pages.map((k) => [pageLabel(k), () => go(k)] as [string, () => void]),
+      ["Goals", () => go("Goals")],
     ],
-    ["Timer controls (Space)", () => open({ type: "quick" })],
-    ["Sound Studio (ambient sounds and radio)", () => open({ type: "sounds" })],
-    ["Playlists (Sound Studio)", () => open({ type: "sounds", text: "Saved" })],
-    ["New playlist", () => open({ type: "record", collection: "playlists" })],
-    ["Projects and subjects", () => open({ type: "library" })],
-    ["Settings", () => open({ type: "settings" })],
-    ["Data & Storage (reset and backups)", () => open({ type: "storage" })],
-    ["Trash (restore deleted records)", () => open({ type: "trash" })],
-    ["Undo (Ctrl Z)", () => undo()],
-    ["Redo (Ctrl Shift Z)", () => undo(true)],
-    ...collections.map(
-      (collection) =>
-        [
-          "Manage " + labels[collection],
-          () => open({ type: "manage", collection }),
-        ] as [string, () => void],
-    ),
-    ["Getting started", () => open({ type: "welcome" })],
-    ...d.tasks
-      .filter((t) => !t.done && available(d, t))
-      .map(
-        (t) =>
+    Actions: [
+      ["Reminders", () => open({ type: "alerts" })],
+      ["New task (N)", () => open({ type: "task" })],
+      ["Manual time entry (M)", () => open({ type: "entry" })],
+      [
+        "Next quote",
+        () => {
+          if (!d.settings.quotes) {
+            open({ type: "settings", text: "Focus screen" });
+            return;
+          }
+          flushSync(() => go("Focus Studio"));
+          document
+            .querySelector<HTMLButtonElement>('.studio [data-key="q"]')
+            ?.click();
+        },
+      ],
+      ["Change backdrop", () => open({ type: "scene" })],
+      [
+        "Ticking",
+        () => {
+          if (!ticking) unlock();
+          void save((v) => {
+            v.studio.tick.kind = ticking ? "Off" : movements[1];
+          }, "Ticking changed");
+          open(null);
+        },
+        ticking,
+      ],
+      [
+        mini ? "Hide mini timer" : "Show mini timer",
+        () => {
+          open(null);
+          setMini(!mini);
+        },
+        mini,
+      ],
+      ["Timer controls (Space)", () => open({ type: "quick" })],
+      [
+        "Sound Studio (ambient sounds and radio)",
+        () => open({ type: "sounds" }),
+      ],
+      [
+        "Playlists (Sound Studio)",
+        () => open({ type: "sounds", text: "Saved" }),
+      ],
+      ["New playlist", () => open({ type: "record", collection: "playlists" })],
+      ["Projects and subjects", () => open({ type: "library" })],
+      ["Settings", () => open({ type: "settings" })],
+      ["Keyboard shortcuts", () => open({ type: "shortcuts" })],
+      ["Data and storage (reset and backups)", () => open({ type: "storage" })],
+      ["Trash (restore deleted records)", () => open({ type: "trash" })],
+      ["Undo (Ctrl Z)", () => undo()],
+      ["Redo (Ctrl Shift Z)", () => undo(true)],
+      ["Getting started", () => open({ type: "welcome" })],
+    ],
+    Library: [
+      ...collections.map(
+        (collection) =>
           [
-            "Start " + t.name,
-            () => {
-              open(null);
-              start({ ...blank, task: t.id, subject: t.subject });
-            },
+            "Manage " + labels[collection],
+            () => open({ type: "manage", collection }),
           ] as [string, () => void],
       ),
-  ];
-  const results = actions
-    .filter(([x]) => x.toLowerCase().includes(q.toLowerCase()))
-    .slice(0, 65);
+    ],
+    Tasks: [
+      ...d.tasks
+        .filter((t) => !t.done && available(d, t))
+        .map(
+          (t) =>
+            [
+              "Start " + t.name,
+              () => {
+                open(null);
+                start({ ...blank, task: t.id, subject: t.subject });
+              },
+            ] as [string, () => void],
+        ),
+    ],
+  };
+  const results = Object.entries(groups)
+    .map(([group, items]) => ({
+      group,
+      items: items
+        .filter(([name]) =>
+          (name === "Ticking" ? "Ticking on or off" : name)
+            .toLowerCase()
+            .includes(q.trim().toLowerCase()),
+        )
+        .slice(0, 65),
+    }))
+    .filter((g) => g.items.length);
   return (
     <Dialog name="Quick actions">
       <input
@@ -534,16 +398,26 @@ function Palette() {
         onKeyDown={(e) => {
           if (e.key !== "Enter" || e.nativeEvent.isComposing) return;
           e.preventDefault();
-          if (!e.repeat) results[0]?.[1]();
+          if (!e.repeat) results[0]?.items[0][1]();
         }}
       />
       <div className="choices">
-        {results.map(([k, fn], i) => (
-          <button key={i} onClick={fn}>
-            {k}
-          </button>
+        {results.map(({ group, items }) => (
+          <section key={group} aria-label={group} className="choices">
+            <h3>{group}</h3>
+            {items.map(([k, fn, state], i) => (
+              <button key={i} aria-pressed={state} onClick={fn}>
+                {k}
+                {state !== undefined && <strong>{state ? "On" : "Off"}</strong>}
+              </button>
+            ))}
+          </section>
         ))}
-        {!results.length && <p>No matching actions.</p>}
+        {!results.length && (
+          <Empty act={() => query("")} label="Clear search">
+            No matching actions. Try another word.
+          </Empty>
+        )}
       </div>
     </Dialog>
   );
@@ -600,6 +474,8 @@ function Modals({ m }: { m: Modal }) {
       );
     case "more":
       return <WorkspaceMenu />;
+    case "shortcuts":
+      return <Shortcuts />;
     case "settings":
       return <Preferences />;
     case "command":
@@ -644,6 +520,35 @@ function Modals({ m }: { m: Modal }) {
             </button>
           </div>
           <h3>Tasks</h3>
+          {!d.tasks.some((t) => subjects.has(t.subject)) && (
+            <Empty
+              label={subjects.size ? "New task" : "New subject"}
+              act={() =>
+                subjects.size
+                  ? open({
+                      type: "task",
+                      task: newTask(today, [...subjects][0]),
+                    })
+                  : open({
+                      type: "subject",
+                      subject: {
+                        id: uid(),
+                        name: "",
+                        project: p.id,
+                        color: colorsFor(s.theme).accent,
+                        icon: "Book",
+                        fav: false,
+                        target: 0,
+                        archived: false,
+                      },
+                    })
+              }
+            >
+              {subjects.size
+                ? "No tasks in this project."
+                : "Add a subject to start planning tasks."}
+            </Empty>
+          )}
           {d.tasks
             .filter((t) => subjects.has(t.subject))
             .map((t) => (
@@ -684,8 +589,12 @@ function Modals({ m }: { m: Modal }) {
             <p>{x.description}</p>
             <h3>
               {duration(total(focus(rows.filter((r) => r.subject === x.id))))}{" "}
-              focused · Tasks
+              focused
             </h3>
+            <h3>Tasks</h3>
+            {!d.tasks.some((t) => t.subject === x.id) && (
+              <p>No tasks yet. Choose Task to add one.</p>
+            )}
             {d.tasks
               .filter((t) => t.subject === x.id)
               .map((t) => (
@@ -751,7 +660,8 @@ function Modals({ m }: { m: Modal }) {
                 }
               />
             ))}
-            <Appearance value={s.theme} pick={(theme) => set({ theme })} />
+            <h3>Appearance</h3>
+            <Appearance pick={(theme) => set({ theme })} />
             <button onClick={() => open({ type: "settings" })}>
               Personalize workspace
             </button>
@@ -775,13 +685,15 @@ function Modals({ m }: { m: Modal }) {
                   <TaskRow t={t} compact />
                   <small>
                     {t.remind
-                      ? "Reminder · " + t.remind.replace("T", " ")
-                      : "Due · " + format(t.due)}
+                      ? "Reminder, " + t.remind.replace("T", " ")
+                      : "Due, " + format(t.due)}
                   </small>
                 </div>
               ))
           ) : (
-            <p>No upcoming reminders.</p>
+            <Empty label="New task" act={() => open({ type: "task" })}>
+              No upcoming reminders. Add one to a task.
+            </Empty>
           )}
           <p>In-app reminders work while The Stoic is open.</p>
         </Dialog>
@@ -789,11 +701,11 @@ function Modals({ m }: { m: Modal }) {
     case "reset":
     case "confirm":
       return (
-        <Dialog name={m.type === "reset" ? "Reset timer?" : "Confirm change"}>
+        <Dialog name={m.type === "reset" ? "Reset timer?" : m.id + "?"}>
           <p>
             {m.text ||
               (d.timer
-                ? "Discard the current session and its paused segments?"
+                ? "Elapsed time moves to Trash. The timer and notes are cleared."
                 : "Return to a 25-minute Pomodoro and clear the selection?")}
           </p>
           <footer className="row">
@@ -828,7 +740,7 @@ function Modals({ m }: { m: Modal }) {
                 open(null);
               }}
             >
-              Confirm
+              {m.type === "reset" ? "Reset timer" : m.id}
             </button>
           </footer>
         </Dialog>
@@ -905,7 +817,8 @@ function Tooltips() {
         e.target.closest<HTMLElement>(
           "[data-tip], :is(.heat, .timeline, .month, .streakdays) button[aria-label], button.icon[aria-label]",
         );
-      if (!target || target.matches(":disabled")) return clear();
+      if (!target || target.matches(":disabled,.dialoghead .icon"))
+        return clear();
       if (e.type === "focusin" && !target.matches(":focus-visible"))
         return clear();
       const r = target.getBoundingClientRect(),
@@ -952,7 +865,9 @@ function Tooltips() {
 function Readout() {
   return <>{useReading()}</>;
 }
-function App({ initial }: { initial: Data }) {
+function App({ initial, created }: { initial: Data; created: boolean }) {
+  const [first, welcome] = useState(created);
+  const [options, requestOptions] = useState(0);
   const [d, render] = useState(initial),
     current = useRef(d),
     queue = useRef(Promise.resolve()),
@@ -970,6 +885,9 @@ function App({ initial }: { initial: Data }) {
     d.settings.follow,
     d.timer?.id,
   );
+  useEffect(() => {
+    if (!mini) requestOptions(0);
+  }, [mini]);
   const today = day(now),
     t = d.timer,
     s = d.settings,
@@ -1065,9 +983,7 @@ function App({ initial }: { initial: Data }) {
           try {
             await cleanup();
           } catch {
-            alert(
-              "Workspace saved. Some local caches could not be cleared. Cleanup will retry at startup.",
-            );
+            // Startup retries pending cleanup and shows a notice if it fails again.
           }
           location.reload();
         }
@@ -1125,7 +1041,7 @@ function App({ initial }: { initial: Data }) {
         if (v.timer?.id !== t?.id) throw Error("Timer already changed.");
         begin(v, stamp, patch);
       },
-      t ? "Previous session saved · Timer started" : "Timer started",
+      t ? "Previous session saved, Timer started" : "Timer started",
     );
     onStart(started);
     if (page === "Today")
@@ -1228,9 +1144,9 @@ function App({ initial }: { initial: Data }) {
         id: rest ? "break" : "focus",
         text:
           duration(used) +
-          " · " +
+          ", " +
           t.kind +
-          (action && !rest ? " · " + minutes + "m break available" : ""),
+          (action && !rest ? ", " + minutes + "m break available" : ""),
         action,
       });
     } else {
@@ -1326,7 +1242,7 @@ function App({ initial }: { initial: Data }) {
       }
       if (active?.from) {
         const slot = Math.floor(at / 10000);
-        document.title = display(current.current, at) + " · The Stoic";
+        document.title = display(current.current, at) + ", The Stoic";
         if (at >= endAt(active) || slot !== Math.floor(stamp / 10000)) tick(at);
       } else if (Math.floor(at / 15000) !== Math.floor(stamp / 15000)) tick(at);
       stamp = at;
@@ -1361,8 +1277,8 @@ function App({ initial }: { initial: Data }) {
   }, []);
   useEffect(() => {
     document.title = t
-      ? display(d, now) + " · The Stoic"
-      : "The Stoic · " + pageLabel(page);
+      ? display(d, now) + ", The Stoic"
+      : "The Stoic, " + pageLabel(page);
     if (t?.from && now >= endAt(t)) {
       void end(true);
       return;
@@ -1414,7 +1330,7 @@ function App({ initial }: { initial: Data }) {
         task.remind &&
         Date.parse(task.remind) <= now
       )
-        once(task.id + task.remind, () => toast("Reminder · " + task.name));
+        once(task.id + task.remind, () => toast("Reminder, " + task.name));
   }, [Math.floor(now / 1000), t, page]);
   useEffect(() => {
     if (cleanupDeferred)
@@ -1447,6 +1363,7 @@ function App({ initial }: { initial: Data }) {
   }, []);
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
+      if (first) return;
       const completionShuffle =
         modal?.finished &&
         page === "Focus Studio" &&
@@ -1521,8 +1438,9 @@ function App({ initial }: { initial: Data }) {
   const black = d.wallpapers.ground === "Black";
   const colors = useMemo(() => focusColors(s, black), [s, black]);
   const snapshot = useMemo(
-    () =>
-      miniState(
+    () => ({
+      options,
+      ...miniState(
         d,
         colors,
         modal?.type === "complete"
@@ -1533,7 +1451,8 @@ function App({ initial }: { initial: Data }) {
             ? "return"
             : "",
       ),
-    [d, modal, colors],
+    }),
+    [d, modal, colors, options],
   );
   function transport(command: string) {
     if (busy.current || current.current.rev !== d.rev) return;
@@ -1588,6 +1507,10 @@ function App({ initial }: { initial: Data }) {
         mini,
         floating,
         setMini: pop,
+        miniOptions: () => {
+          requestOptions(Date.now());
+          void pop(true);
+        },
         snapshot,
         radio,
       }}
@@ -1618,57 +1541,64 @@ function App({ initial }: { initial: Data }) {
       >
         <SoundStudio>
           <Environment />
-          <Tooltips key={page} />
-          <Navigation />
-          {page === "Focus Studio" ? (
-            <FocusScreen />
+          {first ? (
+            <FirstRun done={() => welcome(false)} />
           ) : (
-            <main id="content" tabIndex={-1} key={sectionFor(page)}>
-              {page === "Today" ? (
-                <Today />
-              ) : page === "Tasks" ? (
-                <Planner />
-              ) : page === "Time log" ? (
-                <Log />
-              ) : page === "Calendar" ? (
-                <Calendar />
+            <>
+              <Tooltips key={"tips-" + page} />
+              <Navigation />
+              {page === "Focus Studio" ? (
+                <FocusScreen />
               ) : (
-                <Reports goals={<Goals />} />
+                <main id="content" tabIndex={-1} key={sectionFor(page)}>
+                  {page === "Today" ? (
+                    <Today />
+                  ) : page === "Tasks" ? (
+                    <Planner />
+                  ) : page === "Time log" ? (
+                    <Log />
+                  ) : page === "Calendar" ? (
+                    <Calendar />
+                  ) : (
+                    <Reports goals={<Goals />} />
+                  )}
+                </main>
               )}
-            </main>
+              {pip &&
+                !radio.host &&
+                mini &&
+                createPortal(
+                  <TimerFace
+                    state={snapshot}
+                    host={pip}
+                    send={(command) => {
+                      if (command === "restore") {
+                        window.focus();
+                        if (!modal || modal.type === "complete")
+                          go("Focus Studio");
+                        void pop(false);
+                      } else if (command === "close") void pop(false);
+                      else if (command === "expand" || command === "collapse") {
+                        try {
+                          pip.resizeBy(0, command === "expand" ? 140 : -140);
+                        } catch {
+                          /* Browser controls sizing. */
+                        }
+                      } else transport(command);
+                    }}
+                  />,
+                  pip.document.body,
+                )}
+              {modal &&
+                !(page === "Focus Studio" && modal.type === "complete") &&
+                modal.type !== "sounds" && (
+                  <Modals
+                    key={modal.type + (modal.entry?.id || modal.task?.id || "")}
+                    m={modal}
+                  />
+                )}
+            </>
           )}
-          {pip &&
-            !radio.host &&
-            mini &&
-            createPortal(
-              <TimerFace
-                state={snapshot}
-                host={pip}
-                send={(command) => {
-                  if (command === "restore") {
-                    window.focus();
-                    if (!modal || modal.type === "complete") go("Focus Studio");
-                    void pop(false);
-                  } else if (command === "close") void pop(false);
-                  else if (command === "expand" || command === "collapse") {
-                    try {
-                      pip.resizeBy(0, command === "expand" ? 140 : -140);
-                    } catch {
-                      /* Browser controls sizing. */
-                    }
-                  } else transport(command);
-                }}
-              />,
-              pip.document.body,
-            )}
-          {modal &&
-            !(page === "Focus Studio" && modal.type === "complete") &&
-            modal.type !== "sounds" && (
-              <Modals
-                key={modal.type + (modal.entry?.id || modal.task?.id || "")}
-                m={modal}
-              />
-            )}
         </SoundStudio>
         {msg && !modal && (
           <div
@@ -1705,7 +1635,8 @@ class Boundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   }
 }
 function Recovery() {
-  const [keys, setKeys] = useState<number[]>([]),
+  const [keys, setKeys] = useState<number[]>(),
+    [pending, ask] = useState<{ value: Snapshot; name: string }>(),
     [error, setError] = useState("");
   useEffect(() => {
     backups()
@@ -1714,29 +1645,61 @@ function Recovery() {
         setError("Check browser storage permissions and available space."),
       );
   }, []);
-  async function restore(source: Promise<Snapshot>) {
+  async function restore(source: Promise<Snapshot>, name: string) {
+    setError("");
     try {
-      const value = await source;
-      if (confirm("Replace this workspace with the selected backup?")) {
-        await recoverSnapshot(value);
-        channel?.postMessage("reload");
-        location.reload();
-      }
+      ask({ value: await source, name });
+    } catch {
+      setError("This copy could not be read. Choose another backup.");
+    }
+  }
+  async function replace(value: Snapshot) {
+    ask(undefined);
+    try {
+      await recoverSnapshot(value);
+      channel?.postMessage("reload");
+      location.reload();
     } catch {
       setError("This copy could not be restored. Try another backup.");
     }
   }
   return (
-    <div className="app fallback" data-theme="Light">
+    <div className="app fallback" data-theme={recoveryTheme()}>
+      {pending && (
+        <Dialog name="Restore workspace?" dismiss={() => ask(undefined)}>
+          <p>
+            “{pending.name}” will replace the entire workspace, including
+            settings and Trash.
+          </p>
+          <footer className="row">
+            <button onClick={() => ask(undefined)}>Cancel</button>
+            <button className="primary" onClick={() => replace(pending.value)}>
+              Restore backup
+            </button>
+          </footer>
+        </Dialog>
+      )}
       <section className="stack recovery">
         <h2>Recover your workspace</h2>
         <p>
           The Stoic couldn’t read the latest save. You can retry or restore a
           previous copy.
         </p>
-        <button onClick={() => location.reload()}>Retry</button>
-        {keys.map((key) => (
-          <button key={key} onClick={() => restore(snapshot(key))}>
+        <button className="primary" onClick={() => location.reload()}>
+          Retry
+        </button>
+        {keys?.length === 0 && (
+          <p>
+            No local snapshots are available. Choose a backup from this device.
+          </p>
+        )}
+        {keys?.map((key) => (
+          <button
+            key={key}
+            onClick={() =>
+              restore(snapshot(key), new Date(key).toLocaleString())
+            }
+          >
             Restore {new Date(key).toLocaleString()}
           </button>
         ))}
@@ -1747,21 +1710,25 @@ function Recovery() {
             accept=".json,.stoic"
             onChange={(e) => {
               const f = e.target.files?.[0];
-              if (f) void restore(readBackup(f));
+              e.target.value = "";
+              if (f) void restore(readBackup(f), f.name);
             }}
           />
         </label>
-        <p role="alert">{error}</p>
+        {error && <p role="alert">{error}</p>}
       </section>
     </div>
   );
 }
 const root = createRoot(document.getElementById("root")!);
-load()
+let created = false;
+load(() => {
+  created = true;
+})
   .then((data) =>
     root.render(
       <Boundary>
-        <App initial={data} />
+        <App initial={data} created={created} />
       </Boundary>,
     ),
   )

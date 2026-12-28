@@ -1,0 +1,265 @@
+.first-run {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: var(--space-5);
+  color: var(--digit);
+}
+.first-run form {
+  width: min(100%, 620px);
+  min-width: 0;
+  display: grid;
+  gap: var(--space-4);
+  text-align: center;
+}
+.first-run h1 {
+  font:
+    600 clamp(2.5rem, 6vw, 4rem)/1.12 Manrope,
+    sans-serif;
+  letter-spacing: -0.05em;
+  margin: 0;
+}
+.first-run p {
+  margin: 0 0 var(--space-4);
+  font-size: 1.125rem;
+}
+.first-run label,
+.first-run .primary {
+  width: min(320px, 100%);
+  margin: auto;
+  text-align: left;
+}
+.first-run input {
+  color: var(--ink);
+}
+.first-run .primary {
+  min-height: 46px;
+}
+dialog.wide:has(.preferences) {
+  width: min(960px, 94vw);
+}
+.preferences {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  height: min(560px, calc(90dvh - 120px));
+  gap: var(--space-4) var(--space-5);
+}
+.settings-search {
+  grid-column: 1/-1;
+  position: relative;
+  justify-content: center;
+}
+.settings-search svg {
+  position: absolute;
+  left: 14px;
+  color: var(--muted);
+}
+.settings-search input[type="search"] {
+  padding-left: 42px;
+}
+.settings-menu.choices {
+  align-content: start;
+  margin: 0;
+  overflow: auto;
+  padding: 5px;
+}
+
+.settings-menu.choices button[aria-current="true"] {
+  background: var(--tint);
+}
+.settings-menu svg,
+.settings-back {
+  display: none;
+}
+.settings-results {
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 5px 12px 8px var(--space-5);
+  border-left: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.settings-results section > h3,
+.choices h3 {
+  margin: var(--space-3) 0;
+  font-size: var(--text-heading);
+}
+.choices h3 {
+  font-size: var(--text-small);
+  color: var(--muted);
+  padding-left: var(--space-3);
+}
+.setting-row {
+  padding: var(--space-4) 0;
+  border-bottom: 1px solid var(--line);
+}
+.setting-row:last-child {
+  border: 0;
+}
+.setting-row > label,
+.setting-link,
+.setting-link label {
+  display: flex;
+  align-items: center;
+  flex-direction: row;
+  justify-content: space-between;
+  gap: var(--space-3);
+  font-size: var(--text-body);
+  font-weight: 550;
+}
+.setting-row > label.check {
+  flex-direction: row-reverse;
+}
+.setting-row > label :is(input:not([type="checkbox"]), select) {
+  width: 45%;
+  flex: none;
+}
+.setting-row small {
+  display: block;
+  margin-top: 6px;
+}
+.setting-link input[type="color"] {
+  width: 56px;
+}
+.setting-link button {
+  max-width: 58%;
+}
+.setting-row summary {
+  font-weight: 550;
+}
+.setting-row pre {
+  white-space: pre-wrap;
+  font: inherit;
+}
+.setting-row:has(.danger) {
+  padding: 6px 0;
+  border: none;
+}
+.setting-row .danger {
+  background: none;
+}
+.setting-row .danger:hover {
+  background: var(--soft);
+}
+dialog article {
+  overflow-wrap: anywhere;
+}
+
+dialog .dialoghead h2 {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+dialog article > form > footer {
+  border-top: 1px solid var(--line);
+  padding-top: var(--space-4);
+}
+
+dialog .library section {
+  border-top: 1px solid var(--line);
+  margin-top: var(--space-3);
+}
+dialog .actionGrid button {
+  background: none;
+}
+dialog .actionGrid button:hover {
+  background: var(--soft);
+}
+.recovery.stack {
+  box-shadow: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  overflow-wrap: anywhere;
+}
+.recovery p,
+.recovery h2 {
+  margin: 0;
+}
+.recovery input {
+  max-width: 100%;
+}
+@media (max-width: 900px) {
+  .preferences .swatches {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 759px) {
+  .app:not(:has(> .yt-panel)) dialog[open] {
+    width: 100%;
+    height: 100dvh;
+    max-width: 100%;
+    max-height: 100dvh;
+    border-radius: 0;
+    margin: 0;
+  }
+  .app dialog[open]:has(.sound-shell) article {
+    height: 100%;
+  }
+  dialog article .two {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  dialog article :is(button, summary, select, input:not([type="checkbox"])) {
+    min-height: 40px;
+  }
+  dialog article summary {
+    display: list-item;
+    line-height: 40px;
+  }
+  .preferences {
+    grid-template-columns: minmax(0, 1fr);
+    height: calc(100dvh - 104px);
+    gap: var(--space-2);
+  }
+  .preferences[data-detail="false"] .settings-results,
+  .preferences[data-detail="true"] .settings-menu {
+    display: none;
+  }
+  .settings-menu svg,
+  .settings-back {
+    display: inline-flex;
+  }
+  .settings-results {
+    border: none;
+    padding: 6px;
+  }
+  .setting-link,
+  .setting-row > label:not(.check) {
+    flex-wrap: wrap;
+  }
+  .setting-row > label :is(input:not([type="checkbox"]), select) {
+    width: 100%;
+  }
+  .setting-link button {
+    max-width: 100%;
+  }
+  .setting-row .swatches,
+  .first-run .swatches {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .first-run {
+    padding: 18px;
+  }
+  .first-run form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.app[data-theme="OLED"] dialog {
+  box-shadow: none;
+}
+.app:has(.first-run) {
+  padding-bottom: 0;
+}
+
+.settings-menu.choices button:not(.icon) {
+  justify-content: space-between;
+}
+@media (max-width: 759px) {
+  .preferences[data-detail="false"]
+    .settings-menu
+    button[aria-current="true"]:not(:hover) {
+    background: none;
+  }
+}

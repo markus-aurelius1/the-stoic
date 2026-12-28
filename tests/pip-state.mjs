@@ -17,6 +17,7 @@ export async function checkHandoff(browser, url) {
     const p = await ctx.newPage();
     p.setDefaultTimeout(16000);
     await p.goto(url);
+    await p.getByRole("button", { name: "Start", exact: true }).press("Enter");
     const click = (name) =>
       p.getByRole("button", { name, exact: true }).first().click();
 
@@ -39,6 +40,7 @@ export async function checkHandoff(browser, url) {
       [264, 72],
     );
     await click("Settings");
+
     for (const theme of themes) {
       await click(theme);
       await p.waitForFunction((theme) => {
@@ -376,9 +378,11 @@ export async function checkRadio(browser, url, desktop, preview) {
     const errors = [];
     ctx.on("weberror", (e) => errors.push(e.error().message));
     await p.goto(origin);
+    await p.getByRole("button", { name: "Start", exact: true }).press("Enter");
     const click = (name) =>
       p.getByRole("button", { name, exact: true }).first().click();
     await click("Settings");
+    await click("Timer");
     await p
       .getByLabel("When I switch to another app")
       .selectOption("Do nothing");
@@ -477,6 +481,7 @@ export async function checkRadio(browser, url, desktop, preview) {
     if (!desktop && preview) {
       for (const theme of ["Light", "OLED"]) {
         await click("Settings");
+
         await click(theme);
         await click("Close");
         for (const [width, height] of [
@@ -500,6 +505,7 @@ export async function checkRadio(browser, url, desktop, preview) {
 }
 async function pictures(p, player, click) {
   await click("Settings");
+
   for (const theme of themes) {
     await click(theme);
     await player.waitForFunction(

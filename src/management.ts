@@ -165,7 +165,7 @@ export function removeRows(
     at: Date.now(),
     name:
       labels[k] +
-      " · " +
+      " / " +
       rowName(d, first) +
       (chosen.size > 1 ? " + " + (chosen.size - 1) : ""),
     items: [],
@@ -418,7 +418,7 @@ export function restoreItem(
   const first = bin.items[0];
   bin.name =
     labels[first.collection] +
-    " · " +
+    " / " +
     rowName(d, first.value) +
     (bin.items.length > 1 ? " + " + (bin.items.length - 1) : "");
   const id = uid();
@@ -438,7 +438,7 @@ export function discard(d: Data, now: number) {
   if (rows.length)
     d.trash.unshift({
       id: uid(),
-      name: "Discarded timer · " + title(d, rows[0]),
+      name: "Discarded timer / " + title(d, rows[0]),
       at: now,
       links: [],
       items: rows.map((value, i) => ({
@@ -625,6 +625,7 @@ export function resetData(d: Data, k: Reset, now = Date.now()) {
       for (const key of [
         "theme",
         "flip",
+        "fade",
         "quotes",
         "motion",
         "collapsed",

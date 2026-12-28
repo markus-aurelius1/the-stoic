@@ -260,7 +260,19 @@ export function TaskEditor({ task }: { task: Task }) {
     return true;
   }
   return (
-    <Dialog name={edit ? "Edit task" : t.parent ? "New subtask" : "New task"}>
+    <Dialog
+      name={
+        t.event
+          ? edit
+            ? "Edit event"
+            : "New event"
+          : edit
+            ? "Edit task"
+            : t.parent
+              ? "New subtask"
+              : "New task"
+      }
+    >
       <form
         onSubmit={async (e) => {
           e.preventDefault();
@@ -414,7 +426,7 @@ export function TaskEditor({ task }: { task: Task }) {
           </button>
         )}
         <Footer
-          label={edit ? "Save changes" : "Add task"}
+          label={edit ? "Save changes" : t.event ? "Add event" : "Add task"}
           remove={
             edit
               ? () => open({ type: "delete", collection: "tasks", ids: [t.id] })
@@ -618,7 +630,7 @@ export function Library() {
     };
   }
   return (
-    <div className="panel library">
+    <div className="library">
       <div className="row between wrap">
         <h2>{d.settings.workspace}</h2>
         <div className="row wrap">

@@ -85,7 +85,7 @@ function checked(value: unknown) {
   validateExtras(d);
   return d;
 }
-export async function load(): Promise<Data> {
+export async function load(created?: () => void): Promise<Data> {
   const base = await connect(),
     tx = base.transaction(["state", "media"], "readwrite");
   const state = tx.objectStore("state"),
@@ -93,6 +93,7 @@ export async function load(): Promise<Data> {
   let data = await state.get("main");
   if (!data) {
     data = initial();
+    created?.();
     await state.put(data, "main");
   }
   // Expose pre-library imports without replacing the original file or workspace.
@@ -202,7 +203,9 @@ export async function change(
         );
       target = await state.get(head.key);
       if (!target)
-        throw Error("Edit history unavailable. Clear it under Data & Storage.");
+        throw Error(
+          "Edit history unavailable. Clear it in Settings under Your data.",
+        );
       replay(next, target);
     }
     syncLabels(next);

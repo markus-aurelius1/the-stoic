@@ -401,7 +401,7 @@ export function FocusScreen() {
     [editing, edit] = useState(false),
     clock = wall && !t && !finished,
     ready = !t && !finished && !clock;
-  const idle = useIdle(!!t?.from && !modal),
+  const idle = useIdle(d.settings.fade && !!t?.from && !modal),
     ref = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (!clock && !t?.from) return;

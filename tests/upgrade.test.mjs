@@ -609,3 +609,13 @@ test("older tasks and views load with empty filters and preserve tags on restore
   assert.equal(restored.views[0].tags, "Review");
   assert.ok(restored.tags.some((t) => t.name === "Review"));
 });
+
+test("fade controls defaults on for older saves and keeps an explicit opt-out", () => {
+  const d = initial();
+  assert.equal(d.settings.fade, true);
+  delete d.settings.fade;
+  const restored = restoreData(d);
+  assert.equal(restored.settings.fade, true);
+  restored.settings.fade = false;
+  assert.deepEqual(restoreData(restored), restored);
+});

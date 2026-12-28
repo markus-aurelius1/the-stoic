@@ -80,6 +80,7 @@ try {
     };
   });
   await page.goto("http://127.0.0.1:" + server.address().port + "/");
+  await page.getByRole("button", { name: "Start", exact: true }).press("Enter");
   await click("Sound");
   await click("Open Sound Studio");
   if (radio) {
@@ -212,6 +213,7 @@ try {
     await wait(() => window.layers === 3);
     await click("Today");
     await click("Settings");
+    await click("About");
     await click("Workspace menu");
     await click("Sound Studio");
     await click("Ambience");

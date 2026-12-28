@@ -27,6 +27,11 @@ async function restart() {
   });
   page.setDefaultTimeout(12000);
   await page.goto(base);
+  await page.locator(".first-run,.studio").first().waitFor();
+  if (await page.locator(".first-run").count())
+    await page
+      .getByRole("button", { name: "Start", exact: true })
+      .press("Enter");
   await button("Start focus").waitFor();
 }
 const button = (name, scope = page) =>
@@ -116,7 +121,8 @@ try {
   );
   await click("Close", modal());
   await click("Settings");
-  await click("Data & Storage", modal());
+  await click("Your data");
+  await click("Data and storage", modal());
   const [down] = await Promise.all([
     page.waitForEvent("download"),
     click("Download full backup", modal()),
@@ -138,6 +144,7 @@ try {
   );
   const addStation = async (name, path) => {
     await click("Settings");
+    await click("Your data");
     await click("Manage records", modal());
     await field("Record type").selectOption("stations");
     await click("New", modal());

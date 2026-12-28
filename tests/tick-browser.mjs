@@ -39,6 +39,7 @@ try {
   const click = (name) =>
     page.getByRole("button", { name, exact: true }).first().click();
   await page.goto("http://127.0.0.1:" + server.address().port + "/");
+  await page.getByRole("button", { name: "Start", exact: true }).press("Enter");
   await click("Start focus");
   await click("Sound");
   await click("Mantel clock");

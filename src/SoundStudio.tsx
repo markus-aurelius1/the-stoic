@@ -335,6 +335,7 @@ export function SoundStudio({ children }: { children: ReactNode }) {
     [external, setExternal] = useState<Station>();
   const visible = modal?.type === "sounds";
   useEffect(() => {
+    if (visible && modal?.text === "Settings") show("Settings");
     if (visible && modal?.text === "Mixer") show("Mixer");
     if (visible && modal?.text === "Saved") show("Your music");
     if (visible && modal?.text === "Radio") show("Radio");
@@ -958,7 +959,7 @@ export function SoundStudio({ children }: { children: ReactNode }) {
                               <div className="spacer">
                                 <strong>{p.name}</strong>
                                 <small>
-                                  {items.length} playable ·{" "}
+                                  {items.length} playable,{" "}
                                   {p.repeat ? "Repeat" : "Play once"}
                                   {items.length !== p.tracks.length
                                     ? ", " +
@@ -1589,7 +1590,7 @@ function Settings() {
               <a href={r.url} target="_blank" rel="noopener">
                 {r.layer}, {r.name}
               </a>{" "}
-              by {r.creator} ·{" "}
+              by {r.creator},{" "}
               <a href={r.terms} target="_blank" rel="noopener">
                 {r.licence}
               </a>

@@ -21,7 +21,7 @@ import "./fonts.css";
 import "./mini.css";
 
 type Props = {
-  state: MiniState;
+  state: MiniState & { options?: number };
   send: (command: string) => void;
   host?: Window;
   prefs?: string[];
@@ -61,6 +61,9 @@ export function TimerFace({ state, send, host, prefs = [] }: Props) {
     const id = window.setInterval(() => send("wake"), 2000);
     return () => clearInterval(id);
   }, [expired, host, send]);
+  useEffect(() => {
+    if (state.options && !open) panel(true);
+  }, [state.options]);
   function panel(show: boolean) {
     expand(show);
     send(show ? "expand" : "collapse");

@@ -47,6 +47,7 @@ try {
     await frame.waitFor();
   };
   await page.goto("http://127.0.0.1:" + server.address().port + "/");
+  await page.getByRole("button", { name: "Start", exact: true }).press("Enter");
   await choose();
   await page.waitForFunction(
     () =>
@@ -155,6 +156,7 @@ try {
   await button("Move radio player").press("Home");
   assert.deepEqual(await player.boundingBox(), initial);
   await click("Settings");
+
   await dialog.waitFor();
   await check();
   await click("Close");
@@ -247,6 +249,9 @@ try {
   // in this profile. No page modifications or replacement YouTube responses.
   const offline = await browser.newPage({ viewport: desktop });
   await offline.goto(page.url());
+  await offline
+    .getByRole("button", { name: "Start", exact: true })
+    .press("Enter");
   const open = async (name) =>
     offline.getByRole("button", { name, exact: true }).first().click();
   await open("Sound");

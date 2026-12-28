@@ -473,7 +473,7 @@ export function Reports({ goals }: { goals: ReactNode }) {
           {!valid ? (
             <p>
               {beforeCutoff
-                ? "This period is before the analytics reset. Restore full reporting in Data & Storage to see it."
+                ? "This period is before the analytics reset. Show complete analytics history in Data and storage."
                 : "Choose a valid range under 100 years."}
             </p>
           ) : (

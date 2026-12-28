@@ -258,6 +258,7 @@ const settings = z.object({
   hidden: z.array(str),
   reminder: num,
   idle: num,
+  fade: bool.default(true),
   follow: bool.default(true),
   chime: bool,
   challenge: num,
@@ -517,6 +518,7 @@ export function initial(): Data {
       hidden: [],
       reminder: 120,
       idle: 0,
+      fade: true,
       follow: true,
       chime: true,
       challenge: 0,
@@ -921,6 +923,13 @@ export function restoreData(value: unknown) {
     !Object.hasOwn(Object(value.settings), "follow")
   )
     d.settings.follow = true;
+  if (
+    value &&
+    typeof value === "object" &&
+    "settings" in value &&
+    !Object.hasOwn(Object(value.settings), "fade")
+  )
+    d.settings.fade = true;
   if (!Object.hasOwn(Object(value), "quotes")) d.settings.quotes = true;
   if (
     value &&

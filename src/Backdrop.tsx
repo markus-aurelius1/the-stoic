@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import type { ReactNode } from "react";
 import { ImagePlus, Snowflake } from "lucide-react";
 import { createSnow, scenes, type Scene } from "./snow.ts";
@@ -36,8 +37,8 @@ export function Backdrop({ scene }: { scene: Scene }) {
   const visible = page === "Focus Studio";
   useEffect(() => {
     const query = matchMedia("(prefers-reduced-motion: reduce)");
-    const update = () => reduce(query.matches);
-    update();
+    const update = () => flushSync(() => reduce(query.matches));
+    reduce(query.matches);
     query.addEventListener("change", update);
     return () => query.removeEventListener("change", update);
   }, []);

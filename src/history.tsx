@@ -756,7 +756,9 @@ export function SessionDetails({ ids }: { ids: string[] }) {
   return (
     <Dialog name="Session" wide>
       {!s ? (
-        <Empty>This session changed.</Empty>
+        <Empty label="Close" act={() => open(null)}>
+          This session changed. Reopen it from the time log.
+        </Empty>
       ) : (
         <div className="stack">
           <div className="row wrap">

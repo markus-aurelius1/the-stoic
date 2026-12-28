@@ -35,6 +35,7 @@ import {
   keyOf,
   day,
   uid,
+  count,
   focus,
   total,
   duration,
@@ -112,7 +113,12 @@ export function RecordActions({
   if (!r)
     return (
       <Dialog name="Record unavailable">
-        <p>This item has changed.</p>
+        <Empty
+          act={() => open({ type: "manage", collection: k })}
+          label="Manage records"
+        >
+          This item changed. Choose another record.
+        </Empty>
       </Dialog>
     );
   const moveTask = (by: number) =>
@@ -268,6 +274,24 @@ export function RecordActions({
     </Dialog>
   );
 }
+const singular: Record<Collection, string> = {
+  projects: "project",
+  subjects: "subject",
+  tasks: "task",
+  entries: "time entry",
+  topics: "topic",
+  tags: "tag",
+  habits: "habit",
+  goals: "goal",
+  views: "task view",
+  presets: "timer preset",
+  photos: "wallpaper",
+  environments: "environment",
+  mixes: "sound mix",
+  stations: "radio station",
+  playlists: "playlist",
+  profiles: "profile",
+};
 export function DeleteDialog({
   collection: k,
   ids,
@@ -289,22 +313,31 @@ export function DeleteDialog({
   const linked = d.entries.filter(
     (e) => selected.has(e.subject) || tasks.has(e.task),
   );
+  const first = collectionRows(d, k).find((r) => keyOf(r) === ids[0]);
+  const noun =
+    k === "tasks" && first && "event" in first && first.event
+      ? "event"
+      : singular[k];
+  const what =
+    ids.length === 1 && first
+      ? "‘" + rowName(d, first) + "’"
+      : ids.length + " " + labels[k].toLowerCase();
+  const n = count(linked.filter((e) => selected.has(e.subject)));
   return (
-    <Dialog name={transfer ? "Merge subjects" : "Move to Trash?"}>
+    <Dialog name={(mode === "transfer" ? "Merge " : "Delete ") + what + "?"}>
       <div className="stack">
-        <b>
-          {labels[k]} ·{" "}
-          {ids.length === 1
-            ? collectionRows(d, k)
-                .filter((x) => keyOf(x) === ids[0])
-                .map((x) => rowName(d, x))
-                .join("")
-            : ids.length + " selected"}
-        </b>
         {subject ? (
           <>
+            <p>
+              {mode === "keep"
+                ? (n === 1 ? "One session moves" : n + " sessions move") +
+                  " to General. Tasks and goals move there too."
+                : mode === "transfer"
+                  ? "Linked records move to the destination subject."
+                  : "Linked tasks, goals and entries move to Trash too."}
+            </p>
             <small>
-              {linkedTasks.length} tasks · {linked.length} entries ·{" "}
+              {linkedTasks.length} tasks, {linked.length} entries,{" "}
               {duration(total(focus(linked)))} focus
             </small>
             {(["keep", "transfer", "cascade"] as const).map((x, i) => (
@@ -349,9 +382,11 @@ export function DeleteDialog({
           </p>
         ) : k === "tasks" ? (
           <p>Logged time stays. Remaining subtasks become independent.</p>
+        ) : k === "entries" ? (
+          <p>These entries will no longer count toward reports or goals.</p>
         ) : null}
         <small>
-          You can restore these records together in Trash.{" "}
+          Deleted records move to Trash. You can restore them together.{" "}
           {d.retention
             ? "Automatic cleanup after " + d.retention + " days."
             : "Automatic cleanup is off."}
@@ -372,7 +407,14 @@ export function DeleteDialog({
                 open(null);
             }}
           >
-            {mode === "transfer" ? "Merge subjects" : "Move to Trash"}
+            {mode === "transfer"
+              ? "Merge subjects"
+              : "Delete " +
+                (ids.length === 1
+                  ? noun
+                  : k === "tasks"
+                    ? "tasks"
+                    : labels[k].toLowerCase())}
           </button>
         </footer>
       </div>
@@ -738,15 +780,20 @@ export function Manager({ initial = "subjects" }: { initial?: Collection }) {
                       }}
                       onClick={() => open(editor(k, r))}
                     >
-                      <span>{name}</span>
+                      <span
+                        className={k === "subjects" ? "truncate" : undefined}
+                        title={name}
+                      >
+                        {name}
+                      </span>
                       <small>
-                        {r.archived ? "Archived · " : ""}
+                        {r.archived ? "Archived, " : ""}
                         {"start" in r
-                          ? day(r.start) + " · " + duration(r.end - r.start)
+                          ? day(r.start) + ", " + duration(r.end - r.start)
                           : "due" in r
                             ? r.due
                             : "minutes" in r
-                              ? r.mode + " · " + r.minutes + "m"
+                              ? r.mode + ", " + r.minutes + "m"
                               : "tracks" in r
                                 ? r.tracks.length + " tracks"
                                 : "days" in r
@@ -773,7 +820,12 @@ export function Manager({ initial = "subjects" }: { initial?: Collection }) {
             );
           })}
           {!keys.length && (
-            <Empty>{q ? "No matches." : "No records in this view."}</Empty>
+            <Empty
+              act={() => (q ? search("") : open(editor(k)))}
+              label={q ? "Clear search" : "New " + singular[k]}
+            >
+              {q ? "No matches. Try another name." : "No records in this view."}
+            </Empty>
           )}
           {list.length > n && (
             <button onClick={() => more(n + 80)}>Show more</button>
@@ -879,7 +931,7 @@ export function RecordEditor({
     track(copy);
   }
   return (
-    <Dialog name={(id ? "Edit · " : "New · ") + labels[k]}>
+    <Dialog name={(id ? "Edit " : "New ") + singular[k]}>
       <form
         onSubmit={async (e) => {
           e.preventDefault();
@@ -1073,7 +1125,7 @@ export function RecordEditor({
                 key={x.key}
                 name={
                   (tracks.includes(x.key)
-                    ? tracks.indexOf(x.key) + 1 + " · "
+                    ? tracks.indexOf(x.key) + 1 + ", "
                     : "") + x.name
                 }
                 value={tracks.includes(x.key)}
@@ -1286,7 +1338,7 @@ export function RecordEditor({
           Object.entries(levels).map(([key, value]) => (
             <Field
               key={key}
-              name={key + " · " + Math.round(value * 100) + "%"}
+              name={key + ", " + Math.round(value * 100) + "%"}
               type="range"
               value={value}
               min={0}

@@ -514,10 +514,7 @@ dialog .error:not(:empty) {
 .swatches button:focus-visible {
   outline-color: var(--selection);
 }
-.preferences .check {
-  justify-content: space-between;
-  flex-direction: row-reverse;
-}
+
 .backup summary {
   font-size: var(--text-body);
   color: var(--ink);

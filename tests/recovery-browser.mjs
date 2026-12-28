@@ -14,6 +14,7 @@ try {
   const errors = [];
   p.on("pageerror", (e) => errors.push(e));
   await p.goto("http://127.0.0.1:" + server.address().port + "/");
+  await p.getByRole("button", { name: "Start", exact: true }).press("Enter");
   const button = (name, root = p) =>
     root.getByRole("button", { name, exact: true }).first();
   const click = (name, root) => button(name, root).click();
@@ -21,10 +22,12 @@ try {
   const close = () => click("Close", dialog);
   const storage = async () => {
     await click("Settings");
-    await click("Data & Storage", dialog);
+    await click("Your data");
+    await click("Data and storage", dialog);
   };
   const manage = async (k) => {
     await click("Settings");
+    await click("Your data");
     await click("Manage records", dialog);
     await dialog.getByLabel("Record type").selectOption(k);
   };
@@ -105,7 +108,10 @@ try {
     .waitFor();
   assert.equal((await read()).data.rev, backup.data.rev);
   await click("Wallpapers & environments", dialog);
-  await Promise.all([p.waitForEvent("load"), click("Confirm reset", dialog)]);
+  await Promise.all([
+    p.waitForEvent("load"),
+    click("Reset wallpapers & environments", dialog),
+  ]);
   await button("Start focus").waitFor();
   assert.deepEqual((await read()).media, []);
   // Corrupt only this disposable test database to exercise the independent recovery screen.
@@ -127,14 +133,11 @@ try {
   await p.reload();
   await p.getByText("Recover your workspace").waitFor();
 
-  p.once("dialog", async (d) => d.accept());
-  await Promise.all([
-    p.waitForEvent("load"),
-    p
-      .getByRole("button", { name: /^Restore / })
-      .first()
-      .click(),
-  ]);
+  await p
+    .getByRole("button", { name: /^Restore / })
+    .first()
+    .click();
+  await Promise.all([p.waitForEvent("load"), click("Restore backup", dialog)]);
   await button("Start focus").waitFor();
   assert.equal((await read()).media.length, 2);
   await p.evaluate(async () => {
@@ -167,6 +170,52 @@ try {
   await Promise.all([p.waitForEvent("load"), click("Restore backup", dialog)]);
   await button("Start focus").waitFor();
   assert.equal((await read()).media.length, 2);
+  const empty = await b.newPage({
+    viewport: { width: 390, height: 844 },
+    serviceWorkers: "block",
+  });
+  await empty.addInitScript(() => {
+    localStorage.setItem("stoic.background", "#000000");
+  });
+  await empty.goto(p.url());
+  await empty.locator(".first-run").waitFor();
+  await empty.evaluate(
+    () =>
+      new Promise((resolve) => {
+        const r = indexedDB.open("the-stoic");
+        r.onsuccess = () => {
+          const db = r.result,
+            tx = db.transaction("state", "readwrite");
+          tx.objectStore("state").put({ broken: true }, "main");
+          tx.oncomplete = () => {
+            db.close();
+            resolve();
+          };
+        };
+      }),
+  );
+  await empty.reload();
+  await empty.getByText(/No local snapshots/).waitFor();
+  assert.ok(
+    await empty
+      .locator(".recovery")
+      .evaluate(
+        (el) =>
+          getComputedStyle(el).getPropertyValue("--ink").trim() &&
+          document.documentElement.scrollWidth <= innerWidth,
+      ),
+  );
+  const input = empty.locator("input[type=file]");
+  await input.focus();
+  await input.setInputFiles({
+    name: "archive.json",
+    mimeType: "application/json",
+    buffer,
+  });
+  await empty.getByRole("dialog", { name: "Restore workspace?" }).waitFor();
+  await empty.keyboard.press("Escape");
+  assert.ok(await input.evaluate((el) => el === document.activeElement));
+  await empty.close();
   await click("Stopwatch");
   await button("Edit time 00:00").waitFor();
   await click("Start focus");
