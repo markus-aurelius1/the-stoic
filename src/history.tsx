@@ -1,5 +1,6 @@
+import { csv, download } from "./export.ts";
 import { useRef, useState } from "react";
-import { Play, Plus, Copy, Scissors } from "lucide-react";
+import { Play, Copy, Scissors } from "lucide-react";
 import {
   add,
   day,
@@ -214,7 +215,7 @@ export function EntryEditor({ entry }: { entry: Entry }) {
         {!!overlap.length && (
           <div className="warningBox stack">
             <strong>
-              Overlaps {title(d, overlap[0])} · {time(overlap[0].start)} –{" "}
+              Overlaps {title(d, overlap[0])}, {time(overlap[0].start)} –{" "}
               {time(overlap[0].end)}
               {overlap.length > 1
                 ? " and " + (overlap.length - 1) + " more"
@@ -235,7 +236,7 @@ export function EntryEditor({ entry }: { entry: Entry }) {
           </div>
         )}
         <small>
-          {Intl.DateTimeFormat().resolvedOptions().timeZone} ·{" "}
+          {Intl.DateTimeFormat().resolvedOptions().timeZone},{" "}
           {x.end > x.start ? duration(x.end - x.start) : "Check times"}
         </small>
         <Field
@@ -324,16 +325,21 @@ export function EntryList({
   rows,
   bulk = false,
   grouped = false,
+  tools = false,
+  clear,
 }: {
   rows: Entry[];
   bulk?: boolean;
   grouped?: boolean;
+  tools?: boolean;
+  clear?: () => void;
 }) {
   const { d, open, save, start } = useApp(),
     [n, more] = useState(60),
     [ids, select] = useState<string[]>([]),
     [kind, category] = useState(""),
     [subject, pick] = useState("*"),
+    [byDay, groupDays] = useState(true),
     [sort, sortBy] = useState("Newest"),
     [tags, tag] = useState(""),
     [tagMode, setTagMode] = useState("Add"),
@@ -342,13 +348,34 @@ export function EntryList({
     [task, assign] = useState("*"),
     [project, group] = useState("*");
   const list = order(sessions(completed(rows, d)), sort),
+    full = new Map(list.map((s) => [s.key, s.ids])),
     originals = new Map(d.entries.map((e) => [e.id, e])),
     keys = [...new Set(list.flatMap((s) => s.ids))],
     checked = new Set(ids),
     valid = keys.filter((x) => checked.has(x)),
     selected = new Set(valid),
     picked = list.filter((s) => s.ids.every((x) => selected.has(x))).length,
-    sections = grouped ? bySubject(list, sort) : [],
+    sections = !grouped
+      ? []
+      : byDay
+        ? Object.entries(daily(rows))
+            .map(([key, entries]) => ({
+              key,
+              n: total(entries),
+              items: order(sessions(entries), sort).map((s) => ({
+                ...s,
+                ids: full.get(s.key) ?? s.ids,
+                key: key + s.key,
+              })),
+            }))
+            .sort((a, b) =>
+              sort === "Oldest"
+                ? a.key.localeCompare(b.key)
+                : sort === "Longest"
+                  ? b.items[0].n - a.items[0].n
+                  : b.key.localeCompare(a.key),
+            )
+        : bySubject(list, sort),
     shown = grouped ? sections.flatMap((g) => g.items) : list;
   const row = (s: Session) => {
     const x = s.first,
@@ -381,6 +408,7 @@ export function EntryList({
           />
         )}
         <button
+          title={title(d, x)}
           className="taskname"
           onClick={() =>
             open(
@@ -392,12 +420,13 @@ export function EntryList({
         >
           <span>{title(d, x)}</span>
           <small>
-            {format(day(s.start))} · {time(s.start)} – {time(s.end)} ·{" "}
+            {(!grouped || !byDay) && format(day(s.start)) + ", "}
+            {time(s.start)} – {time(s.end)},{" "}
             {d.projects.find((p) => p.id === projectOf(d, x))?.name} {x.kind}
             {s.pauses
-              ? ` · ${s.pauses} ${s.pauses === 1 ? "pause" : "pauses"}`
+              ? `, ${s.pauses} ${s.pauses === 1 ? "pause" : "pauses"}`
               : ""}
-            {s.rows.every((y) => y.archived) ? " · Archived" : ""} {x.tags}
+            {s.rows.every((y) => y.archived) ? ", archived" : ""} {x.tags}
           </small>
         </button>
         <Tag id={s.subject} />
@@ -424,8 +453,28 @@ export function EntryList({
     .filter((g) => g.page.length);
   return (
     <div className="entries">
-      {bulk && (
-        <div className="row wrap line">
+      {bulk && tools && (
+        <div className="workpanel">
+          <WorkLinks />
+          <button onClick={() => open({ type: "storage" })}>
+            Import backup
+          </button>
+          <button
+            disabled={!rows.length}
+            onClick={() =>
+              download("sessions-" + day() + ".csv", csv(rows, d), "text/csv")
+            }
+          >
+            Export CSV
+          </button>
+          <select
+            aria-label="Group sessions"
+            value={byDay ? "Day" : "Subject"}
+            onChange={(e) => groupDays(e.target.value === "Day")}
+          >
+            <option>Day</option>
+            <option>Subject</option>
+          </select>
           <button
             disabled={!keys.length}
             onClick={() => select(keys.length === valid.length ? [] : keys)}
@@ -452,7 +501,7 @@ export function EntryList({
         </div>
       )}
       {bulk && !!valid.length && (
-        <div className="row wrap line">
+        <div className="row wrap bulkbar">
           <strong>{picked} selected</strong>
           <select
             aria-label="Bulk subject"
@@ -618,7 +667,7 @@ export function EntryList({
                       if (selected.has(x.id)) x.archived = archive;
                   },
                   archive
-                    ? "Archived · Time still counts in reports"
+                    ? "Archived, Time still counts in reports"
                     : "Entries restored",
                   true,
                 )
@@ -642,26 +691,53 @@ export function EntryList({
         </div>
       )}
       {grouped
-        ? parts.map((g) => (
-            <details
-              key={g.key}
-              className="sessionGroup"
-              open={sections.length === 1}
-            >
-              <summary>
-                <Tag id={g.key} />
-                <small>
-                  {g.items.length}{" "}
-                  {g.items.length === 1 ? "session" : "sessions"}
-                </small>
-                <b>{duration(g.n)}</b>
-              </summary>
-              {g.page.map(row)}
-            </details>
-          ))
+        ? parts.map((g) =>
+            byDay ? (
+              <section className="logday" key={g.key}>
+                <h2 className="row between">
+                  <span>
+                    {format(g.key, {
+                      weekday: "short",
+                      day: "numeric",
+                      month: "short",
+                      year: "numeric",
+                    })}
+                  </span>
+                  <b>{duration(g.n)}</b>
+                </h2>
+                {g.page.map(row)}
+              </section>
+            ) : (
+              <details
+                key={g.key}
+                className="sessionGroup"
+                open={sections.length === 1}
+              >
+                <summary>
+                  <Tag id={g.key} />
+                  <small>
+                    {g.items.length}{" "}
+                    {g.items.length === 1 ? "session" : "sessions"}
+                  </small>
+                  <b>{duration(g.n)}</b>
+                </summary>
+                {g.page.map(row)}
+              </details>
+            ),
+          )
         : list.slice(0, n).map(row)}
-      {!list.length && <Empty>No recorded sessions in this view.</Empty>}
-      {list.length > n && (
+      {!list.length &&
+        (clear ? (
+          <p>
+            No sessions match.{" "}
+            <button className="plain" onClick={clear}>
+              Clear filters
+            </button>
+          </p>
+        ) : (
+          <p>No sessions yet. Start focus or add time.</p>
+        ))}
+      {shown.length > n && (
         <button onClick={() => more(n + 60)}>Show more</button>
       )}
     </div>
@@ -687,8 +763,8 @@ export function SessionDetails({ ids }: { ids: string[] }) {
             <Tag id={first.subject} />
           </div>
           <small>
-            {format(day(s.start))} · {time(s.start)} – {time(s.end)} ·{" "}
-            {first.kind} · {s.pauses} {s.pauses === 1 ? "pause" : "pauses"}
+            {format(day(s.start))}, {time(s.start)} – {time(s.end)},{" "}
+            {first.kind}, {s.pauses} {s.pauses === 1 ? "pause" : "pauses"}
           </small>
           <b>{duration(s.n)} active</b>
           <div className="entries">
@@ -707,7 +783,7 @@ export function SessionDetails({ ids }: { ids: string[] }) {
                   </span>
                   <small>
                     {format(day(x.start))}
-                    {x.archived ? " · Archived" : ""}
+                    {x.archived ? ", Archived" : ""}
                   </small>
                 </button>
                 {x.subject !== first.subject && <Tag id={x.subject} />}
@@ -746,6 +822,7 @@ export function SessionDetails({ ids }: { ids: string[] }) {
 }
 export function Log() {
   const { d, rows, open } = useApp(),
+    { panel, trigger } = usePanels(),
     [q, query] = useState(""),
     [subject, pick] = useState(""),
     [kind, category] = useState(""),
@@ -781,9 +858,24 @@ export function Log() {
     from ? midnight(from) : 0,
     to ? midnight(add(to, 1)) : Infinity,
   );
+  const filters = [subject, kind, status !== "Active"].filter(Boolean).length;
+  function clear() {
+    pick("");
+    category("");
+    show("Active");
+    setFrom("");
+    setTo("");
+    query("");
+  }
+  const periodName =
+    from || to
+      ? (from ? format(from) : "Start") + " – " + (to ? format(to) : "Now")
+      : "All time";
   return (
     <div className="stack log">
-      <div className="row wrap">
+      <h1>Time log</h1>
+      <div className="workbar">
+        {trigger(periodName, 0, "Period")}
         <input
           className="search"
           placeholder="Search notes, tasks, tags…"
@@ -791,41 +883,17 @@ export function Log() {
           value={q}
           onChange={(e) => query(e.target.value)}
         />
-        <Subjects value={subject} pick={pick} all label="All subjects" />
-        <select
-          aria-label="Category"
-          value={kind}
-          onChange={(e) => category(e.target.value)}
-        >
-          <option value="">All activities</option>
-          {kinds.map((k) => (
-            <option key={k}>{k}</option>
-          ))}
-        </select>
-        <select
-          aria-label="Entry status"
-          value={status}
-          onChange={(e) => show(e.target.value)}
-        >
-          {["Active", "Archived", "All"].map((x) => (
-            <option key={x}>{x}</option>
-          ))}
-        </select>
-        <span className="spacer" />
+
+        {trigger("Filter", filters)}
         <button className="primary" onClick={() => open({ type: "entry" })}>
-          <Plus />
           Add time
         </button>
+        {trigger("More")}
       </div>
-      <div className="panel">
-        <div className="row wrap">
+      {panel === "Period" && (
+        <div className="workpanel">
           <Field name="From" type="date" value={from} on={setFrom} />
           <Field name="Through" type="date" value={to} on={setTo} />
-          <span className="spacer" />
-          <b>{duration(total(focus(ranged)))} focus</b> ·{" "}
-          {duration(total(ranged))} tracked
-        </div>
-        <div className="row wrap logperiod">
           {["Today", "This week", "This month", "All time"].map((v, i) => (
             <button
               key={v}
@@ -838,15 +906,52 @@ export function Log() {
               {v}
             </button>
           ))}
-          <span className="spacer" />
-          <small>Totals within dates · Edits affect full entries</small>
         </div>
-        {from && to && from > to ? (
-          <p>Choose an end date on or after the start.</p>
-        ) : (
-          <EntryList rows={ranged} bulk grouped />
-        )}
-      </div>
+      )}
+      {panel === "Filter" && (
+        <div className="workpanel">
+          <Subjects value={subject} pick={pick} all label="All subjects" />
+          <select
+            aria-label="Category"
+            value={kind}
+            onChange={(e) => category(e.target.value)}
+          >
+            <option value="">All activities</option>
+            {kinds.map((k) => (
+              <option key={k}>{k}</option>
+            ))}
+          </select>
+          <select
+            aria-label="Entry status"
+            value={status}
+            onChange={(e) => show(e.target.value)}
+          >
+            {["Active", "Archived", "All"].map((x) => (
+              <option key={x}>{x}</option>
+            ))}
+          </select>
+          <button onClick={clear}>Clear</button>
+        </div>
+      )}
+      {from && to && from > to ? (
+        <p>Choose an end date on or after the start.</p>
+      ) : (
+        <>
+          {ranged.length > 0 && (
+            <small>
+              {duration(total(focus(ranged)))} focused,{" "}
+              {duration(total(ranged))} tracked. Edits affect full entries.
+            </small>
+          )}
+          <EntryList
+            rows={ranged}
+            bulk
+            grouped
+            tools={panel === "More"}
+            clear={filters || from || to || text ? clear : undefined}
+          />
+        </>
+      )}
     </div>
   );
 }
@@ -974,7 +1079,7 @@ export function YearGrid({ year, rows }: { year: string; rows: Entry[] }) {
                   (n ? Math.round(20 + (80 * n) / max) : 0) +
                   "%, var(--soft))",
               }}
-              aria-label={format(k) + " · " + duration(n)}
+              aria-label={format(k) + ", " + duration(n)}
               onClick={() =>
                 open({ type: "sessions", date: k, rows: r, text: format(k) })
               }

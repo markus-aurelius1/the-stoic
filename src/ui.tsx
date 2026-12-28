@@ -474,12 +474,12 @@ export function Footer({
 
 export function usePanels() {
   const [panel, set] = useState("");
-  function trigger(label: string, n?: number) {
+  function trigger(label: string, n?: number, key = label) {
     return (
       <button
         className={label === "New" ? "primary" : ""}
-        aria-expanded={panel === label}
-        onClick={() => set(panel === label ? "" : label)}
+        aria-expanded={panel === key}
+        onClick={() => set(panel === key ? "" : key)}
       >
         {label}
         {n ? " (" + n + ")" : ""}

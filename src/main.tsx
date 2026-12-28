@@ -282,7 +282,7 @@ function WorkspaceMenu() {
 }
 function Header() {
   const { page, open } = useApp();
-  if (page === "Today" || page === "Tasks" || page === "Calendar") return null;
+  if (page !== "Analytics" && page !== "Goals") return null;
   return (
     <div className="pagehead row between">
       <h1>{pageLabel(sectionFor(page))}</h1>

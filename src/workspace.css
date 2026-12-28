@@ -282,13 +282,6 @@ main {
   flex-wrap: wrap;
 }
 /* History */
-.logperiod {
-  margin: 12px 0 16px;
-}
-.logperiod button.plain {
-  font-size: var(--text-small);
-  padding-inline: 10px;
-}
 .entries .empty {
   padding-block: 36px;
 }
@@ -1144,5 +1137,76 @@ main .library {
   }
   .cal .timeline button {
     min-height: 100%;
+  }
+}
+
+.logday h2 {
+  position: sticky;
+  top: var(--nav);
+  background: var(--bg);
+  padding: 16px 0;
+  z-index: 2;
+  border-bottom: 1px solid var(--line);
+  font-size: var(--text-body);
+  font-variant-numeric: tabular-nums;
+}
+.logday + .logday {
+  margin-top: 18px;
+}
+.entry .taskname {
+  min-width: 0;
+}
+.entry b {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.log .workpanel {
+  margin-bottom: 16px;
+}
+.log .workpanel label {
+  max-width: 100%;
+}
+.log .bulkbar input {
+  width: auto;
+}
+.log .entry {
+  scroll-margin-top: 64px;
+}
+@media (max-width: 730px) {
+  .log .entry {
+    display: grid;
+    grid-template-columns: 24px minmax(0, 1fr) 40px auto 40px;
+    gap: 4px;
+  }
+  .log .entry .tag {
+    grid-column: 2;
+    grid-row: 2;
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+  }
+  .log .entry .taskname {
+    grid-column: 2/-1;
+  }
+  .log .entry small {
+    font-size: 12px;
+  }
+  .log .workbar button {
+    padding-inline: 8px;
+  }
+}
+
+@media (max-width: 730px) {
+  .log .workbar .search {
+    order: -1;
+  }
+  .log .entry .moreButton {
+    grid-area: 2/3;
+  }
+  .log .entry b {
+    grid-area: 2/4;
+  }
+  .log .entry .icon:last-child {
+    grid-area: 2/5;
   }
 }

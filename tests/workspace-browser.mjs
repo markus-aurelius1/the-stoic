@@ -217,6 +217,11 @@ try {
   await field("Tags").fill("A, B");
   await click("Save entry", modal);
   await gone();
+  assert.deepEqual(await page.locator(".logday h2 b").allInnerTexts(), [
+    "45m",
+    "15m",
+  ]);
+  await click("More");
   await click("Select all");
   await page.getByLabel("Bulk tag action").selectOption("Replace");
   await page.getByPlaceholder("Replace tags").fill("C");
@@ -399,8 +404,12 @@ try {
       .join("-");
   });
   const range = async (from, to) => {
+    await pb("All time", p.locator(".log")).click();
     await p.getByLabel("From", { exact: true }).fill(from);
     await p.getByLabel("Through", { exact: true }).fill(to);
+    await p.locator(".logday").first().waitFor();
+    await pb("More", p.locator(".log")).click();
+    await p.getByLabel("Group sessions").selectOption("Subject");
   };
   await go("Time log");
   await range(today, today);
@@ -500,7 +509,7 @@ try {
   await pb("More").click();
   await pb("Year").click();
   await p.locator(".pickdate input").fill("2025-03-11");
-  await p.getByRole("button", { name: "Mar 11 · 20m", exact: true }).click();
+  await p.getByRole("button", { name: "Mar 11, 20m", exact: true }).click();
   await dialog.waitFor();
   const night = await dialog.locator(".entries .entry b").allInnerTexts();
   check(

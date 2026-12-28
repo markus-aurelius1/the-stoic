@@ -84,6 +84,7 @@ try {
   await click("Save split", dialog);
   await gone();
   assert.equal((await state()).entries.length, 2);
+  await click("More");
   await click("Select all");
   await click("Merge");
   await p.getByText("Entries merged", { exact: false }).first().waitFor();
