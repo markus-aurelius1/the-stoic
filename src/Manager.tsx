@@ -115,6 +115,14 @@ export function RecordActions({
         <p>This item has changed.</p>
       </Dialog>
     );
+  const moveTask = (by: number) =>
+    save((v) => {
+      const i = v.tasks.findIndex((t) => t.id === id);
+      if (i >= 0)
+        v.tasks.splice(Math.max(i + by, 0), 0, ...v.tasks.splice(i, 1));
+    }, "Task moved").then((ok) => {
+      if (ok) open(null);
+    });
   const copy = () => {
     if ("start" in r) {
       const now = Date.now(),
@@ -182,27 +190,32 @@ export function RecordActions({
           </button>
         )}
         {k === "tasks" && (
-          <button
-            onClick={() =>
-              open({
-                type: "task",
-                task: {
-                  ...(r as Task),
-                  id: uid(),
-                  name: "",
-                  done: 0,
-                  progress: false,
-                  next: "",
-                  parent: id,
-                  repeat: "Never",
-                  remind: "",
-                  archived: false,
-                },
-              })
-            }
-          >
-            Add subtask
-          </button>
+          <>
+            {" "}
+            <button onClick={() => moveTask(-1)}>Move up</button>
+            <button onClick={() => moveTask(1)}>Move down</button>
+            <button
+              onClick={() =>
+                open({
+                  type: "task",
+                  task: {
+                    ...(r as Task),
+                    id: uid(),
+                    name: "",
+                    done: 0,
+                    progress: false,
+                    next: "",
+                    parent: id,
+                    repeat: "Never",
+                    remind: "",
+                    archived: false,
+                  },
+                })
+              }
+            >
+              Add subtask
+            </button>
+          </>
         )}
         {k === "projects" && (
           <button
@@ -834,6 +847,8 @@ export function RecordEditor({
       d.views.find((x) => x.name === id) || {
         subject: "",
         priority: "Any priority",
+        tags: "",
+        project: "",
         q: "",
         name: "",
       },
@@ -1146,6 +1161,32 @@ export function RecordEditor({
               value={view.q}
               on={(q) => edit({ ...view, q })}
             />
+            <label>
+              Project
+              <select
+                value={view.project || ""}
+                onChange={(e) => edit({ ...view, project: e.target.value })}
+              >
+                <option value="">All projects</option>
+                {d.projects.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Tag
+              <select
+                value={view.tags}
+                onChange={(e) => edit({ ...view, tags: e.target.value })}
+              >
+                <option value="">All tags</option>
+                {d.tags.map((p) => (
+                  <option key={p.id}>{p.name}</option>
+                ))}
+              </select>
+            </label>
             <Subjects
               value={view.subject}
               pick={(subject) => edit({ ...view, subject })}

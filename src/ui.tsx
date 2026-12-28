@@ -3,6 +3,7 @@ import {
   useContext,
   useLayoutEffect,
   useRef,
+  useState,
   type ReactNode,
   type CSSProperties,
 } from "react";
@@ -258,10 +259,11 @@ export function Tag({ id }: { id: string }) {
   return (
     <span
       className="tag"
+      title={subjectName(d, id)}
       style={{ "--color": s?.color || "var(--accent)" } as CSSProperties}
     >
       <i />
-      {subjectName(d, id)}
+      <span className="truncate">{subjectName(d, id)}</span>
     </span>
   );
 }
@@ -280,6 +282,7 @@ export function Subjects({
   return (
     <select
       aria-label="Subject"
+      title={value ? subjectName(d, value) : label}
       value={value}
       onChange={(e) => pick(e.target.value)}
     >
@@ -465,5 +468,30 @@ export function Footer({
       </button>
       <button className="primary">{label}</button>
     </footer>
+  );
+}
+
+export function usePanels() {
+  const [panel, set] = useState("");
+  function trigger(label: string, n?: number) {
+    return (
+      <button
+        aria-expanded={panel === label}
+        onClick={() => set(panel === label ? "" : label)}
+      >
+        {label}
+        {n ? " (" + n + ")" : ""}
+      </button>
+    );
+  }
+  return { panel, trigger, close: () => set("") };
+}
+export function WorkLinks() {
+  const { open } = useApp();
+  return (
+    <>
+      <button onClick={() => open({ type: "library" })}>Subjects</button>
+      <button onClick={() => open({ type: "quick" })}>Open timer</button>
+    </>
   );
 }

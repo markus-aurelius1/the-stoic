@@ -230,11 +230,9 @@
   .report > .screen:first-child select {
     font-size: var(--text-small);
   }
-  .planner > .row:first-child,
   .cal > .row:first-child {
     gap: 8px;
   }
-  .planner > .row:first-child .primary,
   .cal > .row:first-child .primary {
     font-size: var(--text-small);
     padding: 10px 12px;
@@ -247,9 +245,7 @@
   .task .estimate {
     margin-left: auto;
   }
-  .task .moves {
-    opacity: 1;
-  }
+
   .entry b {
     margin-left: auto;
   }

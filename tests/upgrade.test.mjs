@@ -594,3 +594,18 @@ test("older workspaces follow by default and preserve an explicit opt-out", () =
   restored.settings.follow = false;
   assert.deepEqual(restoreData(restored), restored);
 });
+
+test("older tasks and views load with empty filters and preserve tags on restore", () => {
+  const old = initial();
+  for (const task of old.tasks) delete task.tags;
+  old.views.push({ name: "Study", q: "", subject: "", priority: "High" });
+  const d = restoreData(old);
+  assert.equal(d.tasks[0].tags, "");
+  assert.equal(d.views[0].tags, "");
+  assert.equal(d.views[0].project, "");
+  d.tasks[0].tags = d.views[0].tags = "Review";
+  const restored = restoreData(d);
+  assert.equal(restored.tasks[0].tags, "Review");
+  assert.equal(restored.views[0].tags, "Review");
+  assert.ok(restored.tags.some((t) => t.name === "Review"));
+});

@@ -9,11 +9,10 @@ import {
   Folder,
   BookOpen,
   Flag,
-  ArrowUp,
-  ArrowDown,
 } from "lucide-react";
 import {
   uid,
+  tagsOf,
   day,
   complete,
   reschedule,
@@ -33,6 +32,8 @@ import {
 } from "./model";
 import {
   useApp,
+  usePanels,
+  WorkLinks,
   Dialog,
   Icon,
   Tabs,
@@ -84,14 +85,9 @@ export function TaskRow({
   select?: () => void;
 }) {
   const { d, open, save, start, rows, today } = useApp(),
+    [ticking, animate] = useState(false),
     tracked = trackedByTask(rows, t.id),
     parent = taskName(d, t.parent);
-  const move = (by: number) =>
-    save((v) => {
-      let i = v.tasks.findIndex((x) => x.id === t.id);
-      if (i >= 0)
-        v.tasks.splice(Math.max(i + by, 0), 0, ...v.tasks.splice(i, 1));
-    });
   return (
     <div
       draggable
@@ -111,7 +107,7 @@ export function TaskRow({
       }}
       className={
         "task row " +
-        (t.done ? "done " : "") +
+        (ticking ? "done ticking " : t.done ? "done " : "") +
         (card ? "taskcard " : "") +
         (parent ? "child" : "")
       }
@@ -127,17 +123,27 @@ export function TaskRow({
       <button
         className="tick"
         aria-label={(t.done ? "Reopen " : "Complete ") + t.name}
-        onClick={() =>
-          save(
+        disabled={ticking}
+        onClick={async () => {
+          if (
+            !t.done &&
+            d.settings.motion &&
+            !matchMedia("(prefers-reduced-motion: reduce)").matches
+          ) {
+            animate(true);
+            await new Promise((resolve) => setTimeout(resolve, 240));
+          }
+          await save(
             (v) => {
               if (v.tasks.find((x) => x.id === t.id)?.done === t.done)
                 complete(v, t.id, Date.now());
             },
             t.done ? "Task reopened" : "Task completed",
-          )
-        }
+          );
+          animate(false);
+        }}
       >
-        {!!t.done && <Check size={14} />}
+        {(!!t.done || ticking) && <Check size={14} />}
       </button>
       <button
         className="taskname"
@@ -146,7 +152,11 @@ export function TaskRow({
       >
         <span>
           {t.priority === "High" && (
-            <Flag size={13} color="#c56944" fill="#c56944" />
+            <Flag
+              size={13}
+              aria-label="High priority"
+              color="var(--accent-text)"
+            />
           )}{" "}
           {t.name}
         </span>
@@ -164,36 +174,16 @@ export function TaskRow({
               t.repeat !== "Never" ? t.repeat : "",
             ]
               .filter(Boolean)
-              .join(" · ")}
+              .join(", ")}
           </small>
         )}
       </button>
-      {!compact && !card && <More k="tasks" id={t.id} />}
-      {t.subject && <Tag id={t.subject} />}
+
+      {!compact && t.subject && <Tag id={t.subject} />}
       <small className="estimate">
         {!!tracked && duration(tracked) + " / "}
         {duration(t.estimate * MIN)}
       </small>
-      {!compact && !card && (
-        <div className="row moves">
-          <Icon i={ArrowUp} label="Move up" act={() => move(-1)} />
-          <Icon i={ArrowDown} label="Move down" act={() => move(1)} />
-          <Icon
-            i={Plus}
-            label="New subtask"
-            act={() =>
-              open({
-                type: "task",
-                task: {
-                  ...newTask(t.due, t.subject),
-                  parent: t.id,
-                  topic: t.topic,
-                },
-              })
-            }
-          />
-        </div>
-      )}
       <Icon
         i={Play}
         cls="taskplay"
@@ -205,12 +195,13 @@ export function TaskRow({
             subject: t.subject,
             description: "",
             notes: "",
-            tags: "",
+            tags: t.tags,
             kind: "Focus",
             round: 1,
           })
         }
       />
+      {!compact && !card && <More k="tasks" id={t.id} />}
     </div>
   );
 }
@@ -322,6 +313,7 @@ export function TaskEditor({ task }: { task: Task }) {
             value={t.topic}
             on={(topic) => field({ topic })}
           />
+          <Field name="Tags" value={t.tags} on={(tags) => field({ tags })} />
           <Field
             name="Due date"
             type="date"
@@ -663,7 +655,7 @@ export function Library() {
                   className="plain"
                   onClick={() => open({ type: "project", project: p })}
                 >
-                  {p.name} {p.archived && "· Archived"}
+                  {p.name} {p.archived && "(archived)"}
                 </button>
                 <button
                   className="plain"
@@ -676,7 +668,7 @@ export function Library() {
                 </button>
                 {p.exam && (
                   <small>
-                    {format(p.exam)} ·{" "}
+                    {format(p.exam)},{" "}
                     {Math.abs(
                       Math.round(
                         (Date.parse(p.exam) - Date.parse(today)) / 86400000,
@@ -702,10 +694,11 @@ export function Library() {
               >
                 <SubjectIcon s={s} size={22} />
                 <button
-                  className="plain"
+                  className="plain truncate"
+                  title={s.name}
                   onClick={() => open({ type: "subject", subject: s })}
                 >
-                  {s.name} {s.archived && "· Archived"}
+                  {s.name} {s.archived && "(archived)"}
                 </button>
                 <span className="spacer" />
                 <button
@@ -713,7 +706,7 @@ export function Library() {
                   onClick={() => open({ type: "subjectDetail", subject: s })}
                 >
                   {d.tasks.filter((t) => t.subject === s.id && !t.done).length}{" "}
-                  open ·{" "}
+                  open,{" "}
                   {duration(
                     total(focus(rows).filter((e) => e.subject === s.id)),
                   )}
@@ -750,6 +743,9 @@ export function Library() {
 }
 export function Planner() {
   const { d, open, today, save, toast } = useApp(),
+    { panel, trigger, close } = usePanels(),
+    [project, assign] = useState(""),
+    [tag, tagged] = useState(""),
     [view, setView] = useState("List"),
     [filter, setFilter] = useState("All"),
     [date, setDate] = useState(today),
@@ -763,12 +759,17 @@ export function Planner() {
     .filter(
       (t) =>
         available(d, t) &&
+        (!project ||
+          d.subjects.some(
+            (x) => x.id === t.subject && x.project === project,
+          )) &&
+        (!tag || tagsOf(t.tags).includes(tag)) &&
         (!subject || t.subject === subject) &&
         (priority === "Any priority" || t.priority === priority) &&
         (t.name + " " + t.topic).toLowerCase().includes(q.toLowerCase()),
     )
     .filter((t) =>
-      filter === "Completed"
+      filter === "Done"
         ? t.done
         : filter === "Today"
           ? dueToday([t], today).length
@@ -817,168 +818,237 @@ export function Planner() {
       }
     });
   }
+
+  const filters = [subject, project, tag, priority !== "Any priority"].filter(
+    Boolean,
+  ).length;
+  function clear() {
+    pick("");
+    assign("");
+    tagged("");
+    prioritize("Any priority");
+    setQ("");
+    setFilter("All");
+  }
+  const filtered = filters || q || filter !== "All";
+  const empty = filtered ? (
+    <Empty act={clear} label="Clear filters">
+      No tasks match.
+    </Empty>
+  ) : (
+    <Empty act={() => create()} label="New task">
+      No tasks in this view.
+    </Empty>
+  );
   return (
     <div className="stack planner">
-      <div className="row between wrap">
-        <Tabs
-          options={["List", "Board", "Calendar", "Projects"]}
-          value={view}
-          pick={(x) => {
-            setView(x);
-            setFilter("All");
-          }}
-        />
-        <button className="primary" onClick={() => create()}>
-          <Plus />
-          Add task
-        </button>
-      </div>
+      <h1>Tasks</h1>
+      {view === "List" && valid.length ? (
+        <Bulk k="tasks" ids={valid} clear={() => select([])} />
+      ) : (
+        <>
+          <div className="workbar">
+            {view !== "Projects" && (
+              <>
+                <input
+                  className="search"
+                  aria-label="Search tasks"
+                  placeholder="Search tasks…"
+                  value={q}
+                  onChange={(e) => setQ(e.target.value)}
+                />
+                <select
+                  aria-label="Task view"
+                  value={filter}
+                  onChange={(e) => setFilter(e.target.value)}
+                >
+                  {["Today", "Upcoming", "All", "Done", "Inbox"].map((x) => (
+                    <option key={x}>{x}</option>
+                  ))}
+                </select>
+                {trigger("Filter", filters)}
+              </>
+            )}
+            {trigger("More")}
+            <button className="primary" onClick={() => create()}>
+              New task
+            </button>
+          </div>
+          {panel === "More" && (
+            <div className="workpanel">
+              <Tabs
+                options={["List", "Board", "Calendar", "Projects"]}
+                value={view}
+                pick={(x) => {
+                  setView(x);
+                  setFilter("All");
+                  close();
+                }}
+              />
+              <WorkLinks />{" "}
+              <button
+                onClick={() => open({ type: "manage", collection: "tasks" })}
+              >
+                Manage &amp; archive
+              </button>
+              <button
+                onClick={() => open({ type: "manage", collection: "topics" })}
+              >
+                Topics
+              </button>
+              <select
+                aria-label="Task order"
+                value={sort}
+                onChange={(e) => order(e.target.value)}
+              >
+                {["Manual", "Due date", "A–Z"].map((x) => (
+                  <option key={x}>{x}</option>
+                ))}
+              </select>
+              {view === "List" && (
+                <button
+                  disabled={!items.length}
+                  onClick={() =>
+                    select(
+                      valid.length === items.length
+                        ? []
+                        : items.map((x) => x.id),
+                    )
+                  }
+                >
+                  {items.length && valid.length === items.length
+                    ? "Deselect all"
+                    : "Select all"}
+                </button>
+              )}
+            </div>
+          )}
+          {panel === "Filter" && (
+            <section className="workpanel">
+              {" "}
+              <Subjects value={subject} label="All subjects" pick={pick} />
+              <select
+                aria-label="Priority"
+                value={priority}
+                onChange={(e) => prioritize(e.target.value)}
+              >
+                {["Any priority", "High", "Normal", "Low"].map((x) => (
+                  <option key={x}>{x}</option>
+                ))}
+              </select>
+              <select
+                aria-label="Project"
+                value={project}
+                onChange={(e) => assign(e.target.value)}
+              >
+                <option value="">All projects</option>
+                {d.projects.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.name}
+                  </option>
+                ))}
+              </select>
+              <select
+                aria-label="Tag"
+                value={tag}
+                onChange={(e) => tagged(e.target.value)}
+              >
+                <option value="">All tags</option>
+                {d.tags.map((t) => (
+                  <option key={t.id}>{t.name}</option>
+                ))}
+              </select>
+              <button onClick={clear}>Clear</button>
+              <h2>Saved views</h2>{" "}
+              <div className="row wrap line">
+                <input
+                  placeholder="Name these filters"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                />
+                <button
+                  onClick={() => {
+                    if (!name.trim()) return toast("Name your view first.");
+                    if (d.views.some((x) => x.name === name))
+                      return toast(
+                        "Choose another name or edit this view in Manage records.",
+                      );
+                    save(
+                      (v) => {
+                        v.views = v.views.filter((x) => x.name !== name);
+                        v.views.push({
+                          name,
+                          subject,
+                          q,
+                          priority,
+                          project,
+                          tags: tag,
+                        });
+                      },
+                      "Filters saved",
+                      true,
+                    );
+                    setName("");
+                  }}
+                >
+                  Save filters
+                </button>
+                {d.views
+                  .filter((x) => !x.archived)
+                  .map((x) => (
+                    <div className="row" key={x.name}>
+                      <button
+                        onClick={() => {
+                          pick(x.subject);
+                          assign(x.project || "");
+                          tagged(x.tags);
+                          prioritize(x.priority);
+                          setQ(x.q);
+                        }}
+                      >
+                        {x.name}
+                      </button>
+                      <button
+                        onClick={() =>
+                          save(
+                            (v) => removeRows(v, "views", [x.name]),
+                            "Moved to Trash",
+                            true,
+                          )
+                        }
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  ))}
+              </div>
+            </section>
+          )}
+        </>
+      )}
       {view === "Projects" ? (
         <Library />
       ) : (
         <>
-          <div className="row wrap taskfilters">
-            <Tabs
-              options={["All", "Inbox", "Today", "Upcoming", "Completed"]}
-              value={filter}
-              pick={setFilter}
-            />
-            <Subjects value={subject} label="All subjects" pick={pick} />
-            <select
-              aria-label="Priority"
-              value={priority}
-              onChange={(e) => prioritize(e.target.value)}
-            >
-              {["Any priority", "High", "Normal", "Low"].map((x) => (
-                <option key={x}>{x}</option>
-              ))}
-            </select>
-            <input
-              className="search"
-              aria-label="Search tasks"
-              placeholder="Search tasks…"
-              value={q}
-              onChange={(e) => setQ(e.target.value)}
-            />
-          </div>
-          <div className="row wrap">
-            <button
-              onClick={() => open({ type: "manage", collection: "tasks" })}
-            >
-              Manage &amp; archive
-            </button>
-            <button
-              onClick={() => open({ type: "manage", collection: "topics" })}
-            >
-              Topics
-            </button>
-            <select
-              aria-label="Task order"
-              value={sort}
-              onChange={(e) => order(e.target.value)}
-            >
-              {["Manual", "Due date", "A–Z"].map((x) => (
-                <option key={x}>{x}</option>
-              ))}
-            </select>
-            {view === "List" && (
-              <button
-                disabled={!items.length}
-                onClick={() =>
-                  select(
-                    valid.length === items.length ? [] : items.map((x) => x.id),
-                  )
-                }
-              >
-                {items.length && valid.length === items.length
-                  ? "Deselect all"
-                  : "Select all"}
-              </button>
-            )}
-          </div>
-          {view === "List" && !!valid.length && (
-            <Bulk k="tasks" ids={valid} clear={() => select([])} />
-          )}
-          <details>
-            <summary>
-              Saved views {d.views.length > 0 && "· " + d.views.length}
-            </summary>
-            <div className="row wrap line">
-              <input
-                placeholder="Name these filters"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-              />
-              <button
-                onClick={() => {
-                  if (!name.trim()) return toast("Name your view first.");
-                  if (d.views.some((x) => x.name === name))
-                    return toast(
-                      "Choose another name or edit this view in Manage records.",
-                    );
-                  save(
-                    (v) => {
-                      v.views = v.views.filter((x) => x.name !== name);
-                      v.views.push({ name, subject, q, priority });
-                    },
-                    "Filters saved",
-                    true,
-                  );
-                  setName("");
-                }}
-              >
-                Save filters
-              </button>
-              {d.views
-                .filter((x) => !x.archived)
-                .map((x) => (
-                  <div className="row" key={x.name}>
-                    <button
-                      onClick={() => {
-                        pick(x.subject);
-                        prioritize(x.priority);
-                        setQ(x.q);
-                      }}
-                    >
-                      {x.name}
-                    </button>
-                    <button
-                      onClick={() =>
-                        save(
-                          (v) => removeRows(v, "views", [x.name]),
-                          "Moved to Trash",
-                          true,
+          {!items.length && view !== "List" && empty}
+          {view === "List" ? (
+            <div className="tasklist">
+              {nested.length
+                ? nested.map((t) => (
+                    <TaskRow
+                      key={t.id}
+                      t={t}
+                      selected={selected.has(t.id)}
+                      select={() =>
+                        select(
+                          selected.has(t.id)
+                            ? selection.filter((x) => x !== t.id)
+                            : [...selection, t.id],
                         )
                       }
-                    >
-                      Remove
-                    </button>
-                  </div>
-                ))}
-            </div>
-          </details>
-          {view === "List" ? (
-            <div className="panel tasklist">
-              {nested.length ? (
-                nested.map((t) => (
-                  <TaskRow
-                    key={t.id}
-                    t={t}
-                    selected={selected.has(t.id)}
-                    select={() =>
-                      select(
-                        selected.has(t.id)
-                          ? selection.filter((x) => x !== t.id)
-                          : [...selection, t.id],
-                      )
-                    }
-                  />
-                ))
-              ) : (
-                <Empty act={() => create()} label="Add task">
-                  No tasks in this view.
-                </Empty>
-              )}
+                    />
+                  ))
+                : empty}
               <Starter />
             </div>
           ) : (

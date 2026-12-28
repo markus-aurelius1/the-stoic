@@ -68,6 +68,7 @@ function wav(name, seconds, freq) {
 try {
   await restart();
   await click("Tasks");
+  await click("More");
   await click("Projects");
   await click("Mathematics");
   await field("Subject name").fill("Algebra");
@@ -77,12 +78,14 @@ try {
   await page.keyboard.press("Control+z");
   await page.getByText("Change undone").first().waitFor();
   await click("Tasks");
+  await click("More");
   await click("Projects");
   await button("Mathematics").waitFor();
   await restart();
   await page.keyboard.press("Control+Shift+z");
   await page.getByText("Change redone", { exact: false }).first().waitFor();
   await click("Tasks");
+  await click("More");
   await click("Projects");
   await button("Algebra").waitFor();
   console.log("Undo and redo survived two process restarts");

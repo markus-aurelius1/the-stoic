@@ -113,6 +113,7 @@ const task = z.object({
   name: id,
   subject: str,
   topic: str,
+  tags: str.default(""),
   parent: str,
   due: date,
   at: str.regex(/^$|^(?:[01]\d|2[0-3]):[0-5]\d$/),
@@ -266,7 +267,13 @@ const identity = named.extend({ id });
 const habit = identity.extend({ days: z.array(z.iso.date()) });
 const preset = config.extend(named.shape);
 const savedMix = named.extend({ levels: mix });
-const view = named.extend({ subject: str, q: str, priority: str });
+const view = named.extend({
+  project: str.default(""),
+  tags: str.default(""),
+  subject: str,
+  q: str,
+  priority: str,
+});
 const goal = identity.extend({
   subject: str,
   target: num.positive(),
@@ -420,6 +427,7 @@ export const newTask = (due = day(), subject = ""): Task => ({
   name: "",
   subject,
   topic: "",
+  tags: "",
   parent: "",
   due,
   at: "",
@@ -725,6 +733,10 @@ export const tagsOf = (s: string) => [
   ),
 ];
 export function syncLabels(d: Data) {
+  for (const view of d.views) {
+    view.project ??= "";
+    view.tags ??= "";
+  }
   for (const k of ["topics", "tags"] as const) {
     const seen = new Set(d[k].map((x) => x.name));
     const add = (name: string) => {
@@ -735,7 +747,12 @@ export function syncLabels(d: Data) {
     };
     if (k === "topics") for (const t of d.tasks) add(t.topic.trim());
     else
-      for (const e of [...d.entries, d.draft, ...(d.timer ? [d.timer] : [])])
+      for (const e of [
+        ...d.tasks,
+        ...d.entries,
+        d.draft,
+        ...(d.timer ? [d.timer] : []),
+      ])
         for (const tag of tagsOf(e.tags)) add(tag);
   }
 }
@@ -896,6 +913,7 @@ export function restoreData(value: unknown) {
   )
     value = { ...value, version: 2, journal: {}, views: [] };
   const d = schema.parse(value);
+
   if (
     value &&
     typeof value === "object" &&

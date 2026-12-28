@@ -78,7 +78,13 @@ export function editLabel(
   if (k === "topics") {
     for (const t of d.tasks) if (t.topic.trim() === old) t.topic = next;
   } else
-    for (const e of [...d.entries, d.draft, ...(d.timer ? [d.timer] : [])])
+    for (const e of [
+      ...d.tasks,
+      ...d.views,
+      ...d.entries,
+      d.draft,
+      ...(d.timer ? [d.timer] : []),
+    ])
       if (tagsOf(e.tags).includes(old))
         e.tags = [
           ...new Set(
@@ -556,7 +562,8 @@ export function resetData(d: Data, k: Reset, now = Date.now()) {
         d.draft,
       ]) {
         r.subject = "";
-        if ("project" in r) delete r.project;
+        if ("q" in r) r.project = "";
+        else if ("project" in r) delete r.project;
         if ("topic" in r) r.topic = "";
       }
       break;

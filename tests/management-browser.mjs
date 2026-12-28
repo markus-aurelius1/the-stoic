@@ -60,6 +60,7 @@ try {
     await p.screenshot({ path: "tmp/manage-" + name + ".png" });
   };
   await click("Tasks");
+  await click("More");
   await click("Projects");
   await click("Mathematics");
   await field("Subject name").fill("Calculus");
@@ -109,6 +110,7 @@ try {
   assert.equal((await state()).subjects[0].name, "Calculus");
   await close();
   await click("Tasks");
+  await click("More");
   await click("Select all");
   await click("Archive");
   await p.getByText("No tasks in this view.").waitFor();
