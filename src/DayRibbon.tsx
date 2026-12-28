@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from "react";
+import { useRef, useState, type CSSProperties } from "react";
 import {
   add,
   inRange,
@@ -36,6 +36,7 @@ export function DayRibbon({
   land?: string;
 }) {
   const { d, open, now } = useApp(),
+    drag = useRef<{ x: number; moved: boolean } | null>(null),
     [active, set] = useState(0);
   const end = midnight(add(date, 1)),
     blocks = [
@@ -76,6 +77,50 @@ export function DayRibbon({
       role={passive ? undefined : "group"}
       aria-label={passive ? undefined : "Day ribbon, " + date}
       onKeyDown={navigate}
+      onPointerDown={(e) => {
+        if (
+          passive ||
+          e.button !== 0 ||
+          (e.target as Element).closest(".invite")
+        )
+          return;
+        drag.current = { x: e.clientX, moved: false };
+      }}
+      onPointerMove={(e) => {
+        if (!drag.current || !e.buttons || !blocks.length) return;
+        if (Math.abs(e.clientX - drag.current.x) < 4 && !drag.current.moved)
+          return;
+        drag.current.moved = true;
+        const root = e.currentTarget,
+          box = root.getBoundingClientRect();
+        root.setPointerCapture(e.pointerId);
+        const instant = a + ((b - a) * (e.clientX - box.left)) / box.width;
+        const plan = size === "stage" && e.clientY - box.top < 44;
+        let closest = 0,
+          distance = Infinity;
+        blocks.forEach((x, i) => {
+          const n =
+            Math.max(0, x.start - instant, instant - x.end) +
+            (!!x.task === plan ? 0 : b - a);
+          if (n < distance) {
+            distance = n;
+            closest = i;
+          }
+        });
+        set(closest);
+        highlight?.(blocks[closest].group);
+        root
+          .querySelectorAll(".piece")
+          [closest]?.dispatchEvent(new Event("scrub", { bubbles: true }));
+      }}
+      onPointerUp={() => {
+        if (drag.current?.moved) highlight?.("");
+        drag.current = null;
+      }}
+      onPointerCancel={() => {
+        highlight?.("");
+        drag.current = null;
+      }}
       onPointerLeave={() => highlight?.("")}
       onBlur={() => highlight?.("")}
     >

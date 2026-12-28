@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.1.0 - 2026-12-28
+
+- Focus now carries an intention into a finish recap. Capture a task, extend a countdown, rate a session or continue on a stopwatch. Windows shows progress on the taskbar.
+- The Day Ribbon connects plans and recorded sessions across Today, Calendar, Sessions and the recap. Quick add reads dates, times, estimates, priorities and tags.
+- Dashboard compares today with your usual pace. Analytics groups time, subjects, timing and quality into four chapters. Zero columns now show a baseline mark.
+- Goals adds time off, exam pacing and a weekly review you can save as an image. Subject colours adapt to each theme without rewriting saved choices.
+
 ## 2.0.0 - 2026-12-28
 
 Before opening this version on Windows, use **Settings → Data & Storage → Download media archive** in 1.4.0. Keep the file if you may need to return to that version. Both executables use the same workspace.

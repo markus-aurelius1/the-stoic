@@ -20,6 +20,8 @@ sealed partial class Workspace {
         await v.ExecuteScriptAsync("document.querySelector('"+query+"').click()");
     }
     async Task CheckFullscreen(bool maximize){
+        Activate();
+        main.Focus();
         WindowState=FormWindowState.Normal;
         var area=Screen.FromControl(this).WorkingArea;
         Bounds=new Rectangle(area.X+30,area.Y+30,Math.Min(1050,area.Width-60),Math.Min(720,area.Height-60));
@@ -30,8 +32,9 @@ sealed partial class Workspace {
         var border=FormBorderStyle;
         var display=Screen.FromControl(this).Bounds;
         await Wait(main,"document.querySelector('button[aria-label=\"Full screen focus\"]')");
-        await main.CoreWebView2.CallDevToolsProtocolMethodAsync("Runtime.evaluate",
-          "{\"expression\":\"document.querySelector('button[aria-label=\\\"Full screen focus\\\"]').click()\",\"userGesture\":true}");
+        Log("Active="+(GetForegroundWindow()==Handle)+" visible="+Visible+" focused="+main.Focused+" "+await main.ExecuteScriptAsync("[document.visibilityState,document.hasFocus(),document.fullscreenEnabled]"));
+        Log(await main.CoreWebView2.CallDevToolsProtocolMethodAsync("Runtime.evaluate",
+          "{\"expression\":\"document.querySelector('button[aria-label=\\\"Full screen focus\\\"]').click()\",\"userGesture\":true}"));
         await Wait(main,"document.fullscreenElement");
         // The dock stays visible while it has keyboard focus.
         await main.ExecuteScriptAsync("document.querySelector('.studio .controls .primary').focus()");

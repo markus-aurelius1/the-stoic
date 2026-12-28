@@ -70,6 +70,9 @@ sealed partial class Workspace {
         Require(GetForegroundWindow()==Handle && miniWindow==null,"Automatic timer did not close on return, foreground="+(GetForegroundWindow()==Handle)+" away="+away);
     }
     async Task CheckSwitches(){
+        Activate();
+        main.Focus();
+        Log("Active="+(GetForegroundWindow()==Handle)+" visible="+Visible+" focused="+main.Focused);
         await Button(main,"[aria-label=\"Start focus\"]");
         await Wait(main,"document.querySelector('.studio .controls .primary').textContent==='Pause'");
         if(Array.IndexOf(Environment.GetCommandLineArgs(),"--notepad")>=0){
@@ -110,6 +113,7 @@ sealed partial class Workspace {
         Require(WindowState!=FormWindowState.Minimized && miniWindow==null && !away,"Automatic restore");
         Log("Automatic return and minimized paused restore passed");
     }
+    uint verifiedTaskbarState=uint.MaxValue;
     async Task VerifyMini(){
         Log("Mini verification, monitors="+Screen.AllScreens.Length);
         var left = new Rectangle(-1920,-110,1920,1040);
@@ -154,6 +158,7 @@ sealed partial class Workspace {
         await v.ExecuteScriptAsync("window.chrome.webview.postMessage('stop -1')");
         await Task.Delay(500);
         Require(await v.ExecuteScriptAsync("!!document.querySelector('[aria-label=Pause]')")=="true","Stale stop revision");
+        Require(verifiedTaskbarState==2,"Running taskbar progress");
         await CaptureMini("playing");
         Log("Initial bounds "+f.Bounds);
         var area = Screen.FromControl(f).WorkingArea;
@@ -212,11 +217,15 @@ sealed partial class Workspace {
             var paused=await v.ExecuteScriptAsync(read);
             await Task.Delay(1200);
             Require(paused==await v.ExecuteScriptAsync(read),"Paused time drift");
+            Require(verifiedTaskbarState==8,"Paused taskbar progress");
             await Button(main,".studio .controls .primary");
             await Wait(v,"document.querySelector('[aria-label=\"Pause\"]')");
             await Task.Delay(600);
             await Button(v,"[aria-label=\"Finish\"]");
+            await Wait(v,"document.querySelector('.prompt')?.textContent==='Start break'");
+            await Button(main,".recap .controls .plain");
             await Wait(v,"document.querySelector('[aria-label=\"Start\"]')");
+            Require(verifiedTaskbarState==0,"Taskbar cleared");
             Require(WindowState==FormWindowState.Minimized,"Transport stole focus");
             Log("Minimize, foreground switch, borderless fullscreen, pause/resume and stop passed");
         }

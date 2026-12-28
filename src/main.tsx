@@ -1,7 +1,7 @@
-import { WeekReview } from "./WeekReview.tsx";
-import { Recap } from "./Recap.tsx";
 import "./tokens.css";
 import {
+  useImperativeHandle,
+  type Ref,
   useState,
   useEffect,
   useRef,
@@ -31,6 +31,8 @@ import {
 } from "lucide-react";
 
 import "./style.css";
+import { WeekReview } from "./WeekReview.tsx";
+import { Recap } from "./Recap.tsx";
 import { TimerFace } from "./TimerFace.tsx";
 import {
   colorsFor,
@@ -153,9 +155,13 @@ const channel =
   typeof BroadcastChannel !== "undefined"
     ? new BroadcastChannel("stoic-data")
     : null;
-function Navigation() {
+type IndicatePage = (next?: Page) => void;
+function Navigation({ ref }: { ref: Ref<IndicatePage> }) {
+  // Moving the indicator should not render the outgoing page a second time.
+  const [pending, indicate] = useState<Page>();
+  useImperativeHandle(ref, () => indicate, []);
   const { page, go, open, d } = useApp();
-  const current = sectionFor(page);
+  const current = sectionFor(pending ?? page);
   return (
     <header className="topbar">
       <a className="skip" href="#content">
@@ -469,23 +475,47 @@ function Palette() {
         }}
       />
       <div className="choices commands" id="commands">
-        {actions.map(([name, fn, state], i) => {
-          const shortcut = / \((Ctrl (?:Shift )?Z|N|M|Space)\)$/.exec(name);
-          return (
-            <button
-              key={i}
-              id={"command" + i}
-              className={index === i ? "selected" : ""}
-              aria-label={name}
-              aria-pressed={state}
-              onClick={() => run(i)}
-            >
-              {shortcut ? name.slice(0, -shortcut[0].length) : name}
-              {shortcut && <kbd>{shortcut[1]}</kbd>}
-              {state !== undefined && <strong>{state ? "On" : "Off"}</strong>}
-            </button>
-          );
-        })}
+        {(q.trim() ? ["Results"] : ["Recent", ...Object.keys(groups)]).map(
+          (group) => {
+            const commands = actions
+              .map((a, i) => ({ a, i }))
+              .filter(
+                ({ a }) =>
+                  q.trim() ||
+                  (recent.includes(a[0])
+                    ? group === "Recent"
+                    : groups[group]?.includes(a)),
+              );
+            return (
+              !!commands.length && (
+                <section key={group} className="choices" aria-label={group}>
+                  <h3>{group}</h3>
+                  {commands.map(({ a: [name, fn, state], i }) => {
+                    const shortcut = / \((Ctrl (?:Shift )?Z|N|M|Space)\)$/.exec(
+                      name,
+                    );
+                    return (
+                      <button
+                        key={i}
+                        id={"command" + i}
+                        className={index === i ? "selected" : ""}
+                        aria-label={state === undefined ? name : undefined}
+                        aria-pressed={state}
+                        onClick={() => run(i)}
+                      >
+                        {shortcut ? name.slice(0, -shortcut[0].length) : name}
+                        {shortcut && <kbd>{shortcut[1]}</kbd>}
+                        {state !== undefined && (
+                          <strong>{state ? "On" : "Off"}</strong>
+                        )}
+                      </button>
+                    );
+                  })}
+                </section>
+              )
+            );
+          },
+        )}
         {!actions.length && (
           <Empty act={() => query("")} label="Clear search">
             No matching actions. Try another word.
@@ -915,6 +945,9 @@ function Tooltips() {
       });
     }
     document.addEventListener("pointerover", inspect);
+    document.addEventListener("scrub", inspect);
+    document.addEventListener("pointerup", clear);
+    document.addEventListener("pointercancel", clear);
     document.addEventListener("focusin", inspect);
     document.addEventListener("focusout", clear);
     document.documentElement.addEventListener("pointerleave", clear);
@@ -923,6 +956,9 @@ function Tooltips() {
     document.addEventListener("keydown", clear);
     return () => {
       document.removeEventListener("pointerover", inspect);
+      document.removeEventListener("scrub", inspect);
+      document.removeEventListener("pointerup", clear);
+      document.removeEventListener("pointercancel", clear);
       document.removeEventListener("focusin", inspect);
       document.removeEventListener("focusout", clear);
       document.documentElement.removeEventListener("pointerleave", clear);
@@ -953,6 +989,8 @@ function App({ initial, created }: { initial: Data; created: boolean }) {
     current = useRef(d),
     queue = useRef(Promise.resolve()),
     [page, route] = useState<Page>("Focus Studio"),
+    indicator = useRef<IndicatePage>(null),
+    visit = useRef(0),
     [modal, setModal] = useState<Modal | null>(null),
     [now, tick] = useState(Date.now()),
     [msg, message] = useState(""),
@@ -1011,7 +1049,7 @@ function App({ initial, created }: { initial: Data; created: boolean }) {
     if (!s.motion || matchMedia("(prefers-reduced-motion: reduce)").matches)
       return;
     const selector =
-      ".tabs button.selected,.topbar nav button[aria-current],.modes button.selected";
+      ".tabs button.selected,.topbar nav button[aria-current],.modes button[aria-pressed=true]";
     const positions = new WeakMap<Element, DOMRect>();
     function update(el: Element) {
       const parent = el.parentElement!;
@@ -1065,7 +1103,7 @@ function App({ initial, created }: { initial: Data; created: boolean }) {
     observer.observe(document.body, {
       subtree: true,
       attributes: true,
-      attributeFilter: ["class", "aria-current"],
+      attributeFilter: ["class", "aria-current", "aria-pressed"],
     });
     return () => observer.disconnect();
   }, [s.motion]);
@@ -1119,9 +1157,11 @@ function App({ initial, created }: { initial: Data; created: boolean }) {
       !matchMedia("(prefers-reduced-motion: reduce)").matches &&
       document.startViewTransition
     ) {
-      document.startViewTransition(() =>
-        flushSync(() => render(current.current)),
-      );
+      const root = document.documentElement;
+      root.classList.add("changing-theme");
+      void document
+        .startViewTransition(() => flushSync(() => render(current.current)))
+        .finished.finally(() => root.classList.remove("changing-theme"));
     } else render(v);
     if (external && photoChanged) window.dispatchEvent(new Event("new-scene"));
     tick(Date.now());
@@ -1199,6 +1239,7 @@ function App({ initial, created }: { initial: Data; created: boolean }) {
     if (p !== "Focus Studio" && document.fullscreenElement)
       void document.exitFullscreen();
     message("");
+    const sequence = ++visit.current;
     if (
       page !== p &&
       s.motion &&
@@ -1207,8 +1248,18 @@ function App({ initial, created }: { initial: Data; created: boolean }) {
       page !== "Focus Studio" &&
       p !== "Focus Studio"
     ) {
-      document.startViewTransition(() => flushSync(() => route(p)));
-    } else route(p);
+      indicator.current?.(p);
+      document.startViewTransition(() => {
+        if (visit.current === sequence)
+          flushSync(() => {
+            indicator.current?.();
+            route(p);
+          });
+      });
+    } else {
+      indicator.current?.();
+      route(p);
+    }
     if (modal?.type !== "complete") open(null);
     window.scrollTo(0, 0);
   }
@@ -1741,7 +1792,7 @@ function App({ initial, created }: { initial: Data; created: boolean }) {
           ) : (
             <>
               <Tooltips key={"tips-" + page} />
-              <Navigation />
+              <Navigation ref={indicator} />
               {page === "Focus Studio" ? (
                 <FocusScreen />
               ) : (

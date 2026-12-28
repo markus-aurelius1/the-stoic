@@ -168,7 +168,7 @@
   position: absolute;
   inset: auto 0 0;
   height: 3px;
-  background: var(--accent);
+  background: var(--ice);
   transform-origin: left;
   pointer-events: none;
 }

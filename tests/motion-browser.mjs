@@ -99,7 +99,7 @@ try {
   await p.locator('.app[data-theme="Light"]').waitFor();
   await key("Escape");
   await key("b");
-  await animation("panel-up", "0.24s");
+  await animation("panel-up", "0.34s");
   await key("Escape");
   await animation("panel-close", "0.14s");
   await p.locator(".backdrop-panel").waitFor({ state: "detached" });

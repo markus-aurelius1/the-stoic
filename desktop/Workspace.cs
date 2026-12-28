@@ -190,7 +190,7 @@ sealed partial class Workspace : Form {
     }
     [DllImport("user32.dll")] static extern bool ReleaseCapture();
     [DllImport("user32.dll")] static extern IntPtr SendMessage(IntPtr w,int msg,IntPtr a,IntPtr b);
-    [ComImport, Guid("EA1AFB91-9E28-4B86-90E9-9E9F8A5EEA84"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    [ComImport, Guid("EA1AFB91-9E28-4B86-90E9-9E9F8A5EEFAF"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
     interface ITaskbarList3 {
         void HrInit();
         void AddTab(IntPtr window);
@@ -221,6 +221,10 @@ sealed partial class Workspace : Form {
             }
             taskbar.SetProgressState(Handle,state);
             if(state==2 || state==8)taskbar.SetProgressValue(Handle,Math.Max(1u,amount),10000);
+#if VERIFY
+            if(verifiedTaskbarState!=state)Log("Taskbar "+fields[1]);
+            verifiedTaskbarState=state;
+#endif
         }catch{taskbar=null;}
     }
     void Message(string msg){

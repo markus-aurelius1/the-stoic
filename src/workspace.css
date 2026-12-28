@@ -1082,7 +1082,7 @@ main .bulkbar {
   height: 5px;
 }
 .goals .progress .bar span {
-  background: var(--accent);
+  background: var(--ice);
 }
 .goalSection .row,
 .goalSection .spacer {
@@ -1117,10 +1117,10 @@ main .bulkbar {
 @media (max-width: 760px) {
   .heat.year,
   .heatmonths {
-    min-width: 2328px;
+    min-width: 980px;
   }
   .heat.hours {
-    min-width: 1140px;
+    min-width: calc(60px + var(--hours) * 32px);
   }
 }
 
@@ -1167,8 +1167,39 @@ main .bulkbar {
 }
 .review {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 14px;
 }
+.review .row label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.home .taskname span {
+  white-space: normal;
+}
+.home .spread h2 {
+  margin: 14px 0 8px;
+}
+@media (max-width: 760px) {
+  .goals .pagehead {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+  .goals .pagehead > div {
+    flex-basis: 100%;
+  }
+  .goals .pagehead p {
+    display: none;
+  }
+  .habitHistory {
+    margin-right: auto;
+  }
+  .habitdays b {
+    flex-basis: 60%;
+  }
+}
+
 .review .row b,
 .review .row small {
   min-width: 42px;

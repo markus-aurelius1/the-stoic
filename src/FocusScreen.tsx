@@ -499,6 +499,7 @@ function Actions({ time }: { time: number }) {
       endAt(t) - time <= 2 * MIN &&
       endAt(t) > time ? (
         <button
+          className="extend"
           onClick={() =>
             void save((v) => {
               const x = v.timer;
@@ -630,7 +631,6 @@ export function FocusScreen() {
       }
     >
       <div className="timerbody">
-        {t?.title && <p className="intent">{t.title}</p>}
         <div className="modes" role="group" aria-label="Timer mode">
           {(
             [
@@ -652,6 +652,7 @@ export function FocusScreen() {
             </button>
           ))}
         </div>
+        {t?.title && <p className="intent">{t.title}</p>}
         {editing && ready ? (
           <TimeEditor close={close} />
         ) : (
@@ -709,7 +710,16 @@ export function FocusScreen() {
                 ) : (
                   <>
                     <About />
-                    {ready && x.kind === "Focus" && <Intention />}
+                    {ready && x.kind === "Focus" ? (
+                      <Intention />
+                    ) : (
+                      t &&
+                      x.kind === "Focus" && (
+                        <span className="intention" aria-hidden>
+                          &nbsp;
+                        </span>
+                      )
+                    )}
                     <Actions time={time} />
                   </>
                 )}

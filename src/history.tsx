@@ -3,7 +3,7 @@ import { DayRibbon } from "./DayRibbon.tsx";
 import { Tabs as ViewTabs } from "./ui.tsx";
 import { ratings } from "./Recap.tsx";
 import { csv, download } from "./export.ts";
-import { useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Play, Copy, Scissors } from "lucide-react";
 import {
   add,
@@ -1249,11 +1249,15 @@ export function YearGrid({
   const [mode, pick] = useState("Total"),
     [hover, set] = useState(""),
     { d, open, today } = useApp(),
-    { map, start, days, max } = intensity(rows, year),
+    { map, start, days, max } = useMemo(
+      () => intensity(rows, year),
+      [rows, year],
+    ),
     offset = weekday(start),
     scroller = useRef<HTMLDivElement>(null);
   // On a phone the year is wider than the screen. Open it on today.
   useLayoutEffect(() => {
+    if (innerWidth >= 1024) return;
     const box = scroller.current!,
       cell = box.querySelector<HTMLElement>(".today");
     if (cell && box.scrollWidth > box.clientWidth)

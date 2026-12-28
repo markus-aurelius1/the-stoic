@@ -1,12 +1,20 @@
-# The Stoic 2.0.0 user guide
+# The Stoic 2.1.0 user guide
 
 ## Before upgrading on Windows
 
+From 2.0.0, save a full backup under **Settings → Your data → Data and storage**, then close the app. Both versions use the same workspace. Earlier sessions start unrated and time off starts empty.
+
+### Upgrading from 1.4.0
+
 1. Open **1.4.0**. Choose **Settings → Data & Storage**. Under **Backup & recovery**, click **Download media archive**. Save the `.stoic` file somewhere you can find it and check that the download finished.
-2. Close the old app before opening 2.0.0. The first launch upgrades your workspace. Both copies use the same data even if the programs are in different folders. Older illustrated scenes switch to drawn backdrops. Your own images, videos and saved setups carry over.
-3. To go back, export any new work separately in **Settings → Your data → Data and storage**, then close 2.0.0. Open the saved 1.4.0 executable. In **Settings → Data & Storage**, use **Restore JSON backup or .stoic archive**, choose your pre-upgrade file, check the preview and click **Restore backup**. If recovery opens instead, choose **Restore a JSON backup or .stoic archive** and confirm. Restoring replaces your workspace with the saved copy. Work done since then will be missing. Keep both backups.
+2. Close the old app before opening 2.1.0. The first launch upgrades your workspace. Older illustrated scenes switch to drawn backdrops. Your own images, videos and saved setups carry over.
+3. To go back, export any new work separately in **Settings → Your data → Data and storage**, then close 2.1.0. Open the saved 1.4.0 executable. In **Settings → Data & Storage**, use **Restore JSON backup or .stoic archive**, choose your pre-upgrade file, check the preview and click **Restore backup**. If recovery opens instead, choose **Restore a JSON backup or .stoic archive** and confirm. Restoring replaces your workspace with the saved copy. Work done since then will be missing. Keep both backups.
 
 ## Set up Focus
+
+Write what you plan to finish and press Enter. Press **C** to capture a task without pausing. During the final two minutes of a focus countdown outside Exam mode, choose **Add 5 min** to extend it. On Windows the taskbar shows progress and turns yellow on pause.
+
+After finishing, press **1**, **2** or **3** for Scattered, Steady or Deep. You can skip this or change it later in Sessions. **Keep going** starts a stopwatch with the same work. When a break is available, press Enter to start it.
 
 Choose **Timer**, **Pomodoro** or **Stopwatch**. For a countdown, click the digits and type from the right. For example, `2500` sets 25 minutes. Press Enter to keep the time or Escape to cancel. **More options** opens advanced timer settings. **Clock** simply shows the local time and date without recording a session.
 
@@ -71,10 +79,13 @@ The browser needs your click to open a floating window. With **Show the mini tim
 - **Tasks** includes the project and exam editor under More, then Projects. Filter lets you save a search with subject, project, priority and tag. Separate tags with commas. Selecting rows replaces the task toolbar with bulk actions. Link a subject to a project and add topic and parent links to tasks as needed. Drag a task onto a list row to reorder, a board column to change status, or a weekly column to reschedule. Use the edit form and the row actions for keyboard or touch. An estimate and a start time create the planned block. Recurring tasks create their next occurrence on completion.
 - **Progress → Sessions** is the time log. Add time accepts retrospective entries. The summary shows your last days of study. Select a day to see its timeline. Filter by subject, activity, project, task or tag. Day headings stay in view and show the subjects and total for that local date. More lets you group by subject, sort sessions, select all, export CSV or open backup import. A paused and resumed session appears as one row with its active time and a pause count. A running or paused timer appears once you stop it. Open a paused session to see its segments in the Session dialog, then select a segment to edit it. Duplicate opens an editable copy. Use checkboxes to assign a project, task, subject or category, add tags, shift dates or move entries to Trash. A checkbox selects a whole session, including all of its segments. Merge requires adjacent entries with the same activity, task and subject. Change a conflicting time explicitly before saving. The log clips totals to date filters. Editing opens the original entry. Archived entries stay in reports.
 - **Calendar and Progress** clip elapsed time to local date boundaries. Select a day, hour or chart segment to inspect the original sessions. Report ranges run through today unless a custom end date is supplied. Open More and use Print / PDF and choose the browser's PDF destination. CSV and report JSON include the selected interval. Neither is a workspace backup.
-- **Progress** opens on Dashboard with today, your streak, recent activity, months, best days and the year. The streak card shows the last seven days and the next milestone. Point at a chart to read it. Use the arrow keys to move through a chart and Enter to inspect its sessions.
+- **Quick add** in Tasks understands `Past paper maths tomorrow 5pm 45m !high #exam`. Remove any unwanted suggestions, then press Enter. For a timed start, press **Ctrl K**, type `45 physics` and press Enter.
+- **Day Ribbon** shows plans above recorded time on Today. In Calendar’s wide Week and Day views, drag to create, move or resize a plan in 15-minute steps. Open a block to edit it with the keyboard. Recorded time only changes through the editor.
+- **Progress** opens on Dashboard. After seven active days in the past four weeks, the shaded band shows your usual pace. Select a subject to pin it and press Escape to clear. Drag across study columns or use Shift and the arrow keys to select a range, then choose **Open sessions**.
 - **Progress → Analytics** covers any period. Study by day stacks subjects, with breaks below the line. Switch between Bars, Line, Area and Growth, and group by day, week, month or year. In Where the week went, one dot is ten minutes. This season shows the last 90 days. Select Sessions to list and edit the time in the period. All figures holds the full table.
 - **Progress → Achievements** has a level for every ten hours of focus, seven ranks and 32 medals. They come from your saved sessions, so past study counts. Turn them off in **Goals → Edit goals**.
 - **Progress → Goals** supports rest days, habit check-ins, projects, subjects, a monthly session challenge and weekly/monthly reflection notes. A minute of focus earns a study day. Rest days preserve streaks. Rates use your current goal settings. Edit goals includes the switch for This season and achievements.
+- **Edit goals → Add time off** protects your streak without adding days. Runway shows the weekly hours needed for a dated target. **Week in review** saves a local image with the option to hide names and your reflection.
 - **Keyboard** uses Ctrl/Cmd K for quick actions, N for a new task, Space to start/pause/resume outside controls, and Escape to close a dialog.
 
 [View example tasks](screenshots/tasks.jpg) · [View a sample week](screenshots/calendar.jpg) · [See Today on a phone](screenshots/phone-today.jpg)

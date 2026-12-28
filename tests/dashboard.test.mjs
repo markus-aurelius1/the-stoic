@@ -149,6 +149,8 @@ test("medals are earned from sessions and dated to the day they were reached", (
   assert.ok(earned(get("hours-10")));
   assert.equal(get("hours-10").on, today);
   assert.equal(get("hours-1").on, add(today, -9));
+  assert.equal(get("long-1").on, add(today, -9));
+  assert.ok(list.filter(earned).every((m) => m.on));
   assert.equal(get("streak-7").on, add(today, -3));
   assert.ok(!earned(get("streak-14")));
   assert.equal(get("hours-10").have, total(rows));

@@ -233,18 +233,31 @@ export function medals(d: Data, rows: Entry[], today: string): Medal[] {
         )
       : [];
   const between = (test: (hour: number) => boolean) =>
-    new Set(
-      r
-        .filter(
-          (e) => e.end - e.start >= MIN && test(new Date(e.start).getHours()),
-        )
-        .map((e) => day(e.start)),
-    ).size;
-  const wide = weeks(r, today, 53).reduce(
-    (n, w) => Math.max(n, new Set(w.r.map((e) => e.subject || "-")).size),
-    0,
-  );
-  const done = d.tasks.filter((t) => t.done).length;
+    Array.from(
+      new Set(
+        r
+          .filter(
+            (e) => e.end - e.start >= MIN && test(new Date(e.start).getHours()),
+          )
+          .map((e) => day(e.start)),
+      ),
+    );
+  const early = between((h) => h >= 4 && h < 7),
+    late = between((h) => h >= 22 || h < 4);
+  let wide = 0,
+    fourth: string | undefined;
+  for (const { r: entries } of weeks(r, today, 53)) {
+    const seen = new Set<string>();
+    for (const entry of entries) {
+      seen.add(entry.subject || "-");
+      if (seen.size === 4 && !fourth) fourth = day(entry.start);
+    }
+    wide = Math.max(wide, seen.size);
+  }
+  const done = d.tasks
+    .filter((t) => t.done)
+    .map((t) => t.done)
+    .sort((a, b) => a - b);
   const out: Medal[] = [];
   const hours: [number, string][] = [
     [1, "First hour"],
@@ -315,6 +328,10 @@ export function medals(d: Data, rows: Entry[], today: string): Medal[] {
       name,
       text: plural(n, "hour") + " of focus in one session",
       have: longest?.n || 0,
+      on: list
+        .filter((g) => g.n >= n * HOUR)
+        .map((g) => day(Math.max(...g.items.map((e) => e.end))))
+        .sort()[0],
       need: n * HOUR,
       unit: "time",
     });
@@ -358,7 +375,8 @@ export function medals(d: Data, rows: Entry[], today: string): Medal[] {
       group: "Consistency",
       name: "First light",
       text: "Start before 07:00 on 10 days",
-      have: between((h) => h >= 4 && h < 7),
+      have: early.length,
+      on: early[9],
       need: 10,
       unit: "days",
     },
@@ -367,7 +385,8 @@ export function medals(d: Data, rows: Entry[], today: string): Medal[] {
       group: "Consistency",
       name: "Night watch",
       text: "Start after 22:00 on 10 days",
-      have: between((h) => h >= 22 || h < 4),
+      have: late.length,
+      on: late[9],
       need: 10,
       unit: "days",
     },
@@ -377,6 +396,7 @@ export function medals(d: Data, rows: Entry[], today: string): Medal[] {
       name: "Broad mind",
       text: "Study four subjects in one week",
       have: wide,
+      on: fourth,
       need: 4,
       unit: "subjects",
     },
@@ -385,7 +405,8 @@ export function medals(d: Data, rows: Entry[], today: string): Medal[] {
       group: "Consistency",
       name: "Finisher",
       text: "Complete 50 tasks",
-      have: done,
+      have: done.length,
+      on: done[49] ? day(done[49]) : undefined,
       need: 50,
       unit: "tasks",
     },
@@ -398,6 +419,9 @@ export function medals(d: Data, rows: Entry[], today: string): Medal[] {
       name: "Monthly challenge",
       text: plural(d.settings.challenge, "session") + " this month",
       have: count(month),
+      on: groups(month, (e) => e.group)
+        .map((g) => day(Math.max(...g.items.map((e) => e.end))))
+        .sort()[d.settings.challenge - 1],
       need: d.settings.challenge,
       unit: "sessions",
     });

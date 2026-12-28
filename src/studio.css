@@ -514,6 +514,37 @@
   opacity: 0;
   pointer-events: none;
 }
+.immersive:has(.studio.idle) .controls {
+  pointer-events: auto;
+}
+.immersive:not(:has(.studio.idle))
+  :is(
+    .topbar,
+    .studiofoot,
+    .modes,
+    .focustoday,
+    .about,
+    .controls,
+    .focus-quote
+  ) {
+  transition: opacity 100ms;
+}
+.studio .extend {
+  position: absolute;
+  right: calc(100% + 8px);
+  white-space: nowrap;
+  padding: 8px;
+}
+@media (max-width: 390px) {
+  .transport:has(.extend) {
+    translate: 14px;
+  }
+  .studio .extend {
+    right: calc(100% + 4px);
+    padding: 8px 4px;
+    font-size: 12px;
+  }
+}
 .immersive:has(.studio.idle),
 .immersive:has(.studio.idle) * {
   cursor: none;
@@ -563,12 +594,12 @@
   }
 }
 .backdrop-panel {
-  animation: panel-up 240ms var(--ease-out);
+  animation: panel-up 340ms var(--spring);
 }
 @keyframes panel-up {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: scale(0.96);
   }
 }
 .backdrop-panel input[type="range"] {
@@ -754,6 +785,7 @@
   display: none;
 }
 .studio .intention {
+  height: 30px;
   width: min(100%, 38ch);
   text-align: center;
   background: none;
@@ -866,5 +898,21 @@
   }
   .recap {
     gap: 6px;
+  }
+}
+@media (min-width: 760px) and (min-height: 641px) and (max-height: 690px) {
+  .studio .focus-quote {
+    min-height: 3.6rem;
+  }
+  .studio {
+    --foot: 64px;
+    --clock: min(var(--text-clock), 20vh);
+  }
+}
+@media (max-height: 575px) {
+  .studio .intention {
+    height: 24px;
+    margin-bottom: 0;
+    font-size: 13px;
   }
 }

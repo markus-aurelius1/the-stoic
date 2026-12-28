@@ -10,7 +10,7 @@ using System.Threading;
 [assembly:AssemblyTitle("The Stoic")]
 [assembly:AssemblyProduct("The Stoic")]
 [assembly:AssemblyDescription("Study timer and Sound Studio")]
-[assembly:AssemblyVersion("2.0.0.0")]
+[assembly:AssemblyVersion("2.1.0.0")]
 
 static class Launcher {
     internal static string Root, Files;

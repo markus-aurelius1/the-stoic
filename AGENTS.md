@@ -1,30 +1,33 @@
-# The Stoic
+# The Stoic 2.1
 
-Read `../handoff/RULES.md` first in every phase. Then read the phase prompt,
-the relevant design in `../handoff/SPEC.md`, and `../.kiro/steering/`.
-Inspect the current code and its tests before editing.
+Work from Source, the Git repository. This is an offline-first study timer and planner.
+React 19, strict TypeScript, Vite and plain CSS power the web app and Windows WebView2 host.
+Use Node 24 or later and npm scripts. The parent path contains an ampersand.
 
-Working reference code lives in `../handoff/reference/`. Follow it for
-behaviour and the spec for wording. Compare visual changes with
-`../handoff/reference/prototype.html` and `../handoff/reference/shots/`.
+## Data safety
 
-## Checks
+- Use invented data and temporary profiles. Never launch a release build for testing.
+- Keep the real workspace, browser profile and LocalAppData untouched.
+- Write through save or change. Keep revision checks, undo history, snapshots and recovery intact.
+- Default new fields or make them optional. Test restoreData with older backups in tests/upgrade.test.mjs.
+- Preserve timer identity and local date boundaries. Keep paused segments grouped.
+- Keep backups, temporary work and executables out of Git. Do not push without authorization.
 
-Run these from `Source/` in parallel.
+## Product
 
-```sh
-npm run typecheck
-npm run format:check
-npm test
-npm run build
-```
+- main.tsx owns routing and timer reconciliation. FocusScreen and Recap share the same draft title.
+- DayRibbon connects Today, Calendar, Sessions and the recap. Schedule edits plans only.
+- ProgressPage routes Dashboard, Sessions, Analytics, Goals and Achievements.
+- Keep figures derived in analysis.ts, progress.ts and pace.ts. Keep chart options local.
+- Use tones.ts for subjects, ice for time, ember for now and streaks, pine for reached goals.
+- Respect reduced motion, keyboard input, forced colours and narrow windows.
 
-After a successful build, run `npm run test:browser`.
-When tokens change, run `node ../handoff/reference/contrast.mjs` and confirm
-“All pairs pass”. Check the reference engines with
-`node --test ../handoff/reference/quotes.test.mjs ../handoff/reference/tick.test.mjs`.
-Run any extra phase checks. Inspect changed screens in Light and OLED at
-1440 by 900 and 390 by 844 using an isolated test profile.
+## Checks and release
 
-Keep backups and `tmp/` local. Follow the branch, data safety, commit and
-reporting rules in `../handoff/RULES.md`.
+- Run npm run typecheck, npm run format:check and npm test, then npm run build.
+- Run npm run test:browser and node tests/pip-browser.mjs --offline using isolated profiles.
+- Test contrast with the reference script beside a temporary copy of src/tokens.css.
+- Regenerate demo images with npm run screenshots. Review phone and desktop layouts.
+- desktop/build.ps1 -Verify creates tmp/Verify.exe. Use --management, --fullscreen and --mini.
+- Before replacement, confirm the app is closed and back up both executables separately.
+- Build with desktop/build.ps1 and validate both copies with desktop/verify-package.ps1.

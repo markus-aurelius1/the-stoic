@@ -609,6 +609,17 @@ kbd {
 main:not(.studio) {
   view-transition-name: work;
 }
+:root.changing-theme {
+  view-transition-name: appearance;
+}
+::view-transition-old(appearance),
+::view-transition-new(appearance) {
+  animation-duration: 520ms;
+}
+.changing-theme main,
+.changing-theme .plot {
+  view-transition-name: none;
+}
 ::view-transition-old(work) {
   animation: exit-work 90ms both;
 }
@@ -634,8 +645,6 @@ main:not(.studio) {
   }
 }
 .measure {
-  display: inline-flex;
-  align-items: baseline;
   white-space: pre;
 }
 .measure em {
@@ -646,6 +655,7 @@ main:not(.studio) {
   letter-spacing: 0;
 }
 .measure span {
+  display: inline-block;
   animation: roll 420ms var(--settle);
 }
 @keyframes roll {
@@ -690,6 +700,7 @@ main:not(.studio) {
 }
 
 .ribbon {
+  touch-action: pan-y;
   position: relative;
   height: 20px;
   min-width: 0;
@@ -803,11 +814,13 @@ main:not(.studio) {
   border-radius: 50%;
   translate: -2px -2px;
 }
-:is(.tabs, .topbar nav, .modes) button:is(.selected, [aria-current]) {
+:is(.tabs, .topbar nav, .modes)
+  button:is(.selected, [aria-current], [aria-pressed="true"]) {
   position: relative;
   isolation: isolate;
 }
-:is(.tabs, .topbar nav, .modes) button:is(.selected, [aria-current]):before {
+:is(.tabs, .topbar nav, .modes)
+  button:is(.selected, [aria-current], [aria-pressed="true"]):before {
   content: "";
   position: absolute;
   inset: 0;

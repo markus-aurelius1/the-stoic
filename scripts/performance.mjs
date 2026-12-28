@@ -334,6 +334,8 @@ try {
       if (name === "Progress") {
         await click("Sessions");
         const rows = p.locator(".log .entry");
+        // The work-page transition swaps content after capturing the old view.
+        await rows.first().waitFor();
         assert.equal(await rows.count(), 60);
         await click("Show more");
         assert.equal(await rows.count(), 120);

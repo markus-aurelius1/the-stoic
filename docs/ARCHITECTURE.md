@@ -17,6 +17,10 @@ The release version and data schema have separate numbers. On load and import, `
 
 ## Focus and companion windows
 
+- In 2.1, `Entry.quality` is optional and `settings.away` defaults to an empty list. The intention uses the existing draft title. `Recap.tsx` rates all segments of a session. Merging weights ratings by duration. Chart view switches remain local to the page.
+- `DayRibbon.tsx` clips blocks to local dates. `Schedule.tsx` edits plans on a quarter-hour grid. `pace.ts` derives the usual band, projections and estimate ratios and parses quick add. `tones.ts` maps saved colours at display time. `WeekReview.tsx` draws the export on a local canvas.
+- The Windows host validates progress messages from the app origin and calls `ITaskbarList3`. A missing taskbar leaves the timer running. The verifier uses its own WebView2 profiles and checks running, paused and cleared states.
+
 - The five navigation labels are Today, Focus, Tasks, Calendar and Progress. `ProgressPage.tsx` holds five sections: Dashboard, Sessions (the time log), Analytics, Goals and Achievements. Their page keys are Analytics, Time log, Reports, Goals and Achievements. The internal Focus Studio key still routes to Focus. `Settings.tsx` groups preferences into seven searchable sections.
 - `FocusScreen.tsx` renders the timer and local clock. Flip cards keep one plain number in the document and paint the folding halves from data attributes. `FocusToday.tsx` shows the streak, daily goal and sessions below the clock. `settle.ts` handles snow on the digits and cards. The backdrop reads theme tokens and session progress. Reduced motion selects a still frame. Hidden pages stop drawing.
 - `progress.ts` works out the streak path, monthly and weekday figures, levels and achievements from saved sessions. Nothing it returns is stored, so edits, restores and deletions update every chart. `Charts.tsx` draws the charts and `Marks.tsx` the flame, medals and rings as vectors.

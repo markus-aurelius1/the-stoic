@@ -159,7 +159,7 @@ export function Columns({
               ((e.clientX - r.left) * points.length) / r.width,
             );
             select([]);
-            el.setPointerCapture(e.pointerId);
+            (e.target as Element).setPointerCapture(e.pointerId);
           }}
           onPointerMove={(e) => {
             const r = e.currentTarget.getBoundingClientRect(),
@@ -171,8 +171,12 @@ export function Columns({
                 ),
               );
             set(i);
-            if (drag.current !== null && i !== drag.current)
-              select([drag.current, i]);
+            if (drag.current !== null) {
+              if (i !== drag.current || range.length) select([drag.current, i]);
+              e.currentTarget
+                .querySelectorAll(".hit")
+                [i]?.dispatchEvent(new Event("scrub", { bubbles: true }));
+            }
           }}
           onPointerUp={(e) => {
             if (
@@ -186,9 +190,27 @@ export function Columns({
             drag.current = null;
           }}
           onPointerCancel={() => (drag.current = null)}
+          onClickCapture={(e) => {
+            if (e.detail && range.length) e.stopPropagation();
+          }}
           role="group"
           aria-label={label}
-          onKeyDown={navigate}
+          onKeyDown={(e) => {
+            if (e.shiftKey && e.key.startsWith("Arrow")) {
+              const i = Array.from(
+                e.currentTarget.querySelectorAll(".hit"),
+              ).indexOf(e.target as Element);
+              const next = Math.min(
+                points.length - 1,
+                Math.max(
+                  0,
+                  i + (["ArrowRight", "ArrowDown"].includes(e.key) ? 1 : -1),
+                ),
+              );
+              select([range[0] ?? i, next]);
+            }
+            navigate(e);
+          }}
           data-dense={points.length > 45 || undefined}
           style={
             {

@@ -598,6 +598,7 @@ export function resetData(d: Data, k: Reset, now = Date.now()) {
         "yearly",
         "challenge",
         "rest",
+        "away",
       ] as const)
         Object.assign(s, { [k]: base.settings[k] });
       break;

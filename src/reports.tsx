@@ -84,7 +84,7 @@ export function Allocation({ rows }: { rows: Entry[] }) {
         })),
     n = total(rows);
   return (
-    <section className="allocation">
+    <section className="allocation slices">
       <div className="row between">
         <h2>Study time by {by.toLowerCase()}</h2>
         <Tabs options={["Subject", "Task"]} value={by} pick={pick} />
@@ -679,6 +679,8 @@ export function Reports({ state }: { state: ReturnType<typeof useReport> }) {
                 ) : (
                   "No sessions in this period. Start focus or choose another period."
                 )
+              ) : from === today && to === today ? (
+                "Focus recorded so far today."
               ) : x.previous ? (
                 delta(
                   n,
@@ -788,7 +790,7 @@ export function Reports({ state }: { state: ReturnType<typeof useReport> }) {
             <Consistency days={days} map={map} />
             <Weekly rows={recorded} />
           </div>
-          <Season rows={recorded} />
+          {d.settings.game && <Season rows={recorded} />}
           <section>
             <div className="row between">
               <h2>Calendar intensity</h2>

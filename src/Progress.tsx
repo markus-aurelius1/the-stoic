@@ -398,10 +398,14 @@ function DayCurve({
   curve,
   goal,
   index,
+  current,
+  amount,
 }: {
   curve: ReturnType<typeof usual>;
   goal: number;
   index: number;
+  current: number;
+  amount: number;
 }) {
   const [hot, set] = useState(-1);
   const max = Math.max(
@@ -464,7 +468,13 @@ function DayCurve({
           />
         )}
         <polyline
-          points={line(curve.slice(0, index + 1).map((p) => p.n))}
+          points={
+            line(curve.slice(0, index + 1).map((p) => p.n)) +
+            " " +
+            x(current) +
+            "," +
+            y(amount)
+          }
           stroke="var(--ink)"
           strokeWidth="2"
         />
@@ -530,8 +540,13 @@ export function Dashboard() {
       [all, today, d.settings],
     ),
     stamp = new Date(useApp().now),
-    index = stamp.getHours() * 4 + Math.floor(stamp.getMinutes() / 15),
-    band = curve[index].band,
+    current =
+      stamp.getHours() * 4 +
+      (stamp.getMinutes() + stamp.getSeconds() / 60) / 15,
+    index = Math.floor(current),
+    band = curve[index].band?.map(
+      (v, i) => v + (curve[index + 1].band![i] - v) * (current - index),
+    ),
     wk = inRange(all, week(today), today),
     mo = inRange(all, today.slice(0, 7) + "-01", today),
     sum = total(all),
@@ -542,7 +557,10 @@ export function Dashboard() {
       return [...set].sort();
     }, [all, today]),
     year = picked || today.slice(0, 4),
-    inYear = inRange(all, year + "-01-01", year + "-12-31");
+    inYear = useMemo(
+      () => inRange(all, year + "-01-01", year + "-12-31"),
+      [all, year],
+    );
   const shown = (r: Entry[], text: string) => () =>
     open({ type: "sessions", rows: r, text });
   const plural = (n: number) => n + (n === 1 ? " session" : " sessions");
@@ -638,7 +656,13 @@ export function Dashboard() {
             />
           </div>
         </div>
-        <DayCurve curve={curve} index={index} goal={t.goal} />
+        <DayCurve
+          curve={curve}
+          index={index}
+          goal={t.goal}
+          current={current}
+          amount={t.n}
+        />
       </div>
       <StreakCard />
       <Activity rows={all} />
