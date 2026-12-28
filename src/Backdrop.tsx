@@ -18,7 +18,9 @@ function colours(node: HTMLElement) {
       .replace(/^#(.)(.)(.)$/, "#$1$1$2$2$3$3");
   return {
     flake: read("flake"),
-    shade: read("bank-shade"),
+    shade: read("snow-shade"),
+    snow: read("snow"),
+    air: read("ground"),
     light: read("lamp"),
     glow: Number(read("lamp-glow")),
   };
@@ -382,6 +384,24 @@ export function BackdropButton() {
                 }
               >
                 {value === "Black" ? "Always black" : "Match appearance"}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="backdrop-row">
+          Clock style
+          <div>
+            {(["Flip cards", "Digital"] as const).map((value) => (
+              <button
+                key={value}
+                aria-pressed={d.settings.flip === (value === "Flip cards")}
+                onClick={() =>
+                  void save((v) => {
+                    v.settings.flip = value === "Flip cards";
+                  }, "Clock style changed")
+                }
+              >
+                {value}
               </button>
             ))}
           </div>

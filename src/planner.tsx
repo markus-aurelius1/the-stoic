@@ -1044,7 +1044,7 @@ export function Planner() {
         <>
           {!items.length && view !== "List" && empty}
           {view === "List" ? (
-            <div className="tasklist">
+            <div className="tasklist card">
               {nested.length
                 ? nested.map((t) => (
                     <TaskRow

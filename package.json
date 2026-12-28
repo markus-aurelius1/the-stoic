@@ -1,6 +1,6 @@
 {
   "name": "the-stoic",
-  "version": "1.4.0",
+  "version": "2.0.0",
   "description": "Offline-first study timer, planner and time tracker with ambient sound. No account, no telemetry.",
   "license": "MIT",
   "private": true,

@@ -85,7 +85,8 @@ try {
   await p.waitForFunction(() => framesDrawn > 2);
   await click("Settings");
   await animation("open-dialog", "0.24s");
-  await click("Dark");
+  // New workspaces open in Dark, so a change of theme starts from there.
+  await click("Light");
   await p.waitForFunction(() =>
     document
       .getAnimations()
@@ -95,7 +96,7 @@ try {
           a.effect.getTiming().duration === 520,
       ),
   );
-  await p.locator('.app[data-theme="Dark"]').waitFor();
+  await p.locator('.app[data-theme="Light"]').waitFor();
   await key("Escape");
   await key("b");
   await animation("panel-up", "0.24s");
@@ -120,6 +121,14 @@ try {
   await click("Start focus");
   await btn("Pause").waitFor();
   assert.deepEqual(await center(), before);
+  // Flip cards fold first, then the new half lands.
+  await animation("flap-fold", "0.21s");
+  await animation("flap-land", "0.21s");
+  await key("b");
+  await click("Digital");
+  await key("Escape");
+  // Focus in the dock keeps the controls on screen.
+  await btn("Pause").focus();
   await animation("rise", "0.18s");
   await animation("filter", "0.42s");
   await p.waitForFunction(

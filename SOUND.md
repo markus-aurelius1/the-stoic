@@ -1,19 +1,27 @@
 # Sound Studio
 
-Open **Sound** from Focus Studio, the waveform in the workspace header, or **Sound Studio** in the sidebar.
+In **Focus**, press **S** or choose **Sound**. Adjust the master level, add ambience or open **Radio**. Choose **Open Sound Studio** for the full mixer, music, ticking and alarms.
+
+## Ticking
+
+Choose **Wristwatch** for six beats a second, **Pocket watch** for five or **Mantel clock** for one. **Off** is the default. Set **Ticking volume** and select **Also tick during breaks** if you want it to continue. Pausing the timer silences the beat. If the browser blocks sound, click in the app to enable audio.
+
+The app generates each sound locally in `src/tick.ts`. Web Audio loops a whole number of seconds and aligns playback to the timer. Only one tab plays the tick at a time.
+
+## Mixing and playlists
 
 - Pick a scene, then **Edit mix** to adjust its layers. The heart saves a favourite. Name a mix to recall its layer levels in **Saved**. Choosing a station leaves the ambience in place.
 - **Pair music** opens a suggested YouTube selection in the floating player. Press Play and adjust video volume inside YouTube. Ambient layers have separate controls.
-- **Radio** also offers a three-movement piano album, a queue of files selected on your device, and custom HTTPS stations. Use direct audio addresses only where the provider allows playback in your player. Web pages, station directories, logins, unsupported formats and playlist files such as PLS may fail. Selecting a new music source stops the old one.
-- Use the sliders icon next to **Saved** for focus presets, break behaviour, chimes, downloads and credits. The four optional packs copy the recordings to browser storage. All 23 audio files are also in the Windows package, so with its local server running the recordings and piano need no internet. Noise is generated continuously on the device.
+- **Your music** offers a three-movement piano album and a queue of files selected on your device. Use **Radio → Add station** for custom HTTPS stations. Use direct audio addresses only where the provider allows playback in your player. Web pages, station directories, logins, unsupported formats and playlist files such as PLS may fail. Selecting a new music source stops the old one.
+- Use **Sound settings and downloads** beside **Alarm** for focus presets, break behaviour, chimes, downloads and credits. The four optional packs copy the recordings to browser storage. All 23 audio files are also in the Windows package, so the recordings and piano need no internet. Noise is generated continuously on the device.
 - A focus preset applies on starting a new focus timer in the active tab. Break preferences take effect when the timer enters Break. The toolbar controls pause and resume supported sources on other pages. Closing the tab ends playback. Browser or OS suspension may also stop playback.
 - Workspace backups include saved mixes, favourites, the last 24 distinct selections, station URLs and session audio preferences. Keep credentials and private access tokens out of saved URLs. Files saved in playlists and environments travel with a full backup. Keep original media separately. Downloaded packs and unsaved queues stay local. Music and master levels persist. Playback starts only when requested.
-- **Saved → New playlist** combines radio, supported YouTube stations, the built-in piano album and local audio. Choose a station limit in seconds. The default is 25 minutes, and zero waits for the current station to end. The clock pauses during buffering, pause and automatic breaks. Use Repeat to loop the list. Next, previous and stop are available in Sound Studio. Resume returns to the last playing track. Save a temporary queue with the bookmark beside its volume control.
+- **Your music → New playlist** combines radio, supported YouTube stations, the built-in piano album and local audio. Choose a station limit in seconds. The default is 25 minutes, and zero waits for the current station to end. The clock pauses during buffering, pause and automatic breaks. Use Repeat to loop the list. Next, previous and stop are available in Sound Studio. Resume returns to the last playing track. Choose **Save current queue as playlist** to keep a temporary queue.
 - Older Rain layers map to Light rain. Legacy Lo-fi values are preserved in imported data. Use **Radio** to replace the retired procedural beat.
 
 ## YouTube mini-player
 
-Open **Radio**, select a station and press Play. The same visible player stays open when you switch sections or start a timer. It docks beside or above open dialogs and returns to its previous position when you dismiss them. **Stations** reopens the browser. Use the selection menu under the video for alternatives. The arrow at the top opens the selection on YouTube. **×** closes the player.
+Open **Radio**, select a station and press Play. The same visible player stays open when you switch sections or start a timer. It docks beside or above open dialogs and returns to its previous position when you dismiss them. The timer below the video controls the session. Open **More** for other selections, the channel, sign-in and reload. **×** closes the player.
 
 Drag the station title to move the player or the dotted corner to resize it. Double-click the title to restore the default placement. Double-click the corner to switch sizes. With either handle focused, use arrow keys to adjust, Shift for larger steps and Enter for the double-click action. The app saves the size and position in this browser. Reloading the app ends playback.
 
@@ -51,12 +59,12 @@ The [recording manifest](src/recordings.json) names each source page, media URL,
 
 The app was tested with a separate Edge profile on a loopback origin. Availability is a snapshot and may vary by region or account. Eleven live broadcasts and four on-demand mixes loaded in the embedded player. All 17 alternate choices loaded, including the opening item of each fallback playlist. These checks confirm player readiness, without simulating views or checking every item or advertisement.
 
-The [HALIDONMUSIC channel](https://www.youtube.com/@HALIDONMUSIC) blocked the tested video embeds in this browser, including its [Cozy Morning mix](https://www.youtube.com/watch?v=dWbGK8OsFEY). Its card offers official YouTube links and a clearly identified alternative from [Lofi Girl](https://www.youtube.com/@LofiGirl). The atmospheric coding station uses [Chill Music Lab](https://www.youtube.com/@MusicLabChill). When a selection changes, try its fallback or official channel. Maintainers can update the ID and metadata in `src/stations.json` and the relevant pairing in `src/library.ts`.
+The [HALIDONMUSIC channel](https://www.youtube.com/@HALIDONMUSIC) blocked the tested video embeds in this browser, including its [Cozy Morning mix](https://www.youtube.com/watch?v=dWbGK8OsFEY). Its listing offers official YouTube links and a clearly identified alternative from [Lofi Girl](https://www.youtube.com/@LofiGirl). The atmospheric coding station uses [Chill Music Lab](https://www.youtube.com/@MusicLabChill). When a selection changes, try its fallback or official channel. Maintainers can update the ID and metadata in `src/stations.json` and the relevant pairing in `src/library.ts`.
 
 ## Audio and performance checks
 
 - Stereo field recordings total about 28½ minutes. The album adds just under 12 minutes. FFmpeg used a 32 Hz low-cut filter, a nominal −23 LUFS target, a −4 dBTP ceiling and 44.1 kHz stereo MP3 encoding. Thunder received additional dynamic compression. Channel-difference checks excluded duplicate mono takes. The licences and edits are recorded per file.
-- Each field layer starts at a random position. A 3.5–4 second equal-power overlap folds the head into the tail, with the next sample following that overlap. New random positions or alternate takes fade across five seconds. Native looping continues during delayed timers or a failed alternate fetch. Worklet noise and short timer tones are the only procedural sounds.
+- Each field layer starts at a random position. A 3.5–4 second equal-power overlap folds the head into the tail, with the next sample following that overlap. New random positions or alternate takes fade across five seconds. Native looping continues during delayed timers or a failed alternate fetch. Worklet noise, ticking and timer tones are generated locally.
 - The Web Audio bus uses smoothed gains, layer power compensation, a compressor and soft limiting. Native music uses a separate playback path. Decodes are limited to two concurrent jobs. A four-layer Rainy Library run reached about 122 MB of buffer storage. Storage returned to about 0.5 MB after stopping and garbage collection in that test. Larger mixes require more memory.
 - Both channels of each of the 20 decoded recordings were checked at the seam. Each joined the next original sample without additional discontinuity. The highest absolute sample after folding was 0.686 or less. A live pencil-writing transition went from one to two active sources and back to one. Meter readings showed no gap. Short listening excerpts were also reviewed. Perceived quality still varies with the recording and speaker setup.
 - Tests covered all eight scenes, all four noise colours, navigation, pause, stop, focus presets, simulated break transitions, local file changes, music exclusivity, saved mixes, favourites, downloading all four packs, offline reload, and desktop and phone layouts.

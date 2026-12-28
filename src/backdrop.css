@@ -5,7 +5,7 @@
   display: block;
   pointer-events: none;
 }
-.immersive[data-drawn] :is(.topbar, .modes, .about, blockquote, .studiofoot) {
+.immersive[data-drawn] :is(.topbar, .focustoday, .about, .focus-quote) {
   text-shadow:
     0 0 3px var(--ground),
     0 0 5px var(--ground),
@@ -112,7 +112,7 @@
   }
 }
 
-.immersive[data-drawn] :is(.topbar, .modes, .about, blockquote, .dock) button {
+.immersive[data-drawn] :is(.topbar, .focustoday, .about) button {
   text-shadow: inherit;
 }
 

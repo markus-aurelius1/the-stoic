@@ -2,9 +2,41 @@ html {
   scroll-padding-top: 85px;
 }
 main {
-  width: min(1120px, 92%);
+  width: min(986px, 92%);
   margin: 0 auto;
-  padding: var(--space-6) 0 var(--space-8);
+  padding: 40px 0 var(--space-8);
+}
+/* A surface holds one subject. Surfaces never nest. */
+.card {
+  background: var(--card);
+  border-radius: var(--round-panel);
+  padding: var(--space-5);
+  min-width: 0;
+}
+[data-theme="Light"] .card,
+[data-theme="Pastel"] .card {
+  box-shadow: 0 0 0 1px var(--hair);
+}
+[data-ground="black"] .card {
+  box-shadow: none;
+}
+.pagehead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: var(--space-5);
+}
+.pagehead p {
+  margin: 4px 0 0;
+  font-size: 0.875rem;
+}
+.pagehead button {
+  flex: none;
+  white-space: nowrap;
+}
+.pagehead > .row {
+  flex: none;
 }
 [hidden] {
   display: none !important;
@@ -20,16 +52,19 @@ main {
 }
 .task,
 .entry {
-  padding: 10px 0;
-  min-height: 53px;
+  padding: 12px 0;
+  min-height: 60px;
   gap: 14px;
 }
 .task + .task,
 .entry + .entry {
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--hair);
 }
-.sessionGroup + .sessionGroup {
-  border-top: 1px solid var(--line);
+.card > :is(.task, .entry):first-child {
+  padding-top: 4px;
+}
+.card > :is(.task, .entry):last-child {
+  padding-bottom: 4px;
 }
 .sessionGroup > summary {
   display: flex;
@@ -40,7 +75,6 @@ main {
   padding: 10px 4px;
   list-style: none;
   border-radius: var(--round-control);
-  font-family: Manrope, Inter, sans-serif;
   font-size: 14px;
   color: var(--ink);
 }
@@ -63,7 +97,9 @@ main {
 }
 .sessionGroup > summary:hover {
   color: var(--ink);
-  background: var(--soft);
+}
+.sessionGroup.card {
+  padding-block: 8px;
 }
 .sessionGroup > summary:focus-visible {
   outline: 2px solid var(--accent);
@@ -76,7 +112,6 @@ main {
   color: var(--ink);
 }
 .sessionGroup > summary small {
-  font-family: Inter, sans-serif;
   white-space: nowrap;
 }
 .sessionGroup > summary b {
@@ -166,8 +201,8 @@ main {
 }
 .task .taskplay,
 .entry > .icon {
-  color: var(--accent-text);
-  background: var(--tint);
+  color: var(--ink);
+  background: var(--raise);
   width: 32px;
   height: 32px;
 }
@@ -219,12 +254,13 @@ main {
 }
 .column {
   min-width: 0;
-  padding: 14px 0;
+  padding: 14px 16px;
   min-height: 140px;
-  border-top: 1px solid var(--line);
+  background: var(--card);
+  border-radius: 16px;
 }
 .column.current {
-  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1.5px var(--hot);
 }
 .taskcard {
   flex-wrap: wrap;
@@ -246,7 +282,7 @@ main {
   margin-top: 18px;
 }
 .library section > .row:first-child {
-  background: var(--soft);
+  background: var(--well);
   border-radius: var(--round-control);
   padding: 10px 14px;
   color: var(--accent-text);
@@ -318,11 +354,14 @@ main {
   padding: 8px;
 }
 .month button {
-  min-height: 77px;
+  min-height: 82px;
   flex-direction: column;
   gap: 3px;
   border-radius: var(--round-control);
   font-size: 15px;
+}
+.month button small {
+  color: var(--ink);
 }
 .month button.selected {
   box-shadow: inset 0 0 0 2px var(--accent);
@@ -347,7 +386,7 @@ main {
   height: 24px;
   border-radius: 8px;
   overflow: hidden;
-  background: var(--soft);
+  background: var(--well);
 }
 .track button {
   position: absolute;
@@ -381,8 +420,8 @@ main {
   text-align: left;
 }
 .dayline .daypick strong {
-  font: 740 18px Manrope;
-  background: var(--soft);
+  font: 600 17px Inter;
+  background: var(--well);
   width: 38px;
   height: 40px;
   display: grid;
@@ -438,12 +477,12 @@ td button {
   color: var(--muted);
 }
 td button.filled {
-  background: var(--tint);
-  color: var(--accent-text);
+  background: var(--raise);
+  color: var(--ink);
 }
 tbody tr:last-child,
 thead {
-  background: var(--soft);
+  background: var(--well);
 }
 .heatmonths,
 .heat {
@@ -454,6 +493,10 @@ thead {
 .heatmonths {
   grid-template-columns: repeat(12, 1fr);
   margin-top: 14px;
+}
+.scroll:has(> .heat) {
+  margin-inline: -4px;
+  padding-inline: 4px;
 }
 .heat {
   margin: 10px 0 14px;
@@ -472,13 +515,17 @@ thead {
   border-radius: 25%;
   padding: 0;
   aspect-ratio: 1;
+  background: var(--well);
+}
+.heat .today {
+  box-shadow: 0 0 0 1.5px var(--hot);
 }
 .heat.hours button:not(.plain) {
   border-radius: 7px;
   aspect-ratio: auto;
 }
 .heat button:hover {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--hot);
   outline-offset: 1px;
 }
 .heat small {
@@ -512,21 +559,6 @@ thead {
 }
 .habitdays button {
   min-width: 32px;
-}
-.streakdays {
-  margin: 16px 0;
-  gap: 6px;
-}
-.streakdays button {
-  flex-direction: column;
-  flex: 1;
-  padding: 11px 4px;
-  color: var(--muted);
-  border-radius: var(--round-control);
-}
-.streakdays button.selected,
-.milestone.reached {
-  color: var(--accent-text);
 }
 .goals .tabs {
   margin: 12px 0;
@@ -570,24 +602,42 @@ thead {
   max-width: 100%;
   min-width: 0;
 }
+.card > .plain,
+.card > .row > .plain:first-child {
+  margin-left: -8px;
+}
+.card > .row > .plain:last-child:not(:first-child) {
+  margin-right: -8px;
+}
 .daytotal {
+  align-items: baseline;
   gap: 0;
   font-variant-numeric: tabular-nums;
 }
 .daytotal button {
   padding-inline: 0 5px;
 }
-.daytotal .bar {
-  width: min(32vw, 320px);
-  height: 5px;
-  margin-left: 12px;
+.daytotal strong {
+  font-size: var(--text-figure);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+.daytotal .plain {
+  font-size: 0.875rem;
+  color: var(--muted);
+  border-radius: 10px;
+}
+.daytotal .plain:hover {
+  background: none;
+  color: var(--ink);
+}
+.home .goaltrack {
+  margin-top: 6px;
 }
 .home .pair {
-  margin-top: 32px;
-}
-.home section {
-  border-top: 1px solid var(--line);
-  padding-top: 22px;
+  margin-top: 28px;
+  align-items: start;
 }
 .home h2 {
   margin-bottom: 16px;
@@ -626,14 +676,14 @@ thead {
 }
 .agenda span,
 .agenda.current:after {
-  border-left: 2px solid var(--accent);
+  border-left: 3px solid var(--color, var(--hot));
   padding: 8px 12px;
 }
 .agenda.planned span {
   border-left-style: dashed;
 }
 .agenda.current {
-  color: var(--accent-text);
+  color: var(--hot);
   font-size: var(--text-small);
 }
 .agenda.current:after {
@@ -660,10 +710,17 @@ thead {
 .workpanel {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 10px;
   align-items: center;
-  border-block: 1px solid var(--line);
-  padding-block: 16px;
+  background: var(--card);
+  border-radius: 16px;
+  padding: 14px 16px;
+  animation: arrive var(--normal) var(--ease-out);
+}
+.workpanel .workpanel,
+dialog .workpanel {
+  background: none;
+  padding-inline: 0;
 }
 .workpanel h2 {
   width: 100%;
@@ -688,13 +745,16 @@ thead {
 }
 main .bulkbar,
 main .library {
-  background: none;
-  border-radius: 0;
-  padding: 12px 0;
-  border-block: 1px solid var(--line);
+  background: var(--card);
+  border: 0;
+  border-radius: 16px;
+  padding: 14px 16px;
 }
-.tasklist {
-  border-top: 1px solid var(--line);
+main .bulkbar {
+  position: sticky;
+  top: calc(var(--nav) + 8px);
+  z-index: 4;
+  box-shadow: var(--shadow);
 }
 .tasklist .taskname,
 .taskcard .taskname {
@@ -817,9 +877,11 @@ main .library {
 }
 .nowline {
   position: absolute;
-  width: 1px;
+  width: 2px;
+  margin-left: -1px;
+  border-radius: 2px;
   inset-block: -5px;
-  background: var(--accent);
+  background: var(--hot);
   pointer-events: none;
   z-index: 1;
 }
@@ -841,7 +903,7 @@ main .library {
   border: 1px solid var(--accent);
 }
 .dayline + .dayline {
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--hair);
 }
 .cal table .tag {
   max-width: 160px;
@@ -890,11 +952,14 @@ main .library {
   position: sticky;
   top: var(--nav);
   background: var(--bg);
-  padding: 16px 0;
+  padding: 14px 4px;
   z-index: 2;
-  border-bottom: 1px solid var(--line);
-  font-size: var(--text-body);
+  gap: 14px;
+  font-size: 0.875rem;
   font-variant-numeric: tabular-nums;
+}
+.logday .card {
+  padding-block: 12px;
 }
 .logday + .logday {
   margin-top: 18px;
@@ -957,47 +1022,6 @@ main .library {
   }
 }
 
-.report h1 {
-  font-size: clamp(22px, 2.15vw, 32px);
-  max-width: 48ch;
-  text-wrap: balance;
-}
-.report .workbar {
-  margin: 0;
-}
-.report .workbar .tabs {
-  margin-right: auto;
-}
-.reportRange {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 5px;
-  font-size: var(--text-small);
-  color: var(--muted);
-}
-.reportRange span {
-  margin-right: auto;
-}
-.reportRange strong {
-  color: var(--ink);
-  font-weight: 600;
-}
-.overview > section,
-.goalSection,
-.patterns,
-.insights,
-.report > .pair > section {
-  border-top: 1px solid var(--line);
-  padding: 20px 0 6px;
-  min-width: 0;
-}
-.report section h2,
-.insights h2,
-.goalSection h2,
-.patterns h2 {
-  margin-bottom: 10px;
-}
 .summary {
   table-layout: fixed;
   width: 100%;
@@ -1008,68 +1032,14 @@ main .library {
 .summary th {
   white-space: normal;
 }
-.summary th button {
-  justify-content: start;
-  padding: 0;
-}
-.summary .tag {
-  max-width: 100%;
-}
 .summary th:first-child {
   width: 52%;
 }
-.summary thead th:not(:first-child) {
-  text-align: right;
-}
-.summary tbody tr:last-child,
-.summary thead {
+.summary tbody tr:last-child {
   background: none;
 }
 .summary tbody tr:last-child > * {
   border-bottom: 0;
-}
-.plot {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 10px;
-  margin-top: 6px;
-}
-.plot svg,
-.season svg {
-  display: block;
-}
-.plot text {
-  fill: var(--muted);
-  font-size: 12px;
-  font-weight: 400;
-}
-.scale {
-  display: flex;
-  flex-direction: column;
-  align-items: end;
-  justify-content: space-between;
-  height: 170px;
-  padding-top: 8px;
-}
-.hit {
-  fill: transparent;
-  cursor: pointer;
-}
-.hit:hover,
-.hit:focus-visible {
-  fill: var(--accent);
-  fill-opacity: 0.1;
-}
-.hit:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: -2px;
-}
-.season .hit:hover,
-.season .hit:focus-visible {
-  fill-opacity: 0.5;
-}
-.season svg {
-  margin: 10px 0;
 }
 .accessible {
   position: absolute;
@@ -1094,30 +1064,7 @@ main .library {
 .goalSection .spacer {
   min-width: 0;
 }
-.report .workpanel .tabs {
-  flex-wrap: wrap;
-}
 @media (max-width: 760px) {
-  .report .workbar .tabs {
-    flex-basis: 100%;
-    justify-content: space-between;
-  }
-  .report .workbar .tabs button {
-    font-size: 13px;
-    padding-inline: 6px;
-  }
-  .report .workbar select {
-    flex: 1;
-  }
-  .report .workbar {
-    gap: 6px;
-  }
-  .report .workbar button {
-    min-height: 40px;
-  }
-  .report .workpanel select {
-    max-width: 100%;
-  }
   .summary th,
   .summary td {
     padding-inline: 3px;
@@ -1129,7 +1076,6 @@ main .library {
   .goalSection .row {
     flex-wrap: wrap;
   }
-  .streakdays button,
   .habitdays button {
     padding-inline: 5px;
     min-width: 40px;

@@ -511,7 +511,7 @@ export const resetLabels = {
   ],
   analytics: [
     "Analytics history",
-    "Start reports from now. Earlier sessions remain in Time log, Calendar and goals.",
+    "Start reports from now. Earlier sessions remain in Sessions, Calendar and goals.",
   ],
   timer: [
     "Timer configurations",

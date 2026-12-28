@@ -313,14 +313,7 @@ try {
       document.dispatchEvent(new Event("visibilitychange"));
     });
     await p.waitForTimeout(500);
-    for (const name of [
-      "Today",
-      "Tasks",
-      "Calendar",
-      "Time log",
-      "Progress",
-      "Focus",
-    ]) {
+    for (const name of ["Today", "Tasks", "Calendar", "Progress", "Focus"]) {
       console.log(
         name,
         await p.evaluate(async (name) => {
@@ -338,7 +331,8 @@ try {
       );
       await p.waitForTimeout(300);
       if (name === "Today") await quiet("other page");
-      if (name === "Time log") {
+      if (name === "Progress") {
+        await click("Sessions");
         const rows = p.locator(".log .entry");
         assert.equal(await rows.count(), 60);
         await click("Show more");

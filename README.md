@@ -1,23 +1,24 @@
-# The Stoic
+# The Stoic 2.0.0
 
 A calm study timer, planner and time tracker that keeps your data on your own device. No account, no telemetry, no subscription.
 
-![Focus Studio with a Pomodoro timer over an illustrated evening study](docs/screenshots/focus-studio.jpg)
+![Focus with a Pomodoro timer and Snowfall](docs/screenshots/focus-studio.jpg)
 
 ## What it does
 
 - **Focus timers:** Pomodoro, stopwatch, countdown, deep work, Flowtime and exam practice. Timers survive reloads and sleep.
+- **Focus screen** lets you type a duration, show the local clock, change the backdrop, add ticking and read quotes from nine books. The Windows mini timer follows you into other apps. Browsers that support Picture-in-Picture can open it when you start.
 - **Planning:** tasks, subjects, projects, a board, a calendar and recurring events.
-- **Time log and analytics:** edit any session, filter, chart, and export CSV or JSON.
+- **Progress:** a dashboard, session history, analytics and achievements. Edit any session, filter, chart, and export CSV or JSON.
 - **Goals:** daily, weekly and monthly targets, streaks with rest days, habits and reflections.
 - **Sound Studio:** layered field recordings, generated noise, piano, your own files, and an optional YouTube radio.
 - **Your data:** stored in your browser's IndexedDB, with undo and redo, Trash, rolling snapshots and full backups.
 
-| Today                                                               | Analytics                                                      |
-| ------------------------------------------------------------------- | -------------------------------------------------------------- |
-| ![Today dashboard](docs/screenshots/today.jpg)                      | ![Weekly focus analytics](docs/screenshots/analytics.jpg)      |
-| **Sound Studio**                                                    | **Wallpapers**                                                 |
-| ![Eight illustrated soundscapes](docs/screenshots/sound-studio.jpg) | ![Animated wallpaper gallery](docs/screenshots/wallpapers.jpg) |
+| Today                                                       | Progress                                             |
+| ----------------------------------------------------------- | ---------------------------------------------------- |
+| ![Today dashboard](docs/screenshots/today.jpg)              | ![Weekly progress](docs/screenshots/analytics.jpg)   |
+| **Sound Studio**                                            | **Backdrop**                                         |
+| ![Sound Studio controls](docs/screenshots/sound-studio.jpg) | ![Backdrop choices](docs/screenshots/wallpapers.jpg) |
 
 Screenshots use invented demo data.
 
@@ -25,11 +26,13 @@ Screenshots use invented demo data.
 
 ### Windows app
 
+**Upgrading from 1.4.0?** In the old app select **Settings → Data & Storage → Download media archive**. Save the `.stoic` file outside the app folder and close the app. The first launch of 2.0.0 upgrades the same local workspace even if you run the new file from another folder. See [backup and rollback](docs/USER-GUIDE.md#before-upgrading-on-windows).
+
 1. Download `TheStoic-<version>-win-x64.exe` from the repository's Releases page.
 2. Check it against `SHA256SUMS.txt`:
 
    ```powershell
-   Get-FileHash .\TheStoic-1.4.0-win-x64.exe -Algorithm SHA256
+   Get-FileHash .\TheStoic-2.0.0-win-x64.exe -Algorithm SHA256
    ```
 
 3. Run it. It needs the [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/), which Windows 11 includes.
@@ -38,7 +41,7 @@ The executable is **not code-signed**, so Windows SmartScreen will warn you. If 
 
 ### Web version (Windows, macOS, Linux)
 
-Download `the-stoic-<version>-web.zip`, unzip it, and with [Node.js](https://nodejs.org) 22.18 or newer run:
+Download `the-stoic-<version>-web.zip`, unzip it, and with [Node.js](https://nodejs.org) 24 or newer run:
 
 ```powershell
 node server.mjs
@@ -60,7 +63,7 @@ npm start
 
 ## Privacy
 
-Your timers, tasks, notes and imported files stay on your device. The app has no analytics and no server of its own. It contacts the internet only when you play a YouTube station or a stream address you added. YouTube then applies its own terms, cookies and advertising. Backups and browser storage are not encrypted by the app.
+Your timers, tasks, notes and imported files stay on your device. The app sends no usage reports. The web version runs a server on your own computer. It contacts the internet only when you play a YouTube station or a stream address you added. YouTube then applies its own terms, cookies and advertising. Backups and browser storage are not encrypted by the app.
 
 ## Status and limits
 
@@ -81,4 +84,4 @@ Bug reports, fixes, translations and accessibility feedback are welcome. Start w
 
 ## Licence
 
-Code and original artwork: [MIT](LICENSE). Audio, fonts and libraries keep their own licences, listed in [ASSETS.md](ASSETS.md). Piano music by Kevin MacLeod (incompetech.com), CC BY 4.0.
+Code and original designs: [MIT](LICENSE). Audio, fonts and libraries keep their own licences, listed in [ASSETS.md](ASSETS.md). Piano music by Kevin MacLeod (incompetech.com), CC BY 4.0.

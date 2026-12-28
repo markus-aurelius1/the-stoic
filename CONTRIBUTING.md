@@ -45,5 +45,5 @@ AI-assisted contributions are fine. You are responsible for understanding, testi
 ## Releasing (maintainers)
 
 1. Update the version in `package.json`, `package-lock.json` and `desktop/Launcher.cs`, and add a `CHANGELOG.md` entry.
-2. Push a tag such as `v1.4.0`. The release workflow builds the files and creates a **draft** release.
+2. Push a tag such as `v2.0.0`. The release workflow builds the files and creates a **draft** release.
 3. Try the files, then publish the draft.

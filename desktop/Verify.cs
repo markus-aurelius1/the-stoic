@@ -4,6 +4,7 @@ using System.Drawing;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using Microsoft.Web.WebView2.WinForms;
+using Microsoft.Web.WebView2.Core;
 sealed partial class Workspace {
     void Log(string s){File.AppendAllText("tmp/native.log",DateTime.Now.ToString("HH:mm:ss")+" "+s+Environment.NewLine);}
     async Task Wait(WebView2 v,string expr,int limit=80){
@@ -32,6 +33,8 @@ sealed partial class Workspace {
         await main.CoreWebView2.CallDevToolsProtocolMethodAsync("Runtime.evaluate",
           "{\"expression\":\"document.querySelector('button[aria-label=\\\"Full screen focus\\\"]').click()\",\"userGesture\":true}");
         await Wait(main,"document.fullscreenElement");
+        // The dock stays visible while it has keyboard focus.
+        await main.ExecuteScriptAsync("document.querySelector('.studio .controls .primary').focus()");
         await Wait(main,"document.querySelector('.backdrop canvas')?.clientWidth > 0");
         Log("Focus backdrop mounted in fullscreen");
         await Task.Delay(400);
@@ -61,9 +64,20 @@ sealed partial class Workspace {
         if(WindowState!=before || FormBorderStyle!=border || restored!=windowed || fullscreen)
             throw new Exception("Did not restore "+windowed);
     }
+    async Task Ready(){
+        await Wait(main,"!window.oldDocument && document.querySelector('.first-run button.primary,.studio')");
+        await main.ExecuteScriptAsync("document.querySelector('.first-run button.primary')?.click()");
+        await Wait(main,"document.querySelector('.studio')");
+    }
+    async Task ClickText(string selector,string label){
+        var button="Array.from(document.querySelectorAll('"+selector+"')).find(b=>b.textContent.trim()==='"+label+"')";
+        await Wait(main,button);
+        await main.ExecuteScriptAsync(button+".click()");
+    }
     async Task Verify(){
+        File.WriteAllText("tmp/native.log","");
+        await Ready();
         if(Array.IndexOf(Environment.GetCommandLineArgs(),"--mini")>=0){
-            File.WriteAllText("tmp/native.log","");
             await VerifyMini();
             Log("PASS mini");
             Close();
@@ -91,28 +105,36 @@ sealed partial class Workspace {
                 await Wait(main,theme+"==='"+values[redo?1:0]+"'");
             }
             await Button(main,"button[aria-label=\"Settings\"]");
-            await Button(main,".preferences .primary");
-            await Wait(main,"document.querySelector('dialog[aria-label=\"Data & Storage\"] input[type=file]')");
+            await ClickText(".settings-menu button","Your data");
+            await ClickText(".settings-results button","Data and storage");
+            await Wait(main,"document.querySelector('dialog[aria-label=\"Data and storage\"] input[type=file]')");
             await Wait(main,"document.querySelectorAll('.resetGrid button').length===11");
             await Button(main,".summaryBox button");
             await Wait(main,"document.querySelector('dialog[aria-label=\"Trash\"]')");
-            File.WriteAllText("tmp/management-smoke.log","PASS - Settings, Data & Storage and Trash opened inside WebView2. "+String.Join(" ",args,1,args.Length-1));
+            File.WriteAllText("tmp/management-smoke.log","PASS - Settings, Data and storage and Trash opened inside WebView2. "+String.Join(" ",args,1,args.Length-1));
             Close();
             return;
         }
-        File.WriteAllText("tmp/native.log","");
         Log("Main window launched");
         if(Array.IndexOf(Environment.GetCommandLineArgs(),"--fullscreen")>=0){
             await main.CoreWebView2.CallDevToolsProtocolMethodAsync("Emulation.setFocusEmulationEnabled","{\"enabled\":true}");
+            await main.CoreWebView2.Profile.ClearBrowsingDataAsync(CoreWebView2BrowsingDataKinds.IndexedDb);
+            await main.ExecuteScriptAsync("window.oldDocument=true");
+            main.CoreWebView2.Reload();
+            await Ready();
+            await ClickText(".studio .controls button","Start");
+            await Wait(main,"document.querySelector('.studio .controls .primary').textContent==='Pause'");
             await CheckFullscreen(false);
             await CheckFullscreen(true);
+            await ClickText(".studio .controls button","Pause");
+            await Button(main,"[aria-label=\"Finish session\"]");
             Log("PASS");
             Close();
             return;
         }
-        await Button(main,"button[aria-label=\"Sound Studio\"]");
-        await Wait(main,"document.querySelector('.sound-tabs')");
-        await main.ExecuteScriptAsync("document.querySelectorAll('.sound-tabs button')[2].click()");
+        await Button(main,"button[data-key=s]");
+        await ClickText(".quick-sound button","Open Sound Studio");
+        await ClickText(".sound-tabs button","Radio");
         foreach(var station in new[]{"Lofi Girl","Chillhop Music"}){
             Log(station);
             await Button(main,"[aria-label=\"Listen to "+station+"\"]");

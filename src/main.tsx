@@ -16,7 +16,6 @@ import {
   CalendarDays,
   ListChecks,
   ChartNoAxesColumn,
-  Clock3,
   BookOpen,
   ChevronRight,
   CircleHelp,
@@ -97,7 +96,7 @@ import {
   type Modal,
   type Page,
 } from "./ui";
-import { Today, Goals, Targets, widgets, TodayMore } from "./today";
+import { Today, Targets, widgets, TodayMore } from "./today";
 import {
   Environment,
   Clock,
@@ -118,13 +117,12 @@ import {
 } from "./planner";
 import {
   EntryEditor,
-  Log,
   Calendar,
   EntryList,
   SessionDetails,
   newEntry,
 } from "./history";
-import { Reports } from "./reports";
+import { ProgressPage } from "./ProgressPage";
 import { unlock, chime } from "./sound";
 import { SoundStudio, SoundControls } from "./SoundStudio";
 import { FocusScreen } from "./FocusScreen.tsx";
@@ -137,13 +135,18 @@ const navigation = {
   "Focus Studio": Timer,
   Tasks: ListChecks,
   Calendar: CalendarDays,
-  "Time log": Clock3,
   Analytics: ChartNoAxesColumn,
 };
 const pages = Object.keys(navigation) as (keyof typeof navigation)[];
-const sectionFor = (page: Page) => (page === "Goals" ? "Analytics" : page);
+const inside: Page[] = ["Time log", "Reports", "Goals", "Achievements"];
+const sectionFor = (page: Page) => (inside.includes(page) ? "Analytics" : page);
 const pageLabel = (page: Page) =>
-  page === "Focus Studio" ? "Focus" : page === "Analytics" ? "Progress" : page;
+  ({
+    "Focus Studio": "Focus",
+    Analytics: "Progress",
+    Reports: "Analytics",
+    "Time log": "Sessions",
+  })[page as string] ?? page;
 const channel =
   typeof BroadcastChannel !== "undefined"
     ? new BroadcastChannel("stoic-data")
@@ -164,11 +167,7 @@ function Navigation() {
           return (
             <button
               key={k}
-              className={
-                k === "Calendar" || k === "Time log"
-                  ? "desktop-page"
-                  : undefined
-              }
+              className={k === "Calendar" ? "desktop-page" : undefined}
               aria-current={current === k ? "page" : undefined}
               onClick={() => go(k)}
             >
@@ -186,7 +185,7 @@ function Navigation() {
         <button
           className="more"
           aria-haspopup="dialog"
-          data-current={page === "Calendar" || page === "Time log"}
+          data-current={page === "Calendar"}
           onClick={() => open({ type: "more" })}
         >
           <Ellipsis />
@@ -218,13 +217,6 @@ function WorkspaceMenu() {
         >
           <CalendarDays />
           Calendar
-        </button>
-        <button
-          aria-current={page === "Time log" ? "page" : undefined}
-          onClick={() => go("Time log")}
-        >
-          <Clock3 />
-          Time log
         </button>
         <button onClick={() => show({ type: "command" })}>
           <Search />
@@ -293,7 +285,15 @@ function Palette() {
   const groups: Record<string, Command[]> = {
     Pages: [
       ...pages.map((k) => [pageLabel(k), () => go(k)] as [string, () => void]),
-      ["Goals", () => go("Goals")],
+      ...inside
+        .filter((k) => k !== "Achievements" || d.settings.game)
+        .map(
+          (k) =>
+            [
+              k === "Time log" ? "Sessions (time log)" : pageLabel(k),
+              () => go(k),
+            ] as [string, () => void],
+        ),
     ],
     Actions: [
       ["Reminders", () => open({ type: "alerts" })],
@@ -1047,7 +1047,7 @@ function App({ initial, created }: { initial: Data; created: boolean }) {
       t ? "Previous session saved, Timer started" : "Timer started",
     );
     onStart(started);
-    if (page === "Today")
+    if (page === "Today" || page === "Analytics")
       void started.then((ok) => {
         if (ok) go("Focus Studio");
       });
@@ -1138,7 +1138,7 @@ function App({ initial, created }: { initial: Data; created: boolean }) {
             : undefined;
       // An expiry should not throw away an unrelated form that is being edited.
       if (modal && !["quick", "review", "reset"].includes(modal.type)) {
-        toast(duration(used) + " saved to Time log");
+        toast(duration(used) + " saved to Sessions");
         return;
       }
       open({
@@ -1154,7 +1154,7 @@ function App({ initial, created }: { initial: Data; created: boolean }) {
       });
     } else {
       setModal(null);
-      toast(duration(used) + " saved to Time log");
+      toast(duration(used) + " saved to Sessions");
     }
   }
   useEffect(() => {
@@ -1558,12 +1558,10 @@ function App({ initial, created }: { initial: Data; created: boolean }) {
                     <Today />
                   ) : page === "Tasks" ? (
                     <Planner />
-                  ) : page === "Time log" ? (
-                    <Log />
                   ) : page === "Calendar" ? (
                     <Calendar />
                   ) : (
-                    <Reports goals={<Goals />} />
+                    <ProgressPage />
                   )}
                 </main>
               )}

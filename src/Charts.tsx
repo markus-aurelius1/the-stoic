@@ -1,7 +1,15 @@
-import { useState, type KeyboardEvent } from "react";
-import { useApp } from "./ui.tsx";
-import { HOUR, format, type Entry } from "./model.ts";
 import {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent,
+  type ReactNode,
+} from "react";
+import { useApp } from "./ui.tsx";
+import { HOUR, duration, format, type Data, type Entry } from "./model.ts";
+import {
+  groups,
   series,
   hourly,
   workTime,
@@ -10,11 +18,11 @@ import {
   ridgePath,
 } from "./analysis.ts";
 
-function navigate(e: KeyboardEvent<SVGSVGElement>) {
+function navigate(e: KeyboardEvent<Element>) {
   const targets = Array.from(
-    e.currentTarget.querySelectorAll<SVGRectElement>('[role="button"]'),
+    e.currentTarget.querySelectorAll<HTMLElement | SVGElement>(".hit"),
   );
-  const i = targets.indexOf(e.target as SVGRectElement);
+  const i = targets.indexOf(e.target as HTMLElement);
   if (i < 0) return;
   if (e.key === "Enter" || e.key === " ") {
     e.preventDefault();
@@ -35,176 +43,251 @@ function navigate(e: KeyboardEvent<SVGSVGElement>) {
   e.preventDefault();
   targets[Math.max(0, Math.min(targets.length - 1, next))].focus();
 }
-type Point = { k: string; r: Entry[]; n: number };
-function Plot({
+
+/** Charts draw themselves the first time they are scrolled into view. */
+export function useSeen<T extends Element>() {
+  const ref = useRef<T>(null),
+    [seen, see] = useState(false);
+  useEffect(() => {
+    if (seen || !ref.current) return;
+    const watch = new IntersectionObserver(
+      ([entry]) => entry.isIntersecting && see(true),
+      { threshold: 0.2 },
+    );
+    watch.observe(ref.current);
+    return () => watch.disconnect();
+  }, [seen]);
+  return [ref, seen] as const;
+}
+
+export const subjectColor = (d: Data, id: string) =>
+  d.subjects.find((s) => s.id === id)?.color || "var(--fill)";
+export const segments = (d: Data, rows: Entry[]) =>
+  groups(rows, (x) => x.subject).map((x) => ({
+    key: x.key,
+    n: x.n,
+    color: subjectColor(d, x.key),
+  }));
+
+export type Column = {
+  k: string;
+  n: number;
+  r: Entry[];
+  /** Spoken and shown on hover, for example "Mon 28 Dec, 1 h 20 min". */
+  tip: string;
+  label?: string;
+  /** Printed above the column. Keep to the one or two that matter. */
+  value?: string;
+  tone?: "now" | "best";
+  parts?: { key: string; n: number; color: string }[];
+  /** Break time, drawn under the baseline. */
+  below?: number;
+};
+export function Columns({
   points,
-  style = "Bars",
-  unit,
-  goal = 0,
   label,
+  height = 170,
+  goal = 0,
+  style = "Bars",
+  pick,
+  children,
 }: {
-  points: Point[];
-  style?: string;
-  unit: string;
-  goal?: number;
+  points: Column[];
   label: string;
+  height?: number;
+  goal?: number;
+  style?: string;
+  pick: (p: Column, i: number) => void;
+  children?: ReactNode;
 }) {
-  const { open } = useApp(),
-    [active, set] = useState(0);
+  const [active, set] = useState(-1),
+    [ref, seen] = useSeen<HTMLDivElement>();
   const max = Math.max(goal || 1, ...points.map((p) => p.n)),
-    step = 100 / points.length,
-    line = style !== "Bars",
-    y = (n: number) => 18 + 140 * (1 - n / max);
+    low = Math.max(0, ...points.map((p) => p.below || 0)),
+    up = (n: number) => (n / max) * 100,
+    bars = style === "Bars",
+    // Tab lands on the newest column, which is usually the interesting one.
+    stop = active < 0 ? points.length - 1 : Math.min(active, points.length - 1);
+  const x = (i: number) => ((i + 0.5) / points.length) * 100;
   const path = points
-    .map((p, i) => (i ? "L" : "M") + (i + 0.5) * step + " " + y(p.n))
-    .join(" ");
-  const caption = (k: string) =>
-    unit === "Hour"
-      ? k
-      : unit === "Year"
-        ? k.slice(0, 4)
-        : unit === "Month"
-          ? format(k, { month: "short" })
-          : points.length <= 7 && unit === "Day"
-            ? format(k, { weekday: "short" })
-            : format(k);
+    .map((p, i) => {
+      if (!i) return "M" + x(0) + " " + (100 - up(p.n));
+      const mid = (x(i - 1) + x(i)) / 2;
+      return `C${mid} ${100 - up(points[i - 1].n)} ${mid} ${100 - up(p.n)} ${x(i)} ${100 - up(p.n)}`;
+    })
+    .join("");
   return (
-    <div className="plot">
-      <div className="scale">
-        <small>{workTime(max)}</small>
-        <small>0</small>
-      </div>
+    <div
+      ref={ref}
+      className={"plot" + (seen ? " seen" : "") + (bars ? "" : " lines")}
+    >
       <div className="scroll">
-        <svg
+        <div
+          className="cols"
           role="group"
           aria-label={label}
           onKeyDown={navigate}
-          width="100%"
-          height="192"
-          style={{
-            minWidth:
-              points.length *
-              (unit === "Hour" ? 40 : points.length <= 7 ? 42 : 54),
-          }}
+          data-dense={points.length > 45 || undefined}
+          style={
+            {
+              "--n": points.length,
+              "--h": height + "px",
+              "--low": low ? Math.max(6, (low / max) * height) + "px" : "0px",
+            } as CSSProperties
+          }
         >
-          {line && (
-            <svg
-              width="100%"
-              height="192"
-              viewBox="0 0 100 192"
-              preserveAspectRatio="none"
-            >
+          {!bars && (
+            <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
               {style !== "Line" && (
                 <path
-                  d={
-                    path +
-                    " L" +
-                    (100 - step / 2) +
-                    " 158 L" +
-                    step / 2 +
-                    " 158 Z"
-                  }
-                  fill="var(--tint)"
+                  className="area"
+                  d={path + `L${x(points.length - 1)} 100L${x(0)} 100Z`}
                 />
               )}
-              <path
-                d={path}
-                fill="none"
-                stroke="var(--accent)"
-                strokeWidth={2}
-                vectorEffect="non-scaling-stroke"
-              />
+              <path className="stroke" d={path} pathLength={1} />
             </svg>
           )}
-          {points.map(({ k, r, n }, i) => {
-            const x = (i + 0.5) * step + "%",
-              text =
-                (unit === "Hour"
-                  ? k
-                  : format(k, {
-                      year: "numeric",
-                      month: "short",
-                      day: "numeric",
-                    })) +
-                ", " +
-                workTime(n);
-            return (
-              <g key={k}>
-                {line ? (
-                  <circle cx={x} cy={y(n)} r="3" fill="var(--accent)" />
-                ) : (
-                  <rect
-                    x={(i + 0.5) * step - Math.min(6, step / 4) + "%"}
-                    y={y(n)}
-                    width={Math.min(12, step / 2) + "%"}
-                    height={n ? Math.max(1, 158 - y(n)) : 0}
-                    fill="var(--accent)"
-                    rx={3}
-                  />
-                )}
-                <text x={x} y={180} textAnchor="middle">
-                  {caption(k)}
-                </text>
-                <rect
-                  className="hit"
-                  x={i * step + "%"}
-                  width={step + "%"}
-                  height="190"
-                  tabIndex={Math.min(active, points.length - 1) === i ? 0 : -1}
-                  role="button"
-                  aria-label={caption(k) + ", " + text}
-                  data-tip={text}
-                  onFocus={() => set(i)}
-                  onClick={() =>
-                    open({
-                      type: "sessions",
-                      date: unit === "Day" ? k : undefined,
-                      text: unit === "Hour" ? k : format(k),
-                      rows:
-                        style === "Growth"
-                          ? points.slice(0, i + 1).flatMap((p) => p.r)
-                          : r,
-                    })
-                  }
-                />
-              </g>
-            );
-          })}
           {goal > 0 && (
-            <line
-              x1="0"
-              x2="100%"
-              y1={y(goal)}
-              y2={y(goal)}
-              stroke="var(--ink)"
-              strokeDasharray="5 5"
-              pointerEvents="none"
-            />
+            <span
+              className="goalline"
+              style={{ top: height * (1 - goal / max) + "px" }}
+            >
+              <small>Goal {duration(goal)}</small>
+            </span>
           )}
-        </svg>
+          {points.map((p, i) => (
+            <button
+              key={i}
+              type="button"
+              className={"hit" + (p.tone ? " " + p.tone : "")}
+              tabIndex={i === stop ? 0 : -1}
+              aria-label={
+                p.label && !p.tip.includes(p.label)
+                  ? p.label + ", " + p.tip
+                  : p.tip
+              }
+              data-tip={p.tip}
+              onFocus={() => set(i)}
+              onClick={() => pick(p, i)}
+              style={{ "--i": i / points.length } as CSSProperties}
+            >
+              <span className="stem">
+                {p.value && (
+                  <b style={{ bottom: `calc(${up(p.n)}% + 6px)` }}>{p.value}</b>
+                )}
+                {bars ? (
+                  <i
+                    className={p.n ? undefined : "empty"}
+                    style={{ height: p.n ? `max(4px, ${up(p.n)}%)` : 4 }}
+                  >
+                    {p.parts &&
+                      p.parts.map((s) => (
+                        <i
+                          key={s.key}
+                          style={{ flexGrow: s.n, background: s.color }}
+                        />
+                      ))}
+                  </i>
+                ) : (
+                  <i className="dot" style={{ bottom: up(p.n) + "%" }} />
+                )}
+              </span>
+              {low > 0 && (
+                <span className="below">
+                  <i
+                    style={{
+                      height: p.below
+                        ? `max(2px, ${(p.below / low) * 100}%)`
+                        : 0,
+                    }}
+                  />
+                </span>
+              )}
+              {p.label && <small>{p.label}</small>}
+            </button>
+          ))}
+        </div>
       </div>
+      {children}
     </div>
   );
 }
+
+const long = (k: string) =>
+  format(k, { weekday: "short", day: "numeric", month: "short" });
 export function Bars({
   rows,
   days,
   style = "Bars",
   unit = "Day",
+  color = false,
+  breaks,
 }: {
   rows: Entry[];
   days: string[];
   style?: string;
   unit?: string;
+  color?: boolean;
+  breaks?: Entry[];
 }) {
-  const { d } = useApp();
+  const { d, today, open } = useApp(),
+    points = series(rows, days, unit, style),
+    rest = breaks && series(breaks, days, unit, "Bars");
+  const name = (k: string) =>
+    unit === "Year"
+      ? k.slice(0, 4)
+      : unit === "Month"
+        ? format(k, { month: "long", year: "numeric" })
+        : unit === "Week"
+          ? "Week of " + format(k)
+          : long(k);
+  const label = (k: string, i: number) => {
+    const last = i === points.length - 1;
+    if (unit === "Year") return k.slice(0, 4);
+    if (unit === "Month")
+      return points.length <= 12
+        ? format(k, { month: "short" })
+        : i % 6 === 0
+          ? format(k, { month: "short", year: "2-digit" })
+          : undefined;
+    if (unit === "Day" && points.length <= 7)
+      return format(k, { weekday: "short" });
+    if (last && k === today) return "Today";
+    // Leave clear space around the final label.
+    const step = Math.ceil(points.length / 6);
+    return last || (i % step === 0 && points.length - 1 - i >= step * 0.7)
+      ? format(k)
+      : undefined;
+  };
   return (
-    <Plot
-      points={series(rows, days, unit, style)}
-      style={style}
-      unit={unit}
-      goal={unit === "Day" ? d.settings.goal * HOUR : 0}
+    <Columns
       label="Focus history"
+      style={style}
+      goal={unit === "Day" && style !== "Growth" ? d.settings.goal * HOUR : 0}
+      points={points.map((p, i) => ({
+        ...p,
+        label: label(p.k, i),
+        tone: unit === "Day" && p.k === today ? "now" : undefined,
+        parts: color && style === "Bars" ? segments(d, p.r) : undefined,
+        below: rest ? rest[i].n : undefined,
+        tip:
+          name(p.k) +
+          ", " +
+          workTime(p.n) +
+          (style === "Growth" ? " in total" : "") +
+          (rest?.[i].n ? ", " + workTime(rest[i].n) + " of breaks" : ""),
+      }))}
+      pick={(p, i) =>
+        open({
+          type: "sessions",
+          date: unit === "Day" ? p.k : undefined,
+          text: name(p.k),
+          rows:
+            style === "Growth"
+              ? points.slice(0, i + 1).flatMap((x) => x.r)
+              : p.r,
+        })
+      }
     />
   );
 }
@@ -213,34 +296,28 @@ export function Season({ rows }: { rows: Entry[] }) {
     points = season(rows, today),
     heights = seasonHeights(points.map((p) => p.n)),
     path = ridgePath(heights),
-    [active, set] = useState(89);
-  const label = ({ k, n }: Point) =>
+    [active, set] = useState(89),
+    [ref, seen] = useSeen<HTMLElement>();
+  const label = ({ k, n }: { k: string; n: number }) =>
     format(k, { month: "short", day: "numeric", year: "numeric" }) +
     ", " +
     workTime(n);
   return (
-    <section className="season">
+    <section ref={ref} className={"card season" + (seen ? " seen" : "")}>
       <div className="row between wrap">
         <h2>This season</h2>
         <small>{label(points[active])}</small>
       </div>
       <svg
         width="100%"
-        height="126"
+        height="150"
         viewBox="-.5 -3 90 104"
         preserveAspectRatio="none"
         role="group"
         aria-label="Focus over the last 90 days"
         onKeyDown={navigate}
       >
-        <path d={path + " L89 100 L0 100 Z"} fill="var(--digit)" />
-        <path
-          d={path}
-          stroke="var(--flake)"
-          fill="none"
-          strokeWidth="1.5"
-          vectorEffect="non-scaling-stroke"
-        />
+        <path className="ridge" d={path + " L89 100 L0 100 Z"} />
         {points.map((p, i) => (
           <rect
             className="hit"
@@ -269,32 +346,50 @@ export function Season({ rows }: { rows: Entry[] }) {
         <small>{format(points[0].k)}</small>
         <small>Today</small>
       </div>
-      <table className="accessible">
-        <caption>Daily focus over the last 90 days</caption>
-        <thead>
-          <tr>
-            <th>Date</th>
-            <th>Focus</th>
-          </tr>
-        </thead>
-        <tbody>
-          {points.map((p) => (
-            <tr key={p.k}>
-              <th scope="row">{p.k}</th>
-              <td>{workTime(p.n)}</td>
+      <div className="accessible">
+        <table>
+          <caption>Daily focus over the last 90 days</caption>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Focus</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {points.map((p) => (
+              <tr key={p.k}>
+                <th scope="row">{p.k}</th>
+                <td>{workTime(p.n)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </section>
   );
 }
 export function Hours({ rows }: { rows: Entry[] }) {
-  const { points } = hourly(rows);
+  const { open } = useApp(),
+    { points } = hourly(rows),
+    peak = points.reduce((a, p) => (p.n > a.n ? p : a), points[0]);
+  const hour = (k: string) => k.padStart(5, "0");
   return (
-    <section>
-      <h2>Focus by time of day</h2>
-      <Plot points={points} unit="Hour" label="Focus by hour" />
+    <section className="card">
+      <div className="row between">
+        <h2>Time of day</h2>
+        {peak.n > 0 && <small>Peak at {hour(peak.k)}</small>}
+      </div>
+      <Columns
+        label="Focus by hour"
+        height={150}
+        points={points.map((p, i) => ({
+          ...p,
+          label: i % 6 === 0 ? hour(p.k) : i === 23 ? "24:00" : undefined,
+          tone: p.n && p === peak ? "best" : undefined,
+          tip: hour(p.k) + ", " + workTime(p.n),
+        }))}
+        pick={(p) => open({ type: "sessions", text: hour(p.k), rows: p.r })}
+      />
     </section>
   );
 }

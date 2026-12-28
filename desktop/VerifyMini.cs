@@ -122,12 +122,12 @@ sealed partial class Workspace {
         await main.CoreWebView2.Profile.ClearBrowsingDataAsync(CoreWebView2BrowsingDataKinds.IndexedDb);
         await main.ExecuteScriptAsync("window.oldDocument=true");
         main.CoreWebView2.Reload();
-        await Wait(main,"!window.oldDocument && document.querySelector('.studio')");
+        await Ready();
         await CheckSwitches();
         await main.CoreWebView2.Profile.ClearBrowsingDataAsync(CoreWebView2BrowsingDataKinds.IndexedDb);
         await main.ExecuteScriptAsync("window.oldDocument=true");
         main.CoreWebView2.Reload();
-        await Wait(main,"!window.oldDocument && document.querySelector('.studio')");
+        await Ready();
         await Button(main,".about button");
         await Wait(main,"document.querySelector('dialog[open] button')");
         await main.ExecuteScriptAsync("[...document.querySelectorAll('dialog button')].find(b=>b.textContent.includes('Mathematics')).click()");
@@ -180,6 +180,9 @@ sealed partial class Workspace {
         v=f.View;
         Require(f.Bounds==saved && f.TopMost && Math.Abs(f.Opacity-.72)<.01,"Restored preferences and bounds");
         await Wait(v,"document.querySelector('main').dataset.quiet==='false'");
+        // The red channel of the theme's own background, seen at 72% over white.
+        var ground=Int32.Parse(await v.ExecuteScriptAsync("[...document.querySelectorAll('html,body,main')].map(el=>getComputedStyle(el).backgroundColor).filter(c=>c!=='rgba(0, 0, 0, 0)').map(c=>+c.match(/\\d+/)[0]).pop()"));
+        var blended=ground*.72+255*.28;
         Log("Subject, snap, resize, pin, opacity, auto-hide setting and reopening passed");
         WindowState=FormWindowState.Minimized;
         using(var cover = new Form {BackColor=Color.White,FormBorderStyle=FormBorderStyle.None,StartPosition=FormStartPosition.Manual,Bounds=Screen.FromControl(f).Bounds}){
@@ -191,7 +194,7 @@ sealed partial class Workspace {
                 using(var g=Graphics.FromImage(shot))g.CopyFromScreen(f.Location,Point.Empty,f.Size);
                 shot.Save("tmp/mini-composited.png");
                 var color=shot.GetPixel(f.Width/2,10);
-                Require(Math.Abs(color.R-223)<6 && shot.GetPixel(0,0).R>240,"Composited opacity or corners");
+                Require(Math.Abs(color.R-blended)<6 && shot.GetPixel(0,0).R>240,"Composited opacity or corners");
             }
             var read="document.querySelector('[role=timer]').textContent";
             var earlier=await v.ExecuteScriptAsync(read);
@@ -251,7 +254,7 @@ sealed partial class Workspace {
         await main.CoreWebView2.Profile.ClearBrowsingDataAsync(CoreWebView2BrowsingDataKinds.IndexedDb);
         await main.ExecuteScriptAsync("window.oldDocument=true");
         main.CoreWebView2.Reload();
-        await Wait(main,"!window.oldDocument && document.querySelector('.studio')");
+        await Ready();
         await Button(main,".modes button:nth-child(3)");
         await Wait(main,"document.querySelector('.modes [aria-pressed=true]').textContent==='Stopwatch'");
         f=await OpenMini();

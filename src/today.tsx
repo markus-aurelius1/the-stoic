@@ -22,7 +22,9 @@ import { projectOf, activeSubjects } from "./model";
 import { workTime, goalData, total, count, daily, duration } from "./analysis";
 import { TaskRow, Starter, dueToday, available } from "./planner";
 import { Allocation, Insights } from "./reports";
-import { Bars } from "./Charts.tsx";
+import { Bars, subjectColor } from "./Charts.tsx";
+import { StreakCard, GoalTrack } from "./Progress.tsx";
+import { Ring } from "./Marks.tsx";
 
 export const widgets = [
   "Overview",
@@ -43,8 +45,8 @@ export function TodayMore() {
   return (
     <div className="stack">
       <div className="row wrap">
-        <button onClick={() => go("Goals")}>Study streak</button>
-        <button onClick={() => go("Analytics")}>Open progress</button>
+        <button onClick={() => go("Analytics")}>Study streak</button>
+        <button onClick={() => go("Reports")}>Open analytics</button>
         <button onClick={() => open({ type: "reset" })}>Reset timer</button>
         <button onClick={() => open({ type: d.timer ? "notes" : "timer" })}>
           {d.timer ? "Session notes" : "Timer settings"}
@@ -115,6 +117,7 @@ export function Today() {
         at: x.start,
         name: title(d, x),
         length: x.end - x.start,
+        color: x.kind === "Focus" ? subjectColor(d, x.subject) : "var(--muted)",
         act: () => {
           const entry = d.entries.find((e) => e.id === x.id);
           open(entry ? { type: "entry", entry } : { type: "notes" });
@@ -127,6 +130,7 @@ export function Today() {
           at: Date.parse(today + "T" + task.at),
           name: task.name,
           length: task.estimate * MIN,
+          color: subjectColor(d, task.subject),
           act: () => open({ type: "task", task }),
           planned: true,
         })),
@@ -174,12 +178,12 @@ export function Today() {
           >
             {goal ? "of " + workTime(goal) : "Rest day"}
           </button>
-          {!!goal && <Bar n={n} max={goal} />}
         </div>
       )}
+      {show(0) && <GoalTrack rows={f} goal={goal} />}
       <div className="pair">
         {show(1) && (
-          <section>
+          <section className="card">
             <h2>To do</h2>
             {!tasks.length && (
               <p>
@@ -200,7 +204,7 @@ export function Today() {
             </div>
           </section>
         )}
-        <section>
+        <section className="card">
           {show(3) && (
             <>
               <h2>Your day</h2>
@@ -212,6 +216,7 @@ export function Today() {
                   <button
                     key={x.id}
                     className={"agenda" + ("planned" in x ? " planned" : "")}
+                    style={{ "--color": x.color } as React.CSSProperties}
                     onClick={x.act}
                   >
                     <small>{time(x.at)}</small>
@@ -234,7 +239,7 @@ export function Today() {
                   Add time
                 </button>
                 <button className="plain" onClick={() => go("Time log")}>
-                  Time log
+                  All sessions
                 </button>
               </div>
             </>
@@ -300,6 +305,7 @@ export function Targets() {
             <button
               type="button"
               key={k}
+              aria-pressed={s.rest.includes(i)}
               className={s.rest.includes(i) ? "selected" : ""}
               onClick={() =>
                 set({
@@ -336,11 +342,7 @@ export function Targets() {
 export function Goals() {
   const { d, save, open, today, rows } = useApp(),
     s = d.settings,
-    { r, mr, map, record, best, days, outlook, milestones } = goalData(
-      d,
-      rows,
-      today,
-    ),
+    { r, mr, days, outlook } = goalData(d, rows, today),
     [habitDate, pickWeek] = useState(""),
     habitStart = week(habitDate || today),
     habitDays = dates(habitStart, add(habitStart, 6)),
@@ -352,6 +354,27 @@ export function Goals() {
     b = period === "Week" ? add(a, 6) : add(add(a, 32).slice(0, 8) + "01", -1),
     reflection = period + a,
     rr = inRange(r, a, b > today ? today : b);
+  const gauge = (name: string, target: number, list: typeof r) => {
+    const n = total(list),
+      goal = target * HOUR;
+    return (
+      <button
+        type="button"
+        className="gauge"
+        key={name}
+        onClick={() => open({ type: "sessions", text: name, rows: list })}
+      >
+        <span className="dial">
+          <Ring part={goal ? n / goal : 0} size={112} width={9} />
+          <b>{goal ? Math.floor((n / goal) * 100) + "%" : "Rest"}</b>
+        </span>
+        <strong>{name}</strong>
+        <small>
+          {duration(n)} of {goal ? duration(goal) : "a rest day"}
+        </small>
+      </button>
+    );
+  };
   const progress = (name: string, target: number, list: typeof r) => (
     <button
       className="progress"
@@ -372,38 +395,48 @@ export function Goals() {
   );
   return (
     <div className="stack goals">
-      <div className="row wrap between">
-        <p>
-          Your current streak is {record.current}{" "}
-          {record.current === 1 ? "day" : "days"}. Your best is {record.best}{" "}
-          {record.best === 1 ? "day" : "days"}. Your longest focus session was{" "}
-          {duration(best)}.
-        </p>
+      <header className="pagehead">
+        <div>
+          <h1>Goals</h1>
+          <p>
+            What you are working towards, and the habits that get you there.
+          </p>
+        </div>
         <button className="primary" onClick={() => open({ type: "targets" })}>
           Edit goals
         </button>
-      </div>
-      <div className="pair">
-        <div className="goalSection">
-          <h2>Study targets</h2>
-          {progress(
+      </header>
+      <div className="card goalSection">
+        <h2>Study targets</h2>
+        <div className="gauges">
+          {gauge(
             "Today",
             s.rest.includes(weekday(today)) ? 0 : s.goal,
             inRange(r, today),
           )}
-          {progress("This week", s.weekly, inRange(r, days[0], today))}
-          {progress("This month", s.monthly, mr)}
-          {progress(
+          {gauge("This week", s.weekly, inRange(r, days[0], today))}
+          {gauge("This month", s.monthly, mr)}
+          {gauge(
             "This year",
             s.yearly,
             inRange(r, today.slice(0, 4) + "-01-01", today),
           )}
-          {outlook && <p>{outlook}</p>}
         </div>
+        {(outlook || (s.game && !!s.challenge)) && (
+          <p>
+            {outlook}
+            {s.game && !!s.challenge && (
+              <>
+                {" "}
+                {count(mr)} of {s.challenge} sessions in this month’s challenge.
+              </>
+            )}
+          </p>
+        )}
       </div>
-      <div className="goalSection">
-        <div className="row wrap between">
-          <h2>Goals &amp; milestones</h2>
+      <div className="card goalSection">
+        <div className="row wrap">
+          <h2 className="spacer">Goals &amp; milestones</h2>
           <button onClick={() => open({ type: "manage", collection: "goals" })}>
             Manage
           </button>
@@ -444,7 +477,7 @@ export function Goals() {
             );
           })}
       </div>
-      <div className="goalSection habits">
+      <div className="card goalSection habits">
         <div className="row between">
           <h2>Habit tracker</h2>
           <button className="plain" onClick={() => pickWeek("")}>
@@ -539,53 +572,7 @@ export function Goals() {
         </form>
       </div>
       <div className="pair">
-        <div className="goalSection">
-          <h2>Study streak</h2>
-          <div className="row streakdays">
-            {days.map((k, i) => (
-              <button
-                key={k}
-                aria-label={
-                  "MTWTFSS"[i] + ", " + k + ", " + duration(total(map[k] || []))
-                }
-                onClick={() =>
-                  open({
-                    type: "sessions",
-                    date: k,
-                    text: k,
-                    rows: map[k] || [],
-                  })
-                }
-                className={total(map[k] || []) >= MIN ? "selected" : ""}
-              >
-                {"MTWTFSS"[i]}
-              </button>
-            ))}
-          </div>
-          <small>A minute of focus counts. Rest days preserve a streak.</small>
-          {s.game && (
-            <>
-              <h3>Milestones</h3>
-              {milestones.map(({ n, remaining }) => (
-                <p
-                  className={
-                    "row milestone " + (remaining <= 0 ? "reached" : "")
-                  }
-                  key={n}
-                >
-                  {n} h,{" "}
-                  {remaining <= 0 ? "Reached" : duration(remaining) + " to go"}
-                </p>
-              ))}
-              {!!s.challenge && (
-                <p>
-                  {count(mr)} / {s.challenge} sessions this month
-                </p>
-              )}
-            </>
-          )}
-        </div>
-        <div className="goalSection">
+        <div className="card goalSection">
           <h2>Reflection</h2>
           <Tabs options={["Week", "Month"]} value={period} pick={change} />
           <div className="row wrap">
@@ -630,31 +617,31 @@ export function Goals() {
           />
           <small>Saved when you leave the field.</small>
         </div>
-      </div>
-      <div className="goalSection">
-        <div className="row between">
-          <h2>Subject and project targets</h2>
-          <button onClick={() => open({ type: "library" })}>Manage</button>
+        <div className="card goalSection">
+          <div className="row between">
+            <h2>Subject and project targets</h2>
+            <button onClick={() => open({ type: "library" })}>Manage</button>
+          </div>
+          {activeSubjects(d)
+            .filter((x) => x.target)
+            .map((x) =>
+              progress(
+                x.name,
+                x.target,
+                r.filter((e) => e.subject === x.id),
+              ),
+            )}
+          {d.projects
+            .filter((x) => x.target && !x.archived)
+            .map((x) =>
+              progress(
+                x.name,
+                x.target,
+                r.filter((e) => projectOf(d, e) === x.id),
+              ),
+            )}
+          <p>Set a target in any subject or project to track its total here.</p>
         </div>
-        {activeSubjects(d)
-          .filter((x) => x.target)
-          .map((x) =>
-            progress(
-              x.name,
-              x.target,
-              r.filter((e) => e.subject === x.id),
-            ),
-          )}
-        {d.projects
-          .filter((x) => x.target && !x.archived)
-          .map((x) =>
-            progress(
-              x.name,
-              x.target,
-              r.filter((e) => projectOf(d, e) === x.id),
-            ),
-          )}
-        <p>Set a target in any subject or project to track its total here.</p>
       </div>
     </div>
   );

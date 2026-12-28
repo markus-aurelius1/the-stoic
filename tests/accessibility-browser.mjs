@@ -64,9 +64,11 @@ const pages = [
   "Focus",
   "Tasks",
   "Calendar",
-  "Time log",
   "Progress",
+  "Sessions",
+  "Analytics",
   "Goals",
+  "Achievements",
 ];
 let browser;
 const found = [];
@@ -106,7 +108,7 @@ try {
         found.push(`${viewport.width}px ${where}: ${problem}`);
     };
     for (const name of pages) {
-      if (viewport.width < 760 && ["Calendar", "Time log"].includes(name)) {
+      if (viewport.width < 760 && name === "Calendar") {
         await button("More").click();
         await page
           .getByRole("dialog", { name: "More" })
@@ -168,9 +170,9 @@ try {
       await page.keyboard.type(name);
       await page.keyboard.press("Enter");
       await field.waitFor({ state: "hidden" });
-      if (name === "Goals" || name === "Progress") {
+      if (pages.indexOf(name) >= pages.indexOf("Progress")) {
         assert.equal(
-          await button(name === "Goals" ? "Goals" : "Overview").getAttribute(
+          await button(name === "Progress" ? "Dashboard" : name).getAttribute(
             "aria-pressed",
           ),
           "true",
@@ -192,11 +194,23 @@ try {
       .getByRole("button", { name: "More", exact: true })
       .press("Enter");
     await page.getByRole("button", { name: /Study streak/ }).press("Enter");
-    assert.equal(await button("Goals").getAttribute("aria-pressed"), "true");
+    assert.equal(
+      await button("Dashboard").getAttribute("aria-pressed"),
+      "true",
+    );
     await button("Focus").click();
     for (const key of ["b", "s"]) {
       await page.keyboard.press(key);
-      await page.locator(".backdrop-panel").waitFor();
+      const panel = page.locator(".backdrop-panel");
+      await panel.waitFor();
+      assert.equal(
+        await panel.getAttribute("aria-label"),
+        key === "b" ? "Backdrop" : "Sound",
+      );
+      assert.equal(
+        await panel.evaluate((el) => el.contains(document.activeElement)),
+        true,
+      );
       await record(key + " panel");
       await page.keyboard.press("Escape");
       assert.equal(
@@ -205,6 +219,7 @@ try {
           .evaluate((el) => el === document.activeElement),
         true,
       );
+      await panel.waitFor({ state: "detached" });
     }
     await button("Edit time 25:00").press("Enter");
     await record("typed duration");
@@ -300,7 +315,9 @@ try {
   await tabTo(button("Finish session"));
   await key("Enter");
   await button("Start focus").waitFor();
-  await tabTo(button("Time log"));
+  await tabTo(button("Progress"));
+  await key("Enter");
+  await tabTo(button("Sessions"));
   await key("Enter");
   await p.locator(".log .entry").first().waitFor();
   await tabTo(button("Focus"));

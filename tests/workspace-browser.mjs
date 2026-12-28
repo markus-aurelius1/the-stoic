@@ -214,6 +214,14 @@ try {
     await page.close();
   }
   await click("Progress");
+  // The streak card, three charts and the year are drawn from saved sessions.
+  assert.equal(await page.locator(".streakdays button").count(), 7);
+  assert.equal(await page.locator(".plot").count(), 3);
+  await click("90D, last 90 days");
+  assert.equal(await page.locator(".plot").first().locator(".hit").count(), 90);
+  await click("Achievements");
+  assert.equal(await page.locator(".medals > li").count(), 32);
+  await click("Analytics");
   const ridge = page.locator(".season .hit");
   assert.equal(await ridge.count(), 90);
   assert.equal(await page.locator(".season tbody tr").count(), 90);
@@ -248,7 +256,7 @@ try {
   await page.keyboard.press("Control+y");
   await wait("Change redone");
   assert.equal(await note.inputValue(), "Timing notes");
-  await click("Time log");
+  await click("Sessions");
   await click("Add time");
   await field("Title").fill("Review");
   await field("Start").fill("2025-02-10T23:45");
@@ -266,7 +274,12 @@ try {
   await page.getByPlaceholder("Replace tags").fill("C");
   await click("Apply");
   await wait("Entries updated");
-  await click("Progress");
+  await click("Filter");
+  await page.getByLabel("Session tag").selectOption("A");
+  await page.getByText("No sessions match.").first().waitFor();
+  await page.getByLabel("Session tag").selectOption("C");
+  await page.locator(".log .entry").first().waitFor();
+  await click("Analytics");
   await page.getByLabel("Report period").selectOption("All time");
   await click("Filter");
   await page.getByLabel("Report tag").selectOption("C");
@@ -453,7 +466,11 @@ try {
     await pb("More", p.locator(".log")).click();
     await p.getByLabel("Group sessions").selectOption("Subject");
   };
-  await go("Time log");
+  const history = async () => {
+    await go("Progress");
+    await pb("Sessions").click();
+  };
+  await history();
   await range(today, today);
   const paused = await p.locator(".log .entries .entry").count();
   check(paused === 1, "Paused Stopwatch shows " + paused + " Time log rows");
@@ -542,7 +559,7 @@ try {
   check(!active, "Focus today lists " + active + " Active rows");
   await pb("Close", dialog).click();
   await dialog.waitFor({ state: "hidden" });
-  await go("Time log");
+  await history();
   await range("2025-03-05", "2025-03-05");
   await p.getByLabel("Sort entries").selectOption("Longest");
   const longest = await p.locator(".log .entries .entry b").first().innerText();
@@ -581,7 +598,7 @@ try {
   );
   await pb("Close", dialog).click();
   await dialog.waitFor({ state: "hidden" });
-  await go("Time log");
+  await history();
   await range(today, today);
   const running = await p.locator(".log .entries .entry").count();
   check(running === 1, "Running timer adds " + (running - 1) + " log rows");
@@ -592,21 +609,27 @@ try {
     summary.length === 1 && summary[0].includes("1 session"),
     "Time log groups with a running timer read " + JSON.stringify(summary),
   );
-  await go("Progress");
-  const report = p.locator(".report");
-  await pb("Sessions", report).click();
-  const reported = report.locator(".screen .entries .entry");
-  await p.getByLabel("Report period").selectOption("Today");
+  // The analytics period and the sessions behind it, through the dialog.
+  await pb("Analytics").click();
+  const reported = dialog.locator(".entries .entry");
+  const listing = async (period) => {
+    await p.getByLabel("Report period").selectOption(period);
+    await p.getByRole("button", { name: /^Sessions \d+/ }).click();
+    await reported.first().waitFor();
+  };
+  await listing("Today");
   check(
     (await reported.count()) === 1,
     "Reports lists " + (await reported.count()) + " sessions today",
   );
-  await p.getByLabel("Report period").selectOption("All time");
+  await pb("Close", dialog).click();
+  await dialog.waitFor({ state: "hidden" });
+  await listing("All time");
   await reported.nth(3).waitFor();
   const all = await reported.allInnerTexts();
   check(
     all.length === 4 && all.filter((x) => x.includes("2 pauses")).length === 2,
-    "Reports Sessions tab lists " + JSON.stringify(all),
+    "Reports lists " + JSON.stringify(all),
   );
   assert.deepEqual(failures, []);
   assert.deepEqual(errors, []);

@@ -85,7 +85,8 @@ try {
   const night = (await state()).entries.at(-1);
   assert.equal(day(night.start), "2026-02-10");
   assert.equal(day(night.end), "2026-02-11");
-  await click("Time log");
+  await click("Progress");
+  await click("Sessions");
   await p.locator(".log .entry").first().waitFor();
   await click("Focus");
   const second = await context.newPage();

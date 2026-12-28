@@ -106,6 +106,8 @@ export type Look = {
   scene: Scene;
   flake: string;
   shade: string;
+  snow?: string;
+  air?: string;
   light: string;
   glow: number;
   amount?: number;
@@ -170,12 +172,19 @@ layout(location=0) in vec2 corner; void main(){gl_Position=vec4(corner,0,1);}`;
 // black-to-grey ramps band badly on OLED panels.
 const ground = `#version 300 es
 precision highp float;
-uniform vec2 view; uniform float dpr, bank, lamp, glow; uniform vec3 flake, shade; uniform vec4 light;
+uniform vec2 view; uniform float dpr, bank, lamp, glow; uniform vec3 snow, shade, air; uniform vec4 light;
 out vec4 color;
 float h1(float n){return fract(sin(n)*43758.5453);}
 float h2(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
 float n1(float x){float i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(h1(i),h1(i+1.),f);}
+float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+  return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+1.),f.x),f.y);}
 float ridge(float x,float s){return n1(x*1.15+s)*.66+n1(x*2.7+s*2.)*.27+n1(x*7.+s*3.)*.07;}
+// Height of the drifted surface: broad swells, then lumps, then crust.
+float drift(vec2 p){
+  p+=vec2(9.,5.)*n2(p*.021);
+  return n2(p*vec2(.008,.017))*1.9+n2(p*vec2(.027,.04)+7.)*.5+n2(p*vec2(.085,.11)+19.)*.13+n2(p*.27+31.)*.045;
+}
 void main(){
   vec2 p=vec2(gl_FragCoord.x,view.y*dpr-gl_FragCoord.y)/dpr;
   float dither=(h2(gl_FragCoord.xy)-.5)/255.;
@@ -187,20 +196,28 @@ void main(){
   }
   if(bank>.5){
     float up=view.y-p.y, x=p.x/900.;
-    for(int i=0;i<2;i++){
-      float back=float(1-i);
-      float top=bank*(mix(.5,.86,back)*.55+.85*ridge(x+back*3.7,7.+back*11.))*mix(.8,1.,back);
+    if(up<bank*1.7) for(int i=0;i<3;i++){
+      float back=float(2-i)*.5;
+      float top=bank*(mix(.2,.62,back)+mix(.92,.86,back)*ridge(x*mix(1.5,1.05,back)+back*7.4,7.+back*22.));
       float depth=top-up;
-      // A soft lit crest over a body that falls away into the dark: snow is
-      // seen by its edge, not its surface.
-      float body=smoothstep(-2.2,2.6,depth);
-      float rim=exp(-max(depth,0.)/7.), under=exp(-max(depth,0.)/(bank*.42));
-      float grain=h2(floor(p*dpr/1.4)+back*9.);
-      float shine=step(.9965,grain)*.55*under;
-      float moon=.62+.38*n1(x*1.7+31.+back*5.);
-      float lit=(mix(.4,.24,back)*rim+mix(.44,.24,back)*under)*moon+shine+(grain-.5)*.07*under;
-      if(lamp>.5) lit*=.25+1.05*exp(-pow((p.x/view.x-.5)*2.6,2.));
-      vec3 tone=mix(shade,flake,clamp(lit,0.,1.));
+      float body=smoothstep(-.8,.8,depth);
+      if(depth<-30.) continue;
+      // The slope is seen at a shallow angle, so it squeezes toward the crest.
+      float away=pow(max(depth,0.)/bank,.72)*bank*2.1;
+      vec2 q=vec2(p.x+back*430.,away+back*90.), step1=vec2(2.2,-1.5);
+      float slope=(drift(q+step1)-drift(q-step1))*3.1;
+      float crest=exp(-max(depth,0.)/3.2), under=exp(-max(depth,0.)/(bank*.55));
+      float grain=h2(floor(p*dpr/1.25)+back*9.);
+      float shine=step(.9975,grain)*(.35+.5*under);
+      float lit=.6+slope*.62*mix(1.,.6,back)+.3*crest+.16*under+(grain-.5)*.05;
+      lit*=.84+.16*n1(x*1.9+31.+back*5.);
+      if(lamp>.5) lit*=.3+1.*exp(-pow((p.x/view.x-.5)*2.6,2.));
+      lit=clamp(lit,0.,1.);
+      // Shadow keeps the colour of the sky. Far drifts sit back in the haze.
+      vec3 tone=lit<.5?mix(shade*.8,shade,lit*2.):mix(shade,snow,lit*2.-1.);
+      tone=mix(mix(tone,snow,shine*step(.35,lit)),air,back*.62);
+      // The nearer drift throws a soft shadow on the one behind it.
+      if(i>0) c.rgb*=mix(1.,.86,exp(-max(-depth,0.)/9.)*(1.-body));
       c=mix(c,vec4(tone,1.),body);
     }
   }
@@ -338,7 +355,7 @@ export function createSnow(canvas: HTMLCanvasElement) {
     gl.bindVertexArray(quad);
     const bank = s.bank
       ? s.bank *
-        (look.thumb ? h * 0.2 : h * 0.022 + h * 0.062 * (look.progress ?? 0))
+        (look.thumb ? h * 0.2 : h * 0.085 + h * 0.055 * (look.progress ?? 0))
       : 0;
     const flake = rgb(look.flake),
       amount = look.thumb ? 11 : 0.45 + 0.9 * (look.amount ?? 0.6);
@@ -375,8 +392,9 @@ export function createSnow(canvas: HTMLCanvasElement) {
       gl.uniform1f(floor.at("bank"), bank);
       gl.uniform1f(floor.at("lamp"), s.lamp || 0);
       gl.uniform1f(floor.at("glow"), look.glow ?? 0.16);
-      gl.uniform3f(floor.at("flake"), ...flake);
+      gl.uniform3f(floor.at("snow"), ...rgb(look.snow || look.flake));
       gl.uniform3f(floor.at("shade"), ...rgb(look.shade));
+      gl.uniform3f(floor.at("air"), ...rgb(look.air || "#0f0f0f"));
       gl.uniform4f(floor.at("light"), ...rgb(look.light || look.flake), 0);
       hasFloor = true;
     }

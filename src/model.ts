@@ -511,9 +511,9 @@ export function initial(): Data {
     settings: {
       workspace: "Personal",
       name: "",
-      theme: "Light",
+      theme: "Dark",
       scene: "snowfall",
-      flip: false,
+      flip: true,
       quotes: true,
       companion: false,
       motion: true,

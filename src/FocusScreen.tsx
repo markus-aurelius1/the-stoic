@@ -1,3 +1,4 @@
+import { flushSync } from "react-dom";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   Maximize,
@@ -10,6 +11,7 @@ import {
   Volume2,
 } from "lucide-react";
 import { useApp, Icon } from "./ui.tsx";
+import { FocusToday } from "./FocusToday.tsx";
 import { SoundPanel } from "./SoundStudio.tsx";
 import { BackdropButton, ToolPanel } from "./Backdrop.tsx";
 import { FocusQuote } from "./FocusQuote.tsx";
@@ -52,7 +54,7 @@ function useIdle(active: boolean) {
       timeout = window.setTimeout(() => {
         if (
           !document.querySelector(
-            ".topbar:focus-within,.studiofoot:focus-within,.modes:focus-within,.backdrop-panel,dialog[open]",
+            ".topbar:focus-within,.studiofoot:focus-within,.modes:focus-within,.focustoday:focus-within,.backdrop-panel,dialog[open]",
           )
         )
           setIdle(true);
@@ -156,6 +158,31 @@ function Digit({ char, place }: { char: string; place: number }) {
       >
         {char}
       </span>
+    </span>
+  );
+}
+
+/**
+ * A split-flap card. The real text is one plain number; the halves that fold
+ * are painted from data attributes, so a reader never meets a digit twice.
+ */
+// Snow rests on the hours and minutes. Seconds turn too often to hold any.
+function Card({ value, place }: { value: string; place: number }) {
+  const last = useRef(value),
+    before = last.current;
+  useLayoutEffect(() => {
+    last.current = value;
+  }, [value]);
+  return (
+    <span className="card-flip" data-place={place > 1 ? place : undefined}>
+      <span className="face">{value}</span>
+      {before !== value && (
+        <span key={value} aria-hidden>
+          <i className="flap under" data-v={before} />
+          <i className="flap fold" data-v={before} />
+          <i className="flap land" data-v={value} />
+        </span>
+      )}
     </span>
   );
 }
@@ -424,11 +451,11 @@ export function FocusScreen() {
     let id: number;
     function update() {
       const now = Date.now();
-      setTime(now);
       id = window.setTimeout(
-        update,
+        () => flushSync(update),
         1000 - (t ? intoSecond(t, now) : now % 1000),
       );
+      setTime(now);
     }
     update();
     document.addEventListener("visibilitychange", refresh);
@@ -544,13 +571,23 @@ export function FocusScreen() {
               aria-label={clock ? localTime(time) : value}
               data-size={value.length}
             >
-              {Array.from(value, (char, i) => (
-                <Digit
-                  key={value.length - i}
-                  char={char}
-                  place={value.length - i - 1}
-                />
-              ))}
+              {flip
+                ? value
+                    .split(":")
+                    .map((pair, i, all) => (
+                      <Card
+                        key={all.length - i}
+                        value={pair}
+                        place={all.length - i}
+                      />
+                    ))
+                : Array.from(value, (char, i) => (
+                    <Digit
+                      key={value.length - i}
+                      char={char}
+                      place={value.length - i - 1}
+                    />
+                  ))}
               {period && <small>{period}</small>}
               {snow && <Caps />}
               {ready && (
@@ -578,6 +615,7 @@ export function FocusScreen() {
             )}
           </>
         )}
+        <FocusToday />
         {d.settings.quotes && <FocusQuote time={time} finished={!!finished} />}
       </div>
       <Tools />

@@ -63,6 +63,21 @@ export function hold(top: number[], reach: number) {
   });
 }
 
+/** The top edge of a card, following its rounded corners. */
+function rounded(width: number, corner: number) {
+  const out = Math.ceil(width);
+  return Array.from({ length: out }, (_, x) => {
+    const over = corner - Math.min(x, out - 1 - x);
+    return over <= 0 ? 0 : corner - Math.sqrt(corner * corner - over * over);
+  });
+}
+/** Full in the middle and thinning to nothing at both ends. */
+const ledge = (n: number, taper: number) =>
+  Array.from({ length: n }, (_, x) => {
+    const t = Math.min(1, Math.min(x, n - 1 - x) / taper);
+    return t * t * (3 - 2 * t);
+  });
+
 export function createSettle(canvas: HTMLCanvasElement) {
   const g = canvas.getContext("2d")!,
     state = new Map<number, { char: string; since: number; drawn: number }>();
@@ -133,9 +148,7 @@ export function createSettle(canvas: HTMLCanvasElement) {
       let s = state.get(i);
       if (!s) state.set(i, (s = { char, drawn: 0, since: now - 60000 }));
       const top = flip
-        ? Array.from({ length: Math.ceil(r.width) }, (_, x) =>
-            x < size * 0.06 || x > r.width - size * 0.06 ? -1 : 0,
-          )
+        ? rounded(r.width, parseFloat(css.borderTopLeftRadius) || 0)
         : edge(char, g.font, r.width, r.height, base);
       if (s.char !== char) {
         if (!still && s.drawn > 1) {
@@ -153,13 +166,15 @@ export function createSettle(canvas: HTMLCanvasElement) {
         Object.assign(s, { char, since: now, drawn: 0 });
       }
       const grown = still ? 1 : 1 - Math.exp(-(now - s.since) / 16000);
-      const deep = size * 0.07 * Math.min(1, 0.25 + depth * 0.75) * grown;
+      const deep =
+        size * (flip ? 0.085 : 0.07) * Math.min(1, 0.25 + depth * 0.75) * grown;
       s.drawn = deep;
       if (deep < 0.6) return;
       const reach = Math.round(size * 0.05),
         next = random(hash(char + i));
-      const bare = hold(top, reach);
-      let cap = bare;
+      // A card is one long ledge, so its snow lies in a drift.
+      const bare = flip ? top.map(() => 1) : hold(top, reach);
+      let cap = flip ? ledge(top.length, size * 0.42) : bare;
       const soft = Math.max(2, Math.round(size * 0.025));
       for (let pass = 0; pass < 2; pass++)
         cap = cap.map((_, x) => {

@@ -70,7 +70,8 @@ try {
   await click("Save changes", dialog);
   await gone();
   assert.equal((await state()).subjects[0].name, "Calculus");
-  await click("Time log");
+  await click("Progress");
+  await click("Sessions");
   await click("Add time");
   await field("Title").fill("Revision");
   await field("Subject").selectOption({ label: "Calculus" });

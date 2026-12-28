@@ -26,6 +26,9 @@ export function period(range: string, today: string, first: string) {
   const from: Record<string, string> = {
     Today: today,
     Yesterday: add(today, -1),
+    "Last 7 days": add(today, -6),
+    "Last 30 days": add(today, -29),
+    "Last 90 days": add(today, -89),
     Week: week(today),
     Month: today.slice(0, 7) + "-01",
     Quarter:
@@ -357,6 +360,17 @@ export function reportData(
     granularity,
     map,
     filtered,
+    figures: {
+      previous,
+      breaks,
+      plan: tag ? 0 : plan,
+      sessions: sessions.length,
+      longest: sessions[0]?.n || 0,
+      scheduled,
+      goals: goals.length,
+      studied: studied.length,
+      bestStreak,
+    },
   };
 }
 export function goalData(d: Data, rows: Entry[], today: string) {

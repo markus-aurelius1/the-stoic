@@ -30,15 +30,21 @@
   align-items: center;
   justify-content: center;
   text-align: center;
-  padding: 0 16px;
+  padding: 16px 16px 12px;
   min-width: 0;
 }
 .modes {
   position: relative;
   z-index: 1;
-  display: flex;
-  gap: var(--space-5);
-  margin-bottom: var(--space-3);
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 2px;
+  width: min(450px, 100%);
+  padding: 4px;
+  border-radius: var(--round-full);
+  background: var(--card);
+  margin-bottom: clamp(18px, 4.6vh, 44px);
 }
 .studio :is(.modes, .about, .dock) > button {
   background: none;
@@ -48,8 +54,11 @@
 }
 .studio .modes button {
   color: var(--muted);
-  padding: 8px 2px;
+  height: 36px;
+  padding: 0 4px;
+  font-size: 0.875rem;
   white-space: nowrap;
+  box-shadow: none;
 }
 .studio .modes button:disabled {
   opacity: 1;
@@ -59,8 +68,8 @@
   color: var(--ink);
 }
 .studio .modes button[aria-pressed="true"] {
-  font-weight: 650;
-  color: var(--accent-text);
+  background: var(--raise);
+  color: var(--ink);
 }
 .digits {
   position: relative;
@@ -100,6 +109,10 @@
 }
 .digits.paused {
   opacity: 0.6;
+}
+.editor input::selection {
+  background: var(--raise);
+  color: var(--digit);
 }
 .changed {
   animation: rise 180ms var(--ease-out);
@@ -146,30 +159,174 @@
 .editor[data-size="8"] input {
   width: 4.5em;
 }
-.flip {
-  gap: 0.035em;
+/* Split-flap cards. Each card folds along its middle when its number turns. */
+.digits.flip {
+  gap: 0.075em;
+  font-family: Inter, sans-serif;
+  font-weight: 700;
+  font-size: min(calc(var(--clock) * 0.94), 27vw);
+  letter-spacing: -0.055em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.18;
 }
-.flip .number {
-  background: var(--soft);
+.digits.flip[data-size="7"],
+.digits.flip[data-size="8"] {
+  font-size: min(calc(var(--clock) * 0.86), 18.5vw);
+}
+.digits.flip > .card-flip {
   position: relative;
-  border-radius: 0.065em;
-  perspective: 3em;
+  width: 1.5em;
+  height: 1.18em;
+  perspective: 4.5em;
+  border-radius: 0.11em;
+  background: var(--card);
 }
-.flip .number:after {
+.digits.flip small {
+  z-index: 4;
+  left: 2.2%;
+  bottom: 5%;
+  font: 500 clamp(0.75rem, 1.4vw, 1.125rem)/1 Inter;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.card-flip .face,
+.flap::before {
+  display: block;
+  width: 100%;
+  text-align: center;
+  text-indent: -0.055em;
+}
+.card-flip::after {
   content: "";
   position: absolute;
+  z-index: 3;
   inset: 50% 0 auto;
-  height: 1px;
-  background: var(--line);
+  height: max(2px, 0.012em);
+  margin-top: max(-1px, -0.006em);
+  background: var(--ground);
 }
-.flip .changed {
-  animation-name: turn;
+.flap {
+  position: absolute;
+  inset: 0;
+  font-style: normal;
+  border-radius: inherit;
+  background: var(--card);
+  visibility: hidden;
+  backface-visibility: hidden;
 }
-@keyframes turn {
-  from {
-    transform: rotateX(-75deg);
-    opacity: 0.55;
+.card-flip > span[aria-hidden] {
+  border-radius: inherit;
+}
+.flap::before {
+  content: attr(data-v);
+}
+.flap.under,
+.flap.land {
+  clip-path: inset(50% 0 0);
+}
+.flap.fold {
+  clip-path: inset(0 0 50%);
+}
+.flap.under {
+  z-index: 1;
+  animation: flap-hold 420ms linear;
+}
+.flap.fold {
+  z-index: 2;
+  animation: flap-fold 210ms cubic-bezier(0.5, 0, 1, 0.7);
+}
+.flap.land {
+  z-index: 2;
+  animation: flap-land 210ms 210ms cubic-bezier(0, 0.4, 0.4, 1.25);
+}
+@keyframes flap-hold {
+  from,
+  to {
+    visibility: visible;
   }
+}
+@keyframes flap-fold {
+  from {
+    visibility: visible;
+    transform: none;
+    filter: none;
+  }
+  to {
+    visibility: visible;
+    transform: rotateX(-90deg);
+    filter: brightness(0.72);
+  }
+}
+@keyframes flap-land {
+  from {
+    visibility: visible;
+    transform: rotateX(90deg);
+    filter: brightness(1.12);
+  }
+  to {
+    visibility: visible;
+    transform: none;
+    filter: none;
+  }
+}
+/* Today, at a glance */
+.focustoday {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 32px;
+  width: min(640px, 100%);
+  margin-top: clamp(20px, 4vh, 40px);
+}
+.studio .focustoday button {
+  display: grid;
+  justify-items: center;
+  gap: 0;
+  padding: 6px 4px;
+  border-radius: 14px;
+  background: none;
+  font-weight: 400;
+}
+.studio .focustoday > button:hover {
+  background: color-mix(in srgb, var(--card) 70%, transparent);
+}
+.focustoday b {
+  font-size: 1.0625rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.focustoday > button:not(.goal) {
+  min-width: 78px;
+}
+.studio .focustoday > button:first-child {
+  grid-template-columns: auto auto;
+  column-gap: 8px;
+  align-items: center;
+}
+.focustoday > button:first-child small {
+  grid-column: 1/-1;
+}
+.focustoday .flame {
+  width: 17px;
+}
+.focustoday > button:not(.goal) b {
+  font-size: 1.5rem;
+  line-height: 1.25;
+}
+.studio .focustoday .goal {
+  width: 100%;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: stretch;
+  gap: 7px;
+  text-align: left;
+}
+.focustoday .goal > small {
+  text-align: center;
+}
+.focustoday .goaltrack {
+  height: 8px;
 }
 .about {
   display: flex;
@@ -220,7 +377,6 @@
   font-weight: 650;
   width: 140px;
   padding-inline: 16px;
-  border-radius: var(--round-full);
   gap: 9px;
 }
 .studio .controls .primary svg {
@@ -244,7 +400,7 @@
   width: 14px;
 }
 .focus-quote {
-  margin: clamp(20px, 5vh, 52px) 0 0;
+  margin: clamp(12px, 2.2vh, 28px) 0 0;
   width: min(35rem, 100%);
   min-height: 5.4rem;
   position: relative;
@@ -262,7 +418,7 @@
   align-content: end;
   margin: 0;
   font:
-    500 1.0625rem/1.55 Manrope,
+    italic 400 1rem/1.55 Inter,
     sans-serif;
   text-wrap: balance;
 }
@@ -318,13 +474,20 @@
 }
 .dock {
   display: flex;
-  justify-content: center;
-  align-items: flex-start;
+  justify-self: center;
+  align-self: start;
   gap: 2px;
+  padding: 6px;
+  border-radius: 28px;
+  background: var(--card);
+  box-shadow: 0 0 0 1px var(--hair);
+  position: relative;
+  z-index: 2;
 }
 .studio .dock > button {
   height: 44px;
   padding: 0 16px;
+  font-size: 0.875rem;
 }
 .dock > button svg {
   color: var(--muted);
@@ -332,12 +495,12 @@
   height: 18px;
 }
 .studio .dock > button:is(:hover, [aria-expanded="true"]) {
-  background: var(--soft);
+  background: var(--raise);
 }
 .dock > [aria-expanded="true"] svg {
   color: var(--accent);
 }
-.immersive:has(.studio.idle) :is(.topbar, .studiofoot, .modes) {
+.immersive:has(.studio.idle) :is(.topbar, .studiofoot, .modes, .focustoday) {
   transition: opacity 700ms var(--ease-out);
   opacity: 0;
   pointer-events: none;
@@ -403,29 +566,12 @@
   display: block;
   width: min(65vw, 330px);
 }
-@media (min-width: 760px) {
-  .immersive .topbar {
-    padding-inline: var(--space-6);
-  }
-  .immersive .topbar nav {
-    gap: var(--space-5);
-  }
-  .immersive .topbar nav button {
-    font-size: var(--text-body);
-  }
-}
 @media (max-width: 759px) {
-  .app.immersive {
-    --nav: 72px;
-  }
   .studio {
     --foot: 76px;
   }
   .timerbody {
     padding-inline: var(--space-5);
-  }
-  .modes {
-    gap: clamp(4px, 4vw, 16px);
   }
   .studio .dock > button {
     flex-direction: column;
@@ -458,9 +604,6 @@
   .focus-quote {
     display: none;
   }
-  .studio {
-    --foot: 60px;
-  }
   .app.immersive {
     --nav: 56px;
   }
@@ -468,9 +611,6 @@
 @media (max-height: 480px) {
   .modes {
     display: none;
-  }
-  .studio {
-    --clock: 34dvh;
   }
   .about {
     margin-bottom: 10px;
@@ -489,9 +629,23 @@
   background: color-mix(in srgb, var(--ground) 82%, transparent);
 }
 
-@media (max-width: 759px) and (min-height: 741px) {
-  .timerbody {
-    padding-top: 72px;
+@media (max-width: 600px) {
+  .focustoday {
+    gap: 10px;
+  }
+  .focustoday > button:not(.goal) {
+    min-width: 62px;
+  }
+  .focustoday .goal .row {
+    display: block;
+  }
+  .focustoday .goal .row > b {
+    display: none;
+  }
+}
+@media (max-height: 560px) {
+  .focustoday {
+    display: none;
   }
 }
 @media (max-width: 340px) {
@@ -501,13 +655,9 @@
   .timerbody {
     padding-inline: 8px;
   }
-  .modes {
-    gap: 6px;
-  }
 }
 @media (max-width: 290px) {
-  .dock,
-  .modes {
+  .dock {
     flex-wrap: wrap;
     justify-content: center;
   }
@@ -518,17 +668,62 @@
     min-width: 30%;
   }
 }
+/* A short window keeps everything on screen and gives up size, not parts. */
+@media (max-height: 820px) {
+  .studio {
+    --foot: 76px;
+    --clock: min(var(--text-clock), 26.5vh);
+  }
+  .timerbody {
+    padding-block: 10px 8px;
+  }
+  .modes {
+    margin-bottom: clamp(10px, 2.6vh, 24px);
+  }
+  .about {
+    margin-bottom: 14px;
+  }
+  .focustoday {
+    margin-top: 12px;
+  }
+  .focus-quote {
+    margin-top: 6px;
+  }
+}
+@media (max-height: 690px) and (min-height: 641px) {
+  .studio {
+    --clock: min(var(--text-clock), 23vh);
+  }
+}
+@media (max-height: 640px) {
+  .studio {
+    --foot: 62px;
+  }
+  .studio .dock > button {
+    height: 42px;
+  }
+}
+@media (max-width: 759px) and (max-height: 640px) {
+  .studio {
+    --foot: 68px;
+  }
+  .studio .dock > button {
+    height: 50px;
+  }
+}
+@media (max-width: 600px) and (max-height: 720px) {
+  .focus-quote {
+    display: none;
+  }
+}
+@media (max-height: 480px) {
+  .studio {
+    --clock: 34dvh;
+  }
+}
 @media (max-width: 759px) and (max-height: 480px) {
   .studio {
     --clock: min(26vw, 24dvh);
-  }
-}
-@media (max-height: 740px) and (min-height: 641px) {
-  .studio {
-    --clock: min(var(--text-clock), 35vh);
-  }
-  .focus-quote {
-    margin-top: 20px;
   }
 }
 

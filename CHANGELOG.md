@@ -1,14 +1,26 @@
 # Changelog
 
-## Unreleased
+## 2.0.0 - 2026-12-28
+
+Before opening this version on Windows, use **Settings → Data & Storage → Download media archive** in 1.4.0. Keep the file if you may need to return to that version. Both executables use the same workspace.
 
 ### Changed
 
-- Focus keeps the start and pause buttons in place. Selected sections are clearer, task cards fit narrow screens, and Time log and Progress open faster with years of history. Snow stops drawing when the page is hidden.
+- The whole app has a new look: a charcoal default, large numerals, soft cards and pill controls across Today, Tasks, Calendar, Progress, Settings, Sound Studio and dialogs. All six appearances follow it. Your saved appearance stays as it is.
+
+- Focus has split-flap cards with snow settling on top, a textured snowbank that rises as you work, and your streak, daily goal and sessions below the clock. New workspaces start with Dark and flip cards. Change the numerals in Backdrop.
+
+- Progress is a dashboard with an animated streak card, study activity, months, best days and a year of focus. Analytics stacks study by subject, shows each week in ten-minute dots and compares periods. Achievements adds levels and 32 medals worked out from your saved sessions.
+
+- Time log moved into Progress as Sessions, with a visual summary, subject bars for each day and new project, task and tag filters. Every editing, merging and bulk action is still there.
+
+- Focus can tick like a wristwatch, pocket watch or mantel clock. Choose the volume and whether it ticks through breaks. Ticking starts off.
+
+- Focus keeps the start and pause buttons in place. Selected sections are clearer, task cards fit narrow screens, and Sessions and Progress open faster with years of history. Snow stops drawing when the page is hidden.
 
 - Search across seven settings sections, choose an appearance on first use and open shortcuts from About. Phone dialogs fill the screen. Recovery now explains how to restore a backup when there are no snapshots.
 
-- Today now opens Focus when you start a task. Tasks has saved project and tag filters, Calendar distinguishes planned and recorded time, and Time log groups sessions by day. Progress brings reports and goals together and shows 90 days of focus in This season.
+- Today now opens Focus when you start a task. Tasks has saved project and tag filters, Calendar distinguishes planned and recorded time, and Time log groups sessions by day. Analytics shows 90 days of focus in This season.
 
 - The radio always shows the timer below the video. Start or pause your session there and use More for YouTube controls.
 
@@ -22,16 +34,16 @@
 - Sound Studio and radio use text lists. The app has a new icon.
 
 - Six appearances now cover the workspace, controls and dialogs. Each preview shows the clock and accent. Custom colours adjust for contrast.
-- Progress brings Reports and Goals together. On phones, More opens Calendar and Time log. The Focus link shows the running timer on other pages.
+- On phones, More opens Calendar. The Focus link shows the running timer on other pages.
 - Snow stays on Focus. The app remembers its background colour for startup.
 
 ### Fixed
 
 - A paused and resumed session now shows as one session with its active time and pause count, instead of one row per segment.
 - A running or paused timer stays out of the Time log and session lists until you stop it. Its time still counts live in Today, goals and charts.
-- The Time log groups sessions by subject and shows each subject's cumulative time.
+- The Time log can group sessions by subject and shows each subject's cumulative time.
 - Opening a paused session shows a Session dialog that lists its segments, so each one can be edited.
-- "Longest" sorts by session, and Reports printouts list one line per session.
+- "Longest" sorts by session, and Progress printouts list one line per session.
 
 ## 1.4.0 - 2026-12-23
 

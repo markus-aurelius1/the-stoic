@@ -1,7 +1,7 @@
 /* One token set per appearance. The workspace and the focus screen read the
    same names, so a screen never carries its own colours. */
 [data-theme="Light"] {
-  --bg: #e6ebf1;
+  --bg: #eef1f5;
   --card: #ffffff;
   --soft: #f1f4f8;
   --tint: #d5e2f1;
@@ -12,59 +12,74 @@
   --on-accent: #ffffff;
   --button: #ffffff;
   --warm: #9a4a12;
-  --ground: #d2dce7;
+  --ground: #dde5ee;
   --digit: #17212d;
   --flake: #ffffff;
   --flake-under: #b3c1d1;
   --bank-shade: #c0cddb;
   --lamp: #ffffff;
   --lamp-glow: 0.5;
+  --fill: #93a2b3;
+  --hot: #d9540b;
+  --streak: #f97316;
+  --snow: #ffffff;
+  --snow-shade: #a9bfd8;
   color-scheme: light;
 }
 [data-theme="Dark"] {
-  --bg: #1d2024;
-  --card: #272b30;
-  --soft: #30353b;
-  --tint: #453b2b;
-  --line: #3b4148;
-  --ink: #f2f3f5;
-  --muted: #a9b1bb;
-  --accent: #e2b872;
-  --on-accent: #22190a;
-  --button: #30353b;
-  --warm: #f0a06a;
-  --ground: #17191d;
-  --digit: #c3cad3;
+  --bg: #0f0f0f;
+  --card: #242424;
+  --soft: #303030;
+  --tint: #3d3d3d;
+  --line: #333333;
+  --ink: #ffffff;
+  --muted: #a3a3a3;
+  --accent: #ffffff;
+  --on-accent: #0f0f0f;
+  --button: #303030;
+  --warm: #ff9a5c;
+  --ground: #0f0f0f;
+  --digit: #ffffff;
   --flake: #ffffff;
-  --flake-under: #8d98a6;
-  --bank-shade: #1b1e23;
-  --lamp: #e2b872;
+  --flake-under: #9db4cc;
+  --bank-shade: #0f0f0f;
+  --lamp: #ffe3b8;
   --lamp-glow: 0.2;
+  --fill: #666666;
+  --hot: #ff8c33;
+  --streak: #f97316;
+  --snow: #f4f9ff;
+  --snow-shade: #a6bfda;
   color-scheme: dark;
 }
 [data-theme="OLED"] {
   --bg: #000000;
-  --card: #000000;
-  --soft: #15181c;
-  --tint: #17293f;
-  --line: #2a2f36;
+  --card: #161719;
+  --soft: #24272b;
+  --tint: #1d3552;
+  --line: #2a2e34;
   --ink: #ffffff;
   --muted: #9aa4b0;
   --accent: #a6caff;
   --on-accent: #06162b;
-  --button: #15181c;
+  --button: #24272b;
   --warm: #ffb07a;
   --ground: #000000;
-  --digit: #b9c4d1;
+  --digit: #ffffff;
   --flake: #ffffff;
   --flake-under: #7c8998;
   --bank-shade: #000000;
   --lamp: #a6caff;
   --lamp-glow: 0.15;
+  --fill: #626a74;
+  --hot: #ff8c33;
+  --streak: #f97316;
+  --snow: #eaf3ff;
+  --snow-shade: #7fa3cb;
   color-scheme: dark;
 }
 [data-theme="Pastel"] {
-  --bg: #efe3ee;
+  --bg: #f6edf5;
   --card: #fffafd;
   --soft: #f7edf5;
   --tint: #ecd3e6;
@@ -75,19 +90,24 @@
   --on-accent: #ffffff;
   --button: #fffafd;
   --warm: #a04436;
-  --ground: #dcc8de;
+  --ground: #e6d5e7;
   --digit: #47304f;
   --flake: #ffffff;
   --flake-under: #c3a8c6;
   --bank-shade: #ceb6d1;
   --lamp: #ffffff;
   --lamp-glow: 0.45;
+  --fill: #b293b8;
+  --hot: #d9540b;
+  --streak: #f97316;
+  --snow: #ffffff;
+  --snow-shade: #c3a6cb;
   color-scheme: light;
 }
 [data-theme="Cozy"] {
-  --bg: #2a1d16;
-  --card: #35261d;
-  --soft: #403025;
+  --bg: #1c130e;
+  --card: #2f221a;
+  --soft: #3f2f24;
   --tint: #55391f;
   --line: #4d3a2d;
   --ink: #fbeedd;
@@ -96,20 +116,25 @@
   --on-accent: #2b1907;
   --button: #403025;
   --warm: #f29a76;
-  --ground: #21160f;
-  --digit: #dcc6ac;
+  --ground: #1c130e;
+  --digit: #fbeedd;
   --flake: #fff8ee;
   --flake-under: #a68a6e;
-  --bank-shade: #291c14;
+  --bank-shade: #1c130e;
   --lamp: #f3b562;
   --lamp-glow: 0.24;
+  --fill: #836a57;
+  --hot: #ff8c33;
+  --streak: #f97316;
+  --snow: #fff6e8;
+  --snow-shade: #c39f7a;
   color-scheme: dark;
 }
 [data-theme="Minimal"] {
   --bg: #ffffff;
-  --card: #ffffff;
-  --soft: #f3f3f3;
-  --tint: #e4e4e4;
+  --card: #f5f5f5;
+  --soft: #e8e8e8;
+  --tint: #dcdcdc;
   --line: #dcdcdc;
   --ink: #000000;
   --muted: #5c5c5c;
@@ -124,13 +149,18 @@
   --bank-shade: #ffffff;
   --lamp: #dfe3e8;
   --lamp-glow: 0.35;
+  --fill: #999999;
+  --hot: #d9540b;
+  --streak: #f97316;
+  --snow: #f2f5f8;
+  --snow-shade: #c6d0da;
   color-scheme: light;
 }
 /* Settings, Backdrop, "Always black": the OLED ground under any appearance,
    keeping that appearance's accent if it is light enough. */
 [data-ground="black"] {
   --ground: #000000;
-  --digit: #b9c4d1;
+  --digit: #ffffff;
   --ink: #ffffff;
   --muted: #9aa4b0;
   --flake: #ffffff;
@@ -138,11 +168,15 @@
   --bank-shade: #000000;
   --lamp: #ffffff;
   --lamp-glow: 0.13;
-  --soft: #15181c;
+  --soft: #24272b;
   --line: #2a2f36;
-  --card: #000000;
-  --button: #15181c;
+  --card: #161719;
+  --button: #24272b;
   --warm: #ffb07a;
+  --fill: #626a74;
+  --hot: #ff8c33;
+  --snow: #eaf3ff;
+  --snow-shade: #7fa3cb;
   color-scheme: dark;
 }
 [data-theme="Light"][data-ground="black"] {
@@ -160,8 +194,19 @@
   --on-accent: #000000;
   --tint: #2a2a2a;
 }
+/* Appearances share these. Translucent, so one value works on the page and on
+   a card. */
+[data-theme] {
+  --well: color-mix(in srgb, var(--ink) 7%, transparent);
+  --raise: color-mix(in srgb, var(--ink) 12%, transparent);
+  --hair: color-mix(in srgb, var(--ink) 10%, transparent);
+  --on-streak: #000000;
+}
 :root {
-  --text-clock: clamp(5.5rem, min(23vw, 42vh), 20rem);
+  --text-clock: clamp(5rem, min(17vw, 30vh), 15rem);
+  --text-hero: clamp(3.25rem, 6vw, 4.5rem);
+  --text-figure: 2.5rem;
+  --text-stat: 1.5rem;
   --text-title: 1.75rem;
   --text-heading: 1.125rem;
   --text-body: 0.9375rem;
@@ -175,11 +220,12 @@
   --space-7: 48px;
   --space-8: 72px;
   --round-control: 10px;
-  --round-panel: 16px;
+  --round-panel: 20px;
   --round-full: 999px;
   --quick: 140ms;
   --normal: 240ms;
   --slow: 520ms;
+  --reveal: 900ms;
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
 }

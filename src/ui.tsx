@@ -58,7 +58,9 @@ export type Page =
   | "Calendar"
   | "Time log"
   | "Analytics"
-  | "Goals";
+  | "Reports"
+  | "Goals"
+  | "Achievements";
 export type Modal = {
   finished?: { timer: import("./model.ts").Timer; used: number; auto: boolean };
   type: string;

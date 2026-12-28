@@ -1,5 +1,5 @@
 import { csv, download } from "./export.ts";
-import { useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { Play, Copy, Scissors } from "lucide-react";
 import {
   add,
@@ -64,6 +64,7 @@ import {
   type Session,
 } from "./analysis";
 import { context, More } from "./Manager";
+import { segments } from "./Charts";
 export function EntryEditor({ entry }: { entry: Entry }) {
   const { d, save, open, toast } = useApp(),
     [x, set] = useState(entry),
@@ -718,14 +719,15 @@ export function EntryList({
                       year: "numeric",
                     })}
                   </span>
+                  <DayBand rows={g.items.flatMap((s) => s.rows)} />
                   <b>{duration(g.n)}</b>
                 </h2>
-                {g.page.map(row)}
+                <div className="card">{g.page.map(row)}</div>
               </section>
             ) : (
               <details
                 key={g.key}
-                className="sessionGroup"
+                className="sessionGroup card"
                 open={sections.length === 1}
               >
                 <summary>
@@ -740,7 +742,11 @@ export function EntryList({
               </details>
             ),
           )
-        : list.slice(0, n).map(row)}
+        : list.length > 0 && (
+            <div className={bulk ? "card" : ""}>
+              {list.slice(0, n).map(row)}
+            </div>
+          )}
       {!list.length &&
         (clear ? (
           <p>
@@ -758,6 +764,16 @@ export function EntryList({
     </div>
   );
 }
+function DayBand({ rows }: { rows: Entry[] }) {
+  const { d } = useApp();
+  return (
+    <span className="dayband" aria-hidden>
+      {segments(d, rows).map((s) => (
+        <i key={s.key} style={{ flexGrow: s.n, background: s.color }} />
+      ))}
+    </span>
+  );
+}
 export function SessionDetails({ ids }: { ids: string[] }) {
   const { d, open, start } = useApp(),
     keep = new Set(ids),
@@ -771,7 +787,7 @@ export function SessionDetails({ ids }: { ids: string[] }) {
     <Dialog name="Session" wide>
       {!s ? (
         <Empty label="Close" act={() => open(null)}>
-          This session changed. Reopen it from the time log.
+          This session changed. Reopen it from Sessions.
         </Empty>
       ) : (
         <div className="stack">
@@ -838,11 +854,14 @@ export function SessionDetails({ ids }: { ids: string[] }) {
   );
 }
 export function Log() {
-  const { d, open } = useApp(),
+  const { d, open, today } = useApp(),
     { panel, trigger } = usePanels(),
     [q, query] = useState(""),
     [subject, pick] = useState(""),
     [kind, category] = useState(""),
+    [project, pickProject] = useState(""),
+    [task, pickTask] = useState(""),
+    [tag, pickTag] = useState(""),
     [from, setFrom] = useState(""),
     [to, setTo] = useState(""),
     [status, show] = useState("Active");
@@ -853,6 +872,9 @@ export function Log() {
       (status === "All" || !!e.archived === (status === "Archived")) &&
       (!subject || subject === e.subject) &&
       (!kind || kind === e.kind) &&
+      (!project || project === projectOf(d, e)) &&
+      (!task || task === e.task) &&
+      (!tag || tagsOf(e.tags).includes(tag)) &&
       (!from || e.end > midnight(from)) &&
       (!to || e.start < midnight(add(to, 1))) &&
       (!text ||
@@ -878,10 +900,20 @@ export function Log() {
           from ? midnight(from) : 0,
           to ? midnight(add(to, 1)) : Infinity,
         );
-  const filters = [subject, kind, status !== "Active"].filter(Boolean).length;
+  const filters = [
+    subject,
+    kind,
+    project,
+    task,
+    tag,
+    status !== "Active",
+  ].filter(Boolean).length;
   function clear() {
     pick("");
     category("");
+    pickProject("");
+    pickTask("");
+    pickTag("");
     show("Active");
     setFrom("");
     setTo("");
@@ -891,9 +923,23 @@ export function Log() {
     from || to
       ? (from ? format(from) : "Start") + " – " + (to ? format(to) : "Now")
       : "All time";
+  const studied = focus(ranged),
+    n = total(studied),
+    // The last days with something in them, so a long history stays readable.
+    recent = Object.entries(daily(ranged))
+      .sort(([a], [b]) => (a < b ? -1 : 1))
+      .slice(-14);
   return (
     <div className="stack log">
-      <h1>Time log</h1>
+      <header className="pagehead">
+        <div>
+          <h1>Session history</h1>
+          <p>Every session you finish, with its subject and your notes.</p>
+        </div>
+        <button className="primary" onClick={() => open({ type: "entry" })}>
+          Add time
+        </button>
+      </header>
       <div className="workbar">
         {trigger(periodName, 0, "Period")}
         <input
@@ -905,9 +951,6 @@ export function Log() {
         />
 
         {trigger("Filter", filters)}
-        <button className="primary" onClick={() => open({ type: "entry" })}>
-          Add time
-        </button>
         {trigger("More")}
       </div>
       {panel === "Period" && (
@@ -942,6 +985,40 @@ export function Log() {
             ))}
           </select>
           <select
+            aria-label="Session project"
+            value={project}
+            onChange={(e) => pickProject(e.target.value)}
+          >
+            <option value="">All projects</option>
+            {d.projects.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.name}
+              </option>
+            ))}
+          </select>
+          <select
+            aria-label="Session task"
+            value={task}
+            onChange={(e) => pickTask(e.target.value)}
+          >
+            <option value="">All tasks</option>
+            {d.tasks.map((t) => (
+              <option key={t.id} value={t.id}>
+                {t.name}
+              </option>
+            ))}
+          </select>
+          <select
+            aria-label="Session tag"
+            value={tag}
+            onChange={(e) => pickTag(e.target.value)}
+          >
+            <option value="">All tags</option>
+            {d.tags.map((t) => (
+              <option key={t.id}>{t.name}</option>
+            ))}
+          </select>
+          <select
             aria-label="Entry status"
             value={status}
             onChange={(e) => show(e.target.value)}
@@ -958,10 +1035,53 @@ export function Log() {
       ) : (
         <>
           {ranged.length > 0 && (
-            <small>
-              {duration(total(focus(ranged)))} focused,{" "}
-              {duration(total(ranged))} tracked. Edits affect full entries.
-            </small>
+            <section className="card logsummary" aria-label="Summary">
+              <div>
+                <strong>{duration(n)}</strong>
+                <small>
+                  focused in {sessions(studied).length}{" "}
+                  {sessions(studied).length === 1 ? "session" : "sessions"},{" "}
+                  {duration(total(ranged))} tracked
+                </small>
+              </div>
+              <div className="logbars" role="group" aria-label="Recent days">
+                {recent.map(([k, r]) => {
+                  const tip =
+                    format(k, {
+                      weekday: "short",
+                      day: "numeric",
+                      month: "short",
+                    }) +
+                    ", " +
+                    duration(total(r));
+                  return (
+                    <button
+                      key={k}
+                      type="button"
+                      aria-label={tip}
+                      data-tip={tip}
+                      onClick={() => {
+                        setFrom(k);
+                        setTo(k);
+                      }}
+                    >
+                      <DayMeter
+                        rows={r}
+                        max={Math.max(...recent.map(([, r]) => total(r)))}
+                      />
+                    </button>
+                  );
+                })}
+              </div>
+              {from && from === to && (
+                <Timeline
+                  date={from}
+                  rows={ranged}
+                  subject={subject}
+                  planned={from >= today}
+                />
+              )}
+            </section>
           )}
           <EntryList
             rows={ranged}
@@ -973,6 +1093,17 @@ export function Log() {
         </>
       )}
     </div>
+  );
+}
+/** A day as one stack of subject colours. */
+function DayMeter({ rows, max }: { rows: Entry[]; max: number }) {
+  const { d } = useApp();
+  return (
+    <i style={{ height: `max(4px, ${(total(rows) / max) * 100}%)` }}>
+      {segments(d, rows).map((s) => (
+        <i key={s.key} style={{ flexGrow: s.n, background: s.color }} />
+      ))}
+    </i>
   );
 }
 export function Timeline({
@@ -1069,44 +1200,66 @@ export function Timeline({
 }
 export const heatColor = (level: number) =>
   level
-    ? "color-mix(in srgb, var(--accent) " + level * 100 + "%, var(--soft))"
+    ? "color-mix(in srgb, var(--ink) " +
+      Math.round(18 + 82 * Math.min(1, level)) +
+      "%, var(--card))"
     : undefined;
+/** Five steps read more clearly than a continuous ramp. */
+const step = (level: number) => (level ? Math.ceil(level * 4) / 4 : 0);
 export function YearGrid({ year, rows }: { year: string; rows: Entry[] }) {
-  const { open } = useApp(),
+  const { open, today } = useApp(),
     { map, start, days, max } = intensity(rows, year),
-    offset = weekday(start);
+    offset = weekday(start),
+    scroller = useRef<HTMLDivElement>(null);
+  // On a phone the year is wider than the screen. Open it on today.
+  useLayoutEffect(() => {
+    const box = scroller.current!,
+      cell = box.querySelector<HTMLElement>(".today");
+    if (cell && box.scrollWidth > box.clientWidth)
+      box.scrollLeft = cell.offsetLeft - box.clientWidth * 0.8;
+  }, [year]);
   return (
-    <div className="scroll">
-      <div className="heatmonths">
-        {Array.from({ length: 12 }, (_, i) => (
-          <small key={i}>
-            {format(year + "-" + String(i + 1).padStart(2, "0") + "-01", {
-              month: "short",
-            })}
-          </small>
+    <>
+      <div className="scroll" ref={scroller}>
+        <div className="heatmonths">
+          {Array.from({ length: 12 }, (_, i) => (
+            <small key={i}>
+              {format(year + "-" + String(i + 1).padStart(2, "0") + "-01", {
+                month: "short",
+              })}
+            </small>
+          ))}
+        </div>
+        <div className="heat year">
+          {days.map((k, i) => {
+            const r = map[k] || [],
+              n = total(r);
+            return (
+              <button
+                key={k}
+                className={k === today ? "today" : undefined}
+                style={{
+                  gridColumn: Math.floor((i + offset) / 7) + 1,
+                  gridRow: ((i + offset) % 7) + 1,
+                  backgroundColor: heatColor(step(n / max)),
+                }}
+                aria-label={format(k) + ", " + duration(n)}
+                onClick={() =>
+                  open({ type: "sessions", date: k, rows: r, text: format(k) })
+                }
+              />
+            );
+          })}
+        </div>
+      </div>
+      <div className="heatkey" aria-hidden>
+        <small>Less</small>
+        {[0, 0.25, 0.5, 0.75, 1].map((n) => (
+          <i key={n} style={{ backgroundColor: heatColor(n) }} />
         ))}
+        <small>More</small>
       </div>
-      <div className="heat year">
-        {days.map((k, i) => {
-          const r = map[k] || [],
-            n = total(r);
-          return (
-            <button
-              key={k}
-              style={{
-                gridColumn: Math.floor((i + offset) / 7) + 1,
-                gridRow: ((i + offset) % 7) + 1,
-                backgroundColor: heatColor(n ? 0.2 + (0.8 * n) / max : 0),
-              }}
-              aria-label={format(k) + ", " + duration(n)}
-              onClick={() =>
-                open({ type: "sessions", date: k, rows: r, text: format(k) })
-              }
-            />
-          );
-        })}
-      </div>
-    </div>
+    </>
   );
 }
 export function Calendar() {
@@ -1285,12 +1438,12 @@ export function Calendar() {
             <p>Choose New to plan an event or record time.</p>
           ))}
         {view === "Year" ? (
-          <>
+          <section className="card">
             <h2>Focus by day</h2>
             <YearGrid year={year} rows={focus(selected)} />
-          </>
+          </section>
         ) : view === "Month" ? (
-          <div className="month">
+          <div className="month card">
             {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((x) => (
               <small key={x}>{x}</small>
             ))}
@@ -1310,8 +1463,8 @@ export function Calendar() {
                   onClick={() => openDay(k)}
                   style={{
                     background: n
-                      ? "color-mix(in srgb,var(--tint),var(--accent) " +
-                        Math.min(45, (n / HOUR) * 6) +
+                      ? "color-mix(in srgb, var(--card), var(--ink) " +
+                        Math.round(8 + Math.min(18, (n / HOUR) * 4)) +
                         "%)"
                       : undefined,
                   }}
@@ -1338,7 +1491,7 @@ export function Calendar() {
             })}
           </div>
         ) : view === "Timesheet" ? (
-          <div className="scroll">
+          <div className="scroll card">
             <table>
               <caption>Timesheet</caption>
               <thead>
@@ -1386,36 +1539,38 @@ export function Calendar() {
                 {view.toLowerCase()}.
               </p>
             </div>
-            {days.map((k) => (
-              <section
-                className={"dayline " + (k === today ? "current" : "")}
-                onDragOver={(e) => e.preventDefault()}
-                onDrop={(e) => moveBlock(e, k)}
-                key={k}
-              >
-                <button className="plain daypick" onClick={() => openDay(k)}>
-                  <strong>{+k.slice(-2)}</strong>
-                  <span>
-                    {format(k, { weekday: "short" })},{" "}
-                    {format(k, { month: "short" })}
-                    <small>{duration(total(focus(map[k] || [])))}</small>
-                  </span>
-                </button>
-                <Timeline
-                  date={k}
-                  rows={map[k] || []}
-                  planned={plan}
-                  subject={subject}
-                />
-              </section>
-            ))}
+            <div className="card daylines">
+              {days.map((k) => (
+                <section
+                  className={"dayline " + (k === today ? "current" : "")}
+                  onDragOver={(e) => e.preventDefault()}
+                  onDrop={(e) => moveBlock(e, k)}
+                  key={k}
+                >
+                  <button className="plain daypick" onClick={() => openDay(k)}>
+                    <strong>{+k.slice(-2)}</strong>
+                    <span>
+                      {format(k, { weekday: "short" })},{" "}
+                      {format(k, { month: "short" })}
+                      <small>{duration(total(focus(map[k] || [])))}</small>
+                    </span>
+                  </button>
+                  <Timeline
+                    date={k}
+                    rows={map[k] || []}
+                    planned={plan}
+                    subject={subject}
+                  />
+                </section>
+              ))}
+            </div>
             <small>
               Outlines show plans. Filled blocks show recorded time. Drag a
               block to another day to move its start date.
             </small>
             {view === "Day" && (
-              <>
-                <h3>Entries</h3>
+              <div className="card dayentries">
+                <h2>Entries</h2>
                 <EntryList rows={selected} />
                 <div className="row wrap line">
                   {plan &&
@@ -1455,7 +1610,7 @@ export function Calendar() {
                     ))}
                   </div>
                 </details>
-              </>
+              </div>
             )}
           </>
         )}

@@ -6,7 +6,7 @@ try {
     document
       .querySelector('meta[name="theme-color"]')
       ?.setAttribute("content", bg);
-  } else document.documentElement.dataset.theme = "Light";
+  } else document.documentElement.dataset.theme = "Dark";
 } catch {
   // Storage can be disabled.
 }

@@ -8,10 +8,10 @@ const css = readFileSync(new URL("../src/tokens.css", import.meta.url), "utf8");
 const black = "#000000",
   white = "#ffffff";
 const corrected = {
-  Light: [black, "#70747a", "#707414", "#757677"],
-  Dark: ["#797a7b", white, "#ffff00", "#808080"],
+  Light: [black, "#70747a", "#707414", "#808080"],
+  Dark: ["#666666", white, "#ffff00", "#808080"],
   OLED: ["#666666", white, "#ffff00", "#808080"],
-  Pastel: [black, "#706375", "#706329", "#716d72"],
+  Pastel: [black, "#706375", "#857923", "#787679"],
   Cozy: ["#7e776f", white, "#ffff00", "#808080"],
   Minimal: [black, "#808080", "#999900", "#808080"],
 };

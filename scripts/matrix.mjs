@@ -162,14 +162,8 @@ export async function matrix(args) {
               await click("Pomodoro");
 
               const nav = p.locator("nav");
-              for (const name of [
-                "Tasks",
-                "Calendar",
-                "Time log",
-                "Progress",
-                "Today",
-              ]) {
-                if (phone && ["Calendar", "Time log"].includes(name)) {
+              for (const name of ["Tasks", "Calendar", "Progress", "Today"]) {
+                if (phone && name === "Calendar") {
                   await click("More", nav);
                   await click(name, dialog);
                 } else await click(name, nav);
@@ -184,7 +178,12 @@ export async function matrix(args) {
                   }
                 }
                 if (name === "Progress")
-                  for (const tab of ["Subjects", "Goals", "Sessions"]) {
+                  for (const tab of [
+                    "Sessions",
+                    "Analytics",
+                    "Goals",
+                    "Achievements",
+                  ]) {
                     await click(tab, main);
                     await shot(name + "-" + tab);
                   }

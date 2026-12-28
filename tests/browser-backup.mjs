@@ -54,7 +54,8 @@ try {
     .setInputFiles("tests/fixtures/1.4.0.json");
   await Promise.all([legacy.waitForEvent("load"), click("Restore backup")]);
   await legacy.locator('.app[data-theme="Cozy"] .backdrop canvas').waitFor();
-  await click("Time log");
+  await click("Progress");
+  await click("Sessions");
   await legacy
     .getByText(/Ancient history/)
     .first()

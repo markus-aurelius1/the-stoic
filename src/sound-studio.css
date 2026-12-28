@@ -40,20 +40,22 @@ dialog:has(.sound-shell) #dialog-error:not(:empty) {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 0 20px;
-  box-shadow: inset 0 -1px var(--line);
+  gap: 2px;
 }
 .sound-tabs button:not(.icon) {
   background: none;
-  padding: 12px 2px 15px;
-  border-radius: 0;
+  height: 36px;
+  padding: 0 13px;
+  border-radius: 10px;
   color: var(--muted);
-  font-weight: 620;
+  font-weight: 500;
 }
 .sound-tabs button:not(.icon):hover,
 .sound-tabs button[aria-pressed="true"] {
-  color: var(--accent-text);
-  box-shadow: inset 0 -2px var(--accent);
+  color: var(--ink);
+}
+.sound-tabs button[aria-pressed="true"]:not(.icon) {
+  background: var(--raise);
 }
 .sound-tabs .icon {
   margin-left: auto;
@@ -403,7 +405,8 @@ dialog:has(.sound-shell) #dialog-error:not(:empty) {
   }
   .sound-tabs button:not(.icon) {
     font-size: var(--text-small);
-    padding: 10px 0 12px;
+    height: 40px;
+    padding: 0 10px;
   }
   .sound-tabs button:not(.icon) svg {
     display: none;
@@ -692,6 +695,13 @@ dialog:has(.sound-shell) #dialog-error:not(:empty) {
     display: inline-flex;
     align-items: center;
     min-height: 40px;
+  }
+  /* A thin track inside a touch-sized target. */
+  .sound-shell input[type="range"] {
+    height: 40px;
+    padding-block: 17.5px;
+    background-clip: content-box;
+    border-radius: 0;
   }
   .sound-shell button {
     min-height: 40px;

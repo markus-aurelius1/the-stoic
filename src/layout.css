@@ -7,7 +7,8 @@
   z-index: 5;
   background: var(--bg);
   height: var(--nav);
-  padding: 0 var(--space-6);
+  padding: 0 var(--space-5);
+  box-shadow: 0 1px var(--hair);
 }
 .immersive .topbar {
   background: var(--ground);
@@ -25,25 +26,25 @@
 }
 .topbar .brand {
   font:
-    600 1.0625rem Manrope,
+    600 1rem Inter,
     sans-serif;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.02em;
   white-space: nowrap;
 }
 .topbar nav {
   display: flex;
-  gap: clamp(12px, 2vw, var(--space-5));
+  gap: 4px;
   margin-inline: auto;
 }
 .topbar nav button {
   color: var(--muted);
-  padding: 10px 2px;
+  padding: 0 14px;
+  height: 32px;
   position: relative;
   font-weight: 500;
-  font-size: var(--text-body);
+  font-size: 0.875rem;
   background: none;
   white-space: nowrap;
-  border-radius: 4px;
 }
 .topbar .icon {
   color: var(--muted);
@@ -51,22 +52,9 @@
 .topbar nav button:is(:hover, [aria-current], [data-current="true"]) {
   color: var(--ink);
 }
-.topbar nav button:active {
-  background: var(--tint);
-}
 .topbar nav button[aria-current],
 .topbar nav [data-current="true"] {
-  font-weight: 650;
-  color: var(--accent-text);
-}
-.topbar nav button[aria-current]::after,
-.topbar nav [data-current="true"]::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 5px;
-  height: 2px;
-  border-radius: 2px;
-  background: var(--accent);
+  background: var(--raise);
 }
 .topbar nav time {
   color: var(--accent-text);
@@ -83,6 +71,7 @@
   }
   .topbar nav button {
     font-size: var(--text-small);
+    padding-inline: 10px;
   }
 }
 @media (width < 760px) {
@@ -99,18 +88,20 @@
     inset: auto 0 0;
     height: var(--bottom);
     padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
-    background: var(--card);
+    background: var(--bg);
+    box-shadow: 0 -1px var(--hair);
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 0;
   }
   .topbar nav button,
   .topbar nav .more {
-    border-radius: var(--round-control);
+    border-radius: 14px;
     display: flex;
     flex-direction: column;
     gap: 4px;
     padding: 0;
+    height: 100%;
     font-size: 12px;
   }
   .topbar nav svg,
@@ -126,10 +117,6 @@
   }
   .topbar nav .desktop-page {
     display: none;
-  }
-  .topbar nav button[aria-current]::after,
-  .topbar nav [data-current="true"]::after {
-    inset: auto 30% 0;
   }
   :where(
     button,
@@ -171,9 +158,6 @@
   .tabs button {
     font-size: var(--text-small);
     padding: 8px 10px;
-  }
-  .tabs {
-    gap: 0;
   }
   .swatches {
     grid-template-columns: repeat(3, 1fr);

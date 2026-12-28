@@ -105,9 +105,11 @@ try {
     "Today",
     "Tasks",
     "Calendar",
-    "Time log",
     "Progress",
+    "Sessions",
+    "Analytics",
     "Goals",
+    "Achievements",
     /^Focus \d+:\d{2}/,
   ]) {
     await click(section);
