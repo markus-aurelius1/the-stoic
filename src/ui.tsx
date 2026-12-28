@@ -76,6 +76,7 @@ export type Modal = {
   action?: () => void;
 };
 export type Context = {
+  snapshot: import("./miniState.ts").MiniState;
   radio: import("./useStudyWindow").RadioWindow;
   d: Data;
   now: number;

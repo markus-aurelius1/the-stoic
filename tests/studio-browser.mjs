@@ -107,6 +107,7 @@ try {
       for (const choice of choices) {
         if (choice !== "Main selection") {
           const prior = await page.$(".yt-screen iframe");
+          await click("More radio options");
           await page
             .getByLabel("Radio selection")
             .selectOption({ label: choice });

@@ -15,7 +15,7 @@ import {
   Check,
   X,
 } from "lucide-react";
-import { reading, type MiniState } from "./miniState.ts";
+import { reading, watchReading, type MiniState } from "./miniState.ts";
 import "./tokens.css";
 import "./fonts.css";
 import "./mini.css";
@@ -27,7 +27,9 @@ type Props = {
   prefs?: string[];
 };
 export function TimerFace({ state, send, host, prefs = [] }: Props) {
-  const [now, tick] = useState(Date.now),
+  const [{ time, progress, expired }, tick] = useState(() =>
+      reading(state, Date.now()),
+    ),
     [open, expand] = useState(false),
     [pinned, pin] = useState(prefs[0] !== "0"),
     [opacity, fade] = useState(Number(prefs[1] ?? 100)),
@@ -52,17 +54,7 @@ export function TimerFace({ state, send, host, prefs = [] }: Props) {
       .then(() => document.fonts.ready)
       .then(() => send("ready"));
   }, [host, send]);
-  useEffect(() => {
-    const update = () => tick(Date.now());
-    update();
-    const id = from ? win.setInterval(update, 200) : undefined;
-    win.addEventListener("mini-wake", update);
-    return () => {
-      win.clearInterval(id);
-      win.removeEventListener("mini-wake", update);
-    };
-  }, [from, win]);
-  const { time, progress, expired } = reading(state, now);
+  useLayoutEffect(() => watchReading(state, win, tick), [state, win]);
   useEffect(() => {
     if (!expired || host) return;
     send("wake");

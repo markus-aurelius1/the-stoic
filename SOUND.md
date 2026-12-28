@@ -23,13 +23,13 @@ Drag the station title to move the player or the dotted corner to resize it. Dou
 
 **Browser version**
 
-In a supported desktop browser, click the small window icon beside **Stations** to open [Document Picture-in-Picture](https://developer.chrome.com/docs/web-platform/document-picture-in-picture). Press Play in the floating player, then minimize the main window or switch to your notes. Keep the original tab open. Move and resize the pop-out with its system title bar and edges. Choose **Mini** in Focus Studio to include the timer below the video.
+In a supported desktop browser, click the small window icon in the radio header to open [Document Picture-in-Picture](https://developer.chrome.com/docs/web-platform/document-picture-in-picture). Press Play in the floating player, then minimize the main window or switch to your notes. Keep the original tab open. Move and resize the pop-out with its system title bar and edges. The footer always shows the timer. Its Start and Pause buttons control your session.
 
 **Dock** returns the radio to its saved position in The Stoic. Moving between windows reloads the YouTube embed. The app requests the previous playback position for recorded mixes and rejoins live stations at their live edge. You may need to press Play again. Closing the system window returns the player to the app paused. The **×** inside the player stops the radio. If the browser cannot open Picture-in-Picture, the in-app player stays available. Try desktop Edge or Chrome outside fullscreen.
 
 YouTube pauses when the window containing the player is hidden, when the player is too small or mostly out of view, or during a break configured to pause music. The main tab may be hidden while the pop-out stays visible. Press Play to resume once the player is visible and the break has ended. For offline or ad-free listening independent of YouTube, choose the included piano album or your own local music.
 
-**Sign in** opens YouTube in a new tab. Use the browser profile where you run The Stoic. Return and press the circular reload button next to **Sign in** to reconnect the player. The button also retries a failed connection. The Stoic never asks for your password and cannot read your YouTube sign-in status. The sign-in link stays available.
+**More → Sign in** opens YouTube in a new tab. Use the browser profile where you run The Stoic. Return and press the circular reload button next to **Sign in** to reconnect the player. The button also retries a failed connection. The Stoic never asks for your password and cannot read your YouTube sign-in status. The sign-in link stays available.
 
 The Stoic adds no ads. YouTube controls its own advertising. Ad-free viewing depends on YouTube recognising your Premium membership in the embed. Cookie settings can affect this, and some live events and creator promotions may still include advertising. [YouTube Premium help](https://support.google.com/youtube/answer/7437519?hl=en)
 

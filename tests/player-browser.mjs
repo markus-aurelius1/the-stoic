@@ -90,10 +90,13 @@ try {
     );
   }
   await check();
+  await click("More radio options");
+  await check();
   assert.equal(
     await player.getByRole("link", { name: "Sign in" }).getAttribute("href"),
     "https://www.youtube.com/signin",
   );
+  await page.keyboard.press("Escape");
   await click("Start focus");
   await button("Pause").waitFor();
   await picture("player");
@@ -209,6 +212,7 @@ try {
   await drag("Move radio player", -62, -43);
   const last = await player.boundingBox();
   if (preview) {
+    await click("More radio options");
     const [login] = await Promise.all([
       page.context().waitForEvent("page"),
       player.getByRole("link", { name: "Sign in" }).click(),
@@ -223,6 +227,7 @@ try {
     await page.bringToFront();
     await check();
   }
+  await click("More radio options");
   await click("Reload radio player");
   await original.waitForElementState("hidden");
   await frame.waitFor();
@@ -233,6 +238,7 @@ try {
   await choose();
   assert.deepEqual(await player.boundingBox(), last);
   await click("Stations");
+  await click("Your music");
   await click("Play album");
   assert.equal(await frame.count(), 0);
   await click("Stop music");
@@ -249,6 +255,7 @@ try {
   await offline.context().setOffline(true);
   await open("Listen to Lofi Girl");
   await offline.locator(".yt-panel [role=alert]").waitFor();
+  await open("More radio options");
   assert(await offline.getByLabel("Radio selection").isVisible());
   await offline.context().setOffline(false);
   await open("Reload radio player");

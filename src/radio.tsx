@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useLayoutEffect, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
   PictureInPicture2,
@@ -10,27 +10,61 @@ import {
   X,
   UserRound,
   Grip,
+  Tv,
+  Ellipsis,
+  Pause,
+  Play,
   ChevronDown,
 } from "lucide-react";
 import { piano, readTrack, type Station, type Recording } from "./library";
 import { usePlayerLayout } from "./usePlayerLayout";
-import { useDesktopRadio, sendDesktop } from "./desktopRadio";
+import { useDesktopRadio, windowHandle } from "./desktopRadio";
 import { useApp } from "./ui";
 import "./player.css";
 import type { PlaybackEvents } from "./usePlaylist";
-import { display } from "./model.ts";
+import { watchReading } from "./miniState.ts";
+import { numerals } from "./focusTime.ts";
+import { customColors } from "./appearance.ts";
 
-function RadioTime({ host }: { host: Window }) {
-  const { d } = useApp();
-  const [now, tick] = useState(Date.now);
-  useEffect(() => {
-    const id = host.setInterval(() => tick(Date.now()), 500);
-    return () => host.clearInterval(id);
-  }, [host]);
+function RadioTime() {
+  const { snapshot, d, toggle, modal, open } = useApp();
+  const time = useRef<HTMLTimeElement>(null);
+  const line = useRef<HTMLElement>(null);
+  const timer = d.timer;
+  useLayoutEffect(() => {
+    const digits = time.current!,
+      bar = line.current!;
+    const host = digits.ownerDocument.defaultView!;
+    return watchReading(snapshot, host, (value) => {
+      digits.textContent = numerals(value.time);
+      bar.style.transform = "scaleX(" + value.progress + ")";
+    });
+  }, [snapshot]);
+  const subject = !timer
+    ? "Ready"
+    : timer.kind === "Break"
+      ? "Break"
+      : snapshot.subject;
+  const action = timer?.from ? "Pause" : "Start";
   return (
-    <time role="timer" className="radio-time">
-      {display(d, now)}
-    </time>
+    <>
+      <i ref={line} />
+      <time role="timer" ref={time} />
+      <span title={subject}>{subject}</span>
+      <button
+        title={action + " timer"}
+        aria-label={action + " timer"}
+        disabled={snapshot.prompt === "finished"}
+        onClick={() => {
+          if (snapshot.prompt === "break") {
+            open(null);
+            modal?.action?.();
+          } else toggle();
+        }}
+      >
+        {timer?.from ? <Pause /> : <Play />}
+      </button>
+    </>
   );
 }
 
@@ -112,7 +146,7 @@ export function Youtube({
   callbacks.current = events;
   const { radio, d } = useApp();
   const host = radio.host;
-  const desktop = useDesktopRadio(!!radio.pin, !!host, !!d.timer, close);
+  const desktop = useDesktopRadio(!!radio.pin, !!host, close);
   const playerWindow = radio.pin ? desktop.child : host;
   const waiting = !!radio.pin && !desktop.child && !desktop.failed;
   const layout = usePlayerLayout(docked || !!host);
@@ -300,90 +334,193 @@ export function Youtube({
     };
   }, [video, playlist, retry, playerWindow, waiting]);
   const options = s.video && (s.playlist || s.alternates?.length);
+  const [more, showMore] = useState(false);
+  const moreButton = useRef<HTMLButtonElement>(null);
+  useLayoutEffect(() => {
+    if (!playerWindow) return;
+    playerWindow.document.documentElement.dataset.theme = d.settings.theme;
+  }, [playerWindow, d.settings.theme]);
+  useLayoutEffect(() => {
+    if (more)
+      moreButton.current?.parentElement
+        ?.querySelector<HTMLElement>(".yt-tools :is(select,a,button)")
+        ?.focus();
+  }, [more]);
+  function dismiss() {
+    showMore(false);
+    moreButton.current?.focus();
+  }
   const panel = (
     <section
       className="yt-panel"
-      aria-label={"Study radio · " + s.name}
-      style={layout.style}
+      aria-label={"Study radio, " + s.name}
+      style={{ ...layout.style, ...customColors(d.settings) }}
     >
-      <div className="yt-head">
-        <button
-          className="yt-move"
-          aria-label="Move radio player"
-          title={
-            error ||
-            (docked || host
-              ? s.name
-              : s.name +
-                " · Drag or use arrow keys to move · Double-click to reset")
+      <div
+        className="yt-head"
+        onKeyDown={(e) => {
+          if (more && e.key === "Escape") {
+            e.stopPropagation();
+            dismiss();
           }
-          {...(host && desktop.child
-            ? {
-                onPointerDown: () => sendDesktop("move"),
-                disabled: false,
-                title: s.name,
-              }
-            : layout.move)}
+        }}
+        onBlur={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget)) showMore(false);
+        }}
+      >
+        <div
+          className="yt-tools"
+          hidden={!more}
+          role="group"
+          aria-label="Radio options"
+          onClick={(e) => {
+            if ((e.target as Element).closest("button,a")) dismiss();
+          }}
         >
-          {((!host && !docked) || (host && desktop.child)) && <GripVertical />}
-          {error ? (
-            <span role="alert" title={error}>
-              {error}
-            </span>
-          ) : hold ? (
-            <span role="status">Paused for break</span>
-          ) : (
-            <strong>{s.name}</strong>
+          {options ? (
+            <label className="yt-source">
+              <select
+                aria-label="Radio selection"
+                value={alternative}
+                onChange={(e) => {
+                  choose(Number(e.target.value));
+                  dismiss();
+                }}
+              >
+                <option value={0}>Main selection</option>
+                {s.playlist && <option value={1}>Fallback playlist</option>}
+                {s.alternates?.map((id, i) => (
+                  <option key={id} value={i + 1}>
+                    Alternative {i + 1}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown />
+            </label>
+          ) : null}
+          {s.channel && (
+            <a
+              href={s.channel}
+              target="_blank"
+              rel="noopener"
+              title="Official channel"
+              aria-label="Official channel"
+            >
+              <ExternalLink size={16} />
+            </a>
           )}
-        </button>
-        {!host && !docked && (
-          <button
-            className="yt-stations"
-            aria-label="Stations"
-            title="Browse stations"
-            onClick={back}
+          <a
+            aria-label="Sign in"
+            href="https://www.youtube.com/signin"
+            target="_blank"
+            rel="noopener"
+            title="Sign in on YouTube, then reload this player. Premium benefits depend on YouTube recognising your account."
           >
-            <Radio />
-            <span>Stations</span>
+            <UserRound />
+            <span>Sign in</span>
+          </a>
+          <a
+            href={url}
+            target="_blank"
+            rel="noopener"
+            aria-label="Open on YouTube"
+            title="Open on YouTube"
+          >
+            <Tv />
+          </a>
+          <button
+            title="Reload player after sign-in or retry playback"
+            aria-label="Reload radio player"
+            onClick={() => reload(retry + 1)}
+          >
+            <RotateCcw />
           </button>
-        )}
-        <button
-          className="yt-pop"
-          onClick={move}
-          aria-label={
-            host
-              ? "Return radio to The Stoic"
-              : "Open radio in Picture-in-Picture"
-          }
-          title={
-            host ? "Return to The Stoic" : "Always on top · Picture-in-Picture"
-          }
-        >
-          {host ? (
-            <>
-              <PanelTopClose />
-              <span>Dock</span>
-            </>
-          ) : (
-            <PictureInPicture2 />
+        </div>
+        <div className="yt-main" hidden={more}>
+          <button
+            className="yt-move"
+            aria-label="Move radio player"
+            title={
+              error ||
+              (docked || host
+                ? s.name
+                : s.name +
+                  ". Drag or use arrow keys to move. Double-click to reset")
+            }
+            {...(host && desktop.child
+              ? {
+                  ...windowHandle("move"),
+                  disabled: false,
+                  title: s.name,
+                }
+              : layout.move)}
+          >
+            {((!host && !docked) || (host && desktop.child)) && (
+              <GripVertical />
+            )}
+            {hold ? (
+              <span role="status">Paused for break</span>
+            ) : error ? (
+              <span role="alert" title={error}>
+                {error}
+              </span>
+            ) : (
+              <strong>{s.name}</strong>
+            )}
+          </button>
+          {!host && !docked && (
+            <button
+              className="yt-stations"
+              aria-label="Stations"
+              title="Browse stations"
+              onClick={back}
+            >
+              <Radio />
+              <span>Stations</span>
+            </button>
           )}
-        </button>
-        <a
-          href={url}
-          target="_blank"
-          rel="noopener"
-          aria-label="Open on YouTube"
-          title="Open on YouTube"
-        >
-          <ExternalLink />
-        </a>
+        </div>
         <button
-          onClick={close}
-          aria-label="Close radio player"
-          title="Close radio player"
+          ref={moreButton}
+          title="More"
+          aria-label="More radio options"
+          aria-expanded={more}
+          onClick={() => showMore(!more)}
         >
-          <X />
+          {more ? <X /> : <Ellipsis />}
         </button>
+        <div className="yt-end" hidden={more}>
+          <button
+            className="yt-pop"
+            onClick={move}
+            aria-label={
+              host
+                ? "Dock radio in The Stoic"
+                : "Open radio in Picture-in-Picture"
+            }
+            title={
+              host
+                ? "Return to The Stoic"
+                : "Pop out radio in Picture-in-Picture"
+            }
+          >
+            {host ? (
+              <>
+                <PanelTopClose />
+                <span>Dock</span>
+              </>
+            ) : (
+              <PictureInPicture2 />
+            )}
+          </button>
+          <button
+            onClick={close}
+            aria-label="Close radio player"
+            title="Close radio player"
+          >
+            <X />
+          </button>
+        </div>
       </div>
       <div
         ref={ref}
@@ -393,63 +530,15 @@ export function Youtube({
         }
       />
       <div className="yt-foot">
-        {options ? (
-          <label className="yt-source">
-            <select
-              aria-label="Radio selection"
-              value={alternative}
-              onChange={(e) => choose(Number(e.target.value))}
-            >
-              <option value={0}>Main selection</option>
-              {s.playlist && <option value={1}>Fallback playlist</option>}
-              {s.alternates?.map((id, i) => (
-                <option key={id} value={i + 1}>
-                  Alternative {i + 1}
-                </option>
-              ))}
-            </select>
-            <ChevronDown />
-          </label>
-        ) : (
-          <span>YouTube</span>
-        )}
-        {s.channel && (
-          <a
-            className="yt-channel"
-            href={s.channel}
-            target="_blank"
-            rel="noopener"
-            title="Official channel"
-            aria-label="Official channel"
-          >
-            <ExternalLink size={16} />
-          </a>
-        )}
-        <a
-          className="yt-login"
-          href="https://www.youtube.com/signin"
-          target="_blank"
-          rel="noopener"
-          title="Sign in on YouTube, then reload this player. Premium benefits depend on YouTube recognising your account."
-        >
-          <UserRound />
-          Sign in
-        </a>
-        <button
-          title="Reload player after sign-in or retry playback"
-          aria-label="Reload radio player"
-          onClick={() => reload(retry + 1)}
-        >
-          <RotateCcw />
-        </button>
+        <RadioTime />
         {((!host && !docked) || (host && desktop.child)) && (
           <button
             className="yt-size"
             aria-label="Resize radio player"
-            title="Drag or use arrow keys to resize · Double-click to change size"
+            title="Drag or use arrow keys to resize. Double-click to change size"
             {...(host && desktop.child
               ? {
-                  onPointerDown: () => sendDesktop("size"),
+                  ...windowHandle("size"),
                   title: "Resize window",
                 }
               : layout.size)}
@@ -477,9 +566,6 @@ export function Youtube({
           </div>
         )}
         {createPortal(panel, desktop.child.document.body)}
-        {host &&
-          d.timer &&
-          createPortal(<RadioTime host={host} />, host.document.body)}
       </>
     );
   return host ? createPortal(panel, host.document.body) : panel;

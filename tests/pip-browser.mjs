@@ -1,6 +1,6 @@
 // Real Edge Document Picture-in-Picture and YouTube. No simulated views.
 import { chromium } from "playwright-core";
-import { checkFace, checkHandoff } from "./pip-state.mjs";
+import { checkRadio, checkFace, checkHandoff } from "./pip-state.mjs";
 import { once } from "node:events";
 import assert from "node:assert/strict";
 const offline = process.argv.includes("--offline");
@@ -15,6 +15,13 @@ try {
     headless: true,
     args: ["--window-size=1440,900"],
   });
+  for (const desktop of [false, true])
+    await checkRadio(
+      browser,
+      "http://127.0.0.1:" + server.address().port,
+      desktop,
+      preview,
+    );
   await checkFollow();
   await checkDesktopFollow();
   await checkFace(browser, preview);
@@ -67,7 +74,7 @@ async function live() {
         .contentDocument.querySelector(".yt-screen iframe");
     });
   };
-  const check = async (timer) => {
+  const check = async () => {
     const stats = await p.evaluate(() => {
       const pip = documentPictureInPicture.window;
       const doc = pip.document.querySelector("iframe").contentDocument;
@@ -76,7 +83,9 @@ async function live() {
       return {
         same: f === window.testPlayer,
         visible: !doc.hidden && !pip.document.hidden,
-        timer: !!pip.document.querySelector(".mini-face"),
+        timer:
+          !!doc.querySelector(".yt-foot time") &&
+          !pip.document.querySelector(".mini-face"),
         width: r.width,
         height: r.height,
         accessible:
@@ -90,7 +99,7 @@ async function live() {
       stats.title,
       stats.width,
       stats.height,
-      timer ? "with timer" : "",
+      stats.timer ? "with timer" : "",
     );
     assert(
       stats.same &&
@@ -98,8 +107,9 @@ async function live() {
         stats.accessible &&
         stats.width >= 200 &&
         stats.height >= 200 &&
-        stats.timer === timer &&
+        stats.timer &&
         !stats.inline,
+      JSON.stringify(stats),
     );
   };
   const dock = async () => {
@@ -109,7 +119,7 @@ async function live() {
       .find((tab) => tab !== p && !tab.isClosed());
     await popout
       .frameLocator('iframe[title="The Stoic · Study radio"]')
-      .getByRole("button", { name: "Return radio to The Stoic" })
+      .getByRole("button", { name: "Dock radio in The Stoic" })
       .click();
     await ready();
   };
@@ -126,20 +136,29 @@ async function live() {
   await p.evaluate(() => documentPictureInPicture.window.close());
   await p.waitForFunction(() => !documentPictureInPicture.window);
   await pop();
-  await check(false);
+  await check();
   const dev = await p.context().newCDPSession(p);
   const { windowId } = await dev.send("Browser.getWindowForTarget");
   await dev.send("Browser.setWindowBounds", {
     windowId,
     bounds: { windowState: "minimized" },
   });
-  await p.waitForTimeout(850);
+  const readTime = () =>
+    p.evaluate(
+      () =>
+        documentPictureInPicture.window.document
+          .querySelector("iframe")
+          .contentDocument.querySelector(".yt-foot time").textContent,
+    );
+  const first = await readTime();
+  await p.waitForTimeout(1550);
+  assert.notEqual(await readTime(), first);
   assert.equal(
     (await dev.send("Browser.getWindowBounds", { windowId })).bounds
       .windowState,
     "minimized",
   );
-  await check(false);
+  await check();
   await dev.send("Browser.setWindowBounds", {
     windowId,
     bounds: { windowState: "normal" },
@@ -147,13 +166,10 @@ async function live() {
   await click("Tasks");
   await click("Settings");
   await click("Close");
-  await check(false);
+  await check();
   await click(/^Focus \d+:\d{2}/);
   await click("Mini timer");
-  await p.waitForFunction(() =>
-    documentPictureInPicture.window?.document.querySelector(".mini-face"),
-  );
-  await check(true);
+  await check();
   if (preview) {
     const popout = p
       .context()
@@ -169,12 +185,12 @@ async function live() {
     ),
   );
   await pop();
-  await check(true);
+  await check();
   await p.evaluate(() => documentPictureInPicture.window.close());
   await ready();
   assert.equal(await p.locator(".yt-panel").count(), 1);
   await pop();
-  await check(false);
+  await check();
   await dock();
   await p.waitForFunction(() => !documentPictureInPicture.window);
   await pop();
@@ -343,7 +359,7 @@ async function checkDesktopFollow() {
     const radio = await popup;
     radio.setDefaultTimeout(8000);
     await radio.locator(".yt-pop").click();
-    await radio.locator(".radio-time").waitFor();
+    await radio.locator(".yt-foot time").waitFor();
     await signal("app:away");
     assert.equal(await shown(), before);
     await radio.locator(".yt-pop").click();

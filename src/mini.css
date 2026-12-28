@@ -16,10 +16,6 @@
     500 13px/1.5 Inter,
     sans-serif;
 }
-iframe + .mini-face {
-  flex: none;
-  height: 72px;
-}
 .mini-face[data-open="true"] {
   min-height: 212px;
 }

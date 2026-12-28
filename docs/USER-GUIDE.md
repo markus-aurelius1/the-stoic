@@ -22,7 +22,7 @@ Open **Settings → Data & Storage → Get browser backup**. In your original br
 
 ## Everyday use
 
-**Always-on-top study radio** is available in desktop browsers with Document Picture-in-Picture. Open **Sound → Sound Studio → Radio**, choose a YouTube station and click the small window icon next to **Stations**. Press Play in the floating window and minimize The Stoic. Keep its tab open. **Dock** moves the player back into the app. Use **Mini** in Focus to add the timer to the same window.
+**Always-on-top study radio** is available in desktop browsers with Document Picture-in-Picture. Open **Sound → Sound Studio → Radio**, choose a YouTube station and click the small window icon in the radio header. Press Play in the floating window and minimize The Stoic. Keep its tab open. **Dock** moves the player back into the app. The timer stays below the video in every view. Start and Pause control the timer. Open **More** in the header to change the selection, visit the channel, sign in or reload.
 
 - The app opens in **Focus**. Choose **Today** for the dashboard. On a phone, open **More** for Calendar and Time log. On larger screens, **Settings → Workspace menu** holds reminders, search, audio controls and subjects. Press **Ctrl K** and type a page name to go there directly. Saved scenes and workspace settings carry over. Older illustrated scenes automatically switch to a drawn backdrop.
 - **Settings → Appearance** previews each background, clock and accent. Your custom profile accent follows you between appearances. The app adjusts it for contrast without changing your saved colour.

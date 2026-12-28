@@ -1655,6 +1655,7 @@ function App({ initial }: { initial: Data }) {
         mini,
         floating,
         setMini: pop,
+        snapshot,
         radio,
       }}
     >
@@ -1715,6 +1716,7 @@ function App({ initial }: { initial: Data }) {
             </main>
           )}
           {pip &&
+            !radio.host &&
             mini &&
             createPortal(
               <TimerFace

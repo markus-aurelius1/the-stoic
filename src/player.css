@@ -5,15 +5,16 @@
   left: var(--player-x);
   width: var(--player-width);
   container-type: inline-size;
-  border-radius: 18px;
-  background: linear-gradient(145deg, #302a47, #171526 85%);
-  color: #f8f6ff;
-  color-scheme: dark;
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--ink);
   box-shadow:
-    0 0 0 1px #ffffff38,
-    0 5px 14px #1311242b,
-    0 20px 52px #0f0c2280;
-  font-size: 12px;
+    0 0 0 1px var(--line),
+    0 12px 40px color-mix(in srgb, var(--ink) 14%, transparent);
+  font:
+    var(--text-small) Inter,
+    system-ui,
+    sans-serif;
   line-height: 1.3;
 }
 .yt-head,
@@ -28,7 +29,47 @@
 }
 .yt-foot {
   height: 36px;
-  color: #d8d3eb;
+  position: relative;
+  padding-left: 14px;
+}
+.yt-foot button:first-of-type svg {
+  fill: currentColor;
+}
+.yt-foot time {
+  font:
+    650 18px/1 Manrope,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.yt-foot span {
+  flex: 1;
+  margin-left: 8px;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.yt-foot i {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  background: var(--accent);
+  transform-origin: left;
+}
+.yt-head > div:not([hidden]) {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+.yt-main,
+.yt-tools {
+  flex: 1;
+}
+.yt-source {
+  flex: 1;
+}
+.yt-tools {
+  justify-content: end;
 }
 .yt-panel :is(button, a, select) {
   display: inline-flex;
@@ -45,14 +86,15 @@
   color: inherit;
   text-decoration: none;
   white-space: nowrap;
+  transition: none;
   flex: none;
 }
 .yt-panel :is(button:enabled, a, select):hover {
-  background: #ffffff16;
-  color: #fff;
+  background: var(--tint);
+  color: var(--ink);
 }
 .yt-panel :focus-visible {
-  outline: 2px solid #ded3ff;
+  outline: 2px solid var(--accent);
   outline-offset: -2px;
 }
 .yt-panel svg {
@@ -90,7 +132,7 @@
 }
 .yt-move svg,
 .yt-size svg {
-  color: #b3abc9;
+  color: var(--muted);
 }
 .yt-move :is(strong, span) {
   overflow: hidden;
@@ -99,16 +141,13 @@
 }
 .yt-move [role="alert"] {
   font-size: 11px;
-  color: #ffcebb;
+  color: var(--warm);
 }
-.yt-head .yt-stations {
-  padding-inline: 9px;
-  background: #c8b0ff21;
-  color: #e7ddff;
+
+.yt-panel :is(button:enabled, a, select):active {
+  box-shadow: inset 0 0 0 2px var(--accent);
 }
-.yt-head .yt-pop {
-  color: #e4daff;
-}
+
 .radio-window .yt-panel {
   inset: 0;
   width: 100%;
@@ -124,39 +163,10 @@
 .yt-slot {
   pointer-events: none;
 }
-.radio-time {
-  position: fixed;
-  inset: auto 0 0;
-  text-align: center;
-  font:
-    600 30px/56px Manrope,
-    sans-serif;
-  font-variant-numeric: tabular-nums;
-  background: var(--bg);
-  color: var(--ink);
-}
-.desktop-radio.with-timer .yt-panel {
-  bottom: 56px;
-}
-
 .radio-window :is(.yt-head, .yt-foot) {
   flex: none;
 }
-.radio-window .yt-pop {
-  background: #c8b0ff21;
-  padding-inline: 10px;
-}
-@media (max-height: 277px) {
-  .radio-window .yt-foot {
-    display: none;
-  }
-}
-@media (max-height: 241px) {
-  .radio-window .yt-head {
-    display: none;
-  }
-}
-@media (max-height: 199px), (max-width: 199px) {
+@media (max-height: 277px), (max-width: 199px) {
   .radio-window .yt-panel {
     display: none;
   }
@@ -178,7 +188,7 @@
   width: 100%;
   aspect-ratio: 16/9;
   min-height: 200px;
-  background: #101014;
+  background: black;
 }
 .yt-screen iframe {
   display: block;
@@ -192,16 +202,13 @@
 }
 .yt-screen:empty::after {
   content: attr(data-message);
-  color: #d8d3eb;
+  background: var(--soft);
+  color: var(--muted);
+  padding: 6px;
+  border-radius: 8px;
   max-width: 24ch;
   text-align: center;
   line-height: 1.6;
-}
-.yt-foot > :first-child {
-  margin-right: auto;
-}
-.yt-foot > span {
-  padding-left: 9px;
 }
 .yt-source {
   position: relative;
@@ -215,8 +222,8 @@
   text-overflow: ellipsis;
 }
 .yt-source option {
-  background: #272139;
-  color: white;
+  background: var(--card);
+  color: var(--ink);
 }
 .yt-source svg {
   pointer-events: none;
@@ -226,33 +233,44 @@
   width: 13px;
   height: 13px;
 }
-.yt-foot .yt-login {
-  color: #e4daff;
-}
+
 .yt-foot .yt-size {
   cursor: nwse-resize;
   margin-right: -3px;
 }
-@container (max-width:340px) {
-  .yt-foot .yt-channel,
-  .yt-head .yt-stations span {
+@container (max-width:375px) {
+  .yt-stations span,
+  .yt-tools a span {
     display: none;
   }
 }
-@container (max-width:298px) {
-  .yt-login svg {
-    display: none;
-  }
+@media (pointer: coarse), (max-width: 480px) {
   .yt-panel :is(button, a, select) {
-    font-size: 11px;
+    min-width: 40px;
+    height: 40px;
+  }
+  .yt-foot button {
+    position: relative;
+    top: 2px;
+  }
+  .yt-source svg {
+    top: 14px;
+  }
+}
+@container (max-width:255px) {
+  .yt-panel :is(button, a, select) {
+    min-width: 28px;
+    padding-inline: 4px;
+  }
+  .yt-source select {
+    padding-right: 16px;
   }
 }
 .radio-shade {
   position: fixed;
   inset: 0;
   z-index: 30;
-  background: #21193166;
-  backdrop-filter: blur(5px);
+  background: color-mix(in srgb, var(--bg) 60%, transparent);
 }
 /* Move only the shell while picking a station or editing a dialog.
    Reparenting the iframe would restart the stream. */
@@ -322,7 +340,7 @@
   .app:has(> .yt-panel) .studio .about {
     margin-top: 12px;
   }
-  .app:has(> .yt-panel) .studio blockquote {
+  .app:has(> .yt-panel) .studio .focus-quote {
     display: none;
   }
   .app:has(> .yt-panel) .studio .digits {

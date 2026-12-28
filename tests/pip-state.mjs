@@ -13,57 +13,7 @@ export async function checkHandoff(browser, url) {
         ? route.continue()
         : route.abort(),
     );
-    await ctx.addInitScript((allowed) => {
-      if (location.origin !== allowed) return;
-      window.YT = {
-        Player: class {
-          state = -1;
-          volume = 100;
-          muted = false;
-          constructor(el, { events }) {
-            window.testAudio = this;
-            this.events = events;
-            this.time = Number(new URL(el.src).searchParams.get("start"));
-            queueMicrotask(() => events.onReady());
-          }
-          getCurrentTime() {
-            return this.time;
-          }
-          getPlayerState() {
-            return this.state;
-          }
-          getVolume() {
-            return this.volume;
-          }
-          isMuted() {
-            return this.muted;
-          }
-          setVolume(v) {
-            this.volume = v;
-          }
-          mute() {
-            this.muted = true;
-          }
-          pauseVideo() {
-            this.state = 2;
-          }
-          playVideo() {
-            this.state = 1;
-            this.events.onStateChange({ data: 1 });
-          }
-          destroy() {
-            this.state = 0;
-          }
-        },
-      };
-      window.testHidden = (hidden) => {
-        Object.defineProperty(document, "hidden", {
-          value: hidden,
-          configurable: true,
-        });
-        document.dispatchEvent(new Event("visibilitychange"));
-      };
-    }, origin);
+    await mockPlayer(ctx, origin);
     const p = await ctx.newPage();
     p.setDefaultTimeout(16000);
     await p.goto(url);
@@ -324,4 +274,255 @@ export async function checkFace(browser, preview) {
   } finally {
     await page.close();
   }
+}
+
+function mockPlayer(ctx, origin) {
+  return ctx.addInitScript(installPlayer, origin);
+}
+function installPlayer(allowed) {
+  if (location.origin !== allowed) return;
+  window.YT = {
+    Player: class {
+      state = -1;
+      volume = 100;
+      muted = false;
+      constructor(el, { events }) {
+        window.testAudio = this;
+        this.events = events;
+        this.time = Number(new URL(el.src).searchParams.get("start"));
+        queueMicrotask(() => events.onReady());
+      }
+      getCurrentTime() {
+        return this.time;
+      }
+      getPlayerState() {
+        return this.state;
+      }
+      getVolume() {
+        return this.volume;
+      }
+      isMuted() {
+        return this.muted;
+      }
+      setVolume(v) {
+        this.volume = v;
+      }
+      mute() {
+        this.muted = true;
+      }
+      pauseVideo() {
+        this.state = 2;
+      }
+      playVideo() {
+        this.state = 1;
+        this.events.onStateChange({ data: 1 });
+      }
+      destroy() {
+        this.state = 0;
+      }
+    },
+  };
+  window.testHidden = (hidden) => {
+    Object.defineProperty(document, "hidden", {
+      value: hidden,
+      configurable: true,
+    });
+    document.dispatchEvent(new Event("visibilitychange"));
+  };
+}
+
+export async function checkRadio(browser, url, desktop, preview) {
+  const origin = desktop ? "https://app.thestoic.local" : url;
+  const ctx = await browser.newContext({
+    viewport: { width: 1440, height: 900 },
+    serviceWorkers: "block",
+  });
+  try {
+    await ctx.route("**/*", async (r) => {
+      const u = new URL(r.request().url());
+      if (u.href === "https://www.youtube.com/iframe_api")
+        return r.fulfill({
+          contentType: "text/javascript",
+          body:
+            "(" +
+            installPlayer.toString() +
+            ")(location.origin);window.onYouTubeIframeAPIReady()",
+        });
+      if (
+        u.origin === "https://www.youtube.com" &&
+        u.pathname.startsWith("/embed/")
+      )
+        return r.fulfill({
+          contentType: "text/html",
+          body: "<body style='background:black'></body>",
+        });
+      if (u.origin !== origin) return r.abort();
+      if (!desktop) return r.continue();
+      return r.fulfill({ response: await ctx.request.get(url + u.pathname) });
+    });
+    await mockPlayer(ctx, origin);
+    await ctx.addInitScript((desktop) => {
+      if (desktop) {
+        const bridge = new EventTarget();
+        window.sent = [];
+        bridge.postMessage = (m) => sent.push(m);
+        window.chrome.webview = bridge;
+      }
+      const now = Date.now;
+      Date.now = () => now() + Number(localStorage.getItem("testOffset"));
+    }, desktop);
+    const p = await ctx.newPage();
+    ctx.setDefaultTimeout(16000);
+    const errors = [];
+    ctx.on("weberror", (e) => errors.push(e.error().message));
+    await p.goto(origin);
+    const click = (name) =>
+      p.getByRole("button", { name, exact: true }).first().click();
+    await click("Settings");
+    await p
+      .getByLabel("When I switch to another app")
+      .selectOption("Do nothing");
+    await p.keyboard.press("Escape");
+
+    await click("Edit time 25:00");
+    await p.keyboard.type("100");
+    await p.keyboard.press("Enter");
+    await click("Sound");
+    await click("Open Sound Studio");
+    await click("Radio");
+    const popup = desktop ? p.waitForEvent("popup") : null;
+    await click("Listen to Lofi Girl");
+    const player = popup ? await popup : p;
+    const foot = player.locator(".yt-foot");
+    const compare = async (root) => {
+      const digits = p.locator(".digits[role=timer]");
+      const expected = await digits.getAttribute("aria-label");
+      const time = root.locator(".yt-foot time");
+      await time.waitFor();
+      const actual = await time.textContent();
+      if (actual !== expected)
+        assert.equal(actual, await digits.getAttribute("aria-label"));
+      assert.equal((await root.locator(".yt-foot").boundingBox()).height, 36);
+    };
+    async function check(label, running = false) {
+      await compare(player);
+      assert.equal(await foot.locator("span").textContent(), label);
+      if (!desktop) {
+        await click("Stations");
+        await p.locator("dialog[open]").waitFor();
+        await compare(p);
+        await click("Close");
+      }
+      const pip = desktop ? null : ctx.waitForEvent("page");
+      await player.locator(".yt-pop").click();
+      const child = desktop
+        ? player
+        : (await pip).frameLocator('iframe[title="The Stoic · Study radio"]');
+      await child.getByLabel("Dock radio in The Stoic").waitFor();
+      await compare(child);
+      if (desktop)
+        assert(
+          await p.evaluate(
+            () => sent.includes("pin 0") && !sent.includes("pin 1"),
+          ),
+        );
+      if (running && desktop) {
+        await player.locator(".yt-move").press("ArrowLeft");
+        await player.locator(".yt-size").press("Shift+ArrowDown");
+        assert(
+          await p.evaluate(
+            () =>
+              sent.includes("move ArrowLeft 12") &&
+              sent.includes("size ArrowDown 48"),
+          ),
+        );
+        await p.evaluate(() => window.testHidden(true));
+        const before = await foot.locator("time").textContent();
+        await player.waitForFunction(
+          (before) =>
+            document.querySelector(".yt-foot time").textContent !== before,
+          before,
+        );
+        await p.evaluate(() => window.testHidden(false));
+        await compare(player);
+      }
+      if (running && preview && desktop) await pictures(p, player, click);
+      await child.locator(".yt-pop").click();
+      await player.getByLabel("Open radio in Picture-in-Picture").waitFor();
+    }
+    await check("Ready");
+    await foot.getByLabel("Start timer").click();
+    await foot.getByLabel("Pause timer").waitFor();
+    const subject = await foot.locator("span").textContent();
+    await check(subject, true);
+    await player.evaluate(() => {
+      testAudio.state = 1;
+    });
+    await foot.getByLabel("Pause timer").click();
+    await p.getByRole("button", { name: "Resume", exact: true }).waitFor();
+    assert.equal(await player.evaluate(() => testAudio.state), 1);
+    await check(subject);
+    await foot.getByLabel("Start timer").click();
+    await foot.getByLabel("Pause timer").waitFor();
+    await p.evaluate(() => localStorage.setItem("testOffset", "61000"));
+    await click("Start break");
+    await p.getByRole("button", { name: "End break" }).waitFor();
+    await check("Break");
+    await click("End break");
+    await click("Stopwatch");
+    await click("Start focus");
+    await foot.getByLabel("Pause timer").waitFor();
+    await p.waitForTimeout(1100);
+    await check(await foot.locator("span").textContent());
+    if (!desktop && preview) {
+      for (const theme of ["Light", "OLED"]) {
+        await click("Settings");
+        await click(theme);
+        await click("Close");
+        for (const [width, height] of [
+          [1440, 900],
+          [390, 844],
+        ]) {
+          await p.setViewportSize({ width, height });
+          await p.waitForTimeout(300);
+          await p.screenshot({ path: "tmp/radio-" + theme + width + ".jpg" });
+        }
+      }
+    }
+    assert.deepEqual(errors, []);
+    console.log(
+      "Radio matches Focus for ready, running, paused, break and stopwatch",
+      desktop ? "Windows bridge" : "inline and PiP",
+    );
+  } finally {
+    await ctx.close();
+  }
+}
+async function pictures(p, player, click) {
+  await click("Settings");
+  for (const theme of themes) {
+    await click(theme);
+    await player.waitForFunction(
+      (theme) => document.documentElement.dataset.theme === theme,
+      theme,
+    );
+    for (const width of [280, 348, 720]) {
+      await player.setViewportSize({
+        width,
+        height: 78 + Math.max(200, (width * 9) / 16),
+      });
+      await player.evaluate(() => document.activeElement.blur());
+      await player.screenshot({
+        path: "tmp/radio-" + theme + "-" + width + ".jpg",
+      });
+      await player.getByLabel("More radio options").click();
+      assert(
+        await player
+          .locator(".yt-head")
+          .evaluate((el) => el.scrollWidth <= el.clientWidth),
+      );
+      await player.keyboard.press("Escape");
+    }
+  }
+  await click("Close");
 }

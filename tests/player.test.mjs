@@ -42,3 +42,11 @@ test("Resizing from an edge grows inward and respects the aspect ratio", () => {
   assert.equal(resize(view, start, 0, 90).width, start.width + 160);
   assert.equal(resize(view, start, -5000, 0).width, 280);
 });
+
+test("The timer fits inside the original player chrome", () => {
+  assert.equal(chromeHeight, 78);
+  assert.deepEqual(
+    [280, 348, 720].map((w) => videoHeight(w) + chromeHeight),
+    [278, 278, 483],
+  );
+});

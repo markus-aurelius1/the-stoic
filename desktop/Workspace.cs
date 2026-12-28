@@ -15,7 +15,7 @@ sealed partial class Workspace : Form {
     CoreWebView2Environment env;
     WebView2 radio;
     Form player;
-    bool pinned,strip;
+    bool pinned;
     Rectangle slot;
     Rectangle floating;
     bool exiting;
@@ -165,7 +165,6 @@ sealed partial class Workspace : Form {
                         var f=new Form{Text="The Stoic · Radio",ShowInTaskbar=false,FormBorderStyle=FormBorderStyle.None,StartPosition=FormStartPosition.Manual,BackColor=BackColor,Size=new Size(480,348)};
                         player=f;
                         pinned=false;
-                        strip=false;
                         var v=View();
                         radio=v;
                         f.Controls.Add(v);
@@ -213,25 +212,32 @@ sealed partial class Workspace : Form {
             AlignRadio();
             if(!player.Visible)player.Show(this);
         }else if(pieces[0]=="pin"){
-            bool timer=msg=="pin 1";
             if(!pinned){
                 var area=Screen.FromControl(this).WorkingArea;
                 var scale=ScaleFactor();
                 var w=(int)(480*scale);
-                var h=(int)((348+(timer?56:0))*scale);
+                var h=(int)(348*scale);
                 player.Owner=null;
                 player.Bounds=floating.IsEmpty || !area.IntersectsWith(floating)?new Rectangle(area.Right-w-24,area.Bottom-h-24,w,h):floating;
                 player.TopMost=true;
-                player.MinimumSize=new Size((int)(280*scale),(int)((278+(timer?56:0))*scale));
+                player.MinimumSize=new Size((int)(280*scale),(int)Math.Ceiling(278*scale));
                 pinned=true;
                 player.Activate();
-            } else if(strip!=timer){
-                var scale=ScaleFactor();
-                int height=player.Height+(int)((timer?56:-56)*scale);
-                player.MinimumSize=new Size((int)(280*scale),(int)((278+(timer?56:0))*scale));
-                player.Height=height;
             }
-            strip=timer;
+        }else if(pinned && pieces.Length==3 && (pieces[0]=="move" || pieces[0]=="size")){
+            int step=(int)Math.Round((pieces[2]=="48"?48:12)*ScaleFactor());
+            int dx=pieces[1]=="ArrowLeft"?-step:pieces[1]=="ArrowRight"?step:0;
+            int dy=pieces[1]=="ArrowUp"?-step:pieces[1]=="ArrowDown"?step:0;
+            var area=Screen.FromControl(player).WorkingArea;
+            var bounds=player.Bounds;
+            if(pieces[0]=="move")bounds.Offset(dx,dy);
+            else{
+                bounds.Width=Math.Max(player.MinimumSize.Width,Math.Min(area.Width,bounds.Width+dx));
+                bounds.Height=Math.Max(player.MinimumSize.Height,Math.Min(area.Height,bounds.Height+dy));
+            }
+            bounds.X=Math.Max(area.Left,Math.Min(bounds.X,area.Right-bounds.Width));
+            bounds.Y=Math.Max(area.Top,Math.Min(bounds.Y,area.Bottom-bounds.Height));
+            player.Bounds=bounds;
         }else if(pinned && (msg=="move" || msg=="size")){
             BeginInvoke(new Action(()=>{
                 if(!pinned || player==null)return;

@@ -54,6 +54,35 @@ export function reading(state: MiniState, now: number) {
   };
 }
 
+// Each visible window owns its timeout, even when the opener is throttled.
+export function watchReading(
+  state: MiniState,
+  win: Window,
+  paint: (value: ReturnType<typeof reading>) => void,
+) {
+  const host = win.document.defaultView!;
+  let id: number;
+  function update() {
+    host.clearTimeout(id);
+    const now = host.Date.now();
+    const value = reading(state, now);
+    paint(value);
+    if (state.from && !value.expired) {
+      const used = state.banked + Math.max(0, now - state.from);
+      const phase = (((used - state.target) % 1000) + 1000) % 1000;
+      id = host.setTimeout(update, 1000 - phase);
+    }
+  }
+  update();
+  host.addEventListener("mini-wake", update);
+  host.document.addEventListener("visibilitychange", update);
+  return () => {
+    host.clearTimeout(id);
+    host.removeEventListener("mini-wake", update);
+    host.document.removeEventListener("visibilitychange", update);
+  };
+}
+
 export type Owner = "manual" | "automatic" | "closed";
 export function follow(
   state: {

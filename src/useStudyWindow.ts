@@ -107,28 +107,27 @@ export function useStudyWindow(
   useEffect(() => desktopBridge?.postMessage("app:ready"), []);
 
   function onStart(saved: Promise<boolean>) {
-    if (!desktop && follow(state, "start") === "show") void pop(true, saved);
+    if (!desktop && !host && follow(state, "start") === "show")
+      void pop(true, saved);
   }
 
-  function resize(w: Window, radio: boolean, timer: boolean) {
-    const width = radio ? Math.max(480, w.innerWidth) : 264;
-    const height = radio ? Math.max(348 + (timer ? 72 : 0), w.innerHeight) : 72;
-    try {
-      w.resizeBy(width - w.innerWidth, height - w.innerHeight);
-    } catch {
-      // Some browsers only allow the user to resize the window.
-    }
-  }
   async function getWindow(radio: boolean) {
     const api = (
       window as Window & { documentPictureInPicture?: PictureInPicture }
     ).documentPictureInPicture;
     if (!api || document.fullscreenElement)
       throw Error("Picture-in-Picture unavailable");
-    if (native.current && !native.current.closed) return native.current;
+    const current = native.current;
+    if (current && !current.closed) {
+      if (!radio) return current;
+      // Only a fresh request reliably enlarges a mini window in Chromium.
+      native.current = null;
+      setPip(null);
+      current.close();
+    }
     const w = await api.requestWindow({
       width: radio ? 480 : 264,
-      height: radio ? 348 + (mini ? 72 : 0) : 72,
+      height: radio ? 348 : 72,
       preferInitialWindowPlacement: true,
     });
     native.current = w;
@@ -174,7 +173,6 @@ export function useStudyWindow(
         return;
       }
       if (w.closed || w !== native.current) return;
-      if (radioFrame.current) resize(w, true, true);
     } catch {
       if (!saved)
         toast(
@@ -209,11 +207,11 @@ export function useStudyWindow(
         if (w.closed || w !== native.current) return false;
         radioFrame.current = result.frame;
         w.document.title = "The Stoic · Study radio";
-        if (mini) resize(w, true, true);
         setHost(result.host);
         return true;
       } catch {
-        if (!mini) native.current?.close();
+        native.current?.close();
+        own("closed");
         toast(
           document.fullscreenElement
             ? "Exit fullscreen to open Picture-in-Picture."
@@ -237,7 +235,11 @@ export function useStudyWindow(
       if (!w || w.closed) return;
       if (mini) {
         w.document.title = "The Stoic";
-        resize(w, false, true);
+        try {
+          w.resizeBy(264 - w.innerWidth, 72 - w.innerHeight);
+        } catch {
+          // Some browsers only allow the user to resize the window.
+        }
       } else w.close();
     },
   };

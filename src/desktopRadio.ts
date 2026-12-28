@@ -1,4 +1,10 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import {
+  type KeyboardEvent,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { styles } from "./useStudyWindow";
 
 export function sendDesktop(message: string) {
@@ -9,12 +15,23 @@ export function sendDesktop(message: string) {
   ).chrome?.webview?.postMessage(message);
 }
 
+export function windowHandle(action: "move" | "size") {
+  return {
+    onPointerDown: () => sendDesktop(action),
+    onKeyDown(e: KeyboardEvent<HTMLButtonElement>) {
+      if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key))
+        return;
+      e.preventDefault();
+      sendDesktop([action, e.key, e.shiftKey ? 48 : 12].join(" "));
+    },
+  };
+}
+
 // The WebView keeps the same document, iframe and user activation in both
 // modes. Only the bounds and the stacking order of its Windows form change.
 export function useDesktopRadio(
   enabled: boolean,
   pinned: boolean,
-  mini: boolean,
   close: () => void,
 ) {
   const [child, setChild] = useState<Window | null>(null);
@@ -65,9 +82,8 @@ export function useDesktopRadio(
   }, [enabled]);
   useLayoutEffect(() => {
     if (!child) return;
-    child.document.body.classList.toggle("with-timer", pinned && mini);
     if (pinned) {
-      sendDesktop("pin " + (mini ? 1 : 0));
+      sendDesktop("pin 0");
       return;
     }
     const update = () => {

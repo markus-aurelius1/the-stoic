@@ -4,6 +4,8 @@
 
 ### Changed
 
+- The radio always shows the timer below the video. Start or pause your session there and use More for YouTube controls.
+
 - The mini timer follows running and paused sessions across Windows apps. In supported browsers, Start opens Picture-in-Picture. You can turn this off in Settings.
 
 - Focus now offers 185 quotes matched to the timer or all 1,000 sourced quotes, with a shared shuffle order and adjustable timing.
