@@ -436,6 +436,7 @@ export function Pager({
           format(date, { day: "numeric", month: "long", year: "numeric" })}
         <input
           type="date"
+          aria-label="Choose date"
           value={date}
           onChange={(e) => e.target.value && pick(e.target.value)}
         />
@@ -476,6 +477,7 @@ export function usePanels() {
   function trigger(label: string, n?: number) {
     return (
       <button
+        className={label === "New" ? "primary" : ""}
         aria-expanded={panel === label}
         onClick={() => set(panel === label ? "" : label)}
       >

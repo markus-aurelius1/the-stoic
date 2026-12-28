@@ -26,6 +26,7 @@ import {
   type Entry,
   projectOf,
   newTask,
+  reschedule,
   clip,
   tagsOf,
 } from "./model";
@@ -41,6 +42,8 @@ import {
   Icon,
   Empty,
   useApp,
+  usePanels,
+  WorkLinks,
   Check as Toggle,
 } from "./ui";
 export function newEntry(date = day()): Entry {
@@ -858,7 +861,7 @@ export function Timeline({
   planned?: boolean;
   subject?: string;
 }) {
-  const { d, open } = useApp(),
+  const { d, open, now } = useApp(),
     a = midnight(date),
     b = midnight(add(date, 1)),
     span = b - a;
@@ -877,46 +880,59 @@ export function Timeline({
   });
   return (
     <div className="timeline">
-      {planned && !!blocks.length && (
-        <div className="track plan">
-          {blocks.map((t) => {
-            let start = Date.parse(date + "T" + t.at);
-            return (
-              <button
-                key={t.id}
-                style={style(start, start + t.estimate * MIN)}
-                draggable
-                onDragStart={(e) => e.dataTransfer.setData("stoic-plan", t.id)}
-                aria-label={"Planned · " + t.name + " " + t.at}
-                onClick={() => open({ type: "task", task: t })}
-              />
-            );
-          })}
-        </div>
-      )}
-      <div className="track">
-        {rows.map((x) => (
-          <button
-            key={x.id}
-            draggable={d.timer?.id !== x.group}
-            onDragStart={(e) => e.dataTransfer.setData("stoic-entry", x.id)}
-            aria-label={
-              title(d, x) + " · " + time(x.start) + " – " + time(x.end)
-            }
-            style={{
-              ...style(x.start, x.end),
-              background:
-                x.kind === "Focus"
-                  ? d.subjects.find((s) => s.id === x.subject)?.color ||
-                    "var(--accent)"
-                  : "#b59369",
-            }}
-            onClick={() => {
-              const entry = d.entries.find((e) => e.id === x.id);
-              open(entry ? { type: "entry", entry } : { type: "notes" });
-            }}
+      <div className="tracks">
+        {now >= a && now < b && (
+          <i
+            className="nowline"
+            title={"Now " + time(now)}
+            style={{ left: ((now - a) / span) * 100 + "%" }}
           />
-        ))}
+        )}
+        {planned && (
+          <div className="track plan">
+            {blocks.map((t) => {
+              let start = Date.parse(date + "T" + t.at);
+              return (
+                <button
+                  key={t.id}
+                  style={style(start, start + t.estimate * MIN)}
+                  draggable
+                  onDragStart={(e) =>
+                    e.dataTransfer.setData("stoic-plan", t.id)
+                  }
+                  title={t.name + ", " + t.at}
+                  aria-label={"Planned, " + t.name + " " + t.at}
+                  onClick={() => open({ type: "task", task: t })}
+                />
+              );
+            })}
+          </div>
+        )}
+        <div className="track">
+          {rows.map((x) => (
+            <button
+              key={x.id}
+              title={title(d, x) + ", " + time(x.start) + " – " + time(x.end)}
+              draggable={d.timer?.id !== x.group}
+              onDragStart={(e) => e.dataTransfer.setData("stoic-entry", x.id)}
+              aria-label={
+                title(d, x) + ", " + time(x.start) + " – " + time(x.end)
+              }
+              style={{
+                ...style(x.start, x.end),
+                background:
+                  x.kind === "Focus"
+                    ? d.subjects.find((s) => s.id === x.subject)?.color ||
+                      "var(--accent)"
+                    : "var(--muted)",
+              }}
+              onClick={() => {
+                const entry = d.entries.find((e) => e.id === x.id);
+                open(entry ? { type: "entry", entry } : { type: "notes" });
+              }}
+            />
+          ))}
+        </div>
       </div>
       <div className="row between">
         {Array.from({ length: 5 }, (_, i) => (
@@ -971,6 +987,7 @@ export function YearGrid({ year, rows }: { year: string; rows: Entry[] }) {
 }
 export function Calendar() {
   const { d, rows, today, open, now, save } = useApp(),
+    { trigger, panel, close } = usePanels(),
     [view, change] = useState("Week"),
     [date, pick] = useState(today),
     [subject, filter] = useState(""),
@@ -1017,9 +1034,8 @@ export function Calendar() {
         if (task) {
           const plan = v.tasks.find((t) => t.id === task);
           if (!plan) throw Error("This plan has changed.");
-          plan.due = date;
+          reschedule(plan, date);
           plan.starter = false;
-          if (plan.remind) plan.remind = date + plan.remind.slice(10);
         } else {
           const entry = v.entries.find((x) => x.id === id);
           if (!entry)
@@ -1052,36 +1068,30 @@ export function Calendar() {
     }
     return ans;
   };
+
+  const count = Number(!!subject) + Number(!plan);
+  const plans = plan
+    ? d.tasks.filter(
+        (t) =>
+          available(d, t) &&
+          (!subject || t.subject === subject) &&
+          t.due >= a &&
+          t.due <= b,
+      )
+    : [];
+  function clear() {
+    filter("");
+    show(true);
+  }
+  function switchTo(next: string) {
+    change(next);
+    close();
+  }
   return (
     <div className="stack cal">
-      <div className="row wrap between">
-        <Tabs
-          options={["Day", "Week", "Month", "Year", "Timesheet"]}
-          value={view}
-          pick={change}
-        />
-        <button
-          onClick={() =>
-            open({
-              type: "task",
-              task: { ...newTask(date, subject), at: "09:00", event: true },
-            })
-          }
-        >
-          <Plus />
-          Add event
-        </button>
-        <button
-          className="primary"
-          onClick={() =>
-            open({ type: "entry", date: date > today ? today : date })
-          }
-        >
-          <Plus />
-          Add time
-        </button>
-      </div>
-      <div className="row wrap between">
+      <h1>Calendar</h1>
+      <div className="workbar">
+        {" "}
         <Pager
           date={date}
           pick={pick}
@@ -1096,12 +1106,63 @@ export function Calendar() {
                   : format(a) + " – " + format(b)
           }
         />
-        <Subjects all value={subject} pick={filter} label="All subjects" />
+        <Tabs options={["Day", "Week", "Month"]} value={view} pick={switchTo} />
+        {trigger("Filter", count)}
+        {trigger("More")}
+        {trigger("New")}
       </div>
-      <div className="panel">
+      {panel === "New" && (
+        <div className="workpanel">
+          <button
+            onClick={() => {
+              close();
+              open({
+                type: "task",
+                task: { ...newTask(date, subject), at: "09:00", event: true },
+              });
+            }}
+          >
+            Add event
+          </button>
+          <button
+            onClick={() => {
+              close();
+              open({ type: "entry", date: date > today ? today : date });
+            }}
+          >
+            Add time
+          </button>
+        </div>
+      )}
+      {panel === "More" && (
+        <div className="workpanel">
+          <Tabs options={["Year", "Timesheet"]} value={view} pick={switchTo} />
+          <WorkLinks />
+        </div>
+      )}
+      {panel === "Filter" && (
+        <div className="workpanel">
+          <Subjects all value={subject} pick={filter} label="All subjects" />
+          <Toggle name="Show planned blocks" value={plan} on={show} />
+          <button onClick={clear}>Clear</button>
+        </div>
+      )}
+      <div>
+        {!selected.length &&
+          (!plans.length || ["Year", "Timesheet"].includes(view)) &&
+          (count ? (
+            <p>
+              No blocks match.{" "}
+              <button className="plain" onClick={clear}>
+                Clear filters
+              </button>
+            </p>
+          ) : (
+            <p>Choose New to plan an event or record time.</p>
+          ))}
         {view === "Year" ? (
           <>
-            <h2>Focused study</h2>
+            <h2>Focus by day</h2>
             <YearGrid year={year} rows={focus(selected)} />
           </>
         ) : view === "Month" ? (
@@ -1119,7 +1180,9 @@ export function Calendar() {
                     (month.slice(0, 7) !== k.slice(0, 7) ? "muted" : "")
                   }
                   key={k}
-                  aria-label={format(k) + " · " + duration(n)}
+                  aria-label={format(k) + ", " + duration(n)}
+                  onDragOver={(e) => e.preventDefault()}
+                  onDrop={(e) => moveBlock(e, k)}
                   onClick={() => openDay(k)}
                   style={{
                     background: n
@@ -1132,6 +1195,9 @@ export function Calendar() {
                   {Number(k.slice(-2))}
                   <small>{n ? duration(n) : ""}</small>
                   <span>
+                    {plans.some((t) => t.due === k) && (
+                      <i className="monthplan" title="Planned" />
+                    )}
                     {r.slice(0, 4).map((x) => (
                       <i
                         key={x.id}
@@ -1150,6 +1216,7 @@ export function Calendar() {
         ) : view === "Timesheet" ? (
           <div className="scroll">
             <table>
+              <caption>Timesheet</caption>
               <thead>
                 <tr>
                   <th>Focus</th>
@@ -1190,8 +1257,10 @@ export function Calendar() {
         ) : (
           <>
             <div className="row between wrap">
-              <h2>{duration(total(focus(selected)))} focused</h2>
-              <Toggle name="Show planned blocks" value={plan} on={show} />
+              <p>
+                You focused for {duration(total(focus(selected)))} this{" "}
+                {view.toLowerCase()}.
+              </p>
             </div>
             {days.map((k) => (
               <section
@@ -1217,7 +1286,7 @@ export function Calendar() {
               </section>
             ))}
             <small>
-              Dashed blocks show plans. Filled blocks show tracked time. Drag a
+              Outlines show plans. Filled blocks show recorded time. Drag a
               block to another day to move its start date.
             </small>
             {view === "Day" && (
@@ -1236,6 +1305,8 @@ export function Calendar() {
                       .map((t) => (
                         <button
                           key={t.id}
+                          className="truncate"
+                          title={t.name}
                           onClick={() => open({ type: "task", task: t })}
                         >
                           {t.at} {t.name}

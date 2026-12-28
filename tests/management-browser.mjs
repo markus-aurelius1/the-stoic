@@ -128,6 +128,7 @@ try {
   await dialog.getByText("Finish calculus").waitFor();
   await close();
   await click("Calendar");
+  await click("New");
   await click("Add event");
   await field("Event").fill("Exam");
   await click("Add task", dialog);

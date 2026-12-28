@@ -230,13 +230,6 @@
   .report > .screen:first-child select {
     font-size: var(--text-small);
   }
-  .cal > .row:first-child {
-    gap: 8px;
-  }
-  .cal > .row:first-child .primary {
-    font-size: var(--text-small);
-    padding: 10px 12px;
-  }
   .task:not(.taskcard) .tag,
   .entry .tag {
     margin-left: 25px;

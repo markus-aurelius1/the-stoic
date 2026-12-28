@@ -23,9 +23,6 @@ main {
   gap: 15px;
 }
 
-.cal > .row:first-child {
-  margin-bottom: 4px;
-}
 .search {
   flex: 1;
   min-width: min(190px, 100%);
@@ -365,11 +362,7 @@ main {
   height: 24px;
   border-radius: 8px;
   overflow: hidden;
-  background: repeating-linear-gradient(
-    to right,
-    var(--soft) 0 calc(100% / 24 - 2px),
-    var(--card) calc(100% / 24 - 2px) calc(100% / 24)
-  );
+  background: var(--soft);
 }
 .track button {
   position: absolute;
@@ -387,8 +380,8 @@ main {
   background: none;
 }
 .plan button {
-  border: 1px dashed var(--accent);
-  background: var(--tint);
+  border: 1px solid var(--accent);
+  background: transparent;
 }
 .dayline {
   display: grid;
@@ -1089,5 +1082,67 @@ main .library {
   from {
     max-height: 100px;
     overflow: hidden;
+  }
+}
+
+.tracks {
+  position: relative;
+}
+.nowline {
+  position: absolute;
+  width: 1px;
+  inset-block: -5px;
+  background: var(--accent);
+  pointer-events: none;
+  z-index: 1;
+}
+.track button:focus-visible {
+  outline-offset: -2px;
+}
+.track button:hover,
+.plan button:hover {
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+.cal .pager {
+  margin-right: auto;
+}
+.pickdate:focus-within {
+  outline: 2px solid var(--accent);
+}
+.month .monthplan {
+  background: none;
+  border: 1px solid var(--accent);
+}
+.dayline + .dayline {
+  border-top: 1px solid var(--line);
+}
+.cal table .tag {
+  max-width: 160px;
+}
+@media (max-width: 760px) {
+  .cal .workbar {
+    gap: 5px;
+  }
+  .cal .workbar button {
+    padding-inline: 7px;
+  }
+  .cal .pager {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .cal .month > small {
+    padding-inline: 0;
+  }
+  .cal .month button small {
+    font-size: 11px;
+  }
+  .cal .dayline .daypick {
+    padding: 4px 0;
+  }
+  .cal .timeline .track {
+    height: 40px;
+  }
+  .cal .timeline button {
+    min-height: 100%;
   }
 }

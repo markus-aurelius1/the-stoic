@@ -497,6 +497,7 @@ try {
   const longest = await p.locator(".log .entries .entry b").first().innerText();
   check(longest === "25m", "Longest sort puts " + longest + " first");
   await go("Calendar");
+  await pb("More").click();
   await pb("Year").click();
   await p.locator(".pickdate input").fill("2025-03-11");
   await p.getByRole("button", { name: "Mar 11 · 20m", exact: true }).click();
