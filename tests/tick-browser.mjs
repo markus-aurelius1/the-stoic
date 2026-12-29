@@ -18,8 +18,8 @@ try {
         window.audio = this;
         const meter = (window.meter = this.createAnalyser());
         meter.fftSize = 32768;
-        const connect = GainNode.prototype.connect;
-        GainNode.prototype.connect = function (dest, ...args) {
+        const connect = WaveShaperNode.prototype.connect;
+        WaveShaperNode.prototype.connect = function (dest, ...args) {
           if (dest === meter.context.destination) connect.call(this, meter);
           return connect.call(this, dest, ...args);
         };

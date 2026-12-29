@@ -645,3 +645,22 @@ test("old settings and unrated entries survive restore, including time off and q
     );
   }
 });
+test("Listening settings round-trip without rewriting older environments or timer history", () => {
+  const d = initial();
+  const listening = {
+    ambience: 0.82,
+    warmth: 0.37,
+    density: 0.73,
+    solo: "",
+    muted: ["River"],
+  };
+  const levels = { "Blue Silence": 0.65, River: 0.31 };
+  d.studio.last = { title: "Reading", levels };
+  d.studio.listening = listening;
+  d.studio.tick = { kind: "Pendulum", volume: 0.24, breaks: false };
+  d.mixes.push({ name: "Desk", levels, listening, tick: d.studio.tick });
+  const copy = restoreData(structuredClone(d));
+  assert.deepEqual(copy.studio, d.studio);
+  assert.deepEqual(copy.mixes, d.mixes);
+  assert.deepEqual(copy.entries, d.entries);
+});

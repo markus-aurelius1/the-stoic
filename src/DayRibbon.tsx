@@ -1,9 +1,9 @@
+import { planInterval } from "./calendar.ts";
 import { useRef, useState, type CSSProperties } from "react";
 import {
   add,
   inRange,
   midnight,
-  MIN,
   time,
   title,
   duration,
@@ -44,12 +44,18 @@ export function DayRibbon({
         plans ??
         (size === "stage" ? d.tasks.filter((t) => available(d, t)) : [])
       )
-        .filter((t) => t.due === date && t.at)
+        .filter((t) => {
+          const interval = planInterval(t);
+          return (
+            interval && interval.start < end && interval.end > midnight(date)
+          );
+        })
         .map((task) => {
-          const start = Date.parse(date + "T" + task.at);
+          const interval = planInterval(task)!;
+          const start = Math.max(midnight(date), interval.start);
           return {
             start,
-            end: Math.min(end, start + task.estimate * MIN),
+            end: Math.min(end, interval.end),
             name: task.name,
             task,
             subject: task.subject,

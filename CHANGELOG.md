@@ -1,5 +1,20 @@
 # Changelog
 
+## 2.3.0 — Study music and floating timer
+
+- Add five evolving offline pieces with sampled piano, harp and cello, seven recorded clocks, and an illustrated music library.
+- Restore the last local mix paused. Adjust each layer, solo or mute it, and save the environment alongside existing playlists.
+- Add expanded and compact Windows timer layouts with shared transport, volume, progress, break cues, pinning and remembered placement.
+- Retain the single-click installer and earlier workspace, preferences and backup formats.
+
+## 2.2.0 — Calendar and identity
+
+- Correct midnight and sub-minute calendar positioning while preserving saved sessions and pause groups.
+- Handle 23/25-hour days, half-hour timezone transitions and overnight plans.
+- Refresh day/week/month layouts, collision lanes, zoom, summaries and month previews.
+- Add the graphite hourglass identity and multi-resolution Windows icon.
+- Add an embedded per-user installer and staged app replacement that retain the existing workspace.
+
 ## 2.1.0 - 2026-12-28
 
 - Focus now carries an intention into a finish recap. Capture a task, extend a countdown, rate a session or continue on a stopwatch. Windows shows progress on the taskbar.

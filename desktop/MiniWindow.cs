@@ -64,8 +64,9 @@ sealed partial class Workspace {
                     Activate();
                     main.Focus();
                 } else if(command == "close") f.Close();
-                else if(command == "wake") MiniMessage(command);
-                else if(command.StartsWith("toggle ") || command.StartsWith("stop ")){
+                else if(command == "wake" || command.StartsWith("audio ")) MiniMessage(command);
+                else if(command=="minimize") f.MinimizeWidget();
+                else if(command.StartsWith("toggle ") || command.StartsWith("reset ") || command.StartsWith("stop ")){
                     MiniMessage(command);
                     f.ReturnFocus();
                 } else if(command == "move" || command == "size"){
@@ -123,7 +124,10 @@ sealed class MiniWindow : Form {
             SetForegroundWindow(previous);
         previous = IntPtr.Zero;
     }
-    readonly double scale;
+    double scale;
+    bool wide=true, sizing;
+    int wideWidth=700;
+    bool onTaskbar;
     readonly string file = Path.Combine(Launcher.Root, "mini-window.txt");
     bool autoHide = true, expanded;
     int alpha = 100;
@@ -132,6 +136,7 @@ sealed class MiniWindow : Form {
     internal MiniWindow(Rectangle home, double dpi){
         scale = dpi;
         Text = "The Stoic · Mini timer";
+        Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         FormBorderStyle = FormBorderStyle.None;
         ShowInTaskbar = false;
         StartPosition = FormStartPosition.Manual;
@@ -143,10 +148,12 @@ sealed class MiniWindow : Form {
         try {
             if(File.Exists(file)){
                 var values = Array.ConvertAll(File.ReadAllText(file).Split(' '), Int32.Parse);
-                if(values.Length == 6){
+                if(values.Length == 6 || values.Length==9){
+                    wide=values.Length==9 && values[6]==1;
+                    if(values.Length==9)wideWidth=Clamp(values[7],520,920);
                     compact.X = Clamp(values[0],-1000000,1000000);
                     compact.Y = Clamp(values[1],-1000000,1000000);
-                    compact.Width = Clamp(values[2],Px(240),Px(420));
+                    compact.Width = values.Length==9 ? Px(Clamp(values[8],240,420)):Clamp(values[2],Px(240),Px(420));
                     TopMost = values[3] == 1;
                     alpha = Clamp(values[4],40,100);
                     autoHide = values[5] == 1;
@@ -154,6 +161,7 @@ sealed class MiniWindow : Form {
             }
         } catch(Exception ex){ System.Diagnostics.Debug.WriteLine(ex); }
         Opacity = alpha/100.0;
+        if(wide && !File.Exists(file))compact.X=home.Right-Px(wideWidth+24);
         ResizePanel(false);
         HandleCreated += (s,e) => ApplyCorners();
         Resize += (s,e) => { if(IsHandleCreated && !nativeCorners) RoundCorners(); };
@@ -210,29 +218,45 @@ sealed class MiniWindow : Form {
         return (display.Bounds.IntersectsWith(bounds) ? display : Screen.PrimaryScreen).WorkingArea;
     }
 
-    void ResizePanel(bool show){
-        expanded = show;
-        previous = IntPtr.Zero;
-        int h = Px(show ? 212 : 72);
-        MinimumSize = Size.Empty;
-        MaximumSize = new Size(Px(420),h);
-        MinimumSize = new Size(Px(240),h);
-        var r = compact;
-        var area = WorkingArea(r);
-        r.Height = h;
-        Bounds = Fit(r,area,0);
-        if(!show) compact = Bounds;
+    internal void MinimizeWidget(){
+        if(WindowState!=FormWindowState.Normal)return;
+        Settle(false);
+        onTaskbar=true;
+        ShowInTaskbar=true;
+        WindowState=FormWindowState.Minimized;
     }
 
+    void ResizePanel(bool show){
+        if(sizing)return;
+        sizing=true;
+        try {
+            expanded=show;
+            previous=IntPtr.Zero;
+            int h=Px((wide ? 140 : 72)+(show ? 140 : 0));
+            var r=compact;
+            var area=WorkingArea(r);
+            int max=Math.Min(area.Width,Px(wide?920:420));
+            int min=Math.Min(max,Px(wide?520:240));
+            r.Width=Clamp(wide?Px(wideWidth):compact.Width,min,max);
+            r.Height=h;
+            MinimumSize=Size.Empty;
+            MaximumSize=new Size(max,h);
+            MinimumSize=new Size(min,h);
+            Bounds=Fit(r,area,0);
+            if(!show)Remember();
+        } finally {sizing=false;}
+    }
+    void Remember(){
+        compact.X=Left;
+        compact.Y=Top;
+        if(wide)wideWidth=Clamp((int)Math.Round(Width/scale),520,920);
+        else compact.Width=Width;
+        compact.Height=Px(72);
+    }
     internal void Settle(bool snap){
-        var area = WorkingArea(Bounds);
-        Bounds = Fit(Bounds,area,snap ? Px(16) : 0);
-        if(!expanded) compact = Bounds;
-        else {
-            compact.X = Left;
-            compact.Width = Width;
-            compact.Y = Bottom == area.Bottom ? Bottom-compact.Height : Top;
-        }
+        if(sizing || WindowState!=FormWindowState.Normal)return;
+        Bounds=Fit(Bounds,WorkingArea(Bounds),snap ? Px(16) : 0);
+        Remember();
         Save();
     }
 
@@ -242,6 +266,20 @@ sealed class MiniWindow : Form {
         if(m.Msg == 6 && (m.WParam.ToInt32() & 65535)!=0 && !expanded && m.LParam!=IntPtr.Zero)
             previous = m.LParam;
         base.WndProc(ref m);
+        if(m.Msg==5 && onTaskbar && m.WParam.ToInt32()==0 && WindowState==FormWindowState.Normal){
+            onTaskbar=false;
+            BeginInvoke(new Action(()=>{if(!IsDisposed){ShowInTaskbar=false; ResizePanel(expanded);}}));
+        }
+        if(m.Msg==0x2E0 && scale>0 && !sizing){
+            int logical=(int)Math.Round(compact.Width/scale);
+            double next=(m.WParam.ToInt32()&65535)/96.0;
+            if(next>=.75 && next<=6){
+                scale=next;
+                compact=new Rectangle(Left,Top,Px(logical),Px(72));
+                ResizePanel(expanded);
+                Save();
+            }
+        }
         // Re-evaluate the working area after display or taskbar changes.
         if((m.Msg == 0x7E || m.Msg == 0x1A) && IsHandleCreated && !IsDisposed)
             BeginInvoke(new Action(() => { if(!IsDisposed) Settle(false); }));
@@ -250,7 +288,7 @@ sealed class MiniWindow : Form {
     void Save(){
         try {
             File.WriteAllText(file,String.Join(" ",compact.X,compact.Y,compact.Width,
-                TopMost ? 1 : 0,alpha,autoHide ? 1 : 0));
+                TopMost ? 1 : 0,alpha,autoHide ? 1 : 0,wide?1:0,wideWidth,(int)Math.Round(compact.Width/scale)));
         } catch(IOException){} catch(UnauthorizedAccessException){}
     }
 
@@ -259,11 +297,20 @@ sealed class MiniWindow : Form {
     }
 
     internal void SendPreferences(){
-        Post("prefs " + (TopMost ? "1" : "0") + " " + alpha + " " + (autoHide ? "1" : "0"));
+        Post("prefs " + (TopMost ? "1" : "0") + " " + alpha + " " + (autoHide ? "1" : "0")+" "+(wide?"1":"0"));
     }
 
     internal void Configure(string command){
         int value;
+        if(command=="wide" || command=="small"){
+            var right=Right;
+            var area=WorkingArea(Bounds);
+            wide=command=="wide";
+            if(right>=area.Right-Px(32))compact.X=right-(wide?Px(wideWidth):compact.Width);
+            ResizePanel(false);
+            Save();
+            return;
+        }
         if(command == "expand" || command == "collapse"){
             ResizePanel(command == "expand");
             return;

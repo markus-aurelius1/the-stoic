@@ -9,6 +9,7 @@ const types = {
   ".png": "image/png",
   ".svg": "image/svg+xml",
   ".json": "application/json",
+  ".wav": "audio/wav",
   ".mp3": "audio/mpeg",
   ".webmanifest": "application/manifest+json",
 };

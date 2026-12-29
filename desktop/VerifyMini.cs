@@ -145,13 +145,15 @@ sealed partial class Workspace {
         var f = await OpenMini();
         var v = f.View;
         double scale = ScaleFactor();
-        Require(f.Width==(int)Math.Round(264*scale) && f.Height==(int)Math.Round(72*scale),"Default size");
+        Require(f.Width==(int)Math.Round(700*scale) && f.Height==(int)Math.Round(140*scale),"Default size");
         Require(f.Visible && f.BackColor.ToArgb()==Color.Black.ToArgb() && v.DefaultBackgroundColor.ToArgb()==Color.Black.ToArgb(),"Ready or startup colours");
         await v.ExecuteScriptAsync("window.chrome.webview.postMessage('toggle -1')");
         await Task.Delay(250);
         Require(await v.ExecuteScriptAsync("!!document.querySelector('[aria-label=Start]')")=="true","Stale revision");
         await Wait(v,"document.querySelector('.subject').textContent==='Mathematics'");
         Require(f.Owner==null && f.TopMost,"Ownership or pin");
+        // Measure the app's actual output bus without creating a second audio context.
+        await main.ExecuteScriptAsync("window.audioCount=0;window.AudioContext=class extends AudioContext{constructor(opts){super(opts);window.audioCount++}createWaveShaper(){const s=super.createWaveShaper(),a=this.createAnalyser();a.fftSize=16384;s.connect(a);window.readPeak=()=>{const d=new Float32Array(a.fftSize);a.getFloatTimeDomainData(d);return d.reduce((p,x)=>Math.max(p,Math.abs(x)),0)};return s}}");
         await Button(v,"[aria-label=\"Start\"]");
         await Wait(main,"document.querySelector('.studio .controls .primary').textContent==='Pause'");
         await Wait(v,"document.querySelector('[aria-label=\"Pause\"]')");
@@ -161,6 +163,31 @@ sealed partial class Workspace {
         Require(verifiedTaskbarState==2,"Running taskbar progress");
         await CaptureMini("playing");
         Log("Initial bounds "+f.Bounds);
+        await Button(v,"[aria-label=\"Sound controls\"]");
+        await Button(v,"[aria-label=\"Play audio\"]");
+        await Wait(main,"window.readPeak && readPeak()>.001 && audioCount===1");
+        await Wait(v,"document.querySelector('.mini-sound b').textContent.includes('Still Hours')");
+        await Button(v,"[aria-label=\"Mute\"]");
+        await Wait(v,"document.querySelector('[aria-label=Unmute]')");
+        await Wait(main,"readPeak()<.00001");
+        await Button(v,"[aria-label=\"Unmute\"]");
+        await Wait(v,"document.querySelector('[aria-label=Mute]')");
+        await Button(v,"[aria-label=\"Close sound controls\"]");
+        await Wait(main,"readPeak()>.001");
+        await Button(v,"[aria-label=Minimise]");
+        await Task.Delay(500);
+        Require(f.WindowState==FormWindowState.Minimized,"Widget did not minimise");
+        f.WindowState=FormWindowState.Normal;
+        await Task.Delay(500);
+        await Wait(v,"document.querySelector('[aria-label=Pause]')");
+        await Button(v,"[aria-label=\"Ultra-compact mode\"]");
+        await Task.Delay(250);
+        Require(f.Height==(int)Math.Round(72*scale),"Compact height");
+        await Button(v,"[aria-label=Options]");
+        await Button(v,"section button:nth-child(4)");
+        await Task.Delay(250);
+        Require(f.Height==(int)Math.Round(140*scale),"Expanded height");
+        Log("Audio volume round trip and mode switches passed");
         var area = Screen.FromControl(f).WorkingArea;
         SendMessage(f.Handle,0x231,IntPtr.Zero,IntPtr.Zero); // WM_ENTERSIZEMOVE
         f.Width += 30;
@@ -171,7 +198,7 @@ sealed partial class Workspace {
         await Button(v,"[aria-label=\"Options\"]");
         await Wait(v,"document.querySelector('input')");
         await Task.Delay(350);
-        Require(f.Height==(int)Math.Round(212*scale),"Expanded size");
+        Require(f.Height==(int)Math.Round(280*scale),"Expanded size");
         await CaptureMini("settings");
         await Button(v,"section button");
         await Button(v,"section button:nth-child(2)");
@@ -181,6 +208,7 @@ sealed partial class Workspace {
         await Button(v,"section button");
         f.Close();
         await Wait(main,"document.querySelector('[aria-label=\"Mini timer\"]').ariaPressed==='false'");
+        await Wait(main,"readPeak()>.001 && audioCount===1");
         f=await OpenMini();
         v=f.View;
         Require(f.Bounds==saved && f.TopMost && Math.Abs(f.Opacity-.72)<.01,"Restored preferences and bounds");
@@ -198,7 +226,7 @@ sealed partial class Workspace {
             using(var shot=new Bitmap(f.Width,f.Height)){
                 using(var g=Graphics.FromImage(shot))g.CopyFromScreen(f.Location,Point.Empty,f.Size);
                 shot.Save("tmp/mini-composited.png");
-                var color=shot.GetPixel(f.Width/2,10);
+                var color=shot.GetPixel((int)(f.Width*.56),5);
                 Require(Math.Abs(color.R-blended)<6 && shot.GetPixel(0,0).R>240,"Composited opacity or corners");
             }
             var read="document.querySelector('[role=timer]').textContent";
@@ -217,6 +245,8 @@ sealed partial class Workspace {
             var paused=await v.ExecuteScriptAsync(read);
             await Task.Delay(1200);
             Require(paused==await v.ExecuteScriptAsync(read),"Paused time drift");
+            await Wait(main,"readPeak()>.001 && audioCount===1");
+            Log("Background audio survived closing and minimising the widget, minimising the app, and pausing the session");
             Require(verifiedTaskbarState==8,"Paused taskbar progress");
             await Button(main,".studio .controls .primary");
             await Wait(v,"document.querySelector('[aria-label=\"Pause\"]')");

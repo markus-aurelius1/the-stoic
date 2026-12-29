@@ -1,8 +1,8 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
+import { Minus, Plus } from "lucide-react";
 import { useApp } from "./ui.tsx";
 import {
   format,
-  pad,
   time,
   title,
   total,
@@ -10,57 +10,19 @@ import {
   duration,
   reschedule,
   newTask,
+  MIN,
   type Entry,
   type Task,
 } from "./model.ts";
+import {
+  calendarBlocks,
+  dayPosition,
+  dayScale,
+  dayTicks,
+  planInterval,
+} from "./calendar.ts";
 import { tone } from "./tones.ts";
-const minute = (t: number) =>
-  new Date(t).getHours() * 60 + new Date(t).getMinutes();
-const clock = (n: number) => pad(Math.floor(n / 60)) + ":" + pad(n % 60);
-type Block = {
-  start: number;
-  end: number;
-  task?: Task;
-  entry?: Entry;
-  slot: number;
-  columns: number;
-};
-function columns(plans: Task[], rows: Entry[]) {
-  const blocks: Block[] = [];
-  for (const task of plans) {
-    if (!task.at) continue;
-    const start = minute(Date.parse(task.due + "T" + task.at));
-    blocks.push({
-      start,
-      end: Math.min(1440, start + task.estimate),
-      task,
-      slot: 0,
-      columns: 1,
-    });
-  }
-  for (const entry of rows)
-    blocks.push({
-      start: minute(entry.start),
-      end: minute(entry.end) || 1440,
-      entry,
-      slot: 0,
-      columns: 1,
-    });
-  const slots: number[] = [];
-  let group: Block[] = [];
-  for (const block of blocks.sort((a, b) => a.start - b.start)) {
-    if (slots.every((end) => end <= block.start)) {
-      slots.length = 0;
-      group = [];
-    }
-    const free = slots.findIndex((end) => end <= block.start);
-    block.slot = free < 0 ? slots.length : free;
-    slots[block.slot] = block.end;
-    group.push(block);
-    for (const b of group) b.columns = slots.length;
-  }
-  return blocks;
-}
+
 type Drag = {
   task?: Task;
   resize: boolean;
@@ -86,15 +48,29 @@ export function Schedule({
   const { d, save, open, today, now } = useApp(),
     ref = useRef<HTMLDivElement>(null),
     [drag, set] = useState<Drag>(),
+    [zoom, setZoom] = useState(1.2),
     moved = useRef(false);
+  const height = 1440 * zoom;
+  const layouts = useMemo(
+    () => days.map((k) => calendarBlocks(k, plans, map[k] || [], 18 / zoom)),
+    [days.join(), plans, map, zoom],
+  );
   useLayoutEffect(() => {
     const el = ref.current!;
-    el.scrollTop = minute(now) * 1.2 - el.clientHeight * 0.42;
-  }, [days[0], days.length]);
+    const at = days.includes(today)
+      ? dayPosition(today, now)
+      : layouts.flat().length
+        ? dayPosition(
+            days[layouts.findIndex((x) => x.length)],
+            layouts.flat()[0].start,
+          )
+        : 8 / 24;
+    el.scrollTop = Math.max(0, at * height - el.clientHeight * 0.32);
+  }, [days[0], days.length, zoom]);
   const position = (e: React.PointerEvent) => {
     const box = e.currentTarget.getBoundingClientRect();
-    return {
-      date: days[
+    const date =
+      days[
         Math.min(
           days.length - 1,
           Math.max(
@@ -102,21 +78,54 @@ export function Schedule({
             Math.floor(((e.clientX - box.left) * days.length) / box.width),
           ),
         )
-      ],
-      at: Math.max(
-        0,
-        Math.min(
-          1440,
-          15 * Math.round(((e.clientY - box.top) * 96) / box.height),
-        ),
+      ];
+    const scale = dayScale(date);
+    const offset = Math.max(
+      0,
+      Math.min(
+        scale.minutes - 15,
+        15 *
+          Math.round(
+            (((e.clientY - box.top) / box.height) * scale.minutes) / 15,
+          ),
       ),
-    };
+    );
+    return { date, at: scale.start + offset * MIN };
   };
   return (
     <div
       className="scheduleGrid"
-      style={{ "--days": days.length } as React.CSSProperties}
+      style={
+        {
+          "--days": days.length,
+          "--calendar-height": height + "px",
+          "--hour-height": 60 * zoom + "px",
+        } as React.CSSProperties
+      }
     >
+      <div className="calendarDensity">
+        <small>
+          {Intl.DateTimeFormat().resolvedOptions().timeZone}{" "}
+          <span>Local time</span>
+        </small>
+        <div className="row">
+          <button
+            aria-label="Zoom calendar out"
+            disabled={zoom <= 0.8}
+            onClick={() => setZoom((x) => Math.max(0.8, x - 0.4))}
+          >
+            <Minus size={14} />
+          </button>
+          <small>{Math.round((zoom / 1.2) * 100)}%</small>
+          <button
+            aria-label="Zoom calendar in"
+            disabled={zoom >= 2}
+            onClick={() => setZoom((x) => Math.min(2, x + 0.4))}
+          >
+            <Plus size={14} />
+          </button>
+        </div>
+      </div>
       <div className="dayTitles">
         {days.map((k) => (
           <button
@@ -124,36 +133,43 @@ export function Schedule({
             aria-current={k === today ? "date" : undefined}
             onClick={() => pick(k)}
           >
-            {format(k, { weekday: "short", day: "numeric" })}
+            <span>{format(k, { weekday: "short" })}</span>
+            <strong>{Number(k.slice(-2))}</strong>
             <small>{duration(total(focus(map[k] || [])))}</small>
+            {layouts[days.indexOf(k)].length > 10 && (
+              <small>{layouts[days.indexOf(k)].length} blocks · open day</small>
+            )}
+            {dayScale(k).minutes !== 1440 && (
+              <small>{dayScale(k).minutes / 60} hour day</small>
+            )}
           </button>
         ))}
       </div>
       <div className="timeScroll" ref={ref}>
-        <div className="hourAxis">
-          {Array.from({ length: 24 }, (_, i) => (
-            <small key={i}>{pad(i)}:00</small>
+        <div className="hourAxis" style={{ height }}>
+          {dayTicks(days[0]).map((t) => (
+            <small key={t.at} style={{ top: t.position * height }}>
+              {time(t.at)}
+            </small>
           ))}
         </div>
         <div
           className="timeGrid"
           onPointerDown={(e) => {
             moved.current = false;
-            if (e.button !== 0) return;
+            if (e.button !== 0 || e.pointerType === "touch") return;
             const el = (e.target as HTMLElement).closest<HTMLButtonElement>(
               "button",
             );
-            if (el && !el.dataset.task) return;
+            if (el && (!el.dataset.task || el.dataset.continuation)) return;
             const task = plans.find((t) => t.id === el?.dataset.task),
               { at, date } = position(e),
-              start = task
-                ? minute(Date.parse(date + "T" + task.at))
-                : Math.min(at, 1425);
+              start = task ? planInterval(task)!.start : at;
             set({
               date,
               task,
               start,
-              end: start + (task?.estimate || 15),
+              end: start + (task?.estimate || 15) * MIN,
               origin: at,
               offset: at - start,
               resize: (e.target as Element).matches(".resize"),
@@ -162,23 +178,29 @@ export function Schedule({
           onPointerMove={(e) => {
             if (!drag || !e.buttons) return;
             const { at, date } = position(e);
-            if (at === drag.origin && drag.date === date && !moved.current)
+            if (at === drag.origin && date === drag.date && !moved.current)
               return;
             e.currentTarget.setPointerCapture(e.pointerId);
             moved.current = true;
             if (drag.resize)
-              set({ ...drag, end: Math.max(drag.start + 15, at) });
+              set({ ...drag, end: Math.max(drag.start + 15 * MIN, at) });
             else if (drag.task) {
-              const start = Math.max(
-                0,
-                Math.min(1425, 15 * Math.round((at - drag.offset) / 15)),
-              );
-              set({ ...drag, date, start, end: start + drag.task.estimate });
-            } else
+              const scale = dayScale(date),
+                start = Math.max(
+                  scale.start,
+                  Math.min(scale.end - 15 * MIN, at - drag.offset),
+                );
               set({
                 ...drag,
-                start: Math.min(1425, drag.origin, at),
-                end: Math.max(15, drag.origin, at),
+                date,
+                start,
+                end: start + drag.task.estimate * MIN,
+              });
+            } else if (date === drag.date)
+              set({
+                ...drag,
+                start: Math.min(drag.origin, at),
+                end: Math.max(drag.origin + 15 * MIN, at),
               });
           }}
           onPointerCancel={() => set(undefined)}
@@ -186,8 +208,8 @@ export function Schedule({
             if (!drag) return;
             set(undefined);
             const { task, start, end, date } = drag,
-              at = clock(start),
-              estimate = Math.max(15, end - start);
+              at = time(start),
+              estimate = Math.max(15, (end - start) / MIN);
             if (!task) {
               open({
                 type: "task",
@@ -210,75 +232,124 @@ export function Schedule({
             }, "Plan updated");
           }}
         >
-          {days.map((k) => (
-            <div key={k} className="dayColumn">
-              {Array.from({ length: 24 }, (_, i) => (
-                <i key={i} />
+          {days.map((k, index) => (
+            <div
+              key={k}
+              className={"dayColumn" + (k === today ? " isToday" : "")}
+            >
+              {dayTicks(k).map((t) => (
+                <i key={t.at} style={{ top: t.position * height }}>
+                  {dayScale(k).minutes !== 1440 && (
+                    <small>
+                      {time(t.at)} {new Date(t.at).toTimeString().split(" ")[1]}
+                    </small>
+                  )}
+                </i>
               ))}
-              {columns(
-                plans.filter((t) => t.due === k),
-                map[k] || [],
-              ).map(({ task, entry, start, end, slot, columns }) => {
-                const item = (task || entry)!,
-                  label =
+              {layouts[index].map(
+                ({
+                  task,
+                  entry,
+                  start,
+                  end,
+                  slot,
+                  columns,
+                  continuesBefore,
+                  continuesAfter,
+                }) => {
+                  const originalEntry =
+                    entry && d.entries.find((x) => x.id === entry.id);
+                  continuesBefore ||=
+                    !!originalEntry && originalEntry.start < start;
+                  continuesAfter ||= !!originalEntry && originalEntry.end > end;
+                  const item = (task || entry)!,
+                    top = dayPosition(k, start) * height,
+                    actualHeight =
+                      (dayPosition(k, end) - dayPosition(k, start)) * height;
+                  const label =
                     (task ? "Planned, " + task.name : title(d, entry!)) +
                     ", " +
-                    clock(start) +
+                    format(k) +
+                    ", " +
+                    time(start) +
                     " – " +
-                    clock(end);
-                return (
-                  <button
-                    key={item.id}
-                    data-task={task?.id}
-                    aria-label={label}
-                    data-tip={label}
-                    className={task ? "planBlock" : "doneBlock"}
-                    style={
-                      {
-                        top: start * 1.2,
-                        height: Math.max(3, (end - start) * 1.2),
-                        left: (slot * 100) / columns + "%",
-                        width: 100 / columns + "%",
-                        "--tone":
-                          entry && entry.kind !== "Focus"
-                            ? "var(--fill)"
-                            : tone(d, item.subject),
-                      } as React.CSSProperties
-                    }
-                    onClick={(e) => {
-                      if (e.detail && moved.current) return;
-                      const original = d.entries.find((x) => x.id === item.id);
-                      open(
-                        task
-                          ? { type: "task", task }
-                          : original
-                            ? { type: "entry", entry: original }
-                            : { type: "notes" },
-                      );
-                    }}
-                  >
-                    {end - start >= 21 && (
-                      <span>{task?.name || title(d, entry!)}</span>
-                    )}
-                    {task && <i className="resize" />}
-                  </button>
-                );
-              })}
+                    (end === dayScale(k).end ? "24:00" : time(end)) +
+                    ", " +
+                    duration(end - start) +
+                    (continuesBefore ? ", continued from previous day" : "") +
+                    (continuesAfter ? ", continues next day" : "");
+                  return (
+                    <button
+                      key={(task ? "plan:" : "entry:") + item.id + ":" + start}
+                      data-task={task?.id}
+                      data-continuation={(task && continuesBefore) || undefined}
+                      data-entry={entry?.id}
+                      aria-label={label}
+                      title={label}
+                      className={
+                        (task ? "planBlock" : "doneBlock") +
+                        (actualHeight < 26 ? " shortBlock" : "")
+                      }
+                      style={
+                        {
+                          top: Math.min(top, height - 18),
+                          height: Math.max(18, actualHeight),
+                          left: `min(calc(${(slot * 100) / columns}% + 3px), calc(100% - 6px))`,
+                          width: `max(5px, calc(${100 / columns}% - 6px))`,
+                          "--tone":
+                            entry && entry.kind !== "Focus"
+                              ? "var(--muted)"
+                              : tone(d, item.subject),
+                        } as React.CSSProperties
+                      }
+                      onClick={(e) => {
+                        if (e.detail && moved.current) return;
+                        const original = d.entries.find(
+                          (x) => x.id === item.id,
+                        );
+                        open(
+                          task
+                            ? { type: "task", task }
+                            : original
+                              ? { type: "entry", entry: original }
+                              : { type: "notes" },
+                        );
+                      }}
+                    >
+                      <span>
+                        {continuesBefore ? "↳ " : ""}
+                        {task?.name || title(d, entry!)}
+                        {continuesAfter ? " ↴" : ""}
+                      </span>
+                      {actualHeight >= 48 && (
+                        <small>
+                          {time(start)} · {duration(end - start)}
+                        </small>
+                      )}
+                      {task && actualHeight >= 24 && <i className="resize" />}
+                    </button>
+                  );
+                },
+              )}
               {k === today && (
                 <div
                   className="currentTime"
-                  style={{ top: minute(now) * 1.2 }}
-                />
+                  style={{ top: dayPosition(k, now) * height }}
+                >
+                  <span>{time(now)}</span>
+                </div>
               )}
               {drag?.date === k && (
                 <div
                   className="previewBlock"
                   style={{
-                    top: drag.start * 1.2,
-                    height: (drag.end - drag.start) * 1.2,
+                    top: dayPosition(k, drag.start) * height,
+                    height:
+                      (dayPosition(k, drag.end) - dayPosition(k, drag.start)) *
+                      height,
                   }}
                 >
-                  {clock(drag.start)} – {clock(drag.end)}
+                  {time(drag.start)} – {time(drag.end)}
                 </div>
               )}
             </div>

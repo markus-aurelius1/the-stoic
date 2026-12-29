@@ -7,7 +7,14 @@ export const groups = {
   Cozy: ["Fireplace", "Library", "Café", "Writing", "Pages"],
   Noise: ["White noise", "Pink noise", "Brown noise", "Green noise"],
 };
-export const sounds = Object.values(groups).flat();
+export const scores = [
+  "Still Hours",
+  "Driftwood",
+  "Blue Silence",
+  "Afterglow",
+  "First Light",
+];
+export const sounds = [...Object.values(groups).flat(), ...scores];
 export type Levels = Record<string, number>;
 export const scapes: {
   id: string;

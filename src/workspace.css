@@ -1205,75 +1205,242 @@ main .bulkbar {
   min-width: 42px;
   white-space: nowrap;
 }
+@media (max-width: 760px) {
+  .home .spread {
+    gap: 36px;
+  }
+  .month button {
+    padding: 2px;
+  }
+  .month button small {
+    font-size: 12px;
+  }
+}
+/* Calendar: quiet surfaces, a precise time scale and subject colour as information. */
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.brand img {
+  flex: none;
+  border-radius: 7px;
+}
+.calendarHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+.calendarHeading h1 {
+  margin-bottom: 6px;
+}
+.calendarHeading p {
+  margin: 0;
+  color: var(--muted);
+}
+.calendarSummary {
+  display: flex;
+  gap: 30px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.calendarSummary span {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.calendarSummary strong {
+  color: var(--ink);
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -0.7px;
+  font-variant-numeric: tabular-nums;
+}
+.calendarSurface {
+  animation: calendarAppear 160ms ease-out;
+}
+@keyframes calendarAppear {
+  from {
+    opacity: 0.65;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.scheduleGrid {
+  background: var(--card);
+  border-radius: 16px;
+  overflow: hidden;
+}
+.calendarDensity {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 16px;
+  color: var(--muted);
+}
+.calendarDensity > small {
+  font-size: 11px;
+}
+.calendarDensity > small span {
+  margin-left: 8px;
+  opacity: 0.7;
+}
+.calendarDensity button {
+  padding: 6px;
+  min-height: 28px;
+  background: none;
+}
+.calendarDensity .row {
+  gap: 8px;
+}
+.calendarDensity .row small {
+  min-width: 32px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
 .dayTitles,
 .timeGrid {
-  margin-left: 55px;
+  margin-left: 58px;
   display: grid;
   grid-template-columns: repeat(var(--days), minmax(0, 1fr));
 }
 .dayTitles {
-  padding-right: 9px;
+  padding-right: 12px;
+  border-bottom: 1px solid var(--hair);
 }
 .dayTitles button {
   background: none;
   flex-direction: column;
-  gap: 0;
-  padding: 8px;
+  gap: 2px;
+  padding: 10px 4px 13px;
+  border-radius: 0;
+  color: var(--muted);
 }
-.dayTitles [aria-current] {
-  color: var(--ember);
+.dayTitles button > span {
+  font-size: 11px;
+}
+.dayTitles strong {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  font-size: 20px;
+  font-weight: 500;
+  color: var(--ink);
+}
+.dayTitles small {
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.dayTitles [aria-current] strong {
+  background: var(--ember);
+  color: var(--bg);
 }
 .timeScroll {
-  height: clamp(330px, 55vh, 720px);
+  height: clamp(330px, 56vh, 760px);
   overflow: auto;
+  overscroll-behavior: contain;
   scrollbar-gutter: stable;
+  position: relative;
 }
 .timeGrid {
-  height: 1728px;
-  touch-action: none;
+  height: var(--calendar-height);
   user-select: none;
 }
 .hourAxis {
-  float: left;
-  width: 50px;
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 54px;
 }
-.hourAxis small,
-.dayColumn > i {
-  display: block;
-  height: 72px;
+.hourAxis small {
+  position: absolute;
+  width: 48px;
+  text-align: right;
+  padding-top: 4px;
+  font-size: 10px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
 }
 .dayColumn {
   position: relative;
   cursor: crosshair;
   border-left: 1px solid var(--hair);
 }
+.dayColumn.isToday {
+  background: color-mix(in srgb, var(--ice) 3%, transparent);
+}
 .dayColumn > i {
+  position: absolute;
+  left: 0;
+  right: 0;
   border-top: 1px solid var(--hair);
+  pointer-events: none;
+}
+.dayColumn > i small {
+  font-size: 9px;
+  padding: 2px;
+  color: var(--muted);
+  background: var(--card);
+  position: absolute;
+  right: 0;
 }
 .timeGrid button,
 .previewBlock {
   position: absolute;
-  padding: 0 2px;
+  padding: 4px 7px;
   overflow: hidden;
-  border-radius: 6px;
+  border-radius: 5px;
   min-height: 0;
-  font-size: 12px;
+  font-size: 11px;
+  text-align: left;
   justify-content: start;
-  border: 2px solid var(--tone);
-  background: var(--tone);
-  touch-action: none;
+  align-items: start;
+  flex-direction: column;
+  gap: 3px;
+  border: 0;
+  border-left: 3px solid var(--tone);
+  background: color-mix(in srgb, var(--tone) 19%, var(--card));
+  color: var(--ink);
+  cursor: pointer;
+  transition:
+    filter 120ms,
+    box-shadow 120ms;
+}
+.timeGrid button:hover {
+  filter: brightness(1.08);
+  box-shadow: 0 2px 10px #0002;
+  z-index: 3;
+}
+.timeGrid button:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+  z-index: 4;
 }
 .timeGrid button span {
+  display: block;
+  width: 100%;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
-  background: var(--bg);
-  color: var(--ink);
-  padding: 1px 4px;
-  border-radius: 3px;
+  line-height: 16px;
+  font-weight: 600;
+}
+.timeGrid button small {
+  font-size: 10px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.timeGrid .shortBlock {
+  padding-block: 0;
 }
 .timeGrid .planBlock {
-  background: var(--bg);
+  background: var(--card);
+  outline: 1px dashed color-mix(in srgb, var(--tone) 60%, transparent);
+  outline-offset: -1px;
   cursor: grab;
 }
 .resize {
@@ -1289,23 +1456,174 @@ main .bulkbar {
   position: absolute;
   left: 0;
   right: 0;
-  height: 2px;
-  background: var(--ember);
   pointer-events: none;
-  z-index: 1;
+  z-index: 2;
+}
+.currentTime {
+  height: 1px;
+  background: var(--ember);
+}
+.currentTime:before {
+  content: "";
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ember);
+  top: -3px;
+  left: -4px;
+}
+.currentTime span {
+  position: absolute;
+  right: 3px;
+  bottom: 4px;
+  font-size: 10px;
+  line-height: 1;
+  color: var(--ember);
+  background: var(--card);
+  padding: 2px;
 }
 .previewBlock {
   background: var(--soft);
   outline: 2px solid var(--ice);
 }
+.cal .month {
+  gap: 0;
+  background: var(--card);
+  border-radius: 16px;
+  overflow: hidden;
+}
+.cal .month > small {
+  font-size: 11px;
+  padding: 14px 0;
+  color: var(--muted);
+}
+.cal .month > button {
+  min-height: 120px;
+  padding: 10px;
+  border-radius: 0;
+  background: transparent;
+  justify-content: flex-start;
+  align-items: stretch;
+  border-top: 1px solid var(--hair);
+  border-right: 1px solid var(--hair);
+  box-shadow: none;
+  gap: 7px;
+}
+.cal .month > button:hover {
+  background: var(--soft);
+}
+.cal .month > button.selected {
+  background: color-mix(in srgb, var(--ice) 5%, var(--card));
+}
+.monthDay {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 600;
+  height: 25px;
+}
+.monthDay > small {
+  font-size: 10px;
+  font-weight: 400;
+}
+.month [aria-current] .monthDay {
+  color: var(--ember);
+}
+.monthPreviews {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-height: 36px;
+}
+.monthPreview {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: left;
+  font-size: 10px;
+  line-height: 17px;
+  padding: 0 4px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--tone) 14%, var(--card));
+}
+.monthPreview i {
+  display: inline-block;
+  width: 4px;
+  height: 4px;
+  margin: 0 4px 1px 0;
+  border-radius: 50%;
+  background: var(--tone);
+}
+.monthPreview.planned {
+  background: none;
+  outline: 1px dashed var(--hair);
+  outline-offset: -1px;
+}
+.monthPreviews > small {
+  white-space: nowrap;
+  overflow: hidden;
+  font-size: 10px;
+  color: var(--muted);
+  text-align: left;
+}
 @media (max-width: 760px) {
-  .home .spread {
-    gap: 36px;
+  .calendarHeading {
+    align-items: flex-start;
+    gap: 12px;
   }
-  .month button {
-    padding: 2px;
-  }
-  .month button small {
+  .calendarHeading p {
     font-size: 12px;
+  }
+  .calendarSummary {
+    gap: 12px;
+    font-size: 10px;
+  }
+  .calendarSummary strong {
+    font-size: 19px;
+  }
+  .calendarSummary span:last-child {
+    display: none;
+  }
+  .cal .month > button {
+    min-height: 84px;
+    padding: 5px 3px;
+    gap: 3px;
+  }
+  .monthDay {
+    flex-direction: column;
+    height: 35px;
+    gap: 1px;
+  }
+  .monthDay > small {
+    font-size: 9px;
+  }
+  .monthPreview {
+    font-size: 9px;
+    padding: 0 2px;
+    line-height: 14px;
+  }
+  .monthPreviews {
+    min-height: 28px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .calendarSurface {
+    animation: none;
+  }
+  .timeGrid button {
+    transition: none;
+  }
+}
+@media (forced-colors: active) {
+  .timeGrid button {
+    border: 1px solid ButtonText;
+  }
+  .currentTime {
+    background: Highlight;
+  }
+  .monthPreview {
+    outline: 1px solid ButtonText;
   }
 }

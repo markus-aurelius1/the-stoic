@@ -1,3 +1,4 @@
+import { calendarBlocks, planInterval } from "./calendar.ts";
 import { Schedule } from "./Schedule.tsx";
 import { DayRibbon } from "./DayRibbon.tsx";
 import { Tabs as ViewTabs } from "./ui.tsx";
@@ -1162,13 +1163,15 @@ export function Timeline({
         (t) =>
           available(d, t) &&
           (!subject || t.subject === subject) &&
-          t.due === date &&
-          t.at,
+          !!planInterval(t) &&
+          planInterval(t)!.start < b &&
+          planInterval(t)!.end > a,
       )
     : [];
   const style = (start: number, end: number) => ({
-    left: ((start - a) / span) * 100 + "%",
-    width: (Math.min(b - start, end - start) / span) * 100 + "%",
+    left: ((Math.max(start, a) - a) / span) * 100 + "%",
+    width:
+      (Math.max(0, Math.min(b, end) - Math.max(a, start)) / span) * 100 + "%",
   });
   return (
     <div className="timeline">
@@ -1183,7 +1186,7 @@ export function Timeline({
         {planned && (
           <div className="track plan">
             {blocks.map((t) => {
-              let start = Date.parse(date + "T" + t.at);
+              let start = planInterval(t)!.start;
               return (
                 <button
                   key={t.id}
@@ -1364,17 +1367,21 @@ export function Calendar() {
       view === "Year"
         ? year + "-12-31"
         : view === "Month"
-          ? add(a, 41)
+          ? add(week(add(add(month, 32).slice(0, 7) + "-01", -1)), 6)
           : view === "Day"
             ? a
             : add(a, 6);
-  const days = dates(a, b),
-    selected = inRange(
-      rows.filter((x) => !subject || x.subject === subject),
-      a,
-      b,
+  const days = useMemo(() => dates(a, b), [a, b]),
+    selected = useMemo(
+      () =>
+        inRange(
+          rows.filter((x) => !subject || x.subject === subject),
+          a,
+          b,
+        ),
+      [rows, subject, a, b],
     ),
-    map = daily(selected);
+    map = useMemo(() => daily(selected), [selected]);
   const move = (n: number) => {
     const x = new Date(midnight(month));
     x.setMonth(x.getMonth() + n * (view === "Year" ? 12 : 1));
@@ -1410,21 +1417,27 @@ export function Calendar() {
       { start: end, end },
     ]) {
       if (e.start - pos >= MIN) ans.push({ start: pos, end: e.start });
-      pos = e.end;
+      pos = Math.max(pos, e.end);
     }
     return ans;
   };
 
   const count = Number(!!subject) + Number(!plan);
-  const plans = plan
-    ? d.tasks.filter(
-        (t) =>
-          available(d, t) &&
-          (!subject || t.subject === subject) &&
-          t.due >= a &&
-          t.due <= b,
-      )
-    : [];
+  const plans = useMemo(
+    () =>
+      plan
+        ? d.tasks.filter(
+            (t) =>
+              available(d, t) &&
+              (!subject || t.subject === subject) &&
+              ((t.due >= a && t.due <= b) ||
+                (!!planInterval(t) &&
+                  planInterval(t)!.start < midnight(add(b, 1)) &&
+                  planInterval(t)!.end > midnight(a))),
+          )
+        : [],
+    [d.tasks, plan, subject, a, b],
+  );
   function clear() {
     filter("");
     show(true);
@@ -1434,8 +1447,54 @@ export function Calendar() {
     close();
   }
   return (
-    <div className="stack cal">
-      <h1>Calendar</h1>
+    <div
+      className="stack cal"
+      onKeyDown={(e) => {
+        if (
+          e.ctrlKey ||
+          e.metaKey ||
+          e.altKey ||
+          (e.target as HTMLElement).closest(
+            "input,textarea,select,dialog,[contenteditable=true]",
+          )
+        )
+          return;
+        if (e.key === "PageUp" || e.key === "PageDown") {
+          e.preventDefault();
+          move(e.key === "PageUp" ? -1 : 1);
+        }
+      }}
+    >
+      <header className="calendarHeading">
+        <div>
+          <h1>Calendar</h1>
+          <p>Make room for what matters.</p>
+        </div>
+        <div className="calendarSummary">
+          <span>
+            <strong>
+              {duration(
+                total(
+                  focus(
+                    view === "Month"
+                      ? inRange(
+                          selected,
+                          month,
+                          add(add(month, 32).slice(0, 7) + "-01", -1),
+                        )
+                      : selected,
+                  ),
+                ),
+              )}
+            </strong>{" "}
+            focus{" "}
+            {view === "Day" ? "on this day" : "this " + view.toLowerCase()}
+          </span>
+          <span>
+            <strong>{sessions(focus(selected)).length}</strong> sessions in view
+          </span>
+        </div>
+      </header>
       <div className="workbar">
         {" "}
         <Pager
@@ -1493,7 +1552,7 @@ export function Calendar() {
           <button onClick={clear}>Clear</button>
         </div>
       )}
-      <div>
+      <div className="calendarSurface" key={view + a}>
         {!selected.length &&
           (!plans.length || ["Year", "Timesheet"].includes(view)) &&
           (count ? (
@@ -1518,7 +1577,8 @@ export function Calendar() {
             ))}
             {days.map((k) => {
               let r = map[k] || [],
-                n = total(focus(r));
+                n = total(focus(r)),
+                blocks = calendarBlocks(k, plans, r);
               return (
                 <button
                   className={
@@ -1530,20 +1590,33 @@ export function Calendar() {
                   onDragOver={(e) => e.preventDefault()}
                   onDrop={(e) => moveBlock(e, k)}
                   onClick={() => openDay(k)}
-                  style={{
-                    background: n
-                      ? "color-mix(in srgb, var(--card), var(--ink) " +
-                        Math.round(8 + Math.min(18, (n / HOUR) * 4)) +
-                        "%)"
-                      : undefined,
-                  }}
+                  aria-current={k === today ? "date" : undefined}
                 >
-                  {Number(k.slice(-2))}
-                  <small>{n ? duration(n) : ""}</small>
-                  {plans.some((t) => t.due === k) && (
-                    <i className="monthplan" title="Planned" />
-                  )}
-                  <DayRibbon date={k} rows={r} size="hair" passive />
+                  <span className="monthDay">
+                    {Number(k.slice(-2))}
+                    <small>{n ? duration(n) : ""}</small>
+                  </span>
+                  <span className="monthPreviews">
+                    {blocks.slice(0, 2).map(({ task, entry, start }) => (
+                      <span
+                        className={
+                          task ? "monthPreview planned" : "monthPreview"
+                        }
+                        key={(task?.id || entry!.id) + start}
+                        style={
+                          {
+                            "--tone": subjectColor(d, (task || entry)!.subject),
+                          } as React.CSSProperties
+                        }
+                      >
+                        <i />
+                        {task?.name || title(d, entry!)}
+                      </span>
+                    ))}
+                    {blocks.length > 2 && (
+                      <small>+{blocks.length - 2} more</small>
+                    )}
+                  </span>
                 </button>
               );
             })}
@@ -1591,12 +1664,6 @@ export function Calendar() {
           </div>
         ) : (
           <>
-            <div className="row between wrap">
-              <p>
-                You focused for {duration(total(focus(selected)))} this{" "}
-                {view.toLowerCase()}.
-              </p>
-            </div>
             {wide ? (
               <Schedule
                 days={days}

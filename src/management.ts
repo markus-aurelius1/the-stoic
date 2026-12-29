@@ -626,6 +626,8 @@ export function resetData(d: Data, k: Reset, now = Date.now()) {
       for (const a of d.wallpapers.saved) {
         a.music = "";
         a.levels = {};
+        delete a.listening;
+        delete a.tick;
       }
       break;
     case "layout":

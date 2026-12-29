@@ -19,8 +19,10 @@ const server = await createServer({
           );
         if (!id.endsWith("/src/main.tsx")) return;
         return code.replace(
-          "<Navigation />",
-          '<Navigation /><button id="fixture" onClick={e=>open(JSON.parse(e.currentTarget.dataset.dialog))}>Open fixture</button>',
+          /<Navigation\b[^>]*\/>/,
+          (navigation) =>
+            navigation +
+            '<button id="fixture" onClick={e=>open(JSON.parse(e.currentTarget.dataset.dialog))}>Open fixture</button>',
         );
       },
     },

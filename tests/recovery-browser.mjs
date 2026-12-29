@@ -220,7 +220,12 @@ try {
   await button("Edit time 00:00").waitFor();
   await click("Start focus");
   await button("Pause").waitFor();
-  await p.clock.setFixedTime(new Date(Date.now() + 7 * 60000));
+  // Apply the gap only on startup. A running page could otherwise observe
+  // the clock jump first and overwrite its last verified exit timestamp.
+  await p.addInitScript(() => {
+    const realNow = Date.now;
+    Date.now = () => realNow() + 7 * 60000;
+  });
   await p.reload();
   await p.getByRole("dialog", { name: "Check your timer" }).waitFor();
   await click("Keep timing", dialog);

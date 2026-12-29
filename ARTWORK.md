@@ -11,3 +11,7 @@ Imported images and videos stay in IndexedDB on the device. The app keeps the or
 The app icon comes from the project’s vector design in `public/icon.svg`. Sharp renders the 192 and 512 pixel PNGs from that file. The Windows build reads the 192 pixel version.
 
 Run `npm test` to check the icon sizes, rotation and migration. After `npm run build`, run `node tests/wallpapers-browser.mjs` to check rendering, motion, offline use, imports and saved environments in Edge.
+
+## Hourglass identity (2.2.0)
+
+The original graphite, warm silver and amber hourglass is authored as vector geometry in `public/icon.svg`. `scripts/build-identity.mjs` produces the 2048px master, PWA resources and the nine-resolution Windows ICO. Editable and raster masters live in `assets/identity`. The application host, mini window, installer, shortcut and web identity use these same assets. Licensed with the project under MIT.

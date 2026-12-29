@@ -16,6 +16,7 @@ import {
   Play,
   ChevronDown,
 } from "lucide-react";
+import { routeMusic } from "./sound";
 import { piano, readTrack, type Station, type Recording } from "./library";
 import { usePlayerLayout } from "./usePlayerLayout";
 import { useDesktopRadio, windowHandle } from "./desktopRadio";
@@ -123,6 +124,9 @@ function youtube(owner: Window) {
 }
 export function Youtube({
   station: s,
+  volume,
+  onStatus,
+  playRequest,
   back,
   played,
   hold,
@@ -132,6 +136,9 @@ export function Youtube({
 }: {
   events?: PlaybackEvents;
   station: Station;
+  volume: number;
+  onStatus: (playing: boolean) => void;
+  playRequest: number;
   back: () => void;
   played: () => void;
   hold: boolean;
@@ -142,6 +149,11 @@ export function Youtube({
     current = useRef<Player | undefined>(undefined),
     holding = useRef(hold),
     onPlay = useRef(played);
+  const level = useRef(volume);
+  level.current = volume;
+  useEffect(() => {
+    current.current?.setVolume?.(Math.round(volume * 100));
+  }, [volume]);
   const callbacks = useRef(events);
   callbacks.current = events;
   const { radio, d } = useApp();
@@ -153,7 +165,14 @@ export function Youtube({
   const handoff = useRef<Transfer | undefined>(undefined);
   onPlay.current = played;
   holding.current = hold;
-  const recheck = useRef<(() => void) | undefined>(undefined);
+  const recheck = useRef<((play?: boolean) => void) | undefined>(undefined);
+  const requested = useRef(playRequest);
+  useEffect(() => {
+    if (requested.current !== playRequest) {
+      requested.current = playRequest;
+      recheck.current?.(true);
+    }
+  }, [playRequest]);
   useEffect(() => {
     recheck.current?.();
   }, [hold]);
@@ -248,7 +267,11 @@ export function Youtube({
       },
       { threshold: [0, 0.5, 1] },
     );
-    recheck.current = visibility;
+    recheck.current = (play) => {
+      if (play && ready && visible && !doc.hidden && !holding.current)
+        resume = true;
+      visibility();
+    };
     observer.observe(box);
     doc.addEventListener("visibilitychange", visibility);
     const closing = () => {
@@ -265,6 +288,8 @@ export function Youtube({
               clearTimeout(timer);
               if (disposed) return;
               ready = true;
+              if (!transfer)
+                player?.setVolume?.(Math.round(level.current * 100));
               if (transfer) {
                 if (Number.isFinite(transfer.volume))
                   player?.setVolume(transfer.volume);
@@ -275,6 +300,7 @@ export function Youtube({
             },
             onStateChange({ data }: { data: number }) {
               if (disposed) return;
+              onStatus(data === 1);
               if (data !== 1) {
                 callbacks.current?.state(false);
                 if (data === 0 && reported) callbacks.current?.ended();
@@ -600,6 +626,9 @@ export function useMusic(
   const ref = useRef<HTMLAudioElement | null>(null),
     song = queue[index],
     waiting = hold || paused;
+  const routing = useRef<ReturnType<typeof routeMusic>>(undefined);
+  const output = useRef(0);
+  output.current = level * master;
   const recent = useRef(played);
   recent.current = played;
   function start(list: Song[], at = 0) {
@@ -618,7 +647,10 @@ export function useMusic(
     const media = new Audio(),
       controller = new AbortController();
     ref.current = media;
-    media.volume = level * master;
+    const route = (routing.current = song.stream
+      ? undefined
+      : routeMusic(media));
+    media.volume = route ? 1 : level * master;
     let url = "",
       reported = false;
     const failed = () => {
@@ -647,7 +679,21 @@ export function useMusic(
         if (active.current && media.readyState < 3) failed();
       }, 15000);
     };
+    if (route && !song.events && queue.length > 1) {
+      media.ontimeupdate = () => {
+        if (
+          !media.paused &&
+          media.duration > 5 &&
+          media.duration - media.currentTime < 0.44
+        ) {
+          media.ontimeupdate = null;
+          media.onended = null;
+          next();
+        }
+      };
+    }
     media.onplaying = () => {
+      route?.set(output.current, 0.115);
       song.events?.state(true);
       clearTimeout(stall);
       fail("");
@@ -681,12 +727,20 @@ export function useMusic(
     return () => {
       controller.abort();
       clearTimeout(stall);
-      media.onwaiting = media.onpause = null;
+      media.ontimeupdate = media.onwaiting = media.onpause = null;
       media.onended = media.onerror = media.onplaying = media.oncanplay = null;
-      media.pause();
-      media.removeAttribute("src");
-      media.load();
-      if (url) URL.revokeObjectURL(url);
+      routing.current = undefined;
+      const release = () => {
+        media.pause();
+        media.removeAttribute("src");
+        media.load();
+        route?.dispose();
+        if (url) URL.revokeObjectURL(url);
+      };
+      if (route && !media.paused) {
+        route.set(0, 0.055);
+        setTimeout(release, 390);
+      } else release();
       ref.current = null;
     };
   }, [song, attempt]);
@@ -713,7 +767,10 @@ export function useMusic(
     return () => clearTimeout(timeout);
   }, [waiting, song, attempt]);
   useEffect(() => {
-    if (ref.current) ref.current.volume = master * level;
+    if (routing.current) {
+      if (ref.current && !ref.current.paused)
+        routing.current.set(output.current);
+    } else if (ref.current) ref.current.volume = master * level;
   }, [level, master]);
   return {
     queue,

@@ -231,9 +231,13 @@ export async function checkFace(browser, preview) {
       await shot(theme, "paused");
       await show({ ...state, prompt: "break" });
       assert.equal(
-        await page
-          .locator("main i")
-          .evaluate((e) => e.getAnimations()[0]?.effect.getTiming().iterations),
+        await page.locator("main i").evaluate(
+          (e) =>
+            e
+              .getAnimations()
+              .find((a) => a.animationName === "mini-pulse")
+              ?.effect.getTiming().iterations,
+        ),
         2,
       );
       await page

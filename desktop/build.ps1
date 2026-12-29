@@ -15,14 +15,7 @@ $core="tmp\webview\lib\net462\Microsoft.Web.WebView2.Core.dll"
 $forms="tmp\webview\lib\net462\Microsoft.Web.WebView2.WinForms.dll"
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 Add-Type -AssemblyName System.IO.Compression
-$iconBytes=[IO.File]::ReadAllBytes((Resolve-Path -LiteralPath public/icon-192.png).Path)
-$ico=New-Object IO.BinaryWriter([IO.File]::Create((Join-Path $pwd "tmp\stoic.ico")))
-try {
-  $ico.Write([byte[]](0,0,1,0,1,0,192,192,0,0,1,0,32,0))
-  $ico.Write([int]$iconBytes.Length)
-  $ico.Write([int]22)
-  $ico.Write($iconBytes)
-} finally { $ico.Dispose() }
+Copy-Item -LiteralPath 'public/stoic.ico' -Destination 'tmp/stoic.ico' -Force
 
 $stream=[IO.File]::Create((Join-Path $pwd 'tmp\package.zip'))
 $zip=New-Object IO.Compression.ZipArchive($stream,[IO.Compression.ZipArchiveMode]::Create)

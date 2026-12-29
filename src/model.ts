@@ -178,13 +178,26 @@ export const movements = [
   "Wristwatch",
   "Pocket watch",
   "Mantel clock",
+  "Wall clock",
+  "Pendulum",
+  "Desk clock",
+  "Soft ticking",
 ] as const;
 const tick = z.object({
   kind: z.enum(movements).default("Off"),
   volume: num.max(1).default(0.45),
   breaks: bool.default(false),
 });
+const listening = z.object({
+  ambience: num.max(1),
+  warmth: num.max(1),
+  density: num.max(1),
+  muted: z.array(str),
+  solo: str,
+});
 const studio = z.object({
+  listening: listening.optional(),
+  last: z.object({ levels: mix, title: str, piano: str.optional() }).optional(),
   tick: tick.default(() => tick.parse({})),
   master: num.max(1).optional(),
   musicVolume: num.max(1).optional(),
@@ -241,6 +254,8 @@ const wallpapers = z.object({
         files: id.optional(),
         look: lookSchema,
         levels: mix,
+        listening: listening.optional(),
+        tick: tick.optional(),
         master: num.max(1),
         music: str,
         musicVolume: num.max(1),
@@ -285,7 +300,11 @@ const named = z.object({ name: id, ...optionalArchive });
 const identity = named.extend({ id });
 const habit = identity.extend({ days: z.array(z.iso.date()) });
 const preset = config.extend(named.shape);
-const savedMix = named.extend({ levels: mix });
+const savedMix = named.extend({
+  levels: mix,
+  listening: listening.optional(),
+  tick: tick.optional(),
+});
 const view = named.extend({
   project: str.default(""),
   tags: str.default(""),
@@ -695,6 +714,12 @@ export function daily(rows: Entry[]) {
     lower = 0,
     upper = 0;
   for (const e of rows) {
+    if (
+      !Number.isFinite(e.start) ||
+      !Number.isFinite(e.end) ||
+      e.end <= e.start
+    )
+      continue;
     for (let start = e.start; start < e.end;) {
       if (start < lower || start >= upper) {
         const date = new Date(start);

@@ -4,6 +4,7 @@ import { stat, readdir } from "node:fs/promises";
 import { initial, restoreData, intoSecond, display } from "../src/model.ts";
 import { blendSeam, equalPower, reversePower } from "../src/loop.ts";
 import {
+  scores,
   packs,
   sounds,
   scapes,
@@ -16,14 +17,16 @@ import recordings from "../src/recordings.json" with { type: "json" };
 test("field library and packs match locally distributed stereo assets and credits", async () => {
   const files = await readdir("public/audio");
   assert.deepEqual(
-    files.sort(),
+    files.filter((f) => f.endsWith(".mp3")).sort(),
     recordings.map((r) => r.file.split("/").pop()).sort(),
   );
   assert.deepEqual(
     packs.flatMap((p) => p.tracks.map((r) => r.file)).sort(),
     recordings.map((r) => r.file).sort(),
   );
-  for (const layer of sounds.filter((k) => !groups.Noise.includes(k)))
+  for (const layer of sounds.filter(
+    (k) => !groups.Noise.includes(k) && !scores.includes(k),
+  ))
     assert(recordings.some((r) => r.layer === layer));
   for (const item of recordings) {
     assert.equal((await stat("public" + item.file)).size, item.bytes);

@@ -30,8 +30,10 @@ export async function matrix(args) {
           if (id.endsWith("/src/main.tsx"))
             return code
               .replace(
-                "<Navigation />",
-                '<Navigation /><button hidden id="fixture" onClick={e=>open(JSON.parse(e.currentTarget.dataset.dialog))}/>',
+                /<Navigation\b[^>]*\/>/,
+                (navigation) =>
+                  navigation +
+                  '<button hidden id="fixture" onClick={e=>open(JSON.parse(e.currentTarget.dataset.dialog))}/>',
               )
               .replace(
                 "load(() => {",

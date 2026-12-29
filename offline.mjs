@@ -1,10 +1,10 @@
 import { readdir, writeFile, copyFile } from "node:fs/promises";
-for (const file of ["recordings.json", "stations.json"])
+for (const file of ["recordings.json", "stations.json", "acoustics.json"])
   await copyFile("src/" + file, "dist/" + file);
 const paths = (await readdir("dist", { recursive: true }))
   .filter((p) => p.includes(".") && p !== "sw.js")
   .map((p) => "/" + p.replaceAll("\\", "/"))
-  .filter((p) => !p.startsWith("/audio/"));
+  .filter((p) => !p.endsWith(".mp3"));
 await writeFile(
   "dist/sw.js",
   `const key='stoic-${Date.now()}'

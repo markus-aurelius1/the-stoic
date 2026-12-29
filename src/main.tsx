@@ -13,6 +13,7 @@ import {
 import { createPortal, flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import {
+  Headphones,
   Sun,
   Timer,
   CalendarDays,
@@ -128,7 +129,7 @@ import {
 } from "./history";
 import { ProgressPage } from "./ProgressPage";
 import { unlock, chime } from "./sound";
-import { SoundStudio, SoundControls } from "./SoundStudio";
+import { SoundStudio, SoundControls, useEnvironmentAudio } from "./SoundStudio";
 import { FocusScreen } from "./FocusScreen.tsx";
 import { isScene } from "./snow.ts";
 import { useStudyWindow } from "./useStudyWindow";
@@ -156,6 +157,20 @@ const channel =
     ? new BroadcastChannel("stoic-data")
     : null;
 type IndicatePage = (next?: Page) => void;
+function BrowserTimer(props: Parameters<typeof TimerFace>[0]) {
+  const { miniAudio, audioCommand } = useEnvironmentAudio();
+  return (
+    <TimerFace
+      {...props}
+      state={{ ...props.state, audio: miniAudio }}
+      send={(command) =>
+        command.startsWith("audio ")
+          ? audioCommand(command.slice(6))
+          : props.send(command)
+      }
+    />
+  );
+}
 function Navigation({ ref }: { ref: Ref<IndicatePage> }) {
   // Moving the indicator should not render the outgoing page a second time.
   const [pending, indicate] = useState<Page>();
@@ -167,7 +182,10 @@ function Navigation({ ref }: { ref: Ref<IndicatePage> }) {
       <a className="skip" href="#content">
         Skip to content
       </a>
-      <span className="brand">The Stoic</span>
+      <span className="brand">
+        <img src="/icon.svg" width="28" height="28" alt="" />
+        The Stoic
+      </span>
       <nav aria-label="Workspace">
         {pages.map((k) => {
           const I = navigation[k],
@@ -200,6 +218,14 @@ function Navigation({ ref }: { ref: Ref<IndicatePage> }) {
           More
         </button>
       </nav>
+      <div className="now-audio">
+        <SoundControls />
+        <Icon
+          label="Study music"
+          i={Headphones}
+          act={() => open({ type: "sounds" })}
+        />
+      </div>
       <Icon
         i={SlidersHorizontal}
         label="Settings"
@@ -1703,6 +1729,19 @@ function App({ initial, created }: { initial: Data; created: boolean }) {
   function transport(command: string) {
     if (busy.current || current.current.rev !== d.rev) return;
     const toggle = command === "toggle " + d.rev;
+    if (command === "reset " + d.rev && t && !modal) {
+      void save(
+        (v) => {
+          if (v.timer?.id !== t.id || v.timer.from !== t.from)
+            throw Error("Timer already changed.");
+          discard(v, Date.now());
+          Object.assign(v.draft, { description: "", notes: "", title: "" });
+        },
+        "Timer reset",
+        true,
+      );
+      return;
+    }
     if (!toggle && command !== "stop " + d.rev) return;
     if (snapshot.prompt === "break" && toggle) {
       open(null);
@@ -1724,10 +1763,8 @@ function App({ initial, created }: { initial: Data; created: boolean }) {
     return () => desktopBridge?.removeEventListener("message", receive);
   });
   useEffect(() => {
-    desktopBridge?.postMessage(
-      floating ? "mini-show " + JSON.stringify(snapshot) : "mini-hide",
-    );
-  }, [floating, snapshot]);
+    if (!floating) desktopBridge?.postMessage("mini-hide");
+  }, [floating]);
   return (
     <AppContext.Provider
       value={{
@@ -1812,7 +1849,7 @@ function App({ initial, created }: { initial: Data; created: boolean }) {
                 !radio.host &&
                 mini &&
                 createPortal(
-                  <TimerFace
+                  <BrowserTimer
                     state={snapshot}
                     host={pip}
                     send={(command) => {
@@ -1828,6 +1865,13 @@ function App({ initial, created }: { initial: Data; created: boolean }) {
                         } catch {
                           /* Browser controls sizing. */
                         }
+                      } else if (command === "wide" || command === "small") {
+                        try {
+                          pip.resizeBy(
+                            (command === "wide" ? 700 : 264) - pip.innerWidth,
+                            (command === "wide" ? 140 : 72) - pip.innerHeight,
+                          );
+                        } catch {}
                       } else transport(command);
                     }}
                   />,

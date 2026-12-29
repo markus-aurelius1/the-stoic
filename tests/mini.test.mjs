@@ -69,7 +69,7 @@ for (const theme of themes)
     assert.equal(state.subject.length, 60);
     assert.deepEqual(
       Object.keys(state).sort(),
-      "accent banked black end from mode motion onAccent paused prompt rev subject target theme".split(
+      "accent banked black end from mode motion next onAccent paused prompt rev round rounds subject target task theme".split(
         " ",
       ),
     );

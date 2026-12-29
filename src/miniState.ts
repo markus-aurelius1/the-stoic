@@ -29,6 +29,22 @@ export function miniState(
     accent: colors.accent,
     onAccent: colors.onAccent,
     end: t?.from && t.limit ? endAt(t) : 0,
+    task: (
+      active.title ||
+      d.tasks.find((item) => item.id === active.task)?.name ||
+      ""
+    ).slice(0, 120),
+    round: active.round,
+    rounds: active.rounds,
+    next:
+      active.kind === "Break"
+        ? "Focus"
+        : active.mode === "Pomodoro"
+          ? (active.round >= active.rounds ? active.long : active.short) +
+            "m break"
+          : active.mode === "Flowtime"
+            ? "Flexible break"
+            : "",
     subject: subjectName(d, active.subject),
     mode: active.kind === "Focus" ? active.mode : active.kind,
     from: t?.from ?? 0,
@@ -40,7 +56,22 @@ export function miniState(
   } as const;
 }
 
-export type MiniState = ReturnType<typeof miniState>;
+export type MiniAudio = {
+  title: string;
+  active: boolean;
+  playing: boolean;
+  master: number;
+  music: number;
+  ambient: number;
+  clock: number;
+  hasClock: boolean;
+  hasMusic: boolean;
+  hasAmbient: boolean;
+};
+export type MiniState = ReturnType<typeof miniState> & {
+  audio?: MiniAudio;
+  options?: number;
+};
 
 export function reading(state: MiniState, now: number) {
   const { from, banked, target } = state;

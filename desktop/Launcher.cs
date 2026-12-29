@@ -9,14 +9,16 @@ using System.Threading;
 
 [assembly:AssemblyTitle("The Stoic")]
 [assembly:AssemblyProduct("The Stoic")]
-[assembly:AssemblyDescription("Study timer and Sound Studio")]
-[assembly:AssemblyVersion("2.1.0.0")]
+[assembly:AssemblyDescription("Focus, time management and personal progress")]
+[assembly:AssemblyVersion("2.3.0.0")]
 
 static class Launcher {
     internal static string Root, Files;
     [DllImport("user32.dll")] static extern bool SetProcessDPIAware();
+    [DllImport("user32.dll")] static extern bool SetProcessDpiAwarenessContext(IntPtr context);
     [STAThread] static void Main() {
-        SetProcessDPIAware();
+        try { if(!SetProcessDpiAwarenessContext(new IntPtr(-4)))SetProcessDPIAware(); }
+        catch(EntryPointNotFoundException){SetProcessDPIAware();}
         Application.EnableVisualStyles();
         Application.SetCompatibleTextRenderingDefault(false);
         Root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"The Stoic");
@@ -32,18 +34,29 @@ static class Launcher {
             try {
                 var self=Assembly.GetExecutingAssembly();
                 string version=self.ManifestModule.ModuleVersionId.ToString();
+                if(!Directory.Exists(Files)&&Directory.Exists(Path.Combine(Root,"app.previous")))Directory.Move(Path.Combine(Root,"app.previous"),Files);
                 string stamp=Path.Combine(Files,"version.txt");
                 if(!File.Exists(stamp)||File.ReadAllText(stamp)!=version) {
-                    Directory.CreateDirectory(Files);
-                    using(var zip=new ZipArchive(self.GetManifestResourceStream("package"),ZipArchiveMode.Read)){
-                        foreach(var item in zip.Entries){
-                            var path=Path.GetFullPath(Path.Combine(Files,item.FullName));
-                            if(!path.StartsWith(Files+Path.DirectorySeparatorChar,StringComparison.OrdinalIgnoreCase))throw new IOException("Invalid package");
-                            Directory.CreateDirectory(Path.GetDirectoryName(path));
-                            item.ExtractToFile(path,true);
+                    // Extract into a fresh app-only directory; Profile and backups are siblings.
+                    string staging=Path.Combine(Root,"app.next"), previous=Path.Combine(Root,"app.previous");
+                    if(Directory.Exists(staging))Directory.Delete(staging,true);
+                    Directory.CreateDirectory(staging);
+                    try {
+                        using(var zip=new ZipArchive(self.GetManifestResourceStream("package"),ZipArchiveMode.Read)){
+                            foreach(var item in zip.Entries){
+                                var path=Path.GetFullPath(Path.Combine(staging,item.FullName));
+                                if(!path.StartsWith(staging+Path.DirectorySeparatorChar,StringComparison.OrdinalIgnoreCase))throw new IOException("Invalid package");
+                                Directory.CreateDirectory(Path.GetDirectoryName(path));
+                                item.ExtractToFile(path,true);
+                            }
                         }
-                    }
-                    File.WriteAllText(stamp,version);
+                        File.WriteAllText(Path.Combine(staging,"version.txt"),version);
+                        if(Directory.Exists(previous))Directory.Delete(previous,true);
+                        if(Directory.Exists(Files))Directory.Move(Files,previous);
+                        try {Directory.Move(staging,Files);} catch {if(Directory.Exists(previous)&&!Directory.Exists(Files))Directory.Move(previous,Files);throw;}
+                        if(Directory.Exists(previous))Directory.Delete(previous,true);
+                    } finally {if(Directory.Exists(staging))Directory.Delete(staging,true);}
+
                 }
                 AppDomain.CurrentDomain.AssemblyResolve += (o,e)=>{
                     var name=new AssemblyName(e.Name).Name;

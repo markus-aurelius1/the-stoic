@@ -1,4 +1,4 @@
-# The Stoic 2.0.0
+# The Stoic 2.3.0
 
 A calm study timer, planner and time tracker that keeps your data on your own device. No account, no telemetry, no subscription.
 
@@ -11,8 +11,11 @@ A calm study timer, planner and time tracker that keeps your data on your own de
 - **Planning:** tasks, subjects, projects, a board, a calendar and recurring events.
 - **Progress:** a dashboard, session history, analytics and achievements. Edit any session, filter, chart, and export CSV or JSON.
 - **Goals:** daily, weekly and monthly targets, streaks with rest days, habits and reflections.
-- **Sound Studio:** layered field recordings, generated noise, piano, your own files, and an optional YouTube radio.
+- **Study music** blends evolving instrumental pieces, field recordings, noise and mechanical clocks. Save mixes, play local playlists or choose an optional YouTube station. See [Sound Studio](SOUND.md).
+- **Windows mini timer** shows the current session, remaining time and next break. Use the headphones for sound controls. In compact mode, choose Options to expand it.
 - **Your data:** stored in your browser's IndexedDB, with undo and redo, Trash, rolling snapshots and full backups.
+
+![Expanded Windows mini timer](docs/screenshots/mini-timer.png)
 
 | Today                                                       | Progress                                             |
 | ----------------------------------------------------------- | ---------------------------------------------------- |
@@ -26,13 +29,15 @@ Screenshots use invented demo data.
 
 ### Windows app
 
+For a one-click installation or update, run **The Stoic Setup.exe**. Close the app first. It installs the launcher per user, refreshes Desktop and Start menu shortcuts, and retains the existing `%LOCALAPPDATA%\The Stoic\Profile` workspace. The next launch replaces the extracted application as a whole, removing obsolete app assets. No administrator access is needed. See [calendar upgrade notes](docs/CALENDAR-UPGRADE.md).
+
 **Upgrading from 1.4.0?** In the old app select **Settings → Data & Storage → Download media archive**. Save the `.stoic` file outside the app folder and close the app. The first launch of 2.0.0 upgrades the same local workspace even if you run the new file from another folder. See [backup and rollback](docs/USER-GUIDE.md#before-upgrading-on-windows).
 
 1. Download `TheStoic-<version>-win-x64.exe` from the repository's Releases page.
 2. Check it against `SHA256SUMS.txt`:
 
    ```powershell
-   Get-FileHash .\TheStoic-2.0.0-win-x64.exe -Algorithm SHA256
+   Get-FileHash .\TheStoic-2.3.0-win-x64.exe -Algorithm SHA256
    ```
 
 3. Run it. It needs the [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/), which Windows 11 includes.

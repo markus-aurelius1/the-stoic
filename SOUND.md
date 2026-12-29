@@ -2,22 +2,24 @@
 
 In **Focus**, press **S** or choose **Sound**. Adjust the master level, add ambience or open **Radio**. Choose **Open Sound Studio** for the full mixer, music, ticking and alarms.
 
-## Ticking
+## Study music and clock sounds
 
-Choose **Wristwatch** for six beats a second, **Pocket watch** for five or **Mantel clock** for one. **Off** is the default. Set **Ticking volume** and select **Also tick during breaks** if you want it to continue. Pausing the timer silences the beat. If the browser blocks sound, click in the app to enable audio.
+Open **Study music** from the headphones in the header. **Deep Focus** includes Still Hours for focus, Driftwood for relaxation and Blue Silence for meditation. **Piano** and **Lo-Fi** add First Light and Afterglow. Each piece evolves locally. Adjust warmth and note density, then choose Nature or Noise to layer a sound. Use **Mixer** for individual levels, mute and solo. Solo takes precedence over mute. Named mixes retain the clock, sound levels and tone controls. The last local sound layers and built-in piano selection return paused. Unsaved local files and live streams require reselection.
 
-The app generates each sound locally in `src/tick.ts`. Web Audio loops a whole number of seconds and aligns playback to the timer. Only one tab plays the tick at a time.
+**Ticking** offers seven recorded movements. Press a name to select it, or the play icon beside a recording for a short preview. The clock follows the running timer, with an optional break setting. Pause the timer to silence ticking independently of music. The older Mantel clock preset now uses an aligned close-miked desk clock. Other profiles retain their recorded cadence.
+
+The expanded Windows mini timer has sound controls beside Finish. The headphones open the shared transport and volume sliders. Use Options in compact mode to expand it. Closing or minimising the widget leaves the session and sound running. The clock resets only after confirmation.
 
 ## Mixing and playlists
 
 - Pick a scene, then **Edit mix** to adjust its layers. The heart saves a favourite. Name a mix to recall its layer levels in **Saved**. Choosing a station leaves the ambience in place.
 - **Pair music** opens a suggested YouTube selection in the floating player. Press Play and adjust video volume inside YouTube. Ambient layers have separate controls.
 - **Your music** offers a three-movement piano album and a queue of files selected on your device. Use **Radio → Add station** for custom HTTPS stations. Use direct audio addresses only where the provider allows playback in your player. Web pages, station directories, logins, unsupported formats and playlist files such as PLS may fail. Selecting a new music source stops the old one.
-- Use **Sound settings and downloads** beside **Alarm** for focus presets, break behaviour, chimes, downloads and credits. The four optional packs copy the recordings to browser storage. All 23 audio files are also in the Windows package, so the recordings and piano need no internet. Noise is generated continuously on the device.
+- Use **Sound settings and downloads** beside **Alarm** for focus presets, break behaviour, chimes, downloads and credits. The four optional packs copy the recordings to browser storage. All 23 earlier recordings plus the new acoustic notes and clock loops are also in the Windows package, so the recordings and piano need no internet. Noise is generated continuously on the device.
 - A focus preset applies on starting a new focus timer in the active tab. Break preferences take effect when the timer enters Break. The toolbar controls pause and resume supported sources on other pages. Closing the tab ends playback. Browser or OS suspension may also stop playback.
 - Workspace backups include saved mixes, favourites, the last 24 distinct selections, station URLs and session audio preferences. Keep credentials and private access tokens out of saved URLs. Files saved in playlists and environments travel with a full backup. Keep original media separately. Downloaded packs and unsaved queues stay local. Music and master levels persist. Playback starts only when requested.
 - **Your music → New playlist** combines radio, supported YouTube stations, the built-in piano album and local audio. Choose a station limit in seconds. The default is 25 minutes, and zero waits for the current station to end. The clock pauses during buffering, pause and automatic breaks. Use Repeat to loop the list. Next, previous and stop are available in Sound Studio. Resume returns to the last playing track. Choose **Save current queue as playlist** to keep a temporary queue.
-- Older Rain layers map to Light rain. Legacy Lo-fi values are preserved in imported data. Use **Radio** to replace the retired procedural beat.
+- Older Rain layers map to Light rain. Legacy Lo-fi values are preserved in imported data. When recalled, the retired beat maps to Afterglow.
 
 ## YouTube mini-player
 
@@ -55,7 +57,21 @@ The [recording manifest](src/recordings.json) names each source page, media URL,
 
 **YouTube.** The official [IFrame API](https://developers.google.com/youtube/iframe_api_reference) loads on station selection. Native branding, controls, ads and links are preserved. The integration follows the [player sizing and visibility guidance](https://developers.google.com/youtube/terms/required-minimum-functionality) and [background playback restrictions](https://developers.google.com/youtube/terms/developer-policies). Video playback is user-initiated. The app stores station metadata locally. It never downloads or separates YouTube audio. Opening a video contacts YouTube, and playing an external station contacts that provider.
 
-## Playback verification, December 2026
+## Acoustic sources and engine
+
+The source review used [Onde at a244d04](https://github.com/blancmathis/onde/tree/a244d0480b164343977ae041d068b6e57e5a9dcb). The port adapts the squared entrance envelope, smooth equal-power scene curves and bounded nearest-root sampler to Web Audio. The new phrase planner, arrangements and percussion are original. No macOS binaries, Onde score tables, rendered compositions, optional CC BY music or imported media were added. Onde separately dedicates its original rendered audio to CC0 and licenses its code under MIT. See NOTICES.txt.
+
+The 14 individual [VSCO 2 CE](https://github.com/sgossner/VSCO-2-CE/tree/440300901dfe9275fd84e0b7763af1f8443ae62e) notes are CC0, including the soft piano by Simon Dalzell / Ivy Audio. SHA-256 checks against Onde's OrchestraSources.json preceded downmixing, edge trimming, filtering, levelling, resampling and fades. Each clock uses a Freesound high-quality preview whose source page specifies CC0. The recordings were high-pass and low-pass filtered, trimmed at quiet positions, peak controlled and faded at the joins. The complete source URLs, processing offsets and release checksums are in acoustics.json. The Windows package contains this manifest in dist and the licence text in NOTICES.txt.
+
+- [Wristwatch on foam](https://freesound.org/people/hannagreen/sounds/256212/) by hannagreen, CC0 1.0
+- [Heirloom pocket watch](https://freesound.org/people/Bidone/sounds/66376/) by Bidone, CC0 1.0
+- [Close-miked desk clock](https://freesound.org/people/ZoeVixen/sounds/417593/) by ZoeVixen, CC0 1.0
+- [Vintage wall clock](https://freesound.org/people/giddster/sounds/414469/) by giddster, CC0 1.0
+- [Family pendulum clock](https://freesound.org/people/Vrymaa/sounds/797574/) by Vrymaa, CC0 1.0
+- [Small analog alarm clock](https://freesound.org/people/giddster/sounds/434840/) by giddster, CC0 1.0
+- [Close-miked pocket watch](https://freesound.org/people/NistuGgner/sounds/706551/) by NistuGgner, CC0 1.0
+
+## Earlier library verification, December 2026
 
 The app was tested with a separate Edge profile on a loopback origin. Availability is a snapshot and may vary by region or account. Eleven live broadcasts and four on-demand mixes loaded in the embedded player. All 17 alternate choices loaded, including the opening item of each fallback playlist. These checks confirm player readiness, without simulating views or checking every item or advertisement.
 
@@ -64,8 +80,8 @@ The [HALIDONMUSIC channel](https://www.youtube.com/@HALIDONMUSIC) blocked the te
 ## Audio and performance checks
 
 - Stereo field recordings total about 28½ minutes. The album adds just under 12 minutes. FFmpeg used a 32 Hz low-cut filter, a nominal −23 LUFS target, a −4 dBTP ceiling and 44.1 kHz stereo MP3 encoding. Thunder received additional dynamic compression. Channel-difference checks excluded duplicate mono takes. The licences and edits are recorded per file.
-- Each field layer starts at a random position. A 3.5–4 second equal-power overlap folds the head into the tail, with the next sample following that overlap. New random positions or alternate takes fade across five seconds. Native looping continues during delayed timers or a failed alternate fetch. Worklet noise, ticking and timer tones are generated locally.
-- The Web Audio bus uses smoothed gains, layer power compensation, a compressor and soft limiting. Native music uses a separate playback path. Decodes are limited to two concurrent jobs. A four-layer Rainy Library run reached about 122 MB of buffer storage. Storage returned to about 0.5 MB after stopping and garbage collection in that test. Larger mixes require more memory.
+- Each field layer starts at a random position. A 3.5–4 second equal-power overlap folds the head into the tail, with the next sample following that overlap. New random positions or alternate takes fade across five seconds. Native looping continues during delayed timers or a failed alternate fetch. Worklet noise and timer tones are generated locally. Ticking now uses recordings.
+- The Web Audio bus uses smoothed gains, layer power compensation, a compressor and soft limiting. Local music now shares the safety stage. Direct streams retain native media playback. Decodes are limited to two concurrent jobs. A four-layer Rainy Library run reached about 122 MB of buffer storage. Storage returned to about 0.5 MB after stopping and garbage collection in that test. Larger mixes require more memory.
 - Both channels of each of the 20 decoded recordings were checked at the seam. Each joined the next original sample without additional discontinuity. The highest absolute sample after folding was 0.686 or less. A live pencil-writing transition went from one to two active sources and back to one. Meter readings showed no gap. Short listening excerpts were also reviewed. Perceived quality still varies with the recording and speaker setup.
 - Tests covered all eight scenes, all four noise colours, navigation, pause, stop, focus presets, simulated break transitions, local file changes, music exclusivity, saved mixes, favourites, downloading all four packs, offline reload, and desktop and phone layouts.
 

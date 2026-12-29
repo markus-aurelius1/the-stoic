@@ -1,7 +1,14 @@
+import { score, stopScore } from "./ensemble";
 import { prepareTick, startTick, type Movement } from "./tick.ts";
 import { endAt, intoSecond, type Timer } from "./model.ts";
 import recordings from "./recordings.json";
-import { readTrack, sounds, type Levels, type Recording } from "./library";
+import {
+  readTrack,
+  scores,
+  sounds,
+  type Levels,
+  type Recording,
+} from "./library";
 import { blendSeam, equalPower, reversePower } from "./loop";
 
 let ctx: AudioContext | undefined,
@@ -14,13 +21,14 @@ export function unlock() {
   if (!window.AudioContext) return;
   if (!ctx) {
     try {
-      ctx = new AudioContext({ sampleRate: 44100, latencyHint: "playback" });
+      // Keep the render quantum close to the timer on high-latency Windows devices.
+      ctx = new AudioContext({ sampleRate: 44100, latencyHint: "interactive" });
     } catch {
       return;
     }
-    // The compressor's lookahead shifts the short watch attacks.
+    // Ticking, music, ambience and alerts share one safety stage.
     tickBus = ctx.createGain();
-    tickBus.connect(ctx.destination);
+
     bus = ctx.createGain();
     master = ctx.createGain();
     master.gain.value = 0.72;
@@ -37,6 +45,8 @@ export function unlock() {
         ? x
         : Math.sign(x) * (0.65 + 0.23 * Math.tanh((Math.abs(x) - 0.65) / 0.23));
     });
+    tickBus.connect(compressor);
+    protection = compressor;
     bus
       .connect(master)
       .connect(compressor)
@@ -44,6 +54,58 @@ export function unlock() {
       .connect(ctx.destination);
   }
   if (ctx.state === "suspended") void ctx.resume().catch(() => {});
+}
+let protection: DynamicsCompressorNode;
+export function routeMusic(audio: HTMLAudioElement) {
+  if (!ctx) return;
+  const a = ctx,
+    source = a.createMediaElementSource(audio),
+    gain = a.createGain();
+  gain.gain.value = 0;
+  source.connect(gain).connect(protection);
+  return {
+    set(value: number, time = 0.045) {
+      gain.gain.setTargetAtTime(value, a.currentTime, time);
+    },
+    dispose() {
+      source.disconnect();
+      gain.disconnect();
+    },
+  };
+}
+let tickLevel = 0,
+  preview: (() => void) | undefined,
+  previewGain: GainNode | undefined;
+export function previewClock(kind: Movement, level: number, onEnd: () => void) {
+  unlock();
+  preview?.();
+  const a = ctx;
+  if (!a) return () => {};
+  const monitor = (previewGain = a.createGain());
+  monitor.gain.value = level;
+  monitor.connect(protection);
+  tickBus.gain.setTargetAtTime(0, a.currentTime, 0.024);
+  let stop: (() => void) | undefined,
+    timer = 0;
+  function cancel() {
+    if (preview !== cancel) return;
+    clearTimeout(timer);
+    stop?.();
+    setTimeout(() => monitor.disconnect(), 360);
+    preview = undefined;
+    previewGain = undefined;
+    tickBus.gain.setTargetAtTime(tickLevel, monitor.context.currentTime, 0.045);
+    onEnd();
+  }
+  preview = cancel;
+  void prepareTick(a, kind)
+    .then((buffer) => {
+      if (preview !== cancel) return;
+      stop = startTick(a, buffer, monitor, -120);
+      timer = window.setTimeout(cancel, 6500);
+    })
+    .catch(cancel);
+  return cancel;
 }
 export function chime(bell = "Glass") {
   const a = ctx;
@@ -215,44 +277,84 @@ class Voice {
       length * (740 + Math.random() * 220),
     );
   }
-  stop() {
+  stop(crossfade = false) {
     clearTimeout(this.timer);
     this.stopToken.abort();
     const t = this.a.currentTime;
-    this.gain.gain.setTargetAtTime(0, t, 0.105);
-    for (const node of this.sources) node.stop(t + 0.85);
-    window.setTimeout(() => {
-      this.worklet?.port.postMessage("stop");
-      this.worklet?.disconnect();
-      this.gain.disconnect();
-    }, 950);
+    const duration = crossfade ? 1.4 : 0.85;
+    if (crossfade) {
+      const level = this.gain.gain.value;
+      this.gain.gain.cancelAndHoldAtTime(t);
+      this.gain.gain.setValueCurveAtTime(
+        Float32Array.from(reversePower, (x) => x * level),
+        t + 0.035,
+        duration,
+      );
+    } else this.gain.gain.setTargetAtTime(0, t, 0.105);
+    for (const node of this.sources) node.stop(t + duration + 0.04);
+    window.setTimeout(
+      () => {
+        this.worklet?.port.postMessage("stop");
+        this.worklet?.disconnect();
+        this.gain.disconnect();
+      },
+      duration * 1000 + 100,
+    );
   }
+}
+// Retain the outgoing field until the first replacement is decoded. A
+// cancelled load or an offline miss must never leave an orphan playing.
+const outgoing = new Set<Voice>();
+let deadline = 0;
+function releaseFields(crossfade = false) {
+  clearTimeout(deadline);
+  for (const v of outgoing) v.stop(crossfade);
+  outgoing.clear();
 }
 export function mix(
   levels: Levels,
   level: number,
   attenuation: number,
   notify: Notify,
+  warmth = 0.52,
+  density = 0.55,
 ) {
   if (!ctx) return;
   const t = ctx.currentTime;
   let energy = 0;
+  const track = scores.find((n) => Object.hasOwn(levels, n)) || "";
+  score(ctx, bus, track, levels[track] || 0, warmth, density, notify);
+  energy = (levels[track] || 0) ** 2;
+  const newField = sounds.some(
+    (n) => levels[n] && !scores.includes(n) && !voices.has(n),
+  );
+  const anyField = sounds.some((n) => levels[n] && !scores.includes(n));
+  if (newField || !anyField) releaseFields();
   for (const name of sounds) {
+    if (scores.includes(name)) continue;
     const value = levels[name] || 0;
     let voice = voices.get(name);
-    if (!value) {
-      voice?.stop();
+    if (!Object.hasOwn(levels, name)) {
+      if (newField && voice?.status === "ready" && voice.tracks.length)
+        outgoing.add(voice);
+      else voice?.stop();
       voices.delete(name);
       continue;
     }
+    if (!voice && !value) continue;
     if (!voice) {
-      voice = new Voice(ctx, name, notify);
+      voice = new Voice(ctx, name, (n, state) => {
+        if (state === "ready" && outgoing.size) releaseFields(true);
+        notify(n, state);
+      });
       voices.set(name, voice);
       void voice.start();
     }
     energy += value * value;
     voice.gain.gain.setTargetAtTime(value, t, 0.045);
   }
+  if (outgoing.size && newField)
+    deadline = window.setTimeout(() => releaseFields(), 5500);
   bus.gain.setTargetAtTime(
     attenuation / Math.sqrt(Math.max(1, energy)),
     t,
@@ -261,13 +363,21 @@ export function mix(
   master.gain.setTargetAtTime(level, t, 0.06);
 }
 export function stopLayers() {
+  releaseFields();
   for (const v of voices.values()) v.stop();
   voices.clear();
+  stopScore();
 }
 
 export function tickVolume(master: number, volume: number) {
-  if (ctx)
-    tickBus.gain.setTargetAtTime(master * volume ** 2, ctx.currentTime, 0.05);
+  if (ctx) {
+    tickLevel = master * volume ** 2;
+    (previewGain ?? tickBus).gain.setTargetAtTime(
+      tickLevel,
+      ctx.currentTime,
+      0.05,
+    );
+  }
 }
 
 export function followTimer(timer: Timer | null, kind: Movement | "Off") {
@@ -275,42 +385,50 @@ export function followTimer(timer: Timer | null, kind: Movement | "Off") {
   unlock();
   if (!ctx) return;
   const audio = ctx;
-  prepareTick(audio, kind);
   if (!timer?.from) return;
+  let take: AudioBuffer;
   const active = timer,
     movement = kind;
   let controller: AbortController | undefined,
     loop: ReturnType<typeof startTick> | undefined;
-  let latency = audio.outputLatency,
-    origin = 0,
+  let origin = 0,
     ready = 0,
     finish = 0;
   function stop() {
     clearTimeout(ready);
     clearTimeout(finish);
-    loop?.stop();
+    loop?.();
     loop = undefined;
     controller?.abort();
     controller = undefined;
   }
-  function align() {
+  function align(calibrated?: number) {
     const now = Date.now(),
       left = endAt(active) - now;
     if (left <= 0) {
       stop();
       return;
     }
-    loop?.stop();
+    loop?.();
     // currentTime is the rendering head. The listener hears a frame later.
     const stamp = audio.getOutputTimestamp();
+    const head = audio.currentTime;
     const ahead =
-      stamp.contextTime && stamp.performanceTime
-        ? (audio.currentTime - stamp.contextTime) * 1000 -
-          (performance.now() - stamp.performanceTime)
-        : (audio.baseLatency + audio.outputLatency) * 1000;
-    latency = audio.outputLatency;
-    origin = now + ahead - audio.currentTime * 1000;
-    loop = startTick(audio, movement, tickBus, intoSecond(active, now) + ahead);
+      calibrated !== undefined
+        ? calibrated + head * 1000 - performance.now()
+        : stamp.contextTime && stamp.performanceTime
+          ? (head - stamp.contextTime) * 1000 -
+            (performance.now() - stamp.performanceTime)
+          : (audio.baseLatency + audio.outputLatency) * 1000;
+    origin = now + ahead - head * 1000;
+    loop = startTick(
+      audio,
+      take,
+      tickBus,
+      intoSecond(active, now) + ahead + 6,
+      1,
+      head,
+    );
     clearTimeout(finish);
     if (Number.isFinite(left)) finish = window.setTimeout(stop, left);
   }
@@ -331,7 +449,42 @@ export function followTimer(timer: Timer | null, kind: Movement | "Off") {
             signal.addEventListener("abort", () => release(), { once: true });
             // After resume, the output timestamp can still refer to the suspended device.
             const delay = 1000 * (audio.baseLatency + audio.outputLatency);
-            ready = window.setTimeout(align, Math.max(100, 2 * delay));
+            void prepareTick(audio, movement)
+              .then((buffer) => {
+                if (signal.aborted) return;
+                take = buffer;
+                // Windows may change the output queue several times on wake.
+                // Sample the mapping between the two clocks, independent of
+                // the size and timing of individual audio render batches.
+                const offsets: number[] = [];
+                const deadline =
+                  performance.now() + Math.max(360, delay * 2 + 180);
+                function sample() {
+                  if (signal.aborted) return;
+                  const { contextTime, performanceTime } =
+                    audio.getOutputTimestamp();
+                  if (contextTime && performanceTime) {
+                    offsets.push(performanceTime - contextTime * 1000);
+                  }
+                  if (
+                    offsets.length < 7 &&
+                    !document.hidden &&
+                    performance.now() < deadline
+                  ) {
+                    ready = window.setTimeout(sample, 27);
+                    return;
+                  }
+                  offsets.sort((a, b) => a - b);
+                  align(offsets[Math.floor(offsets.length / 2)]);
+                }
+                ready = window.setTimeout(sample, Math.max(170, 2 * delay));
+              })
+              .catch(() => {
+                if (!signal.aborted) {
+                  stop();
+                  window.dispatchEvent(new Event("clock-error"));
+                }
+              });
           }),
       )
       .catch((error) => {
@@ -349,20 +502,15 @@ export function followTimer(timer: Timer | null, kind: Movement | "Off") {
         (audio.baseLatency + audio.outputLatency) * 1000 -
         origin -
         audio.currentTime * 1000;
-    if (Math.abs(delta) > 40) align();
+    // Some drivers skip render quanta without a latency or state change.
+    // Correct only measurable drift, leaving the recording to loop in hardware.
+    if (Math.abs(delta) > 10) align();
   }
   function wake() {
     if (loop) align();
     else run();
   }
-  const interval = setInterval(check, 30000);
-  // An output device can change its buffer size without suspending the context.
-  const device = setInterval(() => {
-    if (loop && latency !== audio.outputLatency) {
-      latency = audio.outputLatency;
-      check();
-    }
-  }, 250);
+  const interval = setInterval(check, 125);
   audio.addEventListener("statechange", run);
   document.addEventListener("visibilitychange", check);
   window.addEventListener("pageshow", wake);
@@ -373,7 +521,6 @@ export function followTimer(timer: Timer | null, kind: Movement | "Off") {
   run();
   return () => {
     clearInterval(interval);
-    clearInterval(device);
     audio.removeEventListener("statechange", run);
     document.removeEventListener("visibilitychange", check);
     window.removeEventListener("pageshow", wake);
