@@ -1,8 +1,12 @@
+import { DurationFigure, dateLabel } from "./ReportFigures.tsx";
+import { personalBests } from "./progress.ts";
+import { HOUR, clip, midnight, daily } from "./model.ts";
+import { useId } from "react";
 import { usual } from "./pace.ts";
 import { Tabs, Measure, Dialog } from "./ui.tsx";
 import { weekday, pad } from "./model.ts";
 import { Dial, navigate } from "./Charts.tsx";
-import { Legend } from "./reports.tsx";
+import { Legend } from "./StudySummary.tsx";
 import { DayRibbon } from "./DayRibbon.tsx";
 import { useMemo, useState, type CSSProperties } from "react";
 import {
@@ -54,10 +58,17 @@ const sections = [
   ["Achievements", "Achievements", Award],
 ] as const satisfies readonly (readonly [Page, string, unknown])[];
 /** Progress has five sections. Each is a page, so links can open any of them. */
+import { useSelection } from "./motion";
 export function Sections() {
   const { page, go, d } = useApp();
+  const selection = useSelection<HTMLDivElement>(page);
   return (
-    <div className="tabs sections screen" role="group" aria-label="Progress">
+    <div
+      ref={selection}
+      className="tabs sections screen"
+      role="group"
+      aria-label="Progress"
+    >
       {sections
         .filter(([k]) => k !== "Achievements" || d.settings.game)
         .map(([k, name, I]) => (
@@ -109,10 +120,22 @@ export function Stat({
 }
 
 /** The day's sessions laid end to end along the daily goal. */
-export function GoalTrack({ rows, goal }: { rows: Entry[]; goal: number }) {
+export function GoalTrack({
+  rows,
+  goal,
+  previous,
+}: {
+  rows: Entry[];
+  goal: number;
+  previous?: Entry[];
+}) {
   const { d } = useApp(),
     n = total(rows),
     max = Math.max(goal, n);
+  // Keep the same subject colours when a session changes the top seven.
+  const from =
+    previous && new Map(segments(d, previous, rows).map((s) => [s.key, s.n]));
+  const previousMax = previous ? Math.max(goal, total(previous), 1) : 1;
   return (
     <div
       className="goaltrack"
@@ -134,10 +157,15 @@ export function GoalTrack({ rows, goal }: { rows: Entry[]; goal: number }) {
             ", " +
             workTime(s.n)
           }
-          style={{
-            width: max ? (s.n / max) * 100 + "%" : 0,
-            background: s.color,
-          }}
+          style={
+            {
+              width: max ? (s.n / max) * 100 + "%" : 0,
+              background: s.color,
+              "--prior-width": from
+                ? ((from.get(s.key) ?? 0) / previousMax) * 100 + "%"
+                : undefined,
+            } as CSSProperties
+          }
         />
       ))}
     </div>
@@ -149,7 +177,7 @@ export function StreakCard() {
     s = useMemo(() => streakData(d, rows, today), [d, rows, today]),
     rest = s.days[6].rest;
   const line = s.done
-    ? "Today is banked. Your streak is safe."
+    ? null
     : !s.current
       ? "One minute of focus starts a new streak."
       : rest
@@ -169,13 +197,10 @@ export function StreakCard() {
         <small>Best {s.best}</small>
       </div>
       <div className="streakbody">
-        <p className="streakline">
-          {s.done && <Check />}
-          {line}
-        </p>
+        {line && <p className="streakline">{line}</p>}
         <div className="streakdays">
           {s.days.map((x, i) => (
-            <div key={x.k}>
+            <div key={x.k} style={{ "--day": i } as CSSProperties}>
               <small aria-hidden>{format(x.k, { weekday: "short" })}</small>
               <button
                 type="button"
@@ -407,7 +432,8 @@ function DayCurve({
   current: number;
   amount: number;
 }) {
-  const [hot, set] = useState(-1);
+  const [hot, set] = useState(-1),
+    gradient = useId();
   const max = Math.max(
     goal,
     1,
@@ -420,6 +446,12 @@ function DayCurve({
   const time = (i: number) => pad(Math.floor(i / 4)) + ":" + pad((i % 4) * 15);
   const band = curve[0].band;
   const { open, today, rows } = useApp();
+  const trace =
+    line(curve.slice(0, index + 1).map((p) => p.n)) +
+    " " +
+    x(current) +
+    "," +
+    y(amount);
   return (
     <section className="curve">
       <div className="row between">
@@ -429,7 +461,7 @@ function DayCurve({
             ? band
               ? "Usual range and median"
               : "Today"
-            : time(hot) + " · " + workTime(curve[hot].n)}
+            : time(hot) + (hot <= index ? " · " + workTime(curve[hot].n) : "")}
         </small>
       </div>
       <svg
@@ -441,6 +473,26 @@ function DayCurve({
         onPointerLeave={() => set(-1)}
         onBlur={() => set(-1)}
       >
+        <defs>
+          <linearGradient id={gradient} x1="0" y1="0" x2="0" y2="1">
+            <stop stopColor="var(--ice)" stopOpacity=".48" />
+            <stop offset="1" stopColor="var(--ice)" stopOpacity=".02" />
+          </linearGradient>
+        </defs>
+        {Array.from({ length: 23 }, (_, i) => (
+          <path
+            key={i}
+            d={"M" + x((i + 1) * 4) + " 3V98"}
+            stroke="var(--hair)"
+            opacity={(i + 1) % 6 ? 0.35 : 1}
+          />
+        ))}
+        <path d="M0 98H100" stroke="var(--fill)" />
+        <polygon
+          className="todayFill"
+          points={"0,98 " + trace + " " + x(current) + ",98"}
+          fill={"url(#" + gradient + ")"}
+        />
         {band && (
           <>
             <polygon
@@ -467,17 +519,34 @@ function DayCurve({
             strokeDasharray="3 5"
           />
         )}
-        <polyline
-          points={
-            line(curve.slice(0, index + 1).map((p) => p.n)) +
-            " " +
-            x(current) +
-            "," +
-            y(amount)
-          }
-          stroke="var(--ink)"
-          strokeWidth="2"
+        <polyline points={trace} stroke="var(--ink)" strokeWidth="2.2" />
+        <path
+          d={"M" + x(current) + " 3V98"}
+          stroke="var(--ember)"
+          strokeWidth="1.3"
         />
+        <path
+          d={"M" + x(current) + " " + y(amount) + "h0.001"}
+          stroke="var(--ember)"
+          strokeLinecap="round"
+          strokeWidth="8"
+        />
+        {hot >= 0 && (
+          <g className="curve-marker" pointerEvents="none">
+            <path
+              d={"M" + x(hot) + " 3V98"}
+              stroke="var(--muted)"
+              strokeDasharray="2 3"
+            />
+            {hot <= index && (
+              <path
+                d={"M" + x(hot) + " " + y(curve[hot].n) + "h.001"}
+                stroke="var(--ink)"
+                strokeLinecap="round"
+              />
+            )}
+          </g>
+        )}
         {curve.map((p, i) => {
           const label =
             time(i) +
@@ -508,8 +577,14 @@ function DayCurve({
                 open({
                   type: "sessions",
                   date: today,
-                  rows: focus(inRange(rows, today)),
-                  text: "Today",
+                  rows: focus(
+                    clip(
+                      rows,
+                      midnight(today),
+                      new Date(midnight(today)).setMinutes(i * 15),
+                    ),
+                  ),
+                  text: "Today through " + time(i),
                 })
               }
             />
@@ -521,12 +596,26 @@ function DayCurve({
           <small key={x}>{x}</small>
         ))}
       </div>
-      <small>
-        {goal ? "Dashed line shows your " + workTime(goal) + " goal. " : ""}
-        {band
-          ? "The band covers the middle half of your active days."
-          : "Your usual range appears after seven study days in four weeks."}
-      </small>
+      <div className="curve-key">
+        <small>0–{workTime(max)}</small>
+        {goal > 0 && <small className="goal-key">Goal {workTime(goal)}</small>}
+        {band ? (
+          <small
+            className="band-key"
+            tabIndex={0}
+            data-tip="Middle half of active days, with the median in blue"
+          >
+            Usual range
+          </small>
+        ) : (
+          <small
+            tabIndex={0}
+            data-tip="Study on seven days within four weeks to see your usual range"
+          >
+            No baseline yet
+          </small>
+        )}
+      </div>
     </section>
   );
 }
@@ -552,7 +641,7 @@ export function Dashboard() {
     sum = total(all),
     sessions = count(all),
     years = useMemo(() => {
-      const set = new Set(all.map((e) => day(e.start).slice(0, 4)));
+      const set = new Set(Object.keys(daily(all)).map((k) => k.slice(0, 4)));
       set.add(today.slice(0, 4));
       return [...set].sort();
     }, [all, today]),
@@ -569,6 +658,9 @@ export function Dashboard() {
       <header className="pagehead">
         <div>
           <h1>Dashboard</h1>
+          <p>
+            {format(today, { weekday: "long", month: "long", day: "numeric" })}
+          </p>
           {((weekday(today) === 6 && stamp.getHours() >= 17) ||
             weekday(today) === 0) && (
             <button onClick={() => open({ type: "weekReview" })}>
@@ -591,14 +683,17 @@ export function Dashboard() {
           <section className="total">
             <p>Focus today</p>
             <strong className="heroic">
-              <Measure value={duration(t.n)} />
+              <DurationFigure value={t.n} />
             </strong>
             <p>
               {t.rest
                 ? "Today is a rest day."
                 : !band
                   ? t.n
-                    ? workTime(t.n) + " of focus today."
+                    ? plural(t.sessions) +
+                      " · " +
+                      workTime(t.n / t.sessions) +
+                      " on average"
                     : "Start focus and your day fills in here."
                   : t.n > band[2]
                     ? workTime(t.n - band[1]) + " ahead of your usual by now"
@@ -664,8 +759,31 @@ export function Dashboard() {
           amount={t.n}
         />
       </div>
+      <div className="weekLine">
+        <strong>
+          {total(wk) >= d.settings.weekly * HOUR
+            ? "Weekly target reached"
+            : workTime(d.settings.weekly * HOUR - total(wk)) +
+              " left this week"}
+        </strong>
+        <span className="bar">
+          <span
+            style={{
+              width:
+                Math.min(
+                  100,
+                  (100 * total(wk)) / (d.settings.weekly * HOUR || 1),
+                ) + "%",
+            }}
+          />
+        </span>
+        <button className="plain" onClick={() => go("Goals")}>
+          {duration(total(wk))} / {duration(d.settings.weekly * HOUR)}
+        </button>
+      </div>
       <StreakCard />
       <Activity rows={all} />
+      <Records />
       <div className="spread">
         <Months rows={all} />
         <Dial rows={inRange(all, add(today, -27), today)} />
@@ -698,12 +816,44 @@ const amount = (m: Medal, n: number) =>
   m.unit === "time" ? duration(n) : Math.floor(n).toLocaleString("en");
 const progressText = (m: Medal) =>
   amount(m, Math.min(m.have, m.need)) + " of " + amount(m, m.need);
+export function Records() {
+  const { d, open } = useApp(),
+    list = useMemo(() => personalBests(d.entries), [d.entries]);
+  if (!list[0].n) return null;
+  return (
+    <section className="bests">
+      <h2>Personal bests</h2>
+      <p>Finished focus sessions across your full history</p>
+      <div className="stats">
+        {list.map((x) => (
+          <Stat
+            key={x.unit}
+            name={"Best " + x.unit.toLowerCase()}
+            value={duration(x.n)}
+            note={
+              x.unit === "Month"
+                ? format(x.key, { month: "long", year: "numeric" })
+                : (x.unit === "Week" ? "From " : "") + dateLabel(x.key)
+            }
+            act={() =>
+              open({
+                type: "sessions",
+                text: x.unit + " · " + dateLabel(x.key),
+                rows: x.rows,
+              })
+            }
+          />
+        ))}
+      </div>
+    </section>
+  );
+}
 export function Achievements() {
   const { d, rows, today } = useApp(),
     [chosen, choose] = useState<Medal>(),
     all = useMemo(() => focus(rows), [rows]),
     level = levelData(total(all)),
-    list = useMemo(() => medals(d, rows, today), [d, rows, today]),
+    list = useMemo(() => medals(d, d.entries, today), [d, today]),
     [show, pick] = useState("All"),
     won = list.filter(earned),
     closest = list
@@ -721,6 +871,13 @@ export function Achievements() {
           <h1>Achievements</h1>
           {chosen && (
             <Dialog name={chosen.name} dismiss={() => choose(undefined)}>
+              <div className="award-detail">
+                <Medallion
+                  group={chosen.group}
+                  on={earned(chosen)}
+                  part={chosen.have / chosen.need}
+                />
+              </div>
               <p>{chosen.text}</p>
               <p>{progressText(chosen)}</p>
               {chosen.on && (
@@ -736,7 +893,6 @@ export function Achievements() {
               )}
             </Dialog>
           )}
-          <p>Levels and medals for the hours you study.</p>
         </div>
       </header>
       <section className="rank">
@@ -779,6 +935,24 @@ export function Achievements() {
           ))}
         </ol>
       </section>
+      <Records />
+      {won.some((m) => m.on) && (
+        <section className="milestoneLog">
+          <h2>Milestones</h2>
+          <div className="scroll">
+            {won
+              .filter((m) => m.on)
+              .sort((a, b) => b.on!.localeCompare(a.on!))
+              .map((m) => (
+                <button key={m.id} onClick={() => choose(m)} data-tip={m.text}>
+                  <small>{dateLabel(m.on!)}</small>
+                  <i />
+                  <b>{m.name}</b>
+                </button>
+              ))}
+          </div>
+        </section>
+      )}
       {closest.length > 0 && (
         <section>
           <h2>Closest</h2>

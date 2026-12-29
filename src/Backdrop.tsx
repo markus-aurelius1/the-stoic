@@ -1,12 +1,14 @@
+import { renderHidden } from "./renderVisibility";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import type { ReactNode } from "react";
-import { ImagePlus, Snowflake } from "lucide-react";
+import { ImagePlus, Images, ChevronRight } from "lucide-react";
 import { createSnow, scenes, type Scene } from "./snow.ts";
 import { select, backdrops } from "./wallpaper.ts";
 import { amount, progress } from "./backdrop.ts";
 import { useApp } from "./ui";
 import { environmentFiles } from "./store";
+import { seasons, landscapes, artURL, seasonOf, landscape } from "./seasons";
 import "./backdrop.css";
 
 function colours(node: HTMLElement) {
@@ -29,7 +31,7 @@ function colours(node: HTMLElement) {
 export function Backdrop({ scene }: { scene: Scene }) {
   const { d, page, modal } = useApp(),
     { theme, accent, motion } = d.settings,
-    { ground, amount: level } = d.wallpapers;
+    { ground, amount: level, atmosphere } = d.wallpapers;
   const host = useRef<HTMLDivElement>(null),
     snow = useRef<ReturnType<typeof createSnow>>(undefined);
   const [reduced, reduce] = useState(
@@ -55,12 +57,24 @@ export function Backdrop({ scene }: { scene: Scene }) {
   }, []);
   useEffect(() => {
     if (!visible) return;
-    tick(Date.now());
-    const interval = setInterval(
-      () => tick(Date.now()),
-      d.timer?.from ? 1000 : 60000,
-    );
-    return () => clearInterval(interval);
+    let interval: number;
+    function sync() {
+      clearInterval(interval);
+      if (renderHidden()) return;
+      tick(Date.now());
+      interval = window.setInterval(
+        () => tick(Date.now()),
+        d.timer?.from ? 1000 : 60000,
+      );
+    }
+    sync();
+    document.addEventListener("visibilitychange", sync);
+    document.addEventListener("stoic-visibility", sync);
+    return () => {
+      clearInterval(interval);
+      document.removeEventListener("visibilitychange", sync);
+      document.removeEventListener("stoic-visibility", sync);
+    };
   }, [visible, d.timer?.from]);
   const depth = progress(
     d.timer ?? undefined,
@@ -114,8 +128,10 @@ export function Backdrop({ scene }: { scene: Scene }) {
         scene,
         horizon: ground === "Black" ? 0 : new Date(stamp).getHours(),
         amount: amount(level),
+        speed: atmosphere.speed / 100,
+        quality: atmosphere.quality,
         progress: bank ?? depth,
-        still: !motion || reduced,
+        still: !motion || reduced || atmosphere.paused,
       });
   }, [
     visible,
@@ -124,13 +140,29 @@ export function Backdrop({ scene }: { scene: Scene }) {
     ground,
     scene,
     level,
+    atmosphere.paused,
+    atmosphere.speed,
+    atmosphere.quality,
     depth,
     Math.floor(stamp / 60000),
     bank,
     motion,
     reduced,
   ]);
-  return <div className="backdrop" ref={host} aria-hidden="true" />;
+  return (
+    <div
+      className="backdrop"
+      ref={host}
+      aria-hidden="true"
+      style={{
+        filter:
+          atmosphere.brightness === 100
+            ? "none"
+            : "brightness(" + atmosphere.brightness + "%)",
+        opacity: 1 - atmosphere.dim / 100,
+      }}
+    />
+  );
 }
 
 export function ImportImage({
@@ -158,7 +190,7 @@ export function ImportImage({
               (v) => {
                 v.photos.push({ id, name: f.name, files: id });
                 v.wallpapers.photo = id;
-                v.settings.scene = "custom";
+                select(v, "custom");
                 v.wallpapers.rotation = "Off";
               },
               "Wallpaper imported",
@@ -182,14 +214,15 @@ export function ImportImage({
   );
 }
 
-function Thumbnails({ upload }: { upload: () => void }) {
-  const { d, save } = useApp(),
-    { theme, accent, scene } = d.settings,
+export function useClassicTiles(key = "") {
+  const { d } = useApp(),
+    { theme, accent } = d.settings,
     { ground } = d.wallpapers;
   const grid = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const box = grid.current!,
       source = document.createElement("canvas");
+    if (!box?.querySelector("canvas[data-scene]")) return;
     source.style.cssText =
       "position:absolute;width:130px;height:81px;visibility:hidden";
     box.append(source);
@@ -201,6 +234,7 @@ function Thumbnails({ upload }: { upload: () => void }) {
         const target = box.querySelector<HTMLCanvasElement>(
           '[data-scene="' + id + '"]',
         )!;
+        if (!target) continue;
         target.width = 390;
         target.height = 244;
         renderer?.draw({ ...palette, scene: id, thumb: true, still: true });
@@ -211,7 +245,13 @@ function Thumbnails({ upload }: { upload: () => void }) {
       renderer?.destroy();
       source.remove();
     }
-  }, [theme, accent, ground]);
+  }, [theme, accent, ground, key]);
+  return grid;
+}
+function Thumbnails({ upload }: { upload: () => void }) {
+  const { d, save } = useApp(),
+    { scene } = d.settings,
+    grid = useClassicTiles();
   return (
     <div className="backdrop-grid" ref={grid}>
       {backdrops.map((id) => (
@@ -255,7 +295,9 @@ export function ToolPanel({
     [closing, fade] = useState(false);
   useEffect(() => {
     if (!closing) return;
-    const id = setTimeout(() => fade(false), 140);
+    // A theme transition can delay the first frame. Only use a timeout
+    // as a fallback if the exit animation is cancelled or disabled.
+    const id = setTimeout(() => fade(false), 750);
     function replace(e: FocusEvent) {
       const next =
         e.target instanceof Element && e.target.closest(".backdrop-panel");
@@ -338,12 +380,19 @@ export function ToolPanel({
       {(shown || closing) && (
         <section
           inert={closing}
+          onAnimationEnd={(event) => {
+            if (
+              event.target === event.currentTarget &&
+              event.animationName === "panel-close"
+            )
+              fade(false);
+          }}
           ref={panel}
           tabIndex={-1}
           className="backdrop-panel"
           aria-label={name}
         >
-          <h2>{name}</h2>
+          <h2>{name === "Backdrop" ? "Backdrop Studio" : name}</h2>
           {children}
         </section>
       )}
@@ -357,8 +406,34 @@ export function BackdropButton() {
   const [error, fail] = useState("");
   const input = useRef<HTMLDivElement>(null);
   return (
-    <ToolPanel name="Backdrop" shortcut="b" icon={<Snowflake />}>
+    <ToolPanel name="Backdrop" shortcut="b" icon={<Images />}>
       <div ref={input}>
+        <div className="season-strip">
+          {seasons.map((season) => {
+            const active = landscape(d.settings.scene);
+            const cover =
+              active?.season === season
+                ? active
+                : landscapes.find((s) => s.season === season)!;
+            return (
+              <button
+                key={season}
+                aria-pressed={seasonOf(d.settings.scene) === season}
+                onClick={() => open({ type: "scene", text: season })}
+              >
+                <img src={artURL(cover, true)} alt="" />
+                {season}
+              </button>
+            );
+          })}
+        </div>
+        <button
+          className="browse-studio"
+          aria-label="Wallpapers"
+          onClick={() => open({ type: "scene" })}
+        >
+          Wallpapers <ChevronRight />
+        </button>
         <Thumbnails
           upload={() => input.current?.querySelector("input")?.click()}
         />
@@ -437,8 +512,8 @@ export function BackdropButton() {
                       return fail("Image missing. Choose another image.");
                     await save(
                       (v) => {
-                        v.settings.scene = "custom";
                         v.wallpapers.photo = a.id;
+                        select(v, "custom");
                         v.wallpapers.rotation = "Off";
                       },
                       "Image selected",
@@ -457,9 +532,6 @@ export function BackdropButton() {
             ))}
           </>
         )}
-        <button className="plain" onClick={() => open({ type: "scene" })}>
-          Wallpapers
-        </button>
       </div>
     </ToolPanel>
   );

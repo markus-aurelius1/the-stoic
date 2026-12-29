@@ -18,7 +18,7 @@ export const desktopBridge =
 export function miniState(
   d: Data,
   colors: { accent: string; onAccent: string },
-  prompt: "" | "return" | "finished" | "break" = "",
+  prompt: "" | "blocked" | "return" | "finished" | "break" = "",
 ) {
   const t = d.timer,
     active = t ?? d.draft;

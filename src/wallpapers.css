@@ -100,6 +100,7 @@ dialog.wall-dialog[open] {
 .wall-tune {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-auto-rows: max-content;
   gap: 24px;
   padding-top: 20px;
   align-content: start;
@@ -149,4 +150,452 @@ dialog.wall-dialog[open] {
   .wall-dialog .tabs button {
     min-height: 40px;
   }
+}
+
+.stage-layer,
+.vista,
+.vista canvas,
+.vista img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.stage-layer {
+  background: var(--ground);
+  opacity: 0;
+}
+.stage-layer[data-visible] {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .stage-layer[data-enter] {
+    transition: opacity var(--scene-time) var(--ease-in-out);
+  }
+  @starting-style {
+    .stage-layer[data-enter][data-visible] {
+      opacity: 0;
+    }
+  }
+  .app:not(.still) .scene-feature .vista[data-ready] {
+    animation: scene-in 0.28s ease-out;
+  }
+}
+@keyframes scene-in {
+  from {
+    opacity: 0.48;
+  }
+}
+/* Luminance follows each appearance. Reserve contrast at reading positions,
+   leaving the sides of the composition clear, even on ultra-wide displays. */
+.haze-preview {
+  z-index: 1;
+  pointer-events: none;
+}
+.haze-preview,
+.immersive[data-landscape] .environment:after {
+  opacity: var(--haze, 1);
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--ground) 86%, transparent),
+      transparent 18%,
+      transparent 78%,
+      color-mix(in srgb, var(--ground) 84%, transparent)
+    ),
+    radial-gradient(
+      ellipse var(--haze-width, clamp(440px, 47vw, 740px)) 65% at 50% 56%,
+      color-mix(in srgb, var(--ground) 83%, transparent),
+      color-mix(in srgb, var(--ground) 71%, transparent) 57%,
+      transparent 100%
+    );
+}
+.app.immersive[data-landscape] .topbar {
+  background: transparent;
+}
+.immersive[data-landscape] .toast button,
+.wall-dialog .notice button {
+  color: inherit;
+  background: transparent;
+  text-decoration: underline;
+}
+.immersive[data-landscape]
+  :is(.digits:not(.flip), .dock > button, .controls, .editor) {
+  text-shadow:
+    0 1px 4px var(--ground),
+    0 0 18px var(--ground);
+}
+
+.immersive[data-landscape] .digits.flip .card-flip {
+  box-shadow: 0 6px 24px rgb(0 0 0 / 13%);
+}
+.immersive[data-landscape] .digits .colon {
+  opacity: 0.92;
+}
+.immersive[data-landscape] .timerbody .primary {
+  text-shadow: none;
+}
+dialog.wall-dialog {
+  width: min(1000px, 95vw);
+  height: min(834px, 92dvh);
+}
+.wall-dialog header {
+  padding-block: 14px;
+}
+.wall-dialog h2 {
+  letter-spacing: -0.035em;
+  font:
+    650 22px Manrope,
+    sans-serif;
+}
+.collection {
+  padding-top: 10px;
+  scrollbar-gutter: stable;
+}
+.season-menu {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0 0 12px;
+  flex-wrap: wrap;
+}
+.season-menu button {
+  color: var(--muted);
+  background: none;
+  padding: 9px 14px;
+}
+.wall-dialog .season-menu button[aria-pressed="true"] {
+  color: var(--ink);
+  background: var(--soft);
+}
+.season-menu button:hover {
+  color: var(--ink);
+}
+.scene-feature {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: end;
+  overflow: hidden;
+  min-height: clamp(194px, 29vh, 312px);
+  background: #16202b;
+  color: white;
+  border-radius: 16px;
+}
+.feature-caption {
+  position: relative;
+  width: 100%;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 28px;
+  background: linear-gradient(
+    84deg,
+    rgba(6, 11, 18, 0.84),
+    rgba(6, 11, 18, 0.43) 33%,
+    transparent 69%
+  );
+}
+.feature-caption > span {
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+.feature-caption h3 {
+  margin: 4px 0 19px;
+  font:
+    600 clamp(24px, 3vw, 36px)/1.1 Manrope,
+    sans-serif;
+  letter-spacing: -0.04em;
+  color: inherit;
+}
+.feature-caption button {
+  background: #fffc;
+  color: #101720;
+  min-height: 40px;
+}
+.feature-caption button + button {
+  background: #0b111bcc;
+  color: white;
+  box-shadow: inset 0 0 0 1px #ffffff55;
+}
+.feature-caption button:hover {
+  background: white;
+  color: #101720;
+}
+.scene-feature button:focus-visible,
+.scene-tile .tile-icon:focus-visible {
+  outline: 2px solid #fff;
+  box-shadow: 0 0 0 5px #17222c;
+}
+.wall-tools {
+  margin: 16px 0;
+}
+.wall-dialog .wall-import,
+.wall-tune label.row {
+  flex-direction: row;
+}
+.wall-dialog .wall-import {
+  border-radius: var(--round-full);
+  padding: 9px 14px;
+}
+.wall-tune label.row select {
+  width: auto;
+}
+.gallery-filters {
+  margin: 0 0 16px;
+}
+.scene-tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px 14px;
+  margin-bottom: 18px;
+}
+.scene-tile {
+  position: relative;
+  min-width: 0;
+}
+.wall-dialog .scene-tile .scene-choice {
+  background: none;
+  padding: 0;
+  display: block;
+  width: 100%;
+  text-align: left;
+  border-radius: 12px;
+  color: var(--ink);
+}
+.scene-choice > img,
+.scene-choice > canvas,
+.local-thumb {
+  display: grid;
+  width: 100%;
+  object-fit: cover;
+  aspect-ratio: 16/10;
+  height: auto;
+  background: var(--ground);
+  border-radius: 12px;
+  place-items: center;
+  overflow: hidden;
+}
+.local-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.scene-choice > span:last-child {
+  display: flex;
+  align-items: center;
+  margin-top: 8px;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 550;
+}
+.scene-choice[aria-pressed="true"] > :first-child {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.scene-choice:hover > :first-child {
+  filter: brightness(1.09);
+}
+.wall-dialog .scene-tile button.tile-icon {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  padding: 0;
+  background: #0b111ccc;
+  color: #fff;
+  min-height: 32px;
+  width: 32px;
+  height: 32px;
+}
+.wall-dialog .scene-tile button.tile-icon:hover {
+  background: #0b111c;
+}
+.wall-dialog .scene-tile button.peek {
+  right: auto;
+  left: 6px;
+}
+.tune-preview {
+  grid-column: 1/-1;
+  height: min(24dvh, 212px);
+  aspect-ratio: auto;
+}
+.wall-tune > div {
+  min-width: 0;
+}
+@media (hover: hover) {
+  .scene-tile:not(:hover, :focus-within) .peek {
+    opacity: 0;
+  }
+}
+@media (max-width: 950px) {
+  .scene-tiles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 760px) {
+  .scene-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 10px;
+  }
+  .season-menu {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .season-menu button {
+    padding: 8px 2px;
+    min-height: 38px;
+    gap: 4px;
+    font-size: 12px;
+  }
+  .collection {
+    scrollbar-gutter: auto;
+  }
+  .wall-dialog header {
+    padding-block: 8px;
+    gap: 6px;
+  }
+  .wall-tools {
+    gap: 8px;
+  }
+  .wall-tools .tabs {
+    width: 100%;
+  }
+  .wall-tools .tabs button {
+    flex: 1;
+    padding-inline: 3px;
+    font-size: 12px;
+  }
+  .feature-caption {
+    padding: 18px;
+    background: linear-gradient(0deg, #070c17d9, transparent);
+  }
+  .feature-caption button {
+    font-size: 12px;
+    padding-inline: 12px;
+  }
+  .feature-caption h3 {
+    margin: 5px 0 12px;
+  }
+  .scene-feature {
+    min-height: 180px;
+  }
+  .wall-dialog .scene-tile button.tile-icon {
+    min-height: 37px;
+    width: 37px;
+  }
+  .wall-tune > .tune-preview {
+    margin-bottom: 16px;
+  }
+}
+@media (max-width: 370px) {
+  .season-menu svg {
+    display: none;
+  }
+  .scene-tiles {
+    grid-template-columns: 1fr;
+  }
+}
+@media (forced-colors: active) {
+  .scene-feature .vista {
+    display: none;
+  }
+  .scene-feature {
+    min-height: auto;
+  }
+  .wall-dialog [aria-pressed="true"] {
+    outline: 2px solid Highlight;
+  }
+}
+
+.scene-browse {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  display: flex;
+  gap: 6px;
+}
+.scene-browse button {
+  width: 36px;
+  height: 36px;
+  background: #09111dd9;
+  color: white;
+  padding: 0;
+  border-radius: 50%;
+}
+.scene-browse button:hover {
+  background: white;
+  color: #101720;
+}
+.wall-dialog .wall-import {
+  border-radius: var(--round-control);
+}
+.wall-dialog .season-menu button[aria-pressed="true"] svg {
+  color: var(--accent-text);
+}
+.tune-clock {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: 475 clamp(42px, 7vw, 78px)/1.16 var(--clock-font);
+  font-variant-numeric: tabular-nums;
+  color: var(--digit);
+  pointer-events: none;
+  background: radial-gradient(ellipse closest-side, var(--ground), transparent);
+}
+.tune-clock:not(.split) span + span::before {
+  content: ":";
+  opacity: 0.7;
+  position: relative;
+  bottom: 0.06em;
+}
+.tune-clock.split {
+  gap: 0.075em;
+  font-weight: 570;
+}
+.tune-clock.split span {
+  position: relative;
+  background: var(--card);
+  padding-inline: 0.12em;
+  border-radius: 0.1em;
+}
+.tune-clock.split span::after {
+  position: absolute;
+  content: "";
+  inset: 50% 0 auto;
+  height: 1px;
+  background: var(--ground);
+}
+@media (max-width: 520px) {
+  .scene-feature {
+    min-height: 228px;
+  }
+  .feature-caption {
+    padding-top: 62px;
+  }
+  .scene-browse button {
+    width: 40px;
+    height: 40px;
+  }
+}
+
+.haze-preview {
+  --haze-width: 47%;
+}
+.wall-tune > div:not(.wall-sample) {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.wall-tune .row.wrap {
+  gap: 16px;
 }

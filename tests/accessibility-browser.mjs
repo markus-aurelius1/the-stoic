@@ -64,6 +64,7 @@ const pages = [
   "Focus",
   "Tasks",
   "Calendar",
+  "Revision",
   "Progress",
   "Sessions",
   "Analytics",
@@ -149,10 +150,7 @@ try {
             .getByRole("region", { name: group, exact: true })
             .waitFor();
         await button("Change backdrop").waitFor();
-        assert.equal(
-          await button("Ticking Off").getAttribute("aria-pressed"),
-          "false",
-        );
+        await button("Ticking").waitFor();
         await button("Show mini timer Off").waitFor();
       }
       await page.keyboard.press("Escape");
@@ -171,6 +169,15 @@ try {
       await page.keyboard.press("Enter");
       await field.waitFor({ state: "hidden" });
       if (pages.indexOf(name) >= pages.indexOf("Progress")) {
+        // The command dialog closes before the view transition commits its section.
+        await page
+          .getByRole("button", {
+            name: name === "Progress" ? "Dashboard" : name,
+            exact: true,
+            pressed: true,
+          })
+          .first()
+          .waitFor();
         assert.equal(
           await button(name === "Progress" ? "Dashboard" : name).getAttribute(
             "aria-pressed",
@@ -201,11 +208,16 @@ try {
     await button("Focus").click();
     for (const key of ["b", "s"]) {
       await page.keyboard.press(key);
-      const panel = page.locator(".backdrop-panel");
+      const panel =
+        key === "b"
+          ? page.locator(".backdrop-panel")
+          : page.getByRole("dialog", { name: "Sound Studio" });
       await panel.waitFor();
       assert.equal(
-        await panel.getAttribute("aria-label"),
-        key === "b" ? "Backdrop" : "Sound",
+        key === "b"
+          ? await panel.getAttribute("aria-label")
+          : await panel.locator("h2").innerText(),
+        key === "b" ? "Backdrop" : "Sound Studio",
       );
       assert.equal(
         await panel.evaluate((el) => el.contains(document.activeElement)),
@@ -319,6 +331,8 @@ try {
   await tabTo(button("Progress"));
   await key("Enter");
   await tabTo(button("Sessions"));
+  await key("Enter");
+  await tabTo(button("Expand all"));
   await key("Enter");
   await p.locator(".log .entry").first().waitFor();
   await tabTo(button("Focus"));

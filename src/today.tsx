@@ -2,7 +2,19 @@ import { DayRibbon } from "./DayRibbon.tsx";
 import { off, format, day, type Entry } from "./model.ts";
 import { runway } from "./pace.ts";
 import { useState, useEffect } from "react";
-import { Plus, ChevronLeft, ChevronRight } from "lucide-react";
+import {
+  Plus,
+  ChevronLeft,
+  ChevronRight,
+  Play,
+  Pause,
+  Ellipsis,
+  ArrowUpRight,
+  CheckCheck,
+  CalendarClock,
+  Target,
+  CalendarRange,
+} from "lucide-react";
 import { useApp, Bar, Dialog, Field, Footer, Check, Tabs } from "./ui";
 import {
   title,
@@ -24,7 +36,7 @@ import { More } from "./Manager";
 import { projectOf, activeSubjects } from "./model";
 import { workTime, goalData, total, count, daily, duration } from "./analysis";
 import { TaskRow, Starter, dueToday, available } from "./planner";
-import { Allocation, Insights } from "./reports";
+import { Allocation, Insights } from "./StudySummary.tsx";
 import { Bars, subjectColor } from "./Charts.tsx";
 import { StreakCard, GoalTrack } from "./Progress.tsx";
 import { Ring } from "./Marks.tsx";
@@ -94,6 +106,52 @@ export function TodayMore() {
     </div>
   );
 }
+function WeekDial() {
+  const { d, rows, today, open } = useApp(),
+    start = week(today),
+    end = add(start, 6),
+    byDay = daily(focus(inRange(rows, start, end)));
+  return (
+    <div className="week-dial" role="group" aria-label="Daily focus this week">
+      {dates(start, end).map((date) => {
+        const list = byDay[date] ?? [],
+          n = total(list),
+          goal = off(d.settings, date) ? 0 : d.settings.goal * HOUR;
+        const label =
+          format(date, { weekday: "long", day: "numeric", month: "short" }) +
+          ", " +
+          workTime(n) +
+          (goal ? " of " + workTime(goal) : ", rest day");
+        return (
+          <button
+            key={date}
+            aria-current={date === today ? "date" : undefined}
+            disabled={date > today}
+            data-tip={label}
+            aria-label={label}
+            onClick={() =>
+              open({
+                type: "sessions",
+                text: format(date, {
+                  weekday: "long",
+                  day: "numeric",
+                  month: "long",
+                }),
+                date,
+                rows: list,
+              })
+            }
+          >
+            <Ring part={goal ? n / goal : 0} width={3} size={34} />
+            <span aria-hidden>
+              {format(date, { weekday: "short" }).slice(0, 1)}
+            </span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
 export function Today() {
   const { d, rows, today, now, save, open, go, start, toggle, stop } = useApp(),
     s = d.settings,
@@ -155,9 +213,13 @@ export function Today() {
           className={next && !d.timer ? "" : "primary"}
           onClick={() => (d.timer ? toggle() : start({ kind: "Focus" }))}
         >
+          {d.timer?.from ? <Pause /> : <Play />}
           {d.timer ? (d.timer.from ? "Pause" : "Resume") : "Start focus"}
         </button>
-        <button onClick={() => open({ type: "widgets" })}>More</button>
+        <button onClick={() => open({ type: "widgets" })}>
+          <Ellipsis />
+          More
+        </button>
       </div>
       {show(3) && (
         <DayRibbon
@@ -170,49 +232,57 @@ export function Today() {
         />
       )}
       {show(0) && (
-        <div className="row daytotal">
-          <button
-            className="plain"
-            title="Focus today"
-            onClick={() =>
-              open({
-                type: "sessions",
-                text: "Focus today",
-                rows: f,
-                date: today,
-              })
-            }
-          >
-            <strong>{workTime(n)}</strong>
-          </button>
-          <button
-            className="plain"
-            title="Edit goals"
-            onClick={() => open({ type: "targets" })}
-          >
-            {goal ? "of " + workTime(goal) : "Rest day"}
-          </button>
+        <div className="day-overview">
+          <div className="row daytotal">
+            <button
+              className="plain"
+              title="Focus today"
+              onClick={() =>
+                open({
+                  type: "sessions",
+                  text: "Focus today",
+                  rows: f,
+                  date: today,
+                })
+              }
+            >
+              <strong>{workTime(n)}</strong>
+            </button>
+            <button
+              className="plain"
+              data-tip="Edit goals"
+              title="Edit goals"
+              onClick={() => open({ type: "targets" })}
+            >
+              {goal ? "of " + workTime(goal) : "Rest day"}
+            </button>
+          </div>{" "}
+          <WeekDial />
+          <GoalTrack rows={f} goal={goal} />
         </div>
       )}
-      {show(0) && <GoalTrack rows={f} goal={goal} />}
       <div className="spread">
         {show(1) && (
           <section>
-            <h2>To do</h2>
-            {!tasks.length && (
-              <p>
-                No tasks for today. Add one, or start a timer without a task.
-              </p>
-            )}
+            <h2>
+              <CheckCheck />
+              To do{" "}
+              {tasks.length > 0 && (
+                <small>
+                  {tasks.filter((t) => !!t.done).length} / {tasks.length}
+                </small>
+              )}
+            </h2>
+            {!tasks.length && <p>No tasks for today.</p>}
             {tasks.map((t) => (
               <TaskRow key={t.id} t={t} compact />
             ))}
             <button className="plain" onClick={() => open({ type: "task" })}>
-              Add a task…
+              <Plus /> Add a task…
             </button>
             <div className="row between wrap taskfoot">
               <button className="plain" onClick={() => go("Tasks")}>
-                View all tasks
+                View all tasks <ArrowUpRight />
               </button>
               <Starter />
             </div>
@@ -245,10 +315,11 @@ export function Today() {
           )}
           {show(3) && (
             <>
-              <h2>Your day</h2>
-              {events.length === 1 && (
-                <p>Start focus or add time to see your day here.</p>
-              )}
+              <h2>
+                <CalendarClock />
+                Your day
+              </h2>
+              {events.length === 1 && <p>No sessions yet.</p>}
               {events.map((x) =>
                 "name" in x ? (
                   <button
@@ -274,10 +345,11 @@ export function Today() {
                   className="plain"
                   onClick={() => open({ type: "entry" })}
                 >
+                  <Plus />
                   Add time
                 </button>
                 <button className="plain" onClick={() => go("Time log")}>
-                  All sessions
+                  All sessions <ArrowUpRight />
                 </button>
               </div>
             </>
@@ -450,8 +522,19 @@ export function Goals() {
         </span>
         <strong>{name}</strong>
         <small>
-          {duration(n)} of {goal ? duration(goal) : "a rest day"}
+          {duration(n)}
+          {goal ? " of " + duration(goal) : " recorded"}
         </small>
+        <span
+          className="balance"
+          data-met={goal && n >= goal ? true : undefined}
+        >
+          {!goal
+            ? "Rest day"
+            : n >= goal
+              ? "Reached"
+              : workTime(goal - n) + " left"}
+        </span>
       </button>
     );
   };
@@ -489,14 +572,13 @@ export function Goals() {
       <header className="pagehead">
         <div>
           <h1>Goals</h1>
-          <p>
-            What you are working towards, and the habits that get you there.
-          </p>
         </div>
         <button onClick={() => open({ type: "weekReview" })}>
+          <CalendarRange />
           Week in review
         </button>
         <button className="primary" onClick={() => open({ type: "targets" })}>
+          <Target />
           Edit goals
         </button>
       </header>
@@ -524,6 +606,7 @@ export function Goals() {
           </p>
         )}
       </div>
+      <StreakCard />
       <div className="goalSection">
         <div className="row wrap">
           <h2 className="spacer">Goals &amp; milestones</h2>

@@ -242,15 +242,9 @@ try {
     })),
   );
   if (soak) {
-    for (const name of [
-      "Start focus",
-      "Sound",
-      "Open Sound Studio",
-      "Ambience",
-      "Mixer",
-    ])
+    for (const name of ["Start focus", "Sound", "Ambience", "Noise"])
       await click(name);
-    await p.locator(".add-sound summary").click();
+
     await click("Toggle Brown noise");
     await p.keyboard.press("Escape");
     await p.waitForFunction(

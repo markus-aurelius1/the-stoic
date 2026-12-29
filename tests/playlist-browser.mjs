@@ -42,7 +42,6 @@ const field = (name) => modal().getByLabel(name, { exact: true });
 const disappeared = () => modal().waitFor({ state: "hidden" });
 const saved = async () => {
   await click("Sound");
-  await click("Open Sound Studio");
   await click("Your music", modal());
 };
 const status = () => page.locator(".playlistControls");

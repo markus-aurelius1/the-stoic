@@ -15,9 +15,7 @@ import {
   Volume2,
   VolumeX,
   Headphones,
-  Timer,
-  Minimize2,
-  Maximize2,
+  GripVertical,
   Pause,
   Play,
   Square,
@@ -41,10 +39,8 @@ export function TimerFace({ state, send, host, prefs = [] }: Props) {
   const [{ time, progress, expired }, tick] = useState(() =>
       reading(state, Date.now()),
     ),
-    [open, expand] = useState(false),
-    [wide, format] = useState(prefs[3] === "1"),
+    [sheet, setSheet] = useState<"options" | "audio" | "">(""),
     [reset, confirm] = useState<number>(),
-    [audio, drawer] = useState(false),
     [pinned, pin] = useState(prefs[0] !== "0"),
     [opacity, fade] = useState(Number(prefs[1] ?? 100)),
     [quiet, hide] = useState(prefs[2] !== "0");
@@ -64,7 +60,8 @@ export function TimerFace({ state, send, host, prefs = [] }: Props) {
   useLayoutEffect(() => {
     if (host) return;
     void document.fonts
-      .load("600 34px Manrope")
+      .load("550 42px Inter")
+      .catch(() => undefined)
       .then(() => document.fonts.ready)
       .then(() => send("ready"));
   }, [host, send]);
@@ -75,28 +72,22 @@ export function TimerFace({ state, send, host, prefs = [] }: Props) {
     const id = window.setInterval(() => send("wake"), 2000);
     return () => clearInterval(id);
   }, [expired, host, send]);
+  const open = sheet === "options",
+    audio = sheet === "audio";
+  function panel(next: typeof sheet) {
+    confirm(undefined);
+    if (!!next !== !!sheet) send(next ? "expand" : "collapse");
+    setSheet(next);
+  }
   useEffect(() => {
-    if (state.options && !open) panel(true);
+    if (state.options) panel("options");
   }, [state.options]);
-  function resize() {
-    expand(false);
-    drawer(false);
-    format(!wide);
-    send(wide ? "small" : "wide");
-  }
-  function panel(show: boolean) {
-    drawer(false);
-    expand(show);
-    send(show ? "expand" : "collapse");
-  }
   useEffect(() => {
     const key = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        if (reset !== undefined) confirm(undefined);
-        else if (audio) drawer(false);
-        else if (open) panel(false);
-        else send("restore");
-      }
+      if (event.key !== "Escape") return;
+      if (reset === rev) confirm(undefined);
+      else if (sheet) panel("");
+      else send("restore");
     };
     win.addEventListener("keydown", key);
     return () => win.removeEventListener("keydown", key);
@@ -140,13 +131,15 @@ export function TimerFace({ state, send, host, prefs = [] }: Props) {
       data-theme={theme}
       data-ground={black ? "black" : undefined}
       style={{ "--accent": accent, "--on-accent": onAccent } as CSSProperties}
-      data-quiet={quiet && !open}
+      data-quiet={quiet && !sheet && !prompt && reset !== rev}
+      data-timed={!!state.target}
       data-paused={paused}
       data-motion={state.motion}
       data-finished={finished}
-      data-wide={wide}
-      data-open={open}
+      data-browser={!!host}
+      data-open={!!sheet}
       onPointerDown={drag}
+      onPointerCancel={() => (start.current = null)}
       onPointerUp={() => (start.current = null)}
       onPointerMove={(e) => {
         const p = start.current;
@@ -164,112 +157,92 @@ export function TimerFace({ state, send, host, prefs = [] }: Props) {
           send("restore");
       }}
     >
-      {wide && (
-        <div className="mini-tools">
+      <div className="mini-tools" inert={reset === rev && !prompt}>
+        {!host && <GripVertical aria-hidden />}
+        <button aria-label="Open The Stoic" onClick={() => send("restore")}>
+          <ExternalLink />
+        </button>
+        <b
+          className="subject"
+          title={[subject, state.task, state.next].filter(Boolean).join(" · ")}
+        >
+          {state.mode === "Break" ? "Break" : subject || "Focus"}
+          {state.task && <span> · {state.task}</span>}
+        </b>
+        {sound && (
           <button
-            aria-label="Open The Stoic"
-            title="Open The Stoic"
-            onClick={() => send("restore")}
+            aria-label="Sound controls"
+            title={sound.title || "Sound controls"}
+            aria-expanded={audio}
+            onClick={() => panel(audio ? "" : "audio")}
           >
-            <Timer />
-            {state.mode}
+            {sound.master === 0 ? <VolumeX /> : <Headphones />}
           </button>
-          <span>
-            {finished
-              ? "Finished"
-              : paused
-                ? "Paused"
-                : from
-                  ? "In progress"
-                  : "Ready"}
-            {state.mode === "Pomodoro"
-              ? " · Session " + state.round + " of " + state.rounds
-              : ""}
-          </span>
-          <button
-            aria-label="Options"
-            title="Options"
-            aria-expanded={open}
-            onClick={() => panel(!open)}
-          >
-            <Ellipsis />
-          </button>
-          <button
-            aria-label="Ultra-compact mode"
-            title="Ultra-compact mode"
-            onClick={resize}
-          >
-            <Minimize2 />
-          </button>
-          {!host && (
-            <>
-              <button
-                aria-label="Pin window"
-                title={pinned ? "Unpin" : "Always on top"}
-                aria-pressed={pinned}
-                onClick={pinWindow}
-              >
-                {pinned ? <Pin /> : <PinOff />}
-              </button>
-              <button
-                aria-label="Minimise"
-                title="Minimise"
-                onClick={() => send("minimize")}
-              >
-                <Minus />
-              </button>
-            </>
-          )}
-          <button
-            aria-label="Close mini timer"
-            title="Close mini timer"
-            onClick={() => send("close")}
-          >
-            <X />
-          </button>
-        </div>
-      )}
-      <div className="mini-row" title={subject}>
-        {wide && (
-          <div className="mini-info">
-            <b className="subject">
-              {state.mode === "Break" ? "Break" : subject || "Focus"}
-            </b>
-            <small title={state.task || status}>{state.task || status}</small>
-          </div>
         )}
+        <button
+          aria-label="Options"
+          title="Options"
+          aria-expanded={open}
+          onClick={() => panel(open ? "" : "options")}
+        >
+          <Ellipsis />
+        </button>
+        {!host && (
+          <>
+            <button
+              aria-label="Pin window"
+              title={pinned ? "Unpin" : "Always on top"}
+              aria-pressed={pinned}
+              onClick={pinWindow}
+            >
+              {pinned ? <Pin /> : <PinOff />}
+            </button>
+            <button
+              aria-label="Minimise"
+              title="Minimise"
+              onClick={() => send("minimize")}
+            >
+              <Minus />
+            </button>
+          </>
+        )}
+        <button
+          aria-label="Close mini timer"
+          title="Close mini timer"
+          onClick={() => send("close")}
+        >
+          <X />
+        </button>
+      </div>
+      <div
+        className="mini-row"
+        inert={reset === rev && !prompt}
+        title={subject}
+      >
         <time
           role="timer"
           aria-label={digits + " " + (finished ? "Finished" : status)}
           data-length={digits.length}
         >
           {Array.from(digits, (digit, i) => (
-            <span key={i}>{digit}</span>
+            <span key={digits.length - i + digit} data-colon={digit === ":"}>
+              {digit}
+            </span>
           ))}
         </time>
-        {wide && (
-          <div
-            className="mini-ring"
-            aria-label={
-              state.target ? percent + "% complete" : "Seconds this minute"
-            }
-          >
-            <svg viewBox="0 0 44 44" aria-hidden="true">
-              <circle cx="22" cy="22" r="19" />
-              <circle
-                pathLength="100"
-                cx="22"
-                cy="22"
-                r="19"
-                style={{ strokeDashoffset: 100 - progress * 100 }}
-              />
-            </svg>
-            {state.target ? percent + "%" : digits.slice(-2) + "s"}
-          </div>
-        )}
-        {prompt ? (
+        <div
+          className="mini-info"
+          title={[state.mode, status, state.next].filter(Boolean).join(" · ")}
+        >
+          <b>
+            {state.mode}
+            {state.mode === "Pomodoro" &&
+              " " + state.round + "/" + state.rounds}
+          </b>
+          <small>{finished ? "Finished" : status}</small>
+        </div>
+        {prompt && prompt !== "blocked" ? (
           <button
-            key={rev}
             className="prompt"
             onClick={() =>
               send(prompt === "break" ? "toggle " + rev : "restore")
@@ -278,86 +251,54 @@ export function TimerFace({ state, send, host, prefs = [] }: Props) {
             {prompt === "break" ? "Start break" : "Open The Stoic"}
           </button>
         ) : (
-          <>
-            {!wide && (
-              <div className="mini-info">
-                <b className="subject">{subject}</b>
-                <small>{status}</small>
-              </div>
-            )}
-            <div className="mini-actions">
-              {wide && (
-                <button
-                  title="Reset"
-                  aria-label="Reset"
-                  disabled={!active || expired}
-                  onClick={() => confirm(rev)}
-                >
-                  <RotateCcw />
-                </button>
-              )}
-              <button
-                className="mini-primary"
-                aria-label={label}
-                title={label}
-                disabled={expired}
-                key={"toggle" + rev}
-                onClick={() => send("toggle " + rev)}
-              >
-                {from ? (
-                  <Pause fill="currentColor" />
-                ) : (
-                  <Play fill="currentColor" />
-                )}
-              </button>
-              <button
-                aria-label={state.mode === "Break" ? "Skip break" : "Finish"}
-                title={state.mode === "Break" ? "Skip break" : "Finish"}
-                disabled={(!from && !paused) || expired}
-                key={"stop" + rev}
-                onClick={() => send("stop " + rev)}
-              >
-                {state.mode === "Break" ? <SkipForward /> : <Square />}
-              </button>
-              {wide ? (
-                <button
-                  aria-label="Sound controls"
-                  title={sound?.title || "Sound controls"}
-                  aria-expanded={audio}
-                  onClick={() => {
-                    if (open) panel(false);
-                    drawer(!audio);
-                  }}
-                >
-                  {sound?.master === 0 ? <VolumeX /> : <Headphones />}
-                </button>
+          <div className="mini-actions">
+            <button
+              title="Reset"
+              aria-label="Reset"
+              disabled={!active || expired || prompt === "blocked"}
+              onClick={() => confirm(rev)}
+            >
+              <RotateCcw />
+            </button>
+            <button
+              className="mini-primary"
+              aria-label={label}
+              title={label}
+              disabled={expired || prompt === "blocked"}
+              onClick={() => send("toggle " + rev)}
+            >
+              {from ? (
+                <Pause fill="currentColor" />
               ) : (
-                <>
-                  <button
-                    aria-label="Open The Stoic"
-                    title="Open The Stoic"
-                    onClick={() => send("restore")}
-                  >
-                    <ExternalLink />
-                  </button>
-                  <button
-                    aria-label="Options"
-                    title="Options"
-                    aria-expanded={open}
-                    onClick={() => panel(!open)}
-                  >
-                    {open ? <X /> : <Ellipsis />}
-                  </button>
-                </>
+                <Play fill="currentColor" />
               )}
-            </div>
-          </>
+            </button>
+            <button
+              aria-label={state.mode === "Break" ? "Skip break" : "Finish"}
+              title={state.mode === "Break" ? "Skip break" : "Finish"}
+              disabled={!active || expired || prompt === "blocked"}
+              onClick={() => send("stop " + rev)}
+            >
+              {state.mode === "Break" ? <SkipForward /> : <Square />}
+            </button>
+          </div>
         )}
+      </div>
+      <div
+        className="mini-track"
+        role="progressbar"
+        aria-label={state.target ? "Session progress" : "Seconds this minute"}
+        aria-valuenow={percent}
+        title={percent + "%" + (state.next ? " · Next " + state.next : "")}
+      >
+        <i style={{ transform: "scaleX(" + progress + ")" }} />
       </div>
       {reset === rev && !prompt && (
         <div role="group" aria-label="Reset timer" className="mini-confirm">
-          <span>Move elapsed time to Trash and clear notes?</span>
-          <button onClick={() => confirm(undefined)}>Cancel</button>
+          <span>Discard time and clear notes?</span>
+          <button autoFocus onClick={() => confirm(undefined)}>
+            Cancel
+          </button>
           <button
             className="mini-primary"
             onClick={() => {
@@ -372,13 +313,7 @@ export function TimerFace({ state, send, host, prefs = [] }: Props) {
       {open && (
         <section aria-label="Options">
           {!host && (
-            <button
-              aria-pressed={pinned}
-              onClick={() => {
-                pin(!pinned);
-                send(pinned ? "unpin" : "pin");
-              }}
-            >
+            <button aria-pressed={pinned} onClick={pinWindow}>
               Always on top{pinned && <Check />}
             </button>
           )}
@@ -407,44 +342,9 @@ export function TimerFace({ state, send, host, prefs = [] }: Props) {
               <output>{opacity}%</output>
             </label>
           )}
-          {!wide && (
-            <button onClick={resize}>
-              Expand timer
-              <Maximize2 />
-            </button>
-          )}
-          <button onClick={() => send("close")}>
-            Close
-            <X />
-          </button>
         </section>
       )}
-      <div className="mini-base">
-        <div className="mini-track">
-          <i style={{ transform: "scaleX(" + progress + ")" }} />
-        </div>
-        {wide && (
-          <>
-            {sound && (
-              <button
-                className="mini-title"
-                title={sound.title}
-                onClick={() => {
-                  if (open) panel(false);
-                  drawer(!audio);
-                }}
-              >
-                <Headphones />
-                <span>
-                  {sound.active || sound.hasClock ? sound.title : "Sound"}
-                </span>
-              </button>
-            )}
-            {state.next && <span>Next · {state.next}</span>}
-          </>
-        )}
-      </div>
-      {wide && audio && sound && (
+      {audio && sound && (
         <div
           className="mini-sound"
           role="group"
@@ -468,7 +368,7 @@ export function TimerFace({ state, send, host, prefs = [] }: Props) {
             <button
               title="Done"
               aria-label="Close sound controls"
-              onClick={() => drawer(false)}
+              onClick={() => panel("")}
             >
               <X />
             </button>

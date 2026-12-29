@@ -1,4 +1,4 @@
-# The Stoic 2.3.0
+# The Stoic 2.6.0
 
 A calm study timer, planner and time tracker that keeps your data on your own device. No account, no telemetry, no subscription.
 
@@ -6,20 +6,22 @@ A calm study timer, planner and time tracker that keeps your data on your own de
 
 ## What it does
 
+- **Backdrop Studio** brings 30 seasonal landscapes, studies and minimal prints to Focus alongside the original live backdrops. Press B and choose any season. [Explore the controls](docs/USER-GUIDE.md#backdrops).
+
 - **Focus timers:** Pomodoro, stopwatch, countdown, deep work, Flowtime and exam practice. Timers survive reloads and sleep.
 - **Focus screen** lets you type a duration, show the local clock, change the backdrop, add ticking and read quotes from nine books. The Windows mini timer follows you into other apps. Browsers that support Picture-in-Picture can open it when you start.
 - **Planning:** tasks, subjects, projects, a board, a calendar and recurring events.
-- **Progress:** a dashboard, session history, analytics and achievements. Edit any session, filter, chart, and export CSV or JSON.
+- **[Progress](docs/PROGRESS.md)** compares recorded time, tracks targets and shows personal bests. Open a year, month and day to edit sessions. Save analytical views and export CSV or JSON.
 - **Goals:** daily, weekly and monthly targets, streaks with rest days, habits and reflections.
 - **Study music** blends evolving instrumental pieces, field recordings, noise and mechanical clocks. Save mixes, play local playlists or choose an optional YouTube station. See [Sound Studio](SOUND.md).
-- **Windows mini timer** shows the current session, remaining time and next break. Use the headphones for sound controls. In compact mode, choose Options to expand it.
+- **Windows mini timer** shows the current session, remaining time and next break. Use the headphones for sound controls. Drag anywhere on the clock to move it, or drag the right edge to resize.
 - **Your data:** stored in your browser's IndexedDB, with undo and redo, Trash, rolling snapshots and full backups.
 
-![Expanded Windows mini timer](docs/screenshots/mini-timer.png)
+![Windows mini timer](docs/screenshots/mini-timer.png)
 
 | Today                                                       | Progress                                             |
 | ----------------------------------------------------------- | ---------------------------------------------------- |
-| ![Today dashboard](docs/screenshots/today.jpg)              | ![Weekly progress](docs/screenshots/analytics.jpg)   |
+| ![Today dashboard](docs/screenshots/today.jpg)              | ![Study dashboard](docs/screenshots/analytics.jpg)   |
 | **Sound Studio**                                            | **Backdrop**                                         |
 | ![Sound Studio controls](docs/screenshots/sound-studio.jpg) | ![Backdrop choices](docs/screenshots/wallpapers.jpg) |
 
@@ -37,7 +39,7 @@ For a one-click installation or update, run **The Stoic Setup.exe**. Close the a
 2. Check it against `SHA256SUMS.txt`:
 
    ```powershell
-   Get-FileHash .\TheStoic-2.3.0-win-x64.exe -Algorithm SHA256
+   Get-FileHash .\TheStoic-2.6.0-win-x64.exe -Algorithm SHA256
    ```
 
 3. Run it. It needs the [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/), which Windows 11 includes.

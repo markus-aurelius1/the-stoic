@@ -232,6 +232,7 @@ try {
   assert.equal(await page.locator(".medals > li").count(), 32);
   await click("Analytics");
   const ridge = page.locator(".season .hit");
+  await ridge.first().waitFor();
   assert.equal(await ridge.count(), 90);
   assert.equal(await page.locator(".season tbody tr").count(), 90);
   await ridge.last().press("ArrowLeft");
@@ -273,6 +274,8 @@ try {
   await field("Tags").fill("A, B");
   await click("Save entry", modal);
   await gone();
+  assert.equal(await page.locator(".log .entry").count(), 0);
+  await click("Expand all");
   assert.deepEqual(await page.locator(".logday h2 b").allInnerTexts(), [
     "45m",
     "15m",
@@ -472,6 +475,8 @@ try {
     await pb("All time", p.locator(".log")).click();
     await p.getByLabel("From", { exact: true }).fill(from);
     await p.getByLabel("Through", { exact: true }).fill(to);
+    await p.getByLabel("Group sessions").selectOption("Calendar");
+    await pb("Expand all", p.locator(".log")).click();
     await p.locator(".logday").first().waitFor();
     await pb("More", p.locator(".log")).click();
     await p.getByLabel("Group sessions").selectOption("Subject");
@@ -511,7 +516,7 @@ try {
     stored.length === 3 && new Set(stored.map((e) => e.group)).size === 1,
     "Paused Stopwatch stored " + stored.length + " segments",
   );
-  const header = p.locator(".log .sessionGroup > summary");
+  const header = p.locator(".log .sessionGroup > h2 button");
   check(
     (await header.count()) === 1,
     "Today's Time log shows " + (await header.count()) + " subject groups",
@@ -613,7 +618,7 @@ try {
   const running = await p.locator(".log .entries .entry").count();
   check(running === 1, "Running timer adds " + (running - 1) + " log rows");
   const summary = await p
-    .locator(".log .sessionGroup > summary")
+    .locator(".log .sessionGroup > h2 button")
     .allInnerTexts();
   check(
     summary.length === 1 && summary[0].includes("1 session"),

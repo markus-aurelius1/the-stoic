@@ -1,4 +1,6 @@
-import { quickAdd, estimates } from "./pace.ts";
+import { indexFor } from "./revision.ts";
+import { SubjectSwitch } from "./RevisionControls";
+import { quickAdd } from "./pace.ts";
 import { tone } from "./tones.ts";
 import { activeSubjects } from "./model.ts";
 import { palette, subjectTone, darkTheme, unused } from "./tones.ts";
@@ -13,6 +15,10 @@ import {
   Folder,
   BookOpen,
   Flag,
+  CornerDownLeft,
+  List,
+  Columns3,
+  CalendarDays,
 } from "lucide-react";
 import {
   uid,
@@ -40,7 +46,6 @@ import {
   WorkLinks,
   Dialog,
   Icon,
-  Tabs,
   Field,
   Subjects,
   Choice,
@@ -96,10 +101,29 @@ export function TaskRow({
     <div
       style={{ "--spine": tone(d, t.subject) } as React.CSSProperties}
       draggable
+      data-motion-id={"task:" + t.id}
+      onDragEnter={(e) => e.currentTarget.setAttribute("data-target", "")}
+      onDragLeave={(e) => {
+        if (!(
+          e.relatedTarget instanceof Node &&
+          e.currentTarget.contains(e.relatedTarget)
+        ))
+          e.currentTarget.removeAttribute("data-target");
+      }}
+      onDragEnd={(e) => {
+        e.currentTarget.removeAttribute("data-lifted");
+        document
+          .querySelectorAll(".task[data-target]")
+          .forEach((el) => el.removeAttribute("data-target"));
+      }}
       onContextMenu={(e) => context(e, open, "tasks", t.id)}
-      onDragStart={(e) => e.dataTransfer.setData("text/plain", t.id)}
+      onDragStart={(e) => {
+        e.dataTransfer.setData("text/plain", t.id);
+        e.currentTarget.setAttribute("data-lifted", "");
+      }}
       onDragOver={(e) => e.preventDefault()}
       onDrop={(e) => {
+        e.currentTarget.removeAttribute("data-target");
         if (card) return;
         e.preventDefault();
         e.stopPropagation();
@@ -265,22 +289,19 @@ export function Starter() {
 export function TaskEditor({ task }: { task: Task }) {
   const { d, save, open, toast } = useApp(),
     [t, update] = useState(task),
-    [accepted, accept] = useState(false),
-    ratio = estimates(d.tasks, d.entries).ratio,
-    suggestion = Math.min(1440, Math.max(1, Math.round(t.estimate * ratio))),
+    knowledge = indexFor(d, day()).byTask.get(task.id),
     edit = d.tasks.some((x) => x.id === t.id);
   const field = (p: Partial<Task>) => update({ ...t, ...p });
-  function allowed(x: Task) {
-    const seen = new Set([t.id]);
-    let a: Task | undefined = x;
-    while (a) {
-      if (seen.has(a.id)) return false;
-      seen.add(a.id);
-      const p: string = a.parent;
-      a = d.tasks.find((y) => y.id === p);
-    }
-    return true;
+  const children = new Map<string, string[]>();
+  for (const x of d.tasks) {
+    const list = children.get(x.parent) ?? [];
+    list.push(x.id);
+    children.set(x.parent, list);
   }
+  const blocked = new Set([t.id]);
+  for (const id of blocked)
+    for (const child of children.get(id) ?? []) blocked.add(child);
+  const inherited = d.subjects.find((x) => x.id === t.subject)?.project;
   return (
     <Dialog
       name={
@@ -307,16 +328,45 @@ export function TaskEditor({ task }: { task: Task }) {
             await save(
               (v) => {
                 const item = { ...t, name: t.name.trim(), starter: false };
-                if (edit)
-                  v.tasks = v.tasks.map((x) => (x.id === t.id ? item : x));
-                else v.tasks.push(item);
+                if (edit) {
+                  v.tasks = v.tasks.map((x) =>
+                    x.id === t.id
+                      ? {
+                          ...item,
+                          next: x.next,
+                          review: x.review,
+                          series: x.series,
+                        }
+                      : x,
+                  );
+                  // The latest recurring instance supplies the topic label.
+                  if (t.next) {
+                    const series = t.series || t.id;
+                    for (const x of v.tasks)
+                      if (x.series === series && !x.next) {
+                        for (const key of [
+                          "name",
+                          "subject",
+                          "parent",
+                          "tags",
+                          "project",
+                        ] as const)
+                          if (
+                            task[key] !== item[key] &&
+                            x[key] === task[key] &&
+                            (key !== "parent" || item.parent !== x.id)
+                          )
+                            Object.assign(x, { [key]: item[key] });
+                      }
+                  }
+                } else v.tasks.push(item);
                 if (v.draft.task === t.id) {
                   v.draft.subject = t.subject;
-                  delete v.draft.project;
+                  v.draft.project = t.project;
                 }
                 if (v.timer?.task === t.id) {
                   v.timer.subject = t.subject;
-                  delete v.timer.project;
+                  v.timer.project = t.project;
                 }
               },
               edit ? "Task updated" : "Task added",
@@ -326,7 +376,7 @@ export function TaskEditor({ task }: { task: Task }) {
         }}
       >
         <Field
-          name={t.event ? "Event" : "Task"}
+          name={t.event ? "Event" : "Task name"}
           value={t.name}
           autoFocus
           required
@@ -341,111 +391,134 @@ export function TaskEditor({ task }: { task: Task }) {
               pick={(subject) => field({ subject })}
             />
           </label>
-          <Field
-            list="topic-list"
-            name="Topic"
-            value={t.topic}
-            on={(topic) => field({ topic })}
-          />
-          <Field name="Tags" value={t.tags} on={(tags) => field({ tags })} />
+          <label>
+            Exam
+            <select
+              value={t.project ?? "*"}
+              onChange={(e) =>
+                field({
+                  project: e.target.value === "*" ? undefined : e.target.value,
+                })
+              }
+            >
+              <option value="*">
+                {d.projects.find((p) => p.id === inherited)?.name || "None"}{" "}
+                (from subject)
+              </option>
+              <option value="">No exam</option>
+              {d.projects
+                .filter((p) => !p.archived || p.id === t.project)
+                .map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.name}
+                  </option>
+                ))}
+            </select>
+          </label>
+          {t.event && (
+            <>
+              <Field
+                name="Start time"
+                type="time"
+                value={t.at}
+                on={(at) => field({ at, due: t.due || day() })}
+              />
+              <Field
+                name="Duration (minutes)"
+                type="number"
+                value={t.estimate || ""}
+                min={1}
+                max={1440}
+                required
+                on={(v) => field({ estimate: +v })}
+              />
+            </>
+          )}
           <Field
             name="Due date"
             type="date"
             value={t.due}
             on={(due) => {
-              const next = { ...t };
-              reschedule(next, due);
-              update(next);
+              const copy = { ...t };
+              reschedule(copy, due);
+              if (!due && !copy.event) copy.at = "";
+              update(copy);
             }}
           />
           <Field
-            name="Start time"
-            type="time"
-            value={t.at}
-            on={(at) => field({ at, due: t.due || day() })}
-          />
-          <Field
-            name="Estimate (minutes)"
-            type="number"
-            value={t.estimate || ""}
-            min={1}
-            max={1440}
-            required
-            on={(v) => field({ estimate: +v })}
-          />
-          {!!ratio &&
-            !!t.estimate &&
-            !accepted &&
-            suggestion !== t.estimate && (
-              <button
-                type="button"
-                onClick={() => {
-                  field({ estimate: suggestion });
-                  accept(true);
-                }}
-              >
-                Your usual pace suggests {suggestion} min
-              </button>
-            )}
-          <Choice
-            name="Priority"
-            items={["High", "Normal", "Low"]}
-            value={t.priority}
-            on={(priority) => field({ priority: priority as Task["priority"] })}
-          />
-          <Choice
-            name="Repeat"
-            items={["Never", "Daily", "Weekdays", "Weekly", "Monthly"]}
-            value={t.repeat}
-            on={(repeat) =>
-              field({
-                repeat: repeat as Task["repeat"],
-                monthDay: undefined,
-                repeatUntil: repeat === "Never" ? undefined : t.repeatUntil,
-              })
-            }
-          />
-          {t.repeat !== "Never" && (
-            <Field
-              name="Repeat until (optional)"
-              type="date"
-              value={t.repeatUntil || ""}
-              on={(repeatUntil) => field({ repeatUntil })}
-            />
-          )}
-          <Field
-            name="In-app reminder"
+            name="Reminder"
             type="datetime-local"
             value={t.remind}
             on={(remind) => field({ remind })}
           />
         </div>
-        <datalist id="topic-list">
-          {d.topics
-            .filter((x) => !x.archived)
-            .map((x) => (
-              <option key={x.id}>{x.name}</option>
-            ))}
-        </datalist>
-        <Toggle
-          name="Calendar event"
-          value={!!t.event}
-          on={(event) => field({ event })}
-        />
-        <label>
-          Parent task
-          <select
-            value={t.parent}
-            onChange={(e) => field({ parent: e.target.value })}
+        <details
+          className="task-options"
+          open={!!(task.parent || task.tags || task.repeat !== "Never")}
+        >
+          <summary>Tags, repeat &amp; parent task</summary>
+          <div className="two">
+            <Field
+              name="Tags"
+              list="task-tags"
+              value={t.tags}
+              on={(tags) => field({ tags })}
+            />
+            <datalist id="task-tags">
+              {d.tags
+                .filter((t) => !t.archived)
+                .map((t) => (
+                  <option key={t.id}>{t.name}</option>
+                ))}
+            </datalist>
+            <Choice
+              name="Repeat"
+              items={["Never", "Daily", "Weekdays", "Weekly", "Monthly"]}
+              value={t.repeat}
+              on={(repeat) =>
+                field({
+                  repeat: repeat as Task["repeat"],
+                  monthDay: undefined,
+                  repeatUntil: repeat === "Never" ? undefined : t.repeatUntil,
+                })
+              }
+            />
+            {t.repeat !== "Never" && (
+              <Field
+                name="Repeat until (optional)"
+                type="date"
+                value={t.repeatUntil || ""}
+                on={(repeatUntil) => field({ repeatUntil })}
+              />
+            )}
+            <label>
+              Parent task
+              <select
+                value={t.parent}
+                onChange={(e) => field({ parent: e.target.value })}
+              >
+                <option value="">None</option>
+                {d.tasks
+                  .filter((a) => !blocked.has(a.id) && !a.archived && !a.event)
+                  .map((a) => (
+                    <option value={a.id} key={a.id}>
+                      {a.name}
+                    </option>
+                  ))}
+              </select>
+            </label>
+          </div>
+        </details>
+        {knowledge && (
+          <button
+            type="button"
+            className="plain"
+            onClick={() => open({ type: "knowledge", id: knowledge.id })}
           >
-            <option value="">None</option>
-            {d.tasks.filter(allowed).map((a) => (
-              <option value={a.id} key={a.id}>
-                {a.name}
-              </option>
-            ))}
-          </select>
-        </label>
+            <BookOpen />
+            Learning history · {duration(knowledge.total)}
+          </button>
+        )}
         {edit && (
           <button
             type="button"
@@ -669,7 +742,7 @@ export function LibraryEditor({ s, p }: { s?: Subject; p?: Project }) {
   );
 }
 export function Library() {
-  const { d, open, save, today, rows } = useApp();
+  const { d, open, save, today, rows, start } = useApp();
   function drag(k: "projects" | "subjects", id: string) {
     return {
       draggable: !!id,
@@ -791,6 +864,25 @@ export function Library() {
                     total(focus(rows).filter((e) => e.subject === s.id)),
                   )}
                 </button>
+                {!s.archived && !p?.archived && (
+                  <Icon
+                    i={Play}
+                    label={"Start focus on " + s.name}
+                    act={() =>
+                      start({
+                        kind: "Focus",
+                        subject: s.id,
+                        task: "",
+                        title: "",
+                        description: "",
+                        notes: "",
+                        tags: "",
+                        round: 1,
+                      })
+                    }
+                  />
+                )}
+                {!s.archived && !p?.archived && <SubjectSwitch subject={s} />}
                 <More k="subjects" id={s.id} />
                 <Icon
                   i={Star}
@@ -852,9 +944,8 @@ export function Planner() {
       (t) =>
         available(d, t) &&
         (!project ||
-          d.subjects.some(
-            (x) => x.id === t.subject && x.project === project,
-          )) &&
+          (t.project ?? d.subjects.find((x) => x.id === t.subject)?.project) ===
+            project) &&
         (!tag || tagsOf(t.tags).includes(tag)) &&
         (!subject || t.subject === subject) &&
         (priority === "Any priority" || t.priority === priority) &&
@@ -934,7 +1025,31 @@ export function Planner() {
   );
   return (
     <div className="stack planner">
-      <h1>Tasks</h1>
+      <header className="row between wrap">
+        <h1>Tasks</h1>
+        <div className="tabs task-views" role="group" aria-label="Task layout">
+          {["List", "Board", "Calendar", "Projects"].map((name, i) => {
+            const Glyph = [List, Columns3, CalendarDays, Folder][i];
+            return (
+              <button
+                type="button"
+                key={name}
+                className={view === name ? "selected" : ""}
+                aria-pressed={view === name}
+                onClick={() => {
+                  setView(name);
+                  setFilter("All");
+                  select([]);
+                  close();
+                }}
+              >
+                <Glyph />
+                {name}
+              </button>
+            );
+          })}
+        </div>
+      </header>
       {view === "List" && valid.length ? (
         <Bulk k="tasks" ids={valid} clear={() => select([])} />
       ) : (
@@ -963,20 +1078,12 @@ export function Planner() {
             )}
             {trigger("More")}
             <button className="primary" onClick={() => create()}>
+              <Plus />
               New task
             </button>
           </div>
           {panel === "More" && (
             <div className="workpanel">
-              <Tabs
-                options={["List", "Board", "Calendar", "Projects"]}
-                value={view}
-                pick={(x) => {
-                  setView(x);
-                  setFilter("All");
-                  close();
-                }}
-              />
               <WorkLinks />{" "}
               <button
                 onClick={() => open({ type: "manage", collection: "tasks" })}
@@ -1148,12 +1255,23 @@ export function Planner() {
                     type("");
                 }}
               >
-                <input
-                  aria-label="Quick add"
-                  placeholder="Quick add a task…"
-                  value={line}
-                  onChange={(e) => type(e.target.value)}
-                />
+                <div className="quick-line">
+                  <Plus />
+                  <input
+                    aria-label="Quick add"
+                    placeholder="Quick add a task…"
+                    value={line}
+                    onChange={(e) => type(e.target.value)}
+                  />
+                  <button
+                    type="submit"
+                    disabled={!parsed.name}
+                    aria-label="Add quick task"
+                    data-tip="Add task · Enter"
+                  >
+                    <CornerDownLeft />
+                  </button>
+                </div>
                 <div className="row wrap">
                   {parsed.tokens.map((x) => (
                     <button
@@ -1177,7 +1295,10 @@ export function Planner() {
                     (label) => {
                       const group = nested.filter((t) => bucket(t) === label);
                       return group.length ? (
-                        <section key={label}>
+                        <section
+                          key={label}
+                          data-overdue={label === "Overdue" || undefined}
+                        >
                           <h2>
                             {label} <small>{group.length}</small>
                           </h2>

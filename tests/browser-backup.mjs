@@ -56,6 +56,7 @@ try {
   await legacy.locator('.app[data-theme="Cozy"] .backdrop canvas').waitFor();
   await click("Progress");
   await click("Sessions");
+  await click("Expand all");
   await legacy
     .getByText(/Ancient history/)
     .first()

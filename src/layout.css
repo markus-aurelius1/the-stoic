@@ -38,8 +38,8 @@
 }
 .topbar nav button {
   color: var(--muted);
-  padding: 0 14px;
-  height: 32px;
+  padding: 0 12px;
+  height: var(--control-height);
   position: relative;
   font-weight: 500;
   font-size: 0.875rem;
@@ -91,7 +91,7 @@
     background: var(--bg);
     box-shadow: 0 -1px var(--hair);
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: 0;
   }
   .topbar nav button,
@@ -352,5 +352,72 @@
   }
   .print p {
     font-size: var(--text-small);
+  }
+}
+
+.topbar .brand > svg {
+  width: 13px;
+  rotate: 90deg;
+  color: var(--muted);
+}
+.topbar .brand:hover {
+  background: var(--well);
+}
+.topbar .brand img {
+  border-radius: 7px;
+}
+.topbar .find-action {
+  width: auto;
+  padding: 0 9px;
+}
+.find-action kbd {
+  display: none;
+}
+.topbar nav button[aria-current] svg {
+  color: var(--accent-text);
+}
+.topbar nav button[aria-current]::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  width: 20px;
+  height: 2px;
+  background: var(--accent-text);
+  border-radius: 5px;
+}
+@media (min-width: 1100px) {
+  .topbar nav svg {
+    order: -1;
+    display: block;
+    width: 16px;
+    height: 16px;
+  }
+}
+@media (min-width: 1250px) {
+  .topbar .find-action {
+    gap: 12px;
+    margin-right: 10px;
+    background: var(--well);
+    height: 34px;
+  }
+  .find-action kbd {
+    display: block;
+    padding: 0;
+    font: 500 12px Inter;
+    background: none;
+  }
+}
+@media (max-width: 759px) {
+  .topbar .find-action {
+    display: none;
+  }
+  .topbar nav button[aria-current]::after {
+    top: 0;
+  }
+}
+@media (max-width: 380px) {
+  .topbar .brand {
+    font-size: 0;
+    gap: 2px;
   }
 }

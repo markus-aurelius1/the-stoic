@@ -9,7 +9,7 @@ const black = "#000000",
   white = "#ffffff";
 const corrected = {
   Light: [black, "#70747a", "#707414", "#808080"],
-  Dark: ["#666666", white, "#ffff00", "#808080"],
+  Dark: ["#787b7d", white, "#ffff00", "#808080"],
   OLED: ["#666666", white, "#ffff00", "#808080"],
   Pastel: [black, "#706375", "#857923", "#787679"],
   Cozy: ["#7e776f", white, "#ffff00", "#808080"],

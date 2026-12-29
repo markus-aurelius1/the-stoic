@@ -1,570 +1,393 @@
+html:has(.mini-face),
+body:has(.mini-face),
+#root:has(> .mini-face) {
+  margin: 0;
+  min-width: 0;
+  height: 100%;
+  overflow: clip;
+}
 .mini-face,
 .mini-face * {
   box-sizing: border-box;
 }
-.mini-face {
+main.mini-face {
   position: relative;
-  flex: 1 0 72px;
-  min-height: 72px;
-  height: 100dvh;
+  margin: 0;
+  padding: 5px 12px 0;
+  flex: 1 1 auto;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  overflow: clip;
   width: 100%;
-  user-select: none;
-  cursor: grab;
-  background: var(--ground);
+  height: 100dvh;
+  min-height: 0;
   color: var(--ink);
+  background: var(--ground);
   font:
-    500 13px/1.5 Inter,
-    sans-serif;
-}
-.mini-face[data-open="true"] {
-  min-height: 212px;
-}
-.mini-row {
-  height: 100%;
-  position: relative;
-  display: grid;
-  align-items: center;
-  grid-template-columns: auto minmax(0, 1fr);
-}
-.mini-face[data-open="true"] .mini-row {
-  height: 72px;
-}
-.mini-face time {
-  font:
-    600 34px/1 Manrope,
+    500 13px/1.35 Inter,
+    system-ui,
     sans-serif;
   font-variant-numeric: tabular-nums;
-  font-feature-settings: "tnum";
-  padding-left: 18px;
-  color: var(--digit);
+  user-select: none;
+  cursor: grab;
+  display: grid;
+  grid-template-rows: 30px minmax(0, 1fr) 4px 11px;
+  view-transition-name: none;
 }
-.mini-face time span {
-  display: inline-block;
-  text-align: center;
-  width: 0.64em;
+.mini-face[data-open="true"] {
+  grid-template-rows: 30px minmax(0, 1fr) 4px 11px 140px;
 }
-.mini-face time span:nth-last-child(3),
-.mini-face time span:nth-last-child(6) {
-  width: 0.26em;
+.mini-face[data-browser="true"] {
+  cursor: default;
 }
-.mini-face time[data-length="7"] {
-  font-size: min(10vw, 34px);
-}
-.mini-face time[data-length="8"] {
-  font-size: min(8.5vw, 34px);
-}
-.mini-face[data-paused="true"] time,
-.mini-info small {
-  color: var(--muted);
-}
-.mini-info {
-  text-align: right;
-  padding: 0 16px 0 12px;
-}
-.mini-info b {
-  display: block;
-  font-weight: 600;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.mini-info small {
-  font-size: 12px;
-}
-.mini-actions {
-  position: absolute;
-  right: 10px;
-  align-items: center;
-  display: flex;
-  gap: 2px;
-}
-.mini-face button,
-.mini-face label {
+.mini-face :is(button, label) {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  min-width: 0;
-  height: 36px;
-  padding: 0;
-  border: 0;
-  border-radius: var(--round-control);
-  background: transparent;
+  gap: 6px;
   font: inherit;
   color: inherit;
+  min-width: 0;
+  min-height: 0;
+  border: 0;
+  background: transparent;
+  padding: 0;
   cursor: pointer;
 }
-@media (min-width: 330px) {
-  .mini-face .mini-actions button {
-    width: 40px;
-    height: 40px;
-  }
+.mini-face button {
+  height: 30px;
+  width: 30px;
+  border-radius: 8px;
+  flex: none;
 }
 .mini-face svg {
   width: 16px;
   height: 16px;
-}
-.mini-face button:enabled:hover {
-  background: var(--soft);
-}
-.mini-face button:enabled:active {
-  background: var(--tint);
-  box-shadow: inset 0 0 0 1px var(--accent);
+  stroke-width: 1.85;
+  flex: none;
 }
 .mini-face button:disabled {
-  opacity: 0.45;
+  opacity: 0.4;
   cursor: default;
+}
+.mini-face button:enabled:is(:hover, [aria-expanded="true"]) {
+  color: var(--ink);
+  background: var(--raise);
+}
+.mini-face button:active:enabled {
+  scale: 0.94;
 }
 .mini-face :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: -2px;
 }
-.mini-face .prompt {
-  justify-self: end;
-  margin-right: 12px;
-  width: auto;
-  padding: 0 10px;
-  background: var(--accent);
-  color: var(--on-accent);
-  font-weight: 600;
-  outline-color: var(--on-accent);
-}
-.mini-face .prompt:enabled:hover {
-  background: color-mix(in srgb, var(--accent) 90%, var(--on-accent));
-}
-.mini-face .prompt:enabled:active {
-  background: var(--accent);
-  box-shadow: inset 0 0 0 2px var(--on-accent);
-}
-.mini-face section {
-  margin: 0 12px;
-  max-height: calc(100dvh - 76px);
-  overflow: auto;
-  border-top: 1px solid var(--line);
-}
-.mini-face section :is(button, label) {
-  height: 27px;
-  width: 100%;
-  padding: 0 8px;
-  justify-content: space-between;
-  gap: 8px;
-}
-@media (min-height: 240px) {
-  .mini-face section :is(button, label) {
-    height: 40px;
-  }
-}
-.mini-face input {
-  min-width: 0;
-  flex: 1;
-  accent-color: var(--accent);
-  padding: 0;
-  cursor: pointer;
-}
-.mini-face output {
-  font-variant-numeric: tabular-nums;
-  width: 40px;
-  text-align: right;
-}
-.mini-face .mini-track {
-  position: relative;
-  height: 4px;
-  background: var(--line);
-  border-radius: 9px;
-  overflow: hidden;
-  flex: 1;
-}
-.mini-base {
-  position: absolute;
-  inset: auto 0 0;
+.mini-tools,
+.mini-actions,
+.mini-row,
+.mini-sound > div {
   display: flex;
   align-items: center;
 }
-.mini-face i {
-  position: absolute;
-  inset: auto 0 0;
-  height: 100%;
-  background: linear-gradient(90deg, var(--ember), var(--warm));
+.mini-tools,
+.mini-row,
+.mini-sound,
+.mini-face section {
+  min-width: 0;
+}
+.mini-tools {
+  color: var(--muted);
+  margin-inline: -5px;
+}
+.mini-tools > svg {
+  cursor: move;
+}
+.mini-tools [aria-pressed="true"],
+.mini-face section svg {
+  color: var(--accent);
+}
+.mini-tools b,
+.mini-info,
+.mini-sound b {
+  flex: 1;
+  min-width: 0;
+}
+.mini-tools b,
+.mini-info > *,
+.mini-sound b {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  display: block;
+}
+.mini-tools b {
+  color: var(--ink);
+  font-weight: 620;
+  padding-inline: 3px;
+}
+.mini-tools b span,
+.mini-info b {
+  font-weight: 500;
+  color: var(--muted);
+}
+.mini-row {
+  gap: 12px;
+  justify-content: space-between;
+  padding-bottom: 3px;
+}
+.mini-face time {
+  font: 550 clamp(34px, 10.6vw, 48px)/1 var(--clock-font);
+  color: var(--digit);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.018em;
+  white-space: nowrap;
+}
+.mini-face time span {
+  display: inline-block;
+  width: 0.605em;
+  text-align: center;
+}
+.mini-face time span[data-colon="true"] {
+  width: 0.27em;
+  opacity: 0.65;
+  translate: 0 -0.05em;
+}
+.mini-face time[data-length="7"] {
+  font-size: min(8vw, 39px);
+}
+.mini-face time[data-length="8"] {
+  font-size: min(7.2vw, 35px);
+}
+.mini-info {
+  font-size: 12px;
+}
+.mini-info small {
+  margin-top: 2px;
+  font-size: inherit;
+  color: var(--ink);
+}
+.mini-face[data-paused="true"] small {
+  color: var(--warm);
+}
+.mini-actions {
+  gap: 4px;
+  transition: opacity var(--normal) var(--arrive);
+}
+.mini-actions button {
+  height: 36px;
+  width: 36px;
+  background: var(--well);
+  border-radius: 50%;
+}
+.mini-face :is(.mini-primary, .prompt) {
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 650;
+}
+.mini-actions .mini-primary {
+  width: 42px;
+  height: 42px;
+}
+.mini-face :is(.mini-primary, .prompt):enabled:hover {
+  background: var(--ink);
+  color: var(--bg);
+}
+.mini-face .prompt,
+.mini-confirm button {
+  width: auto;
+  padding: 0 12px;
+  height: 36px;
+}
+.mini-track {
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--raise);
+}
+.mini-track i {
+  display: block;
   transform-origin: left;
-  pointer-events: none;
+  width: 100%;
+  height: 100%;
+  background: var(--ice);
 }
 .mini-face[data-paused="true"] i {
-  opacity: 0.45;
+  background: var(--ember);
 }
-.mini-face .grip {
-  position: absolute;
-  inset: 0 0 0 auto;
-  width: 7px;
-  cursor: ew-resize;
-}
-.mini-face[data-wide="false"][data-quiet="true"]:not(
-    :hover,
-    :has(:focus-visible)
-  )
-  .mini-actions,
-.mini-face[data-wide="false"]:is(
-    :hover,
-    :has(:focus-visible),
-    [data-quiet="false"]
-  )
-  .mini-info {
-  opacity: 0;
-  pointer-events: none;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .mini-face[data-motion="true"] :is(.mini-info, .mini-actions) {
-    transition: opacity var(--quick) linear;
-  }
-  .mini-face[data-motion="true"][data-finished="true"] i {
-    animation: mini-pulse var(--slow) 2;
-  }
+.mini-face[data-finished="true"] i {
+  background: var(--pine);
+  animation: mini-pulse 0.65s ease-in-out 2;
 }
 @keyframes mini-pulse {
   50% {
-    opacity: 0.3;
+    opacity: 0.45;
   }
 }
-@media (max-width: 260px) {
-  .mini-face time {
-    padding-left: 10px;
-    font-size: 13vw;
-  }
-  .mini-actions {
-    right: 7px;
-    gap: 0;
-  }
-  .mini-actions button {
-    width: 12.5vw;
-  }
-  .mini-info {
-    padding: 0 10px 0 6px;
-  }
-  .mini-face .prompt {
-    font-size: 12px;
-    padding: 0 5px;
-  }
+.mini-face section,
+.mini-sound {
+  grid-row: 5;
+  display: grid;
+  align-content: center;
+  gap: 5px;
+  cursor: default;
+  border-top: 1px solid var(--hair);
 }
-@media (max-width: 220px) {
-  .mini-row {
-    grid-template-columns: 100%;
-    grid-template-rows: 1fr 1fr;
-    justify-items: center;
-  }
-  .mini-face time,
-  .mini-info {
-    padding: 0;
-    max-width: 100%;
-    font-size: 12px;
-    line-height: 1.2;
-    text-align: center;
-  }
-  .mini-face time,
-  .mini-face time[data-length="7"],
-  .mini-face time[data-length="8"] {
-    font-size: 22px;
-  }
-  .mini-actions {
-    bottom: 0;
-    right: auto;
-  }
-  .mini-actions button {
-    width: 24vw;
-  }
-  .mini-face .prompt {
-    justify-self: center;
-    margin: 0;
-  }
+.mini-face section :is(button, label) {
+  width: 100%;
+  justify-content: space-between;
+  height: 36px;
+  padding: 0 8px;
 }
-.mini-face {
-  overflow: hidden;
-  isolation: isolate;
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 13%, transparent);
-  border-radius: 9px;
-}
-.mini-face[data-wide="true"] {
-  --heat: var(--ember);
-  background-color: var(--ground);
-  background-image:
-    radial-gradient(
-      ellipse 45% 130% at 19% 100%,
-      color-mix(in srgb, var(--ice) 10%, transparent),
-      transparent
-    ),
-    radial-gradient(
-      ellipse 35% 135% at 78% 100%,
-      color-mix(in srgb, var(--ember) 10%, transparent),
-      transparent
-    );
-  padding: 6px 17px 10px;
-  min-height: 138px;
-}
-.mini-tools,
-.mini-sound > div,
-.mini-confirm {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-.mini-tools {
-  height: 29px;
-  color: var(--muted);
-  font-size: 12px;
-}
-.mini-tools > span {
-  margin-right: auto;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-.mini-tools button {
-  width: 28px;
-  height: 27px;
-  border-radius: 8px;
-  flex: none;
-}
-.mini-tools button:first-child {
-  width: auto;
-  gap: 6px;
-  font-weight: 690;
-  padding-inline: 5px 8px;
-  color: var(--ink);
-}
-.mini-tools button:first-child svg,
-.mini-tools [aria-pressed="true"] {
-  color: var(--warm);
-}
-.mini-face[data-wide="true"] .mini-row {
-  height: 71px;
-  display: flex;
-  gap: clamp(8px, 1.9vw, 20px);
-}
-.mini-face[data-wide="true"] .mini-info {
-  padding: 0 5px;
-  text-align: left;
+.mini-face input[type="range"] {
+  width: 100%;
   min-width: 0;
   flex: 1;
-}
-.mini-face[data-wide="true"] .subject {
-  font:
-    730 clamp(16px, 2.8vw, 21px)/1.38 Manrope,
-    sans-serif;
-  letter-spacing: -0.035em;
-}
-.mini-face[data-wide="true"] small,
-.mini-sound b,
-.mini-title span {
-  display: block;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  overflow: hidden;
-}
-.mini-face[data-wide="true"] small {
-  font-size: 13px;
-  margin-top: 3px;
-}
-.mini-face[data-wide="true"] time {
   padding: 0;
-  font:
-    710 clamp(34px, 7.6vw, 55px)/1 Inter,
-    sans-serif;
-  font-variant-numeric: tabular-nums;
+  accent-color: var(--accent);
+  cursor: pointer;
 }
-.mini-face[data-wide="true"] time span {
-  width: 0.617em;
+.mini-face output {
+  width: 4ch;
+  text-align: right;
 }
-.mini-face[data-wide="true"] time span:nth-last-child(3),
-.mini-face[data-wide="true"] time span:nth-last-child(6) {
-  width: 0.26em;
-}
-.mini-face[data-wide="true"] time:is([data-length="7"], [data-length="8"]) {
-  font-size: min(5.85vw, 43px);
-}
-.mini-ring {
-  position: relative;
-  width: clamp(34px, 6.3vw, 46px);
-  aspect-ratio: 1;
-  flex: none;
+.mini-sound > div + div {
   display: grid;
-  place-items: center;
-  font-size: 11px;
-  font-weight: 730;
-  font-variant-numeric: tabular-nums;
-}
-.mini-ring svg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  fill: none;
-  stroke: color-mix(in srgb, var(--ink) 15%, transparent);
-  stroke-width: 4;
-  transform: rotate(-90deg);
-}
-.mini-ring circle + circle {
-  stroke: var(--heat);
-  stroke-linecap: round;
-  stroke-dasharray: 100;
-}
-.mini-face[data-wide="true"][data-quiet="true"]:not(:hover, :focus-within)
-  .mini-tools
-  button:not(:first-child) {
-  opacity: 0.64;
-}
-.mini-face[data-wide="true"] .mini-actions {
-  position: static;
-  gap: clamp(5px, 1.25vw, 14px);
-  margin-left: 1vw;
-}
-.mini-face[data-wide="true"] .mini-actions button,
-.mini-sound button {
-  width: clamp(30px, 5.5vw, 40px);
-  height: auto;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 12%, transparent);
-  background: color-mix(in srgb, var(--ink) 7%, transparent);
-}
-.mini-face[data-wide="true"] .mini-actions .mini-primary,
-.mini-face .mini-confirm .mini-primary {
-  width: clamp(40px, 7.6vw, 54px);
-  background: linear-gradient(155deg, var(--warm), var(--heat));
-  color: var(--ground);
-  box-shadow:
-    inset 0 1px 1px #ffffff68,
-    0 3px 10px #0002;
-}
-.mini-face[data-wide="true"] .mini-actions .mini-primary svg {
-  width: 21px;
-  height: 21px;
-}
-.mini-face[data-wide="true"] .mini-actions button:enabled:hover,
-.mini-sound button:hover {
-  box-shadow: inset 0 0 0 1px var(--ink);
-  transform: translateY(-1px);
-}
-.mini-face[data-wide="true"] .mini-actions button:enabled:active {
-  transform: scale(0.95);
-}
-.mini-face[data-wide="true"] .mini-base {
-  inset: 106px 21px auto;
-  height: 24px;
-  gap: 13px;
-  color: var(--muted);
-  font-size: 12px;
-}
-.mini-base .mini-title {
-  order: -1;
-  gap: 6px;
-  max-width: 30%;
-  width: auto;
-  height: 24px;
-  padding: 0 3px;
-  font-size: 12px;
-}
-.mini-title svg {
-  width: 14px;
-  flex: none;
-}
-.mini-face[data-wide="true"] .mini-track {
-  height: 5px;
-}
-.mini-face[data-wide="true"] section {
-  margin: 30px 0 0;
-  max-height: 140px;
-}
-.mini-face[data-wide="true"] section :is(label, button) {
-  height: 33px;
-}
-.mini-sound,
-.mini-confirm {
-  position: absolute;
-  inset: 34px 10px 6px;
-  padding: 6px 12px;
-  background: var(--ground);
-  z-index: 2;
-  border-radius: 9px;
-}
-.mini-sound > div {
-  gap: 12px;
-  height: 50%;
-}
-.mini-sound b {
-  flex: 1;
-  font-size: 15px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 12px;
 }
 .mini-sound label {
-  flex: 1;
-  gap: 8px;
   text-transform: capitalize;
-}
-.mini-sound input {
-  min-width: 24px;
-  width: 40px;
+  flex-direction: row;
+  height: 28px;
 }
 .mini-confirm {
-  gap: 14px;
+  position: absolute;
+  inset: 0 0 auto;
+  height: 108px;
+  background: var(--ground);
+  display: flex;
+  flex-wrap: wrap;
   justify-content: center;
+  align-content: center;
+  gap: 8px;
 }
-.mini-face .mini-confirm button,
-.mini-face .mini-confirm .mini-primary {
-  width: auto;
-  padding: 0 10px;
-  flex: none;
+.mini-confirm span {
+  width: 100%;
+  text-align: center;
 }
-.mini-face[data-wide="false"] .mini-primary {
-  color: var(--warm);
+.mini-face .grip {
+  position: absolute;
+  right: 0;
+  top: 34%;
+  bottom: 22%;
+  width: 7px;
+  cursor: ew-resize;
+  border-radius: 4px;
 }
-@media (max-width: 595px) {
-  .mini-face[data-wide="true"] {
-    padding-inline: 10px;
+.grip:hover {
+  background: var(--raise);
+}
+@media (hover: hover) {
+  .mini-face[data-quiet="true"]:not(:hover, :focus-within) .mini-actions {
+    opacity: 0.42;
   }
-  .mini-face[data-wide="true"] .mini-actions {
-    gap: 5px;
-    margin: 0;
-  }
-  .mini-face[data-wide="true"] .mini-row {
+}
+@media (max-width: 375px) {
+  .mini-row {
     gap: 7px;
   }
-  .mini-sound > div {
-    gap: 6px;
+  .mini-actions {
+    gap: 2px;
   }
-  .mini-sound label {
+  .mini-actions button {
+    width: 29px;
+    height: 32px;
+  }
+  .mini-actions .mini-primary {
+    width: 36px;
+    height: 36px;
+  }
+  .mini-info {
     font-size: 11px;
-    gap: 3px;
+  }
+  .mini-tools button {
+    width: 27px;
   }
 }
-@media (prefers-reduced-motion: no-preference) {
-  .mini-face[data-motion="true"] :is(i, circle) {
-    transition:
-      transform 0.48s linear,
-      stroke-dashoffset 0.48s linear;
+@media (max-width: 315px) {
+  .mini-info {
+    display: none;
   }
-  .mini-face[data-motion="true"] button {
-    transition:
-      background-color 0.15s,
-      transform 0.15s,
-      box-shadow 0.15s;
+  .mini-face .prompt {
+    font-size: 12px;
+    padding-inline: 6px;
   }
-  .mini-face[data-motion="true"]
-    :is(.mini-sound, .mini-tools, .mini-ring, section) {
-    animation: mini-arrive 0.18s ease-out;
+  .mini-face time {
+    font-size: 10vw;
+  }
+  .mini-face .mini-row {
+    gap: 2px;
   }
 }
-@keyframes mini-arrive {
-  from {
-    opacity: 0;
-    transform: translateY(3px);
+@media (prefers-reduced-motion: reduce) {
+  .mini-face * {
+    transition: none !important;
+    animation: none !important;
   }
+}
+.mini-face[data-motion="false"] * {
+  transition: none !important;
+  animation: none !important;
 }
 @media (forced-colors: active) {
   .mini-face button {
     border: 1px solid ButtonText;
   }
-  .mini-ring circle + circle {
-    stroke: Highlight;
-  }
-  .mini-face i {
+  .mini-track i {
     background: Highlight;
-    forced-color-adjust: none;
+  }
+  .mini-face .mini-actions {
+    opacity: 1 !important;
+  }
+}
+
+.mini-face button {
+  transition:
+    scale var(--release) var(--spring),
+    background-color var(--quick),
+    color var(--quick);
+}
+
+.mini-face .mini-row time {
+  font-weight: 570;
+  letter-spacing: -0.018em;
+}
+.mini-face time span[data-colon="false"] {
+  animation: mini-tick var(--turn) var(--arrive);
+}
+.mini-face[data-timed="true"] .mini-track i {
+  transition: transform 0.94s linear;
+}
+.mini-face[data-paused="true"] .mini-track i {
+  background: var(--ember);
+  transition-duration: var(--quick);
+}
+.mini-face[data-finished="true"] .mini-track i {
+  background: var(--pine);
+}
+.mini-face[data-finished="true"] .mini-info small {
+  color: var(--pine);
+}
+.mini-face :is(section, .mini-sound, .mini-confirm, .prompt) {
+  animation: mini-in var(--release) var(--arrive);
+}
+@keyframes mini-in {
+  from {
+    opacity: 0.2;
+    translate: 0 3px;
+  }
+}
+@keyframes mini-tick {
+  from {
+    opacity: 0.6;
+    transform: translateY(-0.08em);
   }
 }

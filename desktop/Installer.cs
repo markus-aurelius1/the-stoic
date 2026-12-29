@@ -6,7 +6,7 @@ using System.Threading;
 using System.Diagnostics;
 [assembly:AssemblyTitle("The Stoic Setup")]
 [assembly:AssemblyProduct("The Stoic")]
-[assembly:AssemblyVersion("2.3.0.0")]
+[assembly:AssemblyVersion("2.8.0.0")]
 static class Installer {
     [STAThread] static void Main(string[] args) {
         Application.EnableVisualStyles();
@@ -27,7 +27,7 @@ static class Installer {
                 using(var payload=Assembly.GetExecutingAssembly().GetManifestResourceStream("application"))
                 using(var output=File.Create(next))payload.CopyTo(output);
                 var app=Assembly.ReflectionOnlyLoad(File.ReadAllBytes(next));
-                if(app.GetName().Name!="The Stoic" || app.GetName().Version!=new Version(2,3,0,0))throw new IOException("Application payload is invalid.");
+                if(app.GetName().Name!="The Stoic" || app.GetName().Version!=Assembly.GetExecutingAssembly().GetName().Version)throw new IOException("Application payload is invalid.");
                 if(File.Exists(backup))File.Delete(backup);
                 if(File.Exists(target))File.Replace(next,target,backup);else File.Move(next,target);
                 if(!verify){
@@ -40,7 +40,7 @@ static class Installer {
                 // Only versioned Stoic executables in our own install directory are superseded.
                 foreach(string old in Directory.GetFiles(root,"TheStoic-*-win-x64.exe"))File.Delete(old);
                 if(File.Exists(backup))File.Delete(backup);
-                File.WriteAllText(Path.Combine(root,"installed-version.txt"),"2.3.0");
+                File.WriteAllText(Path.Combine(root,"installed-version.txt"),app.GetName().Version.ToString(3));
             }
             if(!verify)Process.Start(new ProcessStartInfo(Path.Combine(root,"The Stoic.exe")){UseShellExecute=true,WorkingDirectory=root});
         } catch(Exception error){

@@ -4,7 +4,7 @@ html {
 main {
   width: min(clamp(1120px, calc(30vw + 736px), 1240px), 92%);
   margin: 0 auto;
-  padding: 40px 0 var(--space-8);
+  padding: clamp(24px, 4vh, 44px) 0 var(--space-8);
 }
 /* A surface holds one subject. Surfaces never nest. */
 .card {
@@ -166,8 +166,9 @@ main {
   font-weight: 550;
   border-radius: 8px;
 }
-.taskname:hover {
-  color: var(--accent-text);
+button.taskname,
+button.taskname:hover {
+  color: var(--ink);
   background: none;
 }
 .taskname small {
@@ -773,7 +774,7 @@ main .bulkbar {
 }
 @media (hover: hover) and (min-width: 761px) {
   .tasklist .task:not(:hover, :focus-within) :is(.taskplay, .moreButton) {
-    opacity: 0;
+    opacity: 0.72;
   }
   .tasklist .task :is(.taskplay, .moreButton) {
     transition: opacity 140ms linear;
@@ -1137,9 +1138,43 @@ main .bulkbar {
   display: grid;
   gap: 8px;
 }
-.quickAdd input {
-  width: 100%;
-  padding: 14px;
+.quick-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--well);
+  border-radius: var(--round-control);
+  padding: 4px 6px 4px 14px;
+  color: var(--muted);
+}
+.quick-line input {
+  flex: 1;
+  color: var(--ink);
+  background: none;
+  padding: 8px 4px;
+}
+.quick-line > svg {
+  width: 18px;
+  height: 18px;
+}
+.quick-line button {
+  padding: 0;
+  width: 36px;
+  height: 34px;
+}
+.quick-line:focus-within {
+  box-shadow: inset 0 0 0 1px var(--accent-text);
+}
+.quick-line input:focus-visible {
+  outline: none;
+  background: none;
+}
+.quick-line button:enabled {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.quickAdd .row:empty {
+  display: none;
 }
 .tasklist section {
   margin: 24px 0 36px;
@@ -1277,28 +1312,25 @@ main .bulkbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 10px 16px;
+  padding: 8px 14px;
   color: var(--muted);
 }
 .calendarDensity > small {
-  font-size: 11px;
-}
-.calendarDensity > small span {
-  margin-left: 8px;
-  opacity: 0.7;
+  min-width: 0;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
 }
 .calendarDensity button {
   padding: 6px;
-  min-height: 28px;
+  min-width: 30px;
+  height: 30px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
   background: none;
 }
 .calendarDensity .row {
   gap: 8px;
-}
-.calendarDensity .row small {
-  min-width: 32px;
-  text-align: center;
-  font-variant-numeric: tabular-nums;
 }
 .dayTitles,
 .timeGrid {
@@ -1327,7 +1359,7 @@ main .bulkbar {
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  font-size: 20px;
+  font-size: 18px;
   font-weight: 500;
   color: var(--ink);
 }
@@ -1340,7 +1372,7 @@ main .bulkbar {
   color: var(--bg);
 }
 .timeScroll {
-  height: clamp(330px, 56vh, 760px);
+  height: clamp(330px, calc(100dvh - 385px), 900px);
   overflow: auto;
   overscroll-behavior: contain;
   scrollbar-gutter: stable;
@@ -1361,7 +1393,7 @@ main .bulkbar {
   width: 48px;
   text-align: right;
   padding-top: 4px;
-  font-size: 10px;
+  font-size: 12px;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
@@ -1371,7 +1403,7 @@ main .bulkbar {
   border-left: 1px solid var(--hair);
 }
 .dayColumn.isToday {
-  background: color-mix(in srgb, var(--ice) 3%, transparent);
+  background: color-mix(in srgb, var(--ice) 5%, transparent);
 }
 .dayColumn > i {
   position: absolute;
@@ -1395,7 +1427,7 @@ main .bulkbar {
   overflow: hidden;
   border-radius: 5px;
   min-height: 0;
-  font-size: 11px;
+  font-size: 12px;
   text-align: left;
   justify-content: start;
   align-items: start;
@@ -1626,4 +1658,240 @@ main .bulkbar {
   .monthPreview {
     outline: 1px solid ButtonText;
   }
+}
+
+.workbar {
+  gap: var(--toolbar-gap);
+}
+.workbar > :is(select, input, button) {
+  min-height: var(--control-height);
+  font-size: 0.875rem;
+}
+.workbar button > svg {
+  width: 16px;
+}
+.workbar .search {
+  flex-basis: 210px;
+}
+.workpanel {
+  animation: arrive var(--quick) var(--ease-out);
+}
+.day-overview {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 24px;
+  align-items: center;
+}
+.day-overview .goaltrack {
+  grid-column: 1/-1;
+  height: 8px;
+}
+.week-dial {
+  display: flex;
+  gap: 4px;
+}
+.week-dial button {
+  background: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 42px;
+  padding: 0;
+  position: relative;
+}
+.week-dial .ring {
+  width: 34px;
+  height: 34px;
+}
+.week-dial span {
+  position: absolute;
+  font-weight: 600;
+  font-size: 12px;
+}
+.week-dial [aria-current] span {
+  color: color-mix(in srgb, var(--ember) 65%, var(--ink));
+}
+.week-dial [aria-current] .ring circle:first-child {
+  stroke: color-mix(in srgb, var(--ember) 60%, transparent);
+}
+.home .spread {
+  margin-top: 36px;
+}
+.home .spread h2 small {
+  margin-left: 8px;
+  font-weight: 500;
+}
+.home .spread h2 svg {
+  stroke-width: 1.8;
+}
+.home .agenda.current {
+  color: color-mix(in srgb, var(--ember) 65%, var(--ink));
+}
+.home .ribbon .planlane,
+.home .ribbon .recordlane {
+  background:
+    repeating-linear-gradient(90deg, var(--hair) 0 1px, transparent 1px 6.25%),
+    var(--well);
+}
+.home .ribbon .invite {
+  background: var(--card);
+  box-shadow: 0 0 0 1px var(--hair);
+  height: 32px;
+  margin-top: 3px;
+  border-radius: 8px;
+}
+.tasklist section[data-overdue] h2 {
+  color: var(--warm);
+}
+.tasklist section h2 small {
+  font-weight: 500;
+  margin-left: 6px;
+}
+.tasklist .task.row {
+  border-left: 0;
+  position: relative;
+  padding: 8px 6px 8px 14px;
+}
+.tasklist .task.row::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 15%;
+  height: 70%;
+  width: 3px;
+  border-radius: 3px;
+  background: var(--spine);
+}
+.tasklist .task.row:hover,
+.library .line:hover,
+.recordRow:hover,
+.entry:hover {
+  background: var(--well);
+}
+.tasklist .task.row:focus-within,
+.recordRow:focus-within {
+  background: var(--well);
+}
+.task-views button svg {
+  width: 16px;
+}
+.task-views button[aria-pressed="true"] svg {
+  color: var(--accent-text);
+}
+.library section > .line:first-child {
+  border-radius: 9px;
+  background: var(--well);
+  padding: 6px 10px;
+}
+.library section > .line:first-child button.plain:first-of-type,
+.library section > .line:first-child button.moreButton + button {
+  font-size: 0.95rem;
+  font-weight: 650;
+}
+.library section > .line:not(:first-child) .plain.truncate {
+  font-size: 0.9rem;
+}
+.library section > .line:not(:first-child) .spacer + button {
+  color: var(--muted);
+}
+.library .row button svg {
+  flex-shrink: 0;
+}
+.calendarDensity button:hover {
+  background: var(--well);
+  color: var(--ink);
+}
+.calendarDensity .jump-now {
+  padding-inline: 10px;
+  color: var(--ink);
+  background: var(--well);
+  margin-right: 10px;
+}
+.calendarDensity .jump-now svg {
+  color: var(--ember);
+}
+.dayTitles button:hover {
+  background: var(--well);
+}
+.calendarDensity > small,
+.dayTitles button > span,
+.dayTitles small {
+  font-size: 12px;
+}
+.timeGrid button small {
+  font-size: 11px;
+  color: var(--ink);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.timeGrid .planBlock {
+  background: color-mix(in srgb, var(--tone) 5%, var(--card));
+}
+.cal .month button {
+  transition: background-color var(--quick);
+}
+.hint {
+  width: 16px;
+  height: 16px;
+  color: var(--muted);
+  vertical-align: middle;
+  cursor: help;
+}
+@media (max-width: 760px) {
+  .day-overview {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+  .week-dial {
+    justify-content: space-between;
+    gap: 0;
+  }
+  .week-dial button {
+    min-width: 0;
+  }
+  .workbar .search {
+    flex-basis: 100%;
+  }
+  .task-views {
+    flex: 1;
+    justify-content: space-around;
+  }
+  .task-views button {
+    padding: 7px 8px;
+  }
+  .task-views button svg {
+    display: none;
+  }
+  .tasklist .task.row {
+    padding-inline: 5px 0;
+  }
+  .home .spread {
+    margin-top: 24px;
+  }
+}
+@media (max-width: 370px) {
+  .task-views button {
+    padding-inline: 5px;
+    font-size: 12px;
+  }
+  .week-dial .ring {
+    width: 30px;
+    height: 30px;
+  }
+}
+@media (forced-colors: active) {
+  .week-dial .ring circle {
+    stroke: GrayText;
+  }
+  .week-dial .ring .value {
+    stroke: Highlight;
+  }
+  .quick-line input:focus-visible {
+    outline: 2px solid Highlight;
+  }
+}
+
+.goals .pagehead > div {
+  margin-right: auto;
 }

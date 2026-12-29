@@ -82,7 +82,6 @@ try {
   await page.goto("http://127.0.0.1:" + server.address().port + "/");
   await page.getByRole("button", { name: "Start", exact: true }).press("Enter");
   await click("Sound");
-  await click("Open Sound Studio");
   if (radio) {
     await click("Radio");
     const unavailable = [];
@@ -142,12 +141,11 @@ try {
     assert.deepEqual(unavailable, []);
   } else {
     await click("Ambience");
-    await click("Mixer");
-    await page.locator(".add-sound summary").click();
+    await click("Noise");
     for (const name of groups.Noise) {
       await click("Toggle " + name);
       await wait(() => window.peak?.() > 0.001);
-      await click("Clear");
+      await click("Toggle " + name);
       await page.waitForTimeout(1050);
       assert.equal(await page.evaluate(() => window.peak()), 0);
     }
@@ -193,7 +191,6 @@ try {
     await c.setOffline(true);
     await page.reload();
     await click("Sound");
-    await click("Open Sound Studio");
     await click("Saved");
     await page.getByText("Reading", { exact: true }).click();
     // "Reading" is the saved Rainy Library mix. A crossfade to another take adds
@@ -243,8 +240,7 @@ try {
     await click("Stop audio");
     await wait(() => !window.layers && window.peak() === 0);
     await click("Ambience");
-    await click("Mixer");
-    await page.locator(".add-sound summary").click();
+    await click("Cozy");
     await click("Toggle Pencil writing");
     await wait(() => window.layers === 1);
     await page.waitForFunction(() => window.layers === 2, undefined, {

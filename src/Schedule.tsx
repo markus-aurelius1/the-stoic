@@ -1,5 +1,5 @@
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
-import { Minus, Plus } from "lucide-react";
+import { Minus, Plus, LocateFixed } from "lucide-react";
 import { useApp } from "./ui.tsx";
 import {
   format,
@@ -50,6 +50,13 @@ export function Schedule({
     [drag, set] = useState<Drag>(),
     [zoom, setZoom] = useState(1.2),
     moved = useRef(false);
+  const anchor = useRef<number | null>(null);
+  function magnify(next: number) {
+    const el = ref.current;
+    if (!el || next === zoom) return;
+    anchor.current = (el.scrollTop + el.clientHeight / 2) / height;
+    setZoom(next);
+  }
   const height = 1440 * zoom;
   const layouts = useMemo(
     () => days.map((k) => calendarBlocks(k, plans, map[k] || [], 18 / zoom)),
@@ -57,6 +64,11 @@ export function Schedule({
   );
   useLayoutEffect(() => {
     const el = ref.current!;
+    if (anchor.current !== null) {
+      el.scrollTop = anchor.current * height - el.clientHeight / 2;
+      anchor.current = null;
+      return;
+    }
     const at = days.includes(today)
       ? dayPosition(today, now)
       : layouts.flat().length
@@ -104,23 +116,37 @@ export function Schedule({
       }
     >
       <div className="calendarDensity">
-        <small>
-          {Intl.DateTimeFormat().resolvedOptions().timeZone}{" "}
-          <span>Local time</span>
-        </small>
+        <small>{Intl.DateTimeFormat().resolvedOptions().timeZone} </small>
         <div className="row">
+          {days.includes(today) && (
+            <button
+              className="jump-now"
+              data-tip="Jump to current time"
+              onClick={() => {
+                const el = ref.current!;
+                el.scrollTop =
+                  dayPosition(today, Date.now()) * height -
+                  el.clientHeight * 0.32;
+              }}
+            >
+              <LocateFixed />
+              Now
+            </button>
+          )}
           <button
             aria-label="Zoom calendar out"
             disabled={zoom <= 0.8}
-            onClick={() => setZoom((x) => Math.max(0.8, x - 0.4))}
+            onClick={() => magnify(Math.max(0.8, zoom - 0.4))}
           >
             <Minus size={14} />
           </button>
-          <small>{Math.round((zoom / 1.2) * 100)}%</small>
+          <button data-tip="Reset zoom" onClick={() => magnify(1.2)}>
+            {Math.round((zoom / 1.2) * 100)}%
+          </button>
           <button
             aria-label="Zoom calendar in"
             disabled={zoom >= 2}
-            onClick={() => setZoom((x) => Math.min(2, x + 0.4))}
+            onClick={() => magnify(Math.min(2, zoom + 0.4))}
           >
             <Plus size={14} />
           </button>
@@ -281,11 +307,20 @@ export function Schedule({
                   return (
                     <button
                       key={(task ? "plan:" : "entry:") + item.id + ":" + start}
+                      data-motion-id={
+                        task && !continuesBefore ? "plan:" + task.id : undefined
+                      }
+                      data-moving={
+                        (!!task &&
+                          moved.current &&
+                          drag?.task?.id === task.id) ||
+                        undefined
+                      }
                       data-task={task?.id}
                       data-continuation={(task && continuesBefore) || undefined}
                       data-entry={entry?.id}
                       aria-label={label}
-                      title={label}
+                      data-tip={label}
                       className={
                         (task ? "planBlock" : "doneBlock") +
                         (actualHeight < 26 ? " shortBlock" : "")
@@ -342,6 +377,7 @@ export function Schedule({
               {drag?.date === k && (
                 <div
                   className="previewBlock"
+                  aria-hidden
                   style={{
                     top: dayPosition(k, drag.start) * height,
                     height:

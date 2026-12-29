@@ -110,7 +110,14 @@ export function duplicate(d: Data, k: Collection, id: string) {
   copy.archived = false;
   if ("days" in copy) copy.days = [];
   if ("next" in copy)
-    Object.assign(copy, { starter: false, next: "", done: 0, progress: false });
+    Object.assign(copy, {
+      starter: false,
+      next: "",
+      done: 0,
+      progress: false,
+      series: undefined,
+      review: undefined,
+    });
   collectionRows(d, k).push(copy);
   return copy;
 }
@@ -557,6 +564,7 @@ export function resetData(d: Data, k: Reset, now = Date.now()) {
       break;
     case "history":
       d.entries = [];
+      for (const task of d.tasks) delete task.review;
       break;
     case "subjects":
       d.subjects = [];
@@ -645,6 +653,7 @@ export function resetData(d: Data, k: Reset, now = Date.now()) {
         Object.assign(s, { [key]: base.settings[key] });
       break;
     case "settings":
+      d.revision.reminder = "";
       d.settings = base.settings;
       d.draft = base.draft;
       d.retention = 0;

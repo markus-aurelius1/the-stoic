@@ -1,7 +1,8 @@
-import { awayOn, off } from "./model.ts";
+import { clip, midnight, off } from "./model.ts";
 import { since, available } from "./management.ts";
 import {
   day,
+  format as formatDate,
   weekday,
   tagsOf,
   streak,
@@ -23,6 +24,8 @@ import {
   type Entry,
 } from "./model.ts";
 export function period(range: string, today: string, first: string) {
+  if (range === "Last week")
+    return [add(week(today), -7), add(week(today), -1)];
   const year = today.slice(0, 4);
   const from: Record<string, string> = {
     Today: today,
@@ -162,7 +165,13 @@ export const completed = (rows: Entry[], d: Data) => {
   const ids = new Set(d.entries.map((x) => x.id));
   return rows.filter((x) => ids.has(x.id));
 };
-export function insights(d: Data, rows: Entry[], from: string, to: string) {
+export function insights(
+  d: Data,
+  rows: Entry[],
+  from: string,
+  to: string,
+  stamp?: number,
+) {
   const r = focus(inRange(rows, from, to)),
     n = total(r),
     out: string[] = [];
@@ -222,7 +231,19 @@ export function insights(d: Data, rows: Entry[], from: string, to: string) {
     );
   }
   const prior = total(
-    focus(inRange(rows, add(from, -days.length), add(from, -1))),
+    focus(
+      comparePeriod(
+        rows,
+        days,
+        stamp ? day(stamp) : to,
+        "Rolling",
+        "Previous",
+        "",
+        "",
+        0,
+        stamp,
+      )?.rows ?? [],
+    ),
   );
   if (prior)
     out.push(
@@ -254,12 +275,25 @@ export function reportData(
     b: string;
     unit: string;
     year: string;
+    kind?: string;
+    compare?: string;
+    priorFrom?: string;
+    priorTo?: string;
+    now?: number;
   },
 ) {
   const { subject, project, task, tag, range, a, b, unit, year } = filters;
+  const {
+    kind = "",
+    compare = "Previous",
+    priorFrom = "",
+    priorTo = "",
+    now,
+  } = filters;
   const projectMap = new Map(d.subjects.map((s) => [s.id, s.project]));
   const filtered = since(rows, d.analyticsSince).filter(
       (x) =>
+        (!kind || x.kind === kind) &&
         (!subject || x.subject === subject) &&
         (!project || project === (x.project ?? projectMap.get(x.subject))) &&
         (!task || x.task === task) &&
@@ -278,17 +312,28 @@ export function reportData(
     end,
     d.analyticsSince,
   );
-  const valid =
-    from && to && from <= to && +to.slice(0, 4) - +from.slice(0, 4) < 100;
+  const valid = validDates(from, to) && to <= today;
   const days = valid ? dates(from, to) : [],
     r = valid ? inRange(filtered, from, to) : [],
     f = focus(r),
     n = total(f),
     sessions = groups(f, (e) => e.group),
     breaks = total(r.filter((e) => e.kind === "Break")),
-    previous = valid
-      ? total(focus(inRange(filtered, add(from, -days.length), add(from, -1))))
-      : 0;
+    comparison =
+      valid && compare !== "Off"
+        ? comparePeriod(
+            filtered,
+            days,
+            today,
+            range,
+            compare,
+            priorFrom,
+            priorTo,
+            d.analyticsSince,
+            now,
+          )
+        : undefined,
+    previous = comparison ? total(focus(comparison.rows)) : 0;
   const map = daily(f),
     scheduled = days.filter(
       (k) =>
@@ -317,28 +362,45 @@ export function reportData(
         (!subject || subject === t.subject),
     )
     .reduce((sum, t) => sum + t.estimate * MIN, 0);
-  const metrics = [
-    ["Total tracked", duration(total(r))],
-    ["Net focus", duration(n)],
-    ["Daily average", duration(n / (days.length || 1))],
-    ["Sessions", sessions.length],
-    ["Average session", duration(n / (sessions.length || 1))],
-    ["Longest session", duration(sessions[0]?.n || 0)],
-    ["Break / focus", n ? percent(breaks, n) + "%" : "—"],
-    ["Days studied", studied.length + " / " + days.length],
-    [
-      "Daily goals",
-      scheduled.length ? percent(goals.length, scheduled.length) + "%" : "—",
-    ],
-    ["Best streak", bestStreak + (bestStreak === 1 ? " day" : " days")],
-    ["Planned", tag ? "—" : duration(plan)],
-    ["Actual vs plan", !tag && plan ? percent(n, plan) + "%" : "—"],
-  ];
-  if (previous > 0)
+  const other = kind && kind !== "Focus";
+  const byType = other ? groups(r, (x) => x.group) : sessions;
+  const metrics = other
+    ? [
+        ["Total tracked", duration(total(r))],
+        ["Sessions", byType.length],
+        ["Daily average", duration(total(r) / (days.length || 1))],
+        ["Average session", duration(total(r) / (byType.length || 1))],
+        ["Longest session", duration(byType[0]?.n || 0)],
+      ]
+    : [
+        ["Total tracked", duration(total(r))],
+        ["Net focus", duration(n)],
+        ["Daily average", duration(n / (days.length || 1))],
+        ["Sessions", sessions.length],
+        ["Average session", duration(n / (sessions.length || 1))],
+        ["Longest session", duration(sessions[0]?.n || 0)],
+        ["Break / focus", n ? percent(breaks, n) + "%" : "—"],
+        ["Days studied", studied.length + " / " + days.length],
+        [
+          "Daily goals",
+          scheduled.length ? share(goals.length, scheduled.length) + "%" : "—",
+        ],
+        ["Best streak", bestStreak + (bestStreak === 1 ? " day" : " days")],
+        ["Planned", tag ? "—" : duration(plan)],
+        ["Actual vs plan", !tag && plan ? percent(n, plan) + "%" : "—"],
+      ];
+  if (comparison)
     metrics.push([
-      "Previous " + days.length + (days.length === 1 ? " day" : " days"),
-      duration(previous) + " (" + percent(n - previous, previous) + "% change)",
+      (kind || "Focus") +
+        " · " +
+        comparison.from +
+        " – " +
+        comparison.to +
+        (comparison.until ? " through " + comparison.until : ""),
+      duration(other ? total(comparison.rows) : previous),
     ]);
+  for (const part of groups(r, (x) => x.kind))
+    metrics.push([part.key + " time", duration(part.n)]);
   const selectedYear =
     year >= from.slice(0, 4) && year <= to.slice(0, 4) ? year : to.slice(0, 4);
   const granularity =
@@ -362,6 +424,7 @@ export function reportData(
     granularity,
     map,
     filtered,
+    comparison,
     figures: {
       previous,
       breaks,
@@ -380,7 +443,6 @@ export function goalData(d: Data, rows: Entry[], today: string) {
     r = focus(rows),
     month = today.slice(0, 7) + "-01",
     mr = inRange(r, month, today),
-    pace = total(mr) / +today.slice(-2),
     map = daily(since(r, d.streakSince)),
     record = streak(map, today, s.rest, s.away),
     best = groups(r, (x) => x.group)[0]?.n || 0,
@@ -391,19 +453,14 @@ export function goalData(d: Data, rows: Entry[], today: string) {
       new Date(today + "T12:00").getMonth() + 1,
       0,
     ).getDate() - Number(today.slice(-2));
-  const forecast = Math.ceil((s.monthly * HOUR - total(mr)) / pace);
-
-  const outlook = !pace
-    ? ""
-    : total(mr) >= s.monthly * HOUR
+  const balance = s.monthly * HOUR - total(mr);
+  const outlook =
+    balance <= 0
       ? "Monthly target reached."
-      : forecast <= remainingDays
-        ? "At this month’s pace, about " +
-          forecast +
-          " more days to your target."
-        : "To reach this month’s target, plan " +
-          duration((s.monthly * HOUR - total(mr)) / (remainingDays + 1)) +
-          " per day, including today.";
+      : workTime(balance) +
+        " left this month. That’s " +
+        workTime(Math.ceil(balance / (remainingDays + 1) / 1000) * 1000) +
+        " per calendar day, including today.";
   const milestones = [1, 10, 50, 100].map((n) => ({
     n,
     remaining: n * HOUR - total(r),
@@ -443,7 +500,7 @@ export function openingSentence(rows: Entry[], today: string) {
   const start = week(today),
     r = focus(rows),
     current = total(inRange(r, start, today)),
-    prior = total(inRange(r, add(start, -7), add(start, -1)));
+    prior = total(inRange(r, add(start, -7), add(today, -7)));
   if (!current && !prior)
     return "You haven’t recorded any focus time this week.";
   const intro = "You focused for " + workTime(current) + " this week";
@@ -503,4 +560,248 @@ export function intensity(rows: Entry[], year: string) {
     days = dates(start, year + "-12-31"),
     max = Math.max(HOUR, ...days.map((k) => total(map[k] || [])));
   return { map, start, days, max };
+}
+
+export function validDates(a: string, b: string) {
+  return (
+    [a, b].every(
+      (k) => /^\d{4}-\d{2}-\d{2}$/.test(k) && day(midnight(k)) === k,
+    ) &&
+    a <= b &&
+    +b.slice(0, 4) - +a.slice(0, 4) < 100
+  );
+}
+
+// Automatic comparisons end at the same local clock time on an unfinished day.
+// Week-to-date uses the same weekdays. Rolling ranges use adjacent calendar days.
+export function comparePeriod(
+  rows: Entry[],
+  days: string[],
+  today: string,
+  range: string,
+  mode: string,
+  a: string,
+  b: string,
+  cutoff: number,
+  now?: number,
+) {
+  const custom = mode === "Custom",
+    shift = range === "Week" ? 7 : days.length,
+    from = custom ? a : add(days[0], -shift),
+    to = custom ? b : add(days.at(-1)!, -shift);
+  if (
+    !validDates(from, to) ||
+    to > today ||
+    (cutoff > 0 && midnight(from) < cutoff)
+  )
+    return;
+  let end = midnight(add(to, 1)),
+    until = "";
+  if (!custom && days.at(-1) === today && now !== undefined) {
+    const clock = new Date(now);
+    end = new Date(to + "T00:00").setHours(
+      clock.getHours(),
+      clock.getMinutes(),
+      clock.getSeconds(),
+      clock.getMilliseconds(),
+    );
+    until = new Date(end).toTimeString().slice(0, 5);
+  }
+  return {
+    from,
+    to,
+    until,
+    days: dates(from, to),
+    rows: clip(rows, midnight(from), end),
+  };
+}
+
+export function comparisonText(
+  n: number,
+  prior: number,
+  days: number,
+  other: number,
+) {
+  const average = days !== other,
+    a = average ? n / days : n,
+    b = average ? prior / other : prior;
+  const subject = average ? "Daily average" : "Recorded time";
+  if (!b)
+    return a
+      ? "No time recorded in the comparison period."
+      : "Neither period has recorded time.";
+  if (a === b) return subject + " was unchanged.";
+  const percent = (Math.abs(a - b) * 100) / b;
+  return (
+    subject +
+    (a > b ? " rose " : " fell ") +
+    (percent < 1 ? "less than 1" : percent.toFixed(percent < 10 ? 1 : 0)) +
+    "% (" +
+    workTime(Math.abs(a - b)) +
+    (average ? " per day" : "") +
+    ")."
+  );
+}
+
+// Compare the same local weekdays even when the two date ranges start on
+// different days. Each traced interval belongs to exactly one column.
+export function weekdayTotals(rows: Entry[], days: string[]) {
+  const map = daily(rows);
+  const bins = Array.from({ length: 7 }, () => ({
+    rows: [] as Entry[],
+    days: 0,
+  }));
+  for (const k of days) {
+    const bin = bins[weekday(k)];
+    bin.days++;
+    for (const r of map[k] || []) bin.rows.push(r);
+  }
+  return bins.map((b) => ({ ...b, n: total(b.rows) }));
+}
+
+export function distribution(
+  d: Data,
+  rows: Entry[],
+  before: Entry[],
+  by: string,
+) {
+  const projects = new Map(d.subjects.map((x) => [x.id, x.project]));
+  const key = (x: Entry) =>
+    by === "Project"
+      ? (x.project ?? projects.get(x.subject) ?? "")
+      : by === "Task"
+        ? x.task
+        : x.subject;
+  const previous = new Map(groups(before, key).map((x) => [x.key, x]));
+  const current = groups(rows, key);
+  const ids = new Set(current.map((x) => x.key));
+  for (const x of previous.values())
+    if (!ids.has(x.key)) current.push({ key: x.key, items: [], n: 0 });
+  return current.map((x) => ({
+    ...x,
+    active: Object.values(daily(x.items)).filter((a) => total(a) >= MIN).length,
+    previous: previous.get(x.key),
+  }));
+}
+
+export type Branch = {
+  id: string;
+  key: string;
+  label: string;
+  rows: Entry[];
+  children: Branch[];
+  count: number;
+  n: number;
+  tracked: number;
+  latest: number;
+  earliest: number;
+  date?: string;
+};
+export function historyTree(d: Data, rows: Entry[], by: string, sort: string) {
+  const projectMap = new Map(d.subjects.map((s) => [s.id, s.project]));
+  const labels = new Map(
+    (by === "Project" ? d.projects : d.tasks).map((x) => [x.id, x.name]),
+  );
+  const branch = (
+    key: string,
+    label: string,
+    items: Entry[],
+    children: Branch[] = [],
+    date?: string,
+  ): Branch => ({
+    id: JSON.stringify([by, key]),
+    key,
+    label,
+    rows: items,
+    children,
+    date,
+    count: count(items),
+    n: total(focus(items)),
+    tracked: total(items),
+    latest: items.reduce((n, x) => Math.max(n, x.start), 0),
+    earliest: items.reduce((n, x) => Math.min(n, x.start), Infinity),
+  });
+  const sorted = (a: Branch[]) =>
+    a.sort((a, b) =>
+      sort === "Longest"
+        ? b.tracked - a.tracked
+        : sort === "Newest"
+          ? b.latest - a.latest
+          : a.earliest - b.earliest,
+    );
+  if (["Subject", "Project", "Task"].includes(by)) {
+    const parts = groups(rows, (e) =>
+      by === "Subject"
+        ? e.subject
+        : by === "Task"
+          ? e.task
+          : (e.project ?? projectMap.get(e.subject) ?? ""),
+    );
+    return sorted(
+      parts.map(({ key, items }) =>
+        branch(
+          key,
+          by === "Subject"
+            ? subjectName(d, key)
+            : labels.get(key) || "Unassigned",
+          items,
+        ),
+      ),
+    );
+  }
+  const days = Object.entries(daily(rows)).map(([k, r]) =>
+    branch(
+      k,
+      formatDate(k, {
+        weekday: "short",
+        day: "numeric",
+        month: "short",
+        year: by === "Day" ? "numeric" : undefined,
+      }),
+      r,
+      [],
+      k,
+    ),
+  );
+  function combine(
+    list: Branch[],
+    key: (k: string) => string,
+    label: (k: string) => string,
+  ) {
+    const map = new Map<string, Branch[]>();
+    for (const item of list) {
+      const k = key(item.key);
+      if (!map.has(k)) map.set(k, []);
+      map.get(k)!.push(item);
+    }
+    return sorted(
+      [...map].map(([k, v]) =>
+        branch(
+          k,
+          label(k),
+          v.flatMap((x) => x.rows),
+          sorted(v),
+        ),
+      ),
+    );
+  }
+  if (by === "Day") return sorted(days);
+  if (by === "Week")
+    return combine(
+      days,
+      week,
+      (k) =>
+        "Week of " +
+        formatDate(k, { day: "numeric", month: "short", year: "numeric" }),
+    );
+  const months = combine(
+    days,
+    (k) => k.slice(0, 7),
+    (k) => formatDate(k + "-01", { month: "long" }),
+  );
+  return combine(
+    months,
+    (k) => k.slice(0, 4),
+    (k) => k,
+  );
 }

@@ -1,3 +1,4 @@
+import { syncKnowledge } from "./revision.ts";
 import { openDB } from "idb";
 import { z } from "zod";
 import {
@@ -118,7 +119,7 @@ export async function load(created?: () => void): Promise<Data> {
       cleanupDeferred = true;
     });
   const workspace = attach(checked(data), index);
-  if (!Object.hasOwn(data, "quotes")) {
+  if (!Object.hasOwn(data, "quotes") || !Object.hasOwn(data, "revision")) {
     // Competing windows must adopt the seed committed by the first writer.
     try {
       return await change(workspace, () => {}, { passive: true });
@@ -176,7 +177,11 @@ export async function change(
   const opts = typeof options === "boolean" ? { backup: options } : options;
   if ((opts.reset || opts.restore) && previous.timer)
     throw Error("Finish or discard the current timer first.");
-  const next = structuredClone(opts.restore?.data || previous);
+  // The materialized history is recomputed after validation. Avoid cloning it on every write.
+  const next = structuredClone({
+    ...(opts.restore?.data || previous),
+    knowledge: [] as Data["knowledge"],
+  });
   fn(next);
   const direction = opts.direction;
   const now = Date.now();
@@ -224,6 +229,7 @@ export async function change(
     const data = result.data;
     verify(data);
     validateExtras(data);
+    syncKnowledge(data, opts.restore ? undefined : previous);
     const clear =
       opts.reset ||
       opts.restore ||
@@ -621,6 +627,14 @@ export async function cleanup(clearWalls = false) {
         await stores.delete(k);
   }
   if (typeof window !== "undefined") {
+    if (all || reset === "layout")
+      for (const key of [
+        "report",
+        "history",
+        "list",
+        ...(all ? ["views"] : []),
+      ])
+        localStorage.removeItem("stoic.progress.v1." + key);
     if (all || restore || reset === "timer" || reset === "settings")
       localStorage.removeItem("stoic-check");
     if (

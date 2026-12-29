@@ -81,6 +81,36 @@ export const scapes: {
     levels: { Library: 0.42, Pages: 0.23, Writing: 0.17, Fireplace: 0.39 },
     pair: "Gke8g8JI2S4",
   },
+  {
+    id: "winter-air",
+    name: "Winter · Stillness",
+    levels: { Fireplace: 0.46, Wind: 0.19, Pages: 0.08 },
+    pair: "qH3fETPsqXU",
+  },
+  {
+    id: "spring-air",
+    name: "Spring · Renewal",
+    levels: { Birds: 0.31, River: 0.44, Forest: 0.28 },
+    pair: "jXAEIWcGXwE",
+  },
+  {
+    id: "summer-air",
+    name: "Summer · Vitality",
+    levels: { Ocean: 0.53, Wind: 0.15, Crickets: 0.1 },
+    pair: "w9S5ID3nfOc",
+  },
+  {
+    id: "monsoon-air",
+    name: "Monsoon · Tranquillity",
+    levels: { "Window rain": 0.47, "Light rain": 0.28, River: 0.22 },
+    pair: "cWJRvYR5YrI",
+  },
+  {
+    id: "autumn-air",
+    name: "Autumn · Reflection",
+    levels: { Forest: 0.43, Wind: 0.25, Writing: 0.12 },
+    pair: "Gke8g8JI2S4",
+  },
 ];
 export const piano = recordings.filter((r) => r.layer === "Piano");
 export const packs = Object.entries({ ...groups, Piano: ["Piano"] })

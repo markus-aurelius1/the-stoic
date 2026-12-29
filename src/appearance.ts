@@ -39,12 +39,13 @@ export function focusColors({ theme, accent }: Settings, black: boolean) {
   const custom = accentColors(accent, base.ground, base.ink);
   return { accent: custom["--accent"], onAccent: custom["--on-accent"] };
 }
-export function customColors({
-  theme,
-  accent,
-}: Pick<Settings, "accent" | "theme">) {
+export function customColors(
+  { theme, accent }: Pick<Settings, "accent" | "theme">,
+  black = false,
+) {
   if (!accent) return;
-  const { ground, ink, bg, soft, tint } = colorsFor(theme);
+  const { ground, ink, bg, soft, tint } =
+    (black && blackPalettes.get(theme)) || colorsFor(theme);
   const colors = accentColors(accent, ground, ink);
   // The 3:1 control colour can still be too faint for small text.
   const color = colors["--accent"];

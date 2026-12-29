@@ -1,3 +1,14 @@
+import { useSelection, MovingRows } from "./motion";
+import { lazy, Suspense } from "react";
+import { BookOpenCheck } from "lucide-react";
+import {
+  RevisionSettings,
+  SubjectsDialog,
+  TopicDialog,
+} from "./RevisionControls";
+import { indexFor } from "./revision";
+import "./revision.css";
+import { windowVisibility } from "./renderVisibility";
 import "./tokens.css";
 import {
   useImperativeHandle,
@@ -14,6 +25,8 @@ import { createPortal, flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import {
   Headphones,
+  ArrowUpRight,
+  CornerDownLeft,
   Sun,
   Timer,
   CalendarDays,
@@ -85,7 +98,6 @@ import {
   focus,
   total,
   projectOf,
-  movements,
   type Data,
   type Settings as Prefs,
 } from "./model";
@@ -129,17 +141,21 @@ import {
 } from "./history";
 import { ProgressPage } from "./ProgressPage";
 import { unlock, chime } from "./sound";
+import "./motion.css";
 import { SoundStudio, SoundControls, useEnvironmentAudio } from "./SoundStudio";
 import { FocusScreen } from "./FocusScreen.tsx";
 import { isScene } from "./snow.ts";
+import { landscape } from "./seasons.ts";
 import { useStudyWindow } from "./useStudyWindow";
 import { desktopBridge, miniState } from "./miniState";
 
+const Revision = lazy(() => import("./RevisionPage"));
 const navigation = {
-  Today: Sun,
   "Focus Studio": Timer,
+  Today: Sun,
   Tasks: ListChecks,
   Calendar: CalendarDays,
+  Revision: BookOpenCheck,
   Analytics: ChartNoAxesColumn,
 };
 const pages = Object.keys(navigation) as (keyof typeof navigation)[];
@@ -177,16 +193,22 @@ function Navigation({ ref }: { ref: Ref<IndicatePage> }) {
   useImperativeHandle(ref, () => indicate, []);
   const { page, go, open, d } = useApp();
   const current = sectionFor(pending ?? page);
+  const selection = useSelection<HTMLElement>(current);
   return (
     <header className="topbar">
       <a className="skip" href="#content">
         Skip to content
       </a>
-      <span className="brand">
+      <button
+        className="brand"
+        aria-label="The Stoic workspace menu"
+        data-tip="Workspace menu"
+        onClick={() => open({ type: "more" })}
+      >
         <img src="/icon.svg" width="28" height="28" alt="" />
-        The Stoic
-      </span>
-      <nav aria-label="Workspace">
+        The Stoic <ChevronRight />
+      </button>
+      <nav ref={selection} aria-label="Workspace">
         {pages.map((k) => {
           const I = navigation[k],
             running = k === "Focus Studio" && k !== page && d.timer?.from;
@@ -218,6 +240,15 @@ function Navigation({ ref }: { ref: Ref<IndicatePage> }) {
           More
         </button>
       </nav>
+      <button
+        className="find-action icon"
+        aria-label="Search and commands · Ctrl K"
+        data-tip="Quick actions · Ctrl K"
+        onClick={() => open({ type: "command" })}
+      >
+        <Search />
+        <kbd>Ctrl K</kbd>
+      </button>
       <div className="now-audio">
         <SoundControls />
         <Icon
@@ -261,7 +292,10 @@ function WorkspaceMenu() {
           Reminders{due.length ? " (" + due.length + ")" : ""}
         </button>
         <div className="row between">
-          <button onClick={() => show({ type: "sounds" })}>Sound Studio</button>
+          <button onClick={() => show({ type: "sounds" })}>
+            <Headphones />
+            Sound Studio
+          </button>
           <SoundControls />
         </div>
         <div className="row between">
@@ -317,7 +351,7 @@ function Palette() {
   const { d, open, go, start, undo, save, mini, setMini } = useApp(),
     [q, query] = useState("");
   type Command = [string, () => void, boolean?];
-  const ticking = d.studio.tick.kind !== "Off";
+
   const groups: Record<string, Command[]> = {
     Pages: [
       ...pages.map((k) => [pageLabel(k), () => go(k)] as [string, () => void]),
@@ -349,17 +383,7 @@ function Palette() {
         },
       ],
       ["Change backdrop", () => open({ type: "scene" })],
-      [
-        "Ticking",
-        () => {
-          if (!ticking) unlock();
-          void save((v) => {
-            v.studio.tick.kind = ticking ? "Off" : movements[1];
-          }, "Ticking changed");
-          open(null);
-        },
-        ticking,
-      ],
+      ["Ticking", () => open({ type: "sounds", text: "Ticking" })],
       [
         mini ? "Hide mini timer" : "Show mini timer",
         () => {
@@ -529,6 +553,7 @@ function Palette() {
                         aria-pressed={state}
                         onClick={() => run(i)}
                       >
+                        {index === i ? <CornerDownLeft /> : <ArrowUpRight />}
                         {shortcut ? name.slice(0, -shortcut[0].length) : name}
                         {shortcut && <kbd>{shortcut[1]}</kbd>}
                         {state !== undefined && (
@@ -556,6 +581,12 @@ function Modals({ m }: { m: Modal }) {
     s = d.settings,
     x = m.subject;
   switch (m.type) {
+    case "knowledge":
+      return <TopicDialog key={m.id} id={m.id!} />;
+    case "revision-settings":
+      return <RevisionSettings />;
+    case "revision-subjects":
+      return <SubjectsDialog />;
     case "storage":
       return <Storage />;
     case "trash":
@@ -649,7 +680,11 @@ function Modals({ m }: { m: Modal }) {
             </button>
           </div>
           <h3>Tasks</h3>
-          {!d.tasks.some((t) => subjects.has(t.subject)) && (
+          {!d.tasks.some((t) =>
+            t.project !== undefined
+              ? t.project === p.id
+              : subjects.has(t.subject),
+          ) && (
             <Empty
               label={subjects.size ? "New task" : "New subject"}
               act={() =>
@@ -679,7 +714,11 @@ function Modals({ m }: { m: Modal }) {
             </Empty>
           )}
           {d.tasks
-            .filter((t) => subjects.has(t.subject))
+            .filter((t) =>
+              t.project !== undefined
+                ? t.project === p.id
+                : subjects.has(t.subject),
+            )
             .map((t) => (
               <TaskRow key={t.id} t={t} compact />
             ))}
@@ -964,7 +1003,10 @@ function Tooltips() {
       if (!text) return clear();
       show({
         text,
-        x: Math.min(innerWidth - 125, Math.max(125, r.x + r.width / 2)),
+        x: Math.max(
+          Math.min(125, innerWidth / 2),
+          Math.min(innerWidth - 125, r.x + r.width / 2),
+        ),
         y: above ? r.y - 6 : r.bottom + 6,
         above,
         dialog: target.closest("dialog"),
@@ -1025,33 +1067,6 @@ function App({ initial, created }: { initial: Data; created: boolean }) {
     lastInput = useRef(initial.timer?.from || now),
     seen = useRef(new Set<string>()),
     busy = useRef(false);
-  useEffect(() => {
-    if (!desktopBridge) return;
-    const timer = d.timer;
-    function send() {
-      try {
-        const mode = !timer
-          ? "clear"
-          : !timer.from
-            ? "paused"
-            : timer.limit
-              ? "running"
-              : "indeterminate";
-        const value = timer?.limit
-          ? Math.min(
-              10000,
-              Math.floor((10000 * elapsed(timer, Date.now())) / timer.limit),
-            )
-          : 0;
-        desktopBridge?.postMessage("progress " + mode + " " + value);
-      } catch {}
-    }
-    send();
-    if (timer?.from && timer.limit) {
-      const id = setInterval(send, 1000);
-      return () => clearInterval(id);
-    }
-  }, [d.timer]);
   const { pip, mini, pop, onStart, radio, floating } = useStudyWindow(
     toast,
     d.settings.follow,
@@ -1068,71 +1083,13 @@ function App({ initial, created }: { initial: Data; created: boolean }) {
       [d, t ? now : 0],
     );
   const accentStyle = useMemo(
-    () => customColors(s) as React.CSSProperties | undefined,
-    [s.theme, s.accent],
+    () =>
+      customColors(
+        s,
+        page === "Focus Studio" && d.wallpapers.ground === "Black",
+      ) as React.CSSProperties | undefined,
+    [s.theme, s.accent, page, d.wallpapers.ground],
   );
-  useLayoutEffect(() => {
-    if (!s.motion || matchMedia("(prefers-reduced-motion: reduce)").matches)
-      return;
-    const selector =
-      ".tabs button.selected,.topbar nav button[aria-current],.modes button[aria-pressed=true]";
-    const positions = new WeakMap<Element, DOMRect>();
-    function update(el: Element) {
-      const parent = el.parentElement!;
-      const old = positions.get(parent),
-        next = el.getBoundingClientRect();
-      positions.set(parent, next);
-      if (
-        old &&
-        next.width &&
-        old.width &&
-        (old.left !== next.left || old.top !== next.top)
-      ) {
-        const color = getComputedStyle(el).backgroundColor;
-        el.animate(
-          [
-            { backgroundColor: "transparent" },
-            { backgroundColor: "transparent" },
-          ],
-          280,
-        );
-        el.animate(
-          [
-            {
-              backgroundColor: color,
-              transform:
-                "translate(" +
-                (old.left - next.left) +
-                "px," +
-                (old.top - next.top) +
-                "px) scaleX(" +
-                old.width / next.width +
-                ")",
-            },
-            { backgroundColor: color, transform: "none" },
-          ],
-          {
-            duration: 280,
-            easing: getComputedStyle(el).getPropertyValue("--settle"),
-            pseudoElement: "::before",
-          },
-        );
-      }
-    }
-    document.querySelectorAll(selector).forEach(update);
-    const observer = new MutationObserver((records) => {
-      for (const record of records) {
-        const el = record.target;
-        if (el instanceof Element && el.matches(selector)) update(el);
-      }
-    });
-    observer.observe(document.body, {
-      subtree: true,
-      attributes: true,
-      attributeFilter: ["class", "aria-current", "aria-pressed"],
-    });
-    return () => observer.disconnect();
-  }, [s.motion]);
   useLayoutEffect(() => rememberAppearance(s.theme), [s.theme]);
   function open(m: Modal | null) {
     if (m) message("");
@@ -1151,6 +1108,8 @@ function App({ initial, created }: { initial: Data; created: boolean }) {
       setModal((m) =>
         m &&
         [
+          "knowledge",
+          "revision-settings",
           "task",
           "entry",
           "project",
@@ -1289,7 +1248,7 @@ function App({ initial, created }: { initial: Data; created: boolean }) {
     if (modal?.type !== "complete") open(null);
     window.scrollTo(0, 0);
   }
-  const start: Context["start"] = (patch = {}) => {
+  const start: Context["start"] = (patch = {}, revising = false) => {
     unlock();
     const stamp = Date.now();
     tick(stamp);
@@ -1298,12 +1257,13 @@ function App({ initial, created }: { initial: Data; created: boolean }) {
     const started = save(
       (v) => {
         if (v.timer?.id !== t?.id) throw Error("Timer already changed.");
-        begin(v, stamp, patch);
+        begin(v, stamp, patch, revising);
       },
       t ? "Previous session saved, Timer started" : "Timer started",
     );
     onStart(started);
     if (
+      revising ||
       page === "Today" ||
       page === "Analytics" ||
       modal?.finished ||
@@ -1537,8 +1497,10 @@ function App({ initial, created }: { initial: Data; created: boolean }) {
       if (event.data === "mini:wake") checkClock(true);
     };
     desktopBridge?.addEventListener("message", wake);
+    desktopBridge?.addEventListener("message", windowVisibility);
     return () => {
       desktopBridge?.removeEventListener("message", wake);
+      desktopBridge?.removeEventListener("message", windowVisibility);
       window.removeEventListener("pagehide", rememberTimer);
       clearInterval(timer);
       channel?.removeEventListener("message", reload);
@@ -1551,6 +1513,51 @@ function App({ initial, created }: { initial: Data; created: boolean }) {
     document.title = t
       ? display(d, now) + ", The Stoic"
       : "The Stoic, " + pageLabel(page);
+    const summary = d.revision.reminder;
+    if (
+      summary &&
+      !modal &&
+      !t &&
+      new Date(now).toTimeString().slice(0, 5) >= summary
+    ) {
+      const n = indexFor(d, today).ready.length;
+      if (n)
+        once("revision-" + today, () => {
+          try {
+            if (localStorage.getItem("stoic-revision-summary") === today)
+              return;
+            localStorage.setItem("stoic-revision-summary", today);
+          } catch {}
+          toast(
+            "Revision · " +
+              n +
+              (n === 1 ? " topic" : " topics") +
+              " ready to revisit",
+          );
+        });
+    }
+    // An opted-in idle cutoff must also win over countdown expiry after sleep.
+    if (
+      t?.from &&
+      t.task &&
+      t.kind === "Focus" &&
+      s.idle > 0 &&
+      Math.min(now, endAt(t)) - Math.max(t.from, lastInput.current) >=
+        s.idle * MIN
+    ) {
+      const cut = Math.max(t.from, lastInput.current);
+      once(
+        t.id + "idle" + t.from,
+        () =>
+          void save((v) => {
+            if (v.timer?.id === t.id && v.timer.from === t.from) {
+              v.timer.parts = parts(v.timer, cut);
+              v.timer.from = 0;
+            }
+          }, "Paused at last input · idle time excluded"),
+      );
+      return;
+    }
     if (t?.from && now >= endAt(t)) {
       void end(true);
       return;
@@ -1719,9 +1726,11 @@ function App({ initial, created }: { initial: Data; created: boolean }) {
           ? modal.action && modal.id === "focus"
             ? "break"
             : "finished"
-          : modal
+          : modal?.type === "review"
             ? "return"
-            : "",
+            : modal
+              ? "blocked"
+              : "",
       ),
     }),
     [d, modal, colors, options],
@@ -1799,6 +1808,7 @@ function App({ initial, created }: { initial: Data; created: boolean }) {
       }}
     >
       <div
+        data-page={sectionFor(page)}
         className={
           "app " +
           (!s.motion ? "still " : "") +
@@ -1811,16 +1821,9 @@ function App({ initial, created }: { initial: Data; created: boolean }) {
             ? "black"
             : undefined
         }
-        data-drawn={isScene(s.scene) || undefined}
-        style={
-          page === "Focus Studio" && black && s.accent
-            ? ({
-                ...accentStyle,
-                "--accent": colors.accent,
-                "--on-accent": colors.onAccent,
-              } as React.CSSProperties)
-            : accentStyle
-        }
+        data-drawn={isScene(s.scene) || !!landscape(s.scene) || undefined}
+        data-landscape={landscape(s.scene)?.season}
+        style={accentStyle}
       >
         <SoundStudio>
           <Environment />
@@ -1833,17 +1836,30 @@ function App({ initial, created }: { initial: Data; created: boolean }) {
               {page === "Focus Studio" ? (
                 <FocusScreen />
               ) : (
-                <main id="content" tabIndex={-1} key={sectionFor(page)}>
+                <MovingRows
+                  revision={d.rev}
+                  motion={
+                    s.motion &&
+                    (page === "Calendar" ||
+                      page === "Tasks" ||
+                      page === "Today")
+                  }
+                  key={sectionFor(page)}
+                >
                   {page === "Today" ? (
                     <Today />
                   ) : page === "Tasks" ? (
                     <Planner />
                   ) : page === "Calendar" ? (
                     <Calendar />
+                  ) : page === "Revision" ? (
+                    <Suspense fallback={<p role="status">Opening revision…</p>}>
+                      <Revision />
+                    </Suspense>
                   ) : (
                     <ProgressPage />
                   )}
-                </main>
+                </MovingRows>
               )}
               {pip &&
                 !radio.host &&
@@ -1861,17 +1877,14 @@ function App({ initial, created }: { initial: Data; created: boolean }) {
                       } else if (command === "close") void pop(false);
                       else if (command === "expand" || command === "collapse") {
                         try {
-                          pip.resizeBy(0, command === "expand" ? 140 : -140);
+                          pip.resizeBy(
+                            0,
+                            (command === "expand" ? 248 : 108) -
+                              pip.innerHeight,
+                          );
                         } catch {
                           /* Browser controls sizing. */
                         }
-                      } else if (command === "wide" || command === "small") {
-                        try {
-                          pip.resizeBy(
-                            (command === "wide" ? 700 : 264) - pip.innerWidth,
-                            (command === "wide" ? 140 : 72) - pip.innerHeight,
-                          );
-                        } catch {}
                       } else transport(command);
                     }}
                   />,

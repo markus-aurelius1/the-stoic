@@ -1,3 +1,4 @@
+import { syncKnowledge } from "../src/revision.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import "fake-indexeddb/auto";
@@ -80,6 +81,7 @@ function workspace() {
     milestone: false,
   });
   syncLabels(d);
+  syncKnowledge(d);
   return d;
 }
 for (const mode of ["keep", "cascade", "transfer"]) {
@@ -103,6 +105,7 @@ for (const mode of ["keep", "cascade", "transfer"]) {
       const copy = restoreData(JSON.parse(JSON.stringify(d)));
       restoreBins(copy, [copy.trash[0].id]);
       verify(copy);
+      syncKnowledge(copy);
       assert.deepEqual(copy, before);
     },
   );
@@ -171,6 +174,7 @@ test("Every granular reset produces a reloadable workspace and protects unrelate
   for (const key of Object.keys(resetLabels)) {
     const d = workspace();
     resetData(d, key, at + MIN);
+    syncKnowledge(d);
     verify(d);
     assert.deepEqual(restoreData(d), d);
     assert.equal(

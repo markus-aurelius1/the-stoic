@@ -13,6 +13,7 @@ import type { EnvironmentFiles } from "./store.ts";
 type Table = Collection | "trash";
 type Row = RecordRow | Data["trash"][number];
 type Section =
+  | "revision"
   | "quotes"
   | "settings"
   | "wallpapers"
@@ -64,6 +65,7 @@ export const cursor = (label: string, group?: string): Cursor => ({
 export const depth = 100;
 const tables: Table[] = [...collections, "trash"];
 const sections: Section[] = [
+  "revision",
   "settings",
   "quotes",
   "wallpapers",

@@ -5,11 +5,40 @@
   display: block;
   pointer-events: none;
 }
-.immersive[data-drawn] :is(.topbar, .focustoday, .about, .focus-quote) {
+
+/* Keep reading contrast on the lettering, leaving the scene continuous. */
+.immersive[data-drawn]
+  :is(
+    .topbar,
+    .focustoday,
+    .about,
+    .focus-quote,
+    .intent,
+    .intention,
+    .controls,
+    .dock
+  ) {
+  --muted: color-mix(in srgb, var(--ink) 92%, var(--ground));
+}
+.immersive[data-drawn]
+  .studio
+  :is(.intent, .about, .intention, .focustoday, .focus-quote) {
+  color: var(--ink);
   text-shadow:
     0 0 3px var(--ground),
-    0 0 5px var(--ground),
-    0 0 9px var(--ground);
+    0 1px 8px var(--ground);
+}
+.immersive[data-drawn] :is(.about, .focustoday) button,
+.immersive[data-drawn] .intention::placeholder {
+  text-shadow: inherit;
+}
+.immersive[data-drawn] .studio input.intention:focus {
+  background: color-mix(in srgb, var(--ground) 75%, transparent);
+}
+.immersive[data-landscape] .studio :is(.modes, .dock) {
+  background: color-mix(in srgb, var(--card) 78%, transparent);
+  backdrop-filter: blur(12px);
+  box-shadow: none;
 }
 
 .hero .backdrop-panel {
@@ -112,12 +141,50 @@
   }
 }
 
-.immersive[data-drawn] :is(.topbar, .focustoday, .about) button {
-  text-shadow: inherit;
-}
-
 @media (max-width: 359px) {
   .backdrop-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.season-strip {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+.season-strip img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1.37;
+  object-fit: cover;
+  border-radius: 9px;
+  margin-bottom: 6px;
+}
+.season-strip [aria-pressed="true"] img {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.studio .dock .backdrop-panel .browse-studio {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  font-weight: 600;
+  margin: 8px 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+}
+@media (max-width: 430px) {
+  .studiofoot .backdrop-panel .season-strip button {
+    font-size: 11px;
+    text-align: center;
+  }
+  .season-strip {
+    gap: 5px;
+  }
+}
+@media (max-width: 340px) {
+  .season-strip {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }

@@ -2,7 +2,13 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import sharp from "sharp";
 import { initial, restoreData, scenes } from "../src/model.ts";
-import { backdrops, nextBackdrop, select } from "../src/wallpaper.ts";
+import {
+  backdrops,
+  catalogue,
+  nextBackdrop,
+  select,
+} from "../src/wallpaper.ts";
+import { landscapes, seasons, artURL, seasonOf } from "../src/seasons.ts";
 test("rotation cycles through drawn backdrops and honours favourites", () => {
   const d = initial();
   assert.deepEqual(backdrops, [
@@ -14,14 +20,14 @@ test("rotation cycles through drawn backdrops and honours favourites", () => {
     "stars",
     "plain",
   ]);
-  assert.deepEqual(Object.keys(scenes), [...backdrops, "custom"]);
+  assert.deepEqual(Object.keys(scenes), [...catalogue, "custom"]);
   d.settings.scene = "custom";
   d.wallpapers.photo = "personal";
-  for (const id of [...backdrops, "snowfall"]) {
+  for (const id of [...catalogue, "snowfall"]) {
     assert.equal(nextBackdrop(d), id);
     select(d, id);
   }
-  assert.equal(d.wallpapers.recent.length, 7);
+  assert.equal(d.wallpapers.recent.length, catalogue.length);
   assert.equal(d.wallpapers.photo, "personal");
   d.wallpapers.pool = "Favourites";
   assert.equal(nextBackdrop(d), undefined);
@@ -51,4 +57,26 @@ test("Legacy settings get motion preferences without overwriting existing select
   assert.equal(saved.settings.motion, false);
   assert.equal(saved.wallpapers.look.blur, 0);
   assert.equal(saved.wallpapers.look.fit, "Fill");
+});
+
+test("each season has four UHD photos, a study and an original print", async () => {
+  const data = initial();
+  data.wallpapers.pool = "Current season";
+  for (const season of seasons) {
+    const selection = landscapes.filter((s) => s.season === season);
+    assert.equal(selection.length, 6);
+    assert.equal(selection.filter((s) => s.room).length, 1);
+    assert.equal(selection.filter((s) => s.kind === "Minimal").length, 1);
+    for (const scene of selection) {
+      select(data, scene.id);
+      assert.equal(seasonOf(nextBackdrop(data)), season);
+      const meta = await sharp("public" + artURL(scene)).metadata();
+      assert(meta.width >= (scene.room ? 1600 : 3840));
+      assert(meta.height >= (scene.room ? 900 : 2160));
+      assert.equal(
+        (await sharp("public" + artURL(scene, true)).metadata()).width,
+        520,
+      );
+    }
+  }
 });

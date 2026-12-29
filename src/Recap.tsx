@@ -10,7 +10,7 @@ export function Recap() {
     { timer: t, used } = modal!.finished!,
     task = d.tasks.find((x) => x.id === t.task);
   const quality = d.entries.find((x) => x.group === t.id)?.quality;
-  const [summary, reward] = useMemo(() => {
+  const [summary, reward, previousRows] = useMemo(() => {
     const before = d.entries.filter((x) => x.group !== t.id),
       after = todayData(d, d.entries, today),
       previous = todayData(d, before, today);
@@ -33,7 +33,7 @@ export function Recap() {
       }
       return "";
     };
-    return [after, newly()] as const;
+    return [after, newly(), previous.r] as const;
   }, [d, t.id, today]);
   const ref = useRef<HTMLDivElement>(null);
   function rate(n: Entry["quality"]) {
@@ -68,7 +68,9 @@ export function Recap() {
   return (
     <div className="recap" ref={ref}>
       <div className="about saved">
-        {t.title || task?.name || subjectName(d, t.subject)}{" "}
+        <span title={t.title || task?.name || subjectName(d, t.subject)}>
+          {t.title || task?.name || subjectName(d, t.subject)}
+        </span>{" "}
         <strong>{duration(used)} saved</strong>
       </div>
       {task && (
@@ -80,18 +82,20 @@ export function Recap() {
               void save((v) => complete(v, t.task, Date.now()), "Task updated")
             }
           />
-          Done with {task.name}
+          <span title={task.name}>Done with {task.name}</span>
         </label>
       )}
       <DayRibbon date={today} rows={d.entries} land={t.id} />
       <div className="row between">
-        <small>{reward || "Today"}</small>
+        <small className={reward ? "earned" : undefined}>
+          {reward || "Today"}
+        </small>
         <b>
           <Measure value={duration(summary.n)} />
           {!!summary.goal && " / " + duration(summary.goal)}
         </b>
       </div>
-      <GoalTrack rows={summary.r} goal={summary.goal} />
+      <GoalTrack rows={summary.r} goal={summary.goal} previous={previousRows} />
       <p>How was your focus?</p>
       <div className="tabs" aria-label="Focus quality" role="group">
         {ratings.map((name, i) => (

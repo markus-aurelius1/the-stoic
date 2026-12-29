@@ -1,9 +1,13 @@
+import { useSelection } from "./motion";
+import { renderHidden } from "./renderVisibility.ts";
 import { Recap } from "./Recap.tsx";
 import { newTask } from "./model.ts";
 import { flushSync } from "react-dom";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   Maximize,
+  ChevronDown,
+  SlidersHorizontal,
   Minimize,
   NotebookPen,
   Pause,
@@ -12,10 +16,10 @@ import {
   Square,
   Volume2,
 } from "lucide-react";
-import { useApp, Icon } from "./ui.tsx";
+import { useApp, Icon, SubjectIcon } from "./ui.tsx";
 import { FocusToday } from "./FocusToday.tsx";
-import { SoundPanel } from "./SoundStudio.tsx";
-import { BackdropButton, ToolPanel } from "./Backdrop.tsx";
+
+import { BackdropButton } from "./Backdrop.tsx";
 import { FocusQuote } from "./FocusQuote.tsx";
 import { progress } from "./backdrop.ts";
 import { desktopBridge } from "./miniState.ts";
@@ -25,6 +29,7 @@ import {
   endAt,
   limit,
   subjectName,
+  taskName,
   MIN,
   type Draft,
 } from "./model.ts";
@@ -99,14 +104,14 @@ function Caps() {
       timeout: number;
     function draw() {
       clearTimeout(timeout);
-      if (cancelled || document.hidden || !canvas.clientWidth) return;
+      if (cancelled || renderHidden() || !canvas.clientWidth) return;
       const css = getComputedStyle(canvas);
       const falling = renderer.draw(
         Array.from(host.querySelectorAll<HTMLElement>("[data-place]")),
         {
           now: performance.now(),
           depth: progress(timer.current ?? undefined, Date.now()),
-          still: !motion || media.matches,
+          still: !motion || media.matches || d.wallpapers.atmosphere.paused,
           flip,
           color: css.getPropertyValue("--flake").trim(),
           under: css.getPropertyValue("--flake-under").trim(),
@@ -116,12 +121,13 @@ function Caps() {
         timeout = window.setTimeout(draw, falling ? 16 : 1000);
     }
     function reset() {
-      if (!document.hidden) renderer.clear();
+      if (!renderHidden()) renderer.clear();
       draw();
     }
     const watch = new ResizeObserver(draw);
     watch.observe(canvas);
     document.addEventListener("visibilitychange", draw);
+    document.addEventListener("stoic-visibility", draw);
     media.addEventListener("change", draw);
     document.fonts.addEventListener("loadingdone", reset);
     void document.fonts.ready.then(draw);
@@ -130,6 +136,7 @@ function Caps() {
       clearTimeout(timeout);
       watch.disconnect();
       document.removeEventListener("visibilitychange", draw);
+      document.removeEventListener("stoic-visibility", draw);
       media.removeEventListener("change", draw);
       document.fonts.removeEventListener("loadingdone", reset);
     };
@@ -140,6 +147,7 @@ function Caps() {
     flip,
     d.settings.theme,
     d.wallpapers.ground,
+    d.wallpapers.atmosphere.paused,
   ]);
   return <canvas aria-hidden ref={ref} className="caps" />;
 }
@@ -211,9 +219,15 @@ function Tools() {
         <NotebookPen />
         Notes
       </button>
-      <ToolPanel name="Sound" shortcut="s" icon={<Volume2 />}>
-        <SoundPanel />
-      </ToolPanel>
+      <button
+        data-key="s"
+        onClick={(e) => {
+          e.currentTarget.focus();
+          open({ type: "sounds" });
+        }}
+      >
+        <Volume2 /> Sound
+      </button>
       <BackdropButton />
       <button
         aria-label="Mini timer"
@@ -238,6 +252,24 @@ function Tools() {
   );
 }
 
+// A fixed scale keeps the minute divisions still as the hands advance.
+const divisions = Array.from({ length: 61 }, (_, i) => <i key={i} />);
+function SessionScale({ fraction }: { fraction: number }) {
+  const percent = Math.round(fraction * 100);
+  return (
+    <div
+      className="session-scale"
+      role="progressbar"
+      aria-label="Session progress"
+      aria-valuenow={percent}
+      data-tip={percent + "% complete"}
+    >
+      {divisions}
+      <span style={{ transform: "scaleX(" + fraction + ")" }} />
+      <b style={{ transform: "translateX(" + fraction * 100 + "cqw)" }} />
+    </div>
+  );
+}
 function TimeEditor({ close }: { close: () => void }) {
   const { d, open, save } = useApp(),
     [digits, set] = useState(
@@ -264,49 +296,51 @@ function TimeEditor({ close }: { close: () => void }) {
   }
   return (
     <>
-      <div className="digits editor" data-size={typedTime(digits).length}>
-        <input
-          aria-label="Duration in hours, minutes and seconds"
-          autoComplete="off"
-          inputMode="numeric"
-          ref={input}
-          value={typedTime(digits)}
-          aria-invalid={error}
-          onKeyDown={(e) => {
-            const el = e.currentTarget;
-            if (e.key === "Enter") {
+      <div className="dial-window">
+        <div className="digits editor" data-size={typedTime(digits).length}>
+          <input
+            aria-label="Duration in hours, minutes and seconds"
+            autoComplete="off"
+            inputMode="numeric"
+            ref={input}
+            value={typedTime(digits)}
+            aria-invalid={error}
+            onKeyDown={(e) => {
+              const el = e.currentTarget;
+              if (e.key === "Enter") {
+                e.preventDefault();
+                void apply(parseTime(digits));
+                return;
+              }
+              if (
+                !["Backspace", "Delete", "Escape"].includes(e.key) &&
+                !/^\d$/.test(e.key)
+              )
+                return;
               e.preventDefault();
-              void apply(parseTime(digits));
-              return;
-            }
-            if (
-              !["Backspace", "Delete", "Escape"].includes(e.key) &&
-              !/^\d$/.test(e.key)
-            )
-              return;
-            e.preventDefault();
-            const next = editTime(
-              digits,
-              e.key,
-              el.selectionEnd !== el.selectionStart,
-            );
-            if (next === null) close();
-            else {
-              el.setSelectionRange(el.value.length, el.value.length);
-              set(next);
-              fail(false);
-            }
-          }}
-          onChange={(e) => {
-            const raw = e.target.value
-              .replace(/:/g, "")
-              .replace(/^0+(?=\d)/, "");
-            if (/^\d{0,6}$/.test(raw)) {
-              set(raw);
-              fail(false);
-            }
-          }}
-        />
+              const next = editTime(
+                digits,
+                e.key,
+                el.selectionEnd !== el.selectionStart,
+              );
+              if (next === null) close();
+              else {
+                el.setSelectionRange(el.value.length, el.value.length);
+                set(next);
+                fail(false);
+              }
+            }}
+            onChange={(e) => {
+              const raw = e.target.value
+                .replace(/:/g, "")
+                .replace(/^0+(?=\d)/, "");
+              if (/^\d{0,6}$/.test(raw)) {
+                set(raw);
+                fail(false);
+              }
+            }}
+          />
+        </div>
       </div>
       <div className="about lengths">
         {[15, 25, 45, 60, 90].map((n) => (
@@ -370,22 +404,35 @@ function About() {
       {rest ? (
         "Break"
       ) : (
-        <button title={name} onClick={() => open({ type: "chooseSubject" })}>
-          {name}
+        <button
+          className="subject-pick"
+          title={name}
+          onClick={() => open({ type: "chooseSubject" })}
+        >
+          <SubjectIcon s={d.subjects.find((s) => s.id === x.subject)} />
+          <span>{name}</span>
+          <ChevronDown />
         </button>
       )}
       <span>
         {!t
           ? limit(x)
-            ? ", " + lengthLabel(x.minutes)
+            ? " " + lengthLabel(x.minutes)
             : ""
           : !t.from
-            ? ", paused"
+            ? " paused"
             : t.limit
               ? " until " + localTime(endAt(t))
               : " since " + localTime(t.parts[0]?.start ?? t.from)}
-        {x.mode === "Pomodoro" && ", round " + x.round + " of " + x.rounds}
+        {x.mode === "Pomodoro" && " · round " + x.round + " of " + x.rounds}
       </span>
+      {!t && !rest && (
+        <Icon
+          i={SlidersHorizontal}
+          label="Timer options"
+          act={() => open({ type: "timer" })}
+        />
+      )}
     </div>
   );
 }
@@ -485,6 +532,7 @@ function Actions({ time }: { time: number }) {
     <div className="controls row transport">
       <button
         className="primary"
+        data-tip="Space"
         aria-label={!t ? "Start " + d.draft.kind.toLowerCase() : undefined}
         onClick={toggle}
       >
@@ -547,6 +595,7 @@ export function FocusScreen() {
     if (!clock && !t?.from) return;
     let id: number;
     function update() {
+      if (renderHidden()) return;
       const now = Date.now();
       id = window.setTimeout(
         () => flushSync(update),
@@ -556,6 +605,7 @@ export function FocusScreen() {
     }
     update();
     document.addEventListener("visibilitychange", refresh);
+    document.addEventListener("stoic-visibility", refresh);
     function refresh() {
       clearTimeout(id);
       update();
@@ -563,6 +613,7 @@ export function FocusScreen() {
     return () => {
       clearTimeout(id);
       document.removeEventListener("visibilitychange", refresh);
+      document.removeEventListener("stoic-visibility", refresh);
     };
   }, [clock, t?.from, t?.limit]);
   useEffect(() => {
@@ -571,7 +622,13 @@ export function FocusScreen() {
       show(false);
     }
   }, [t, finished]);
+  const task =
+    !clock && !finished && x.kind === "Focus" && x.task
+      ? taskName(d, x.task)
+      : undefined;
+  const caption = task || t?.title;
   const mode = clock ? "Clock" : x.mode;
+  const selection = useSelection<HTMLDivElement>(mode);
   const parts = clock ? formatter.formatToParts(time) : [];
   const value = finished
     ? "00:00"
@@ -626,12 +683,32 @@ export function FocusScreen() {
       id="content"
       tabIndex={-1}
       aria-label="Focus timer"
+      data-state={
+        finished
+          ? "finished"
+          : clock
+            ? "clock"
+            : !t
+              ? "ready"
+              : !t.from
+                ? "paused"
+                : t.kind === "Break"
+                  ? "break"
+                  : "running"
+      }
+      data-summary={finished?.timer.kind}
+      data-pool={d.quotes.pool}
       className={
         "hero studio" + (idle ? " idle" : "") + (finished ? " finished" : "")
       }
     >
       <div className="timerbody">
-        <div className="modes" role="group" aria-label="Timer mode">
+        <div
+          ref={selection}
+          className="modes"
+          role="group"
+          aria-label="Timer mode"
+        >
           {(
             [
               x.mode === "Pomodoro" || x.mode === "Stopwatch"
@@ -645,6 +722,13 @@ export function FocusScreen() {
             <button
               key={name}
               disabled={!!finished || (!!t && mode !== name)}
+              data-tip={
+                mode === name && !clock
+                  ? t
+                    ? "Session notes"
+                    : "Timer options"
+                  : undefined
+              }
               aria-pressed={mode === name}
               onClick={() => (t ? open({ type: "notes" }) : select(name))}
             >
@@ -652,51 +736,55 @@ export function FocusScreen() {
             </button>
           ))}
         </div>
-        {t?.title && <p className="intent">{t.title}</p>}
         {editing && ready ? (
           <TimeEditor close={close} />
         ) : (
           <>
-            <div
-              className={
-                "digits" +
-                (flip ? " flip" : "") +
-                (t && !t.from ? " paused" : "")
-              }
-              role="timer"
-              aria-label={clock ? localTime(time) : value}
-              data-size={value.length}
-            >
-              {flip
-                ? value
-                    .split(":")
-                    .map((pair, i, all) => (
-                      <Card
-                        key={all.length - i}
-                        value={pair}
-                        place={all.length - i}
+            <div className="dial-window">
+              <div
+                className={
+                  "digits" +
+                  (flip ? " flip" : "") +
+                  (t && !t.from ? " paused" : "")
+                }
+                role="timer"
+                aria-label={clock ? localTime(time) : value}
+                data-size={value.length}
+              >
+                {flip
+                  ? value
+                      .split(":")
+                      .map((pair, i, all) => (
+                        <Card
+                          key={all.length - i}
+                          value={pair}
+                          place={all.length - i}
+                        />
+                      ))
+                  : Array.from(value, (char, i) => (
+                      <Digit
+                        key={value.length - i}
+                        char={char}
+                        place={value.length - i - 1}
                       />
-                    ))
-                : Array.from(value, (char, i) => (
-                    <Digit
-                      key={value.length - i}
-                      char={char}
-                      place={value.length - i - 1}
-                    />
-                  ))}
-              {period && <small>{period}</small>}
-              {snow && <Caps />}
-              {ready && (
-                <button
-                  ref={ref}
-                  className="edit-clock"
-                  aria-label={"Edit time " + value}
-                  onClick={() =>
-                    limit(x) ? edit(true) : open({ type: "timer" })
-                  }
-                />
-              )}
+                    ))}
+                {period && <small>{period}</small>}
+                {snow && <Caps />}
+                {ready && (
+                  <button
+                    ref={ref}
+                    className="edit-clock"
+                    aria-label={"Edit time " + value}
+                    onClick={() =>
+                      limit(x) ? edit(true) : open({ type: "timer" })
+                    }
+                  />
+                )}
+              </div>
             </div>
+            {!clock && !finished && !!(t ? t.limit : limit(x)) && (
+              <SessionScale fraction={t ? progress(t, time) : 0} />
+            )}
             {clock ? (
               <div className="about">
                 {new Date(time).toLocaleDateString(undefined, {
@@ -710,15 +798,21 @@ export function FocusScreen() {
                 ) : (
                   <>
                     <About />
-                    {ready && x.kind === "Focus" ? (
-                      <Intention />
-                    ) : (
-                      t &&
-                      x.kind === "Focus" && (
-                        <span className="intention" aria-hidden>
-                          &nbsp;
-                        </span>
-                      )
+                    {x.kind === "Focus" && !finished && (
+                      <div className="focus-line">
+                        {caption && (
+                          <span className="intent" title={caption}>
+                            {caption}
+                          </span>
+                        )}
+                        {ready ? (
+                          <Intention />
+                        ) : task && t?.title && t.title !== task ? (
+                          <span className="intention" title={t.title}>
+                            {t.title}
+                          </span>
+                        ) : null}
+                      </div>
                     )}
                     <Actions time={time} />
                   </>

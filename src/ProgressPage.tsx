@@ -1,9 +1,13 @@
 import { useEffect, useRef } from "react";
 import { useApp } from "./ui.tsx";
 import { Achievements, Dashboard, Sections } from "./Progress.tsx";
-import { Reports, useReport } from "./reports.tsx";
+import { useReport } from "./ReportControls.tsx";
+import { lazy, Suspense } from "react";
+const Reports = lazy(() => import("./reports.tsx"));
 import { Log } from "./history.tsx";
 import { Goals } from "./today.tsx";
+import "./Journal.css";
+import { ProgressRevision } from "./RevisionControls";
 
 export function ProgressPage() {
   const { page } = useApp(),
@@ -16,7 +20,10 @@ export function ProgressPage() {
       e.target instanceof Element
         ? e.target.closest<HTMLElement>("[data-subject]")?.dataset.subject
         : undefined;
+    let active: string | undefined;
     function show(id?: string) {
+      if (active === id) return;
+      active = id;
       root.querySelectorAll<HTMLElement>("[data-subject]").forEach((el) => {
         el.toggleAttribute(
           "data-faded",
@@ -31,6 +38,7 @@ export function ProgressPage() {
       show(pin);
     }
     function click(e: Event) {
+      if (!(e.target instanceof Element && e.target.closest(".legend"))) return;
       const id = subject(e);
       if (id !== undefined) {
         pin = pin === id ? undefined : id;
@@ -55,10 +63,27 @@ export function ProgressPage() {
             .querySelectorAll<HTMLButtonElement>("button:not(:disabled)"),
         );
         e.preventDefault();
-        a[
-          a.indexOf(e.target as HTMLButtonElement) +
-            (["ArrowLeft", "ArrowUp"].includes(e.key) ? -1 : 1)
-        ]?.focus();
+        const vertical = ["ArrowUp", "ArrowDown"].includes(e.key),
+          year = e.target.closest(".year"),
+          hours = e.target.closest(".hours");
+        const stride =
+          year && !vertical
+            ? 7
+            : hours && vertical
+              ? hours.firstElementChild!.querySelectorAll("button").length
+              : 1;
+        const next =
+          a[
+            a.indexOf(e.target as HTMLButtonElement) +
+              stride * (["ArrowLeft", "ArrowUp"].includes(e.key) ? -1 : 1)
+          ];
+        if (next) {
+          if (year || hours) {
+            e.target.tabIndex = -1;
+            next.tabIndex = 0;
+          }
+          next.focus();
+        }
       }
     }
     root.addEventListener("pointerover", hover);
@@ -82,7 +107,16 @@ export function ProgressPage() {
     <div ref={ref} className="stack progresspage">
       <Sections />
       {page === "Reports" ? (
-        <Reports state={report} />
+        <Suspense
+          fallback={
+            <section role="status" className="reportLoading">
+              <h1>Analytics</h1>
+              <p>Preparing your study history…</p>
+            </section>
+          }
+        >
+          <Reports state={report} />
+        </Suspense>
       ) : page === "Time log" ? (
         <Log />
       ) : page === "Goals" ? (
@@ -90,7 +124,10 @@ export function ProgressPage() {
       ) : page === "Achievements" ? (
         <Achievements />
       ) : (
-        <Dashboard />
+        <>
+          <ProgressRevision />
+          <Dashboard />
+        </>
       )}
     </div>
   );

@@ -45,3 +45,7 @@ Focus ships with 1,000 quotations, including 185 selected for different stages o
 - [Benjamin Franklin, The Way to Wealth, 1810 edition](https://www.gutenberg.org/cache/epub/43855/pg43855-images.html) — 52 entries.
 
 The source editions are available for reuse in the United States; consult applicable local copyright law before redistribution. The primary texts include old translations. See the [Project Gutenberg license](https://www.gutenberg.org/policy/license.html).
+
+## Seasonal scenery
+
+See [photograph credits and licence links](public/scenery/credits.md) for the 20 photographs. Distributions include the same credits at `dist/scenery/credits.md`. Keep them with the images and retain each photograph’s licence for adaptations. The five new digital paintings were created for The Stoic with OpenAI image generation. See [art directions](docs/season-art.md). The five landscape prints are original procedural compositions from `scripts/season-prints.mjs`. Project-created scenery is distributed under the project licence. No archived illustrations are included.

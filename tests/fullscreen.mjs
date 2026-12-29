@@ -39,7 +39,7 @@ try {
   await page.keyboard.press("Tab");
   await check(false);
   await page.keyboard.press("s");
-  await page.locator(".backdrop-panel").waitFor();
+  await page.getByRole("dialog", { name: "Sound Studio" }).waitFor();
   await page.waitForTimeout(4900);
   await check(false);
   await page.keyboard.press("Escape");

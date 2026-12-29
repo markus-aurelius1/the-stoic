@@ -1,6 +1,8 @@
+import { syncKnowledge, type Knowledge } from "./revision.ts";
 import { palette } from "./tones.ts";
 import { steps } from "./quotes.ts";
 import { scenes as backdrops } from "./snow.ts";
+import { landscapes, lights } from "./seasons.ts";
 import { z } from "zod";
 export const MIN = 60000,
   HOUR = 60 * MIN;
@@ -90,6 +92,7 @@ export const scenes: Record<string, string> = {
   ...Object.fromEntries(
     Object.entries(backdrops).map(([id, s]) => [id, s.name]),
   ),
+  ...Object.fromEntries(landscapes.map((s) => [s.id, s.name])),
   custom: "Your image",
 };
 const str = z.string(),
@@ -106,6 +109,7 @@ const label = z.object({
   description: str.optional(),
 });
 const subject = label.extend({
+  inactive: bool.optional(),
   icon: str,
   color: z.string().regex(/^#[a-f0-9]{6}$/i),
   project: str,
@@ -119,6 +123,34 @@ const project = label.extend({
 const task = z.object({
   ...optionalArchive,
   event: bool.optional(),
+  project: str.optional(),
+  series: id.optional(),
+  review: z
+    .object({
+      archived: bool.optional(),
+      dismissed: str.optional(),
+      anchor: str.optional(),
+      planned: date.optional(),
+      defer: date.optional(),
+      log: z
+        .array(
+          z.object({
+            anchor: id,
+            at: num,
+            action: z.enum([
+              "Scheduled",
+              "Deferred",
+              "Dismissed",
+              "Archived",
+              "Restored",
+              "Reset",
+            ]),
+            date,
+          }),
+        )
+        .optional(),
+    })
+    .optional(),
   id,
   name: id,
   subject: str,
@@ -150,6 +182,8 @@ const meta = z.object({
 });
 const times = z.object({ start: num, end: num });
 const entry = meta.extend({
+  study: z.enum(["auto", "revision"]).optional(),
+  correction: z.enum(["learning", "revision", "auto"]).optional(),
   quality: z.union([z.literal(1), z.literal(2), z.literal(3)]).optional(),
   ...optionalArchive,
   id,
@@ -166,6 +200,7 @@ const config = z.object({
 });
 const draft = meta.extend(config.shape);
 const timer = draft.extend({
+  revising: bool.optional(),
   id,
   from: num,
   parts: z.array(times),
@@ -232,7 +267,19 @@ export const lookSchema = z.object({
   accent: bool.default(true),
 });
 export type Look = z.infer<typeof lookSchema>;
+export const atmosphereSchema = z.object({
+  haze: num.max(100).default(100),
+  paused: bool.default(false),
+  speed: num.min(25).max(175).default(100),
+  brightness: num.max(150).default(100),
+  dim: num.max(90).default(0),
+  light: z.enum(lights).default("Original"),
+  quality: z.enum(["Adaptive", "Battery saver", "High"]).default("Adaptive"),
+  lightning: bool.default(false),
+});
+export type Atmosphere = z.infer<typeof atmosphereSchema>;
 const wallpapers = z.object({
+  atmosphere: atmosphereSchema.prefault({}),
   photo: str.optional(),
   snow: bool.default(true),
   look: lookSchema.prefault({}),
@@ -251,6 +298,8 @@ const wallpapers = z.object({
         name: id,
         ...optionalArchive,
         scene: id,
+        atmosphere: atmosphereSchema.optional(),
+        amount: z.enum(["Light", "Medium", "Heavy"]).optional(),
         files: id.optional(),
         look: lookSchema,
         levels: mix,
@@ -412,7 +461,24 @@ function newQuotes(): z.infer<typeof quoteSettings> {
     pool: "Focus",
   };
 }
+const intervals = z
+  .array(z.int().min(1).max(3650))
+  .min(1)
+  .max(32)
+  .refine((xs) => xs.every((x, i) => !i || x > xs[i - 1]));
+export const defaults = [1, 3, 7, 15, 30];
+const revision = z.object({
+  days: intervals.default(() => [...defaults]),
+  changes: z.array(z.object({ at: num, before: intervals })).default([]),
+  reminder: str.regex(/^$|^(?:[01]\d|2[0-3]):[0-5]\d$/).default(""),
+});
 export const schema = z.object({
+  revision: revision.prefault({}),
+  // Discard untrusted materialized views. Rebuild from validated source rows.
+  knowledge: z
+    .unknown()
+    .optional()
+    .transform((): Knowledge[] => []),
   quotes: quoteSettings.default(newQuotes),
   trash: z.array(bin).default([]),
   retention: z
@@ -492,6 +558,8 @@ export function initial(): Data {
     }),
   );
   return {
+    knowledge: [],
+    revision: revision.parse({}),
     trash: [],
     retention: 0,
     analyticsSince: 0,
@@ -628,23 +696,33 @@ export function finish(d: Data, now: number) {
         }
       }
     }
-    d.entries.push(...live(d, now));
+    const study = d.timer.revising ? "revision" : "auto";
+    for (const part of live(d, now)) d.entries.push({ ...part, study });
     d.timer = null;
   }
 }
-export function begin(d: Data, now: number, change: Partial<Draft> = {}) {
+export function begin(
+  d: Data,
+  now: number,
+  change: Partial<Draft> = {},
+  revising = false,
+) {
   finish(d, now);
   d.draft = {
     ...d.draft,
     ...("subject" in change ? { project: undefined, title: "" } : {}),
     ...change,
   };
+  if (d.draft.project === undefined) delete d.draft.project;
   const l = limit(d.draft);
   if (l === 0 && !["Stopwatch", "Flowtime"].includes(d.draft.mode))
     throw Error("Choose a positive duration.");
   d.timer = { ...d.draft, limit: l, id: uid(), parts: [], from: now };
   const task = d.tasks.find((x) => x.id === d.draft.task);
-  if (task && !task.done) {
+  if (task && task.project !== undefined && change.project === undefined)
+    d.timer.project = task.project;
+  if (revising) d.timer.revising = true;
+  if (task && !task.done && !revising) {
     task.progress = true;
     task.starter = false;
   }
@@ -690,7 +768,14 @@ export function complete(d: Data, id: string, now: number) {
     }
     if (t.repeatUntil && due > t.repeatUntil) return;
     t.next = uid();
-    const next = { ...t, id: t.next, next: "", done: 0, due: origin };
+    const next = {
+      ...t,
+      series: t.series || t.id,
+      id: t.next,
+      next: "",
+      done: 0,
+      due: origin,
+    };
     reschedule(next, due);
     if (t.repeat === "Monthly") next.monthDay = anchor;
     d.tasks.push(next);
@@ -725,7 +810,7 @@ export function daily(rows: Entry[]) {
         const date = new Date(start);
         key = day(start);
         lower = date.setHours(0, 0, 0, 0);
-        upper = date.setHours(24, 0, 0, 0);
+        upper = midnight(add(key, 1));
       }
       const end = Math.min(upper, e.end);
       (map[key] ??= []).push({ ...e, start, end });
@@ -956,9 +1041,11 @@ export function migrateScenes(d: Data) {
     if (bin.focusKey) bin.focusKey = soundId(bin.focusKey);
     if (bin.favourites) bin.favourites = bin.favourites.map(soundId);
   }
-  w.liked = [...new Set(w.liked.map(sceneId))];
-  w.recent = [...new Set(w.recent.map(sceneId))];
-  if (w.pool !== "Favourites") w.pool = "All";
+  const reference = (key: string) =>
+    key.startsWith("import:") ? key : sceneId(key);
+  w.liked = [...new Set(w.liked.map(reference))];
+  w.recent = [...new Set(w.recent.map(reference))];
+  if (!["Favourites", "Current season"].includes(w.pool)) w.pool = "All";
   studio.focus = soundId(studio.focus);
   studio.favourites = studio.favourites.map(soundId);
   studio.recent = studio.recent.map(soundId);
@@ -1002,6 +1089,6 @@ export function restoreData(value: unknown) {
   for (const t of d.tasks) if (t.next && !tasks.has(t.next)) t.next = "";
   syncLabels(d);
   verify(d);
-
+  syncKnowledge(d);
   return d;
 }

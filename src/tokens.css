@@ -34,25 +34,25 @@
   color-scheme: light;
 }
 [data-theme="Dark"] {
-  --bg: #0f0f0f;
-  --card: #242424;
-  --soft: #303030;
-  --tint: #3d3d3d;
-  --line: #333333;
-  --ink: #ffffff;
-  --muted: #a3a3a3;
-  --accent: #ffffff;
-  --on-accent: #0f0f0f;
-  --button: #303030;
+  --bg: #10151b;
+  --card: #1a222c;
+  --soft: #232f3b;
+  --tint: #304458;
+  --line: #32404e;
+  --ink: #f0f5fa;
+  --muted: #aabacc;
+  --accent: #b5e3fc;
+  --on-accent: #10151b;
+  --button: #232f3b;
   --warm: #ff9a5c;
-  --ground: #0f0f0f;
-  --digit: #ffffff;
+  --ground: #10151b;
+  --digit: #f5faff;
   --flake: #ffffff;
   --flake-under: #9db4cc;
-  --bank-shade: #0f0f0f;
+  --bank-shade: #10151b;
   --lamp: #ffe3b8;
   --lamp-glow: 0.2;
-  --fill: #666666;
+  --fill: #728397;
   --ice: #6bcbf7;
   --ember: #fd8537;
   --pine: #63d99b;
@@ -187,7 +187,7 @@
   --fill: #999999;
   --ice: #0779a0;
   --ember: #b65400;
-  --pine: #undefined;
+  --pine: #00774c;
   --lift: inset 0 0 transparent;
   --ice1: #4fb9eb;
   --ice2: #2095c5;
@@ -201,6 +201,7 @@
 /* Settings, Backdrop, "Always black": the OLED ground under any appearance,
    keeping that appearance's accent if it is light enough. */
 [data-ground="black"] {
+  --bg: #000000;
   --ground: #000000;
   --digit: #ffffff;
   --ink: #ffffff;
@@ -246,17 +247,22 @@
 /* Appearances share these. Translucent, so one value works on the page and on
    a card. */
 [data-theme] {
-  --well: color-mix(in srgb, var(--ink) 7%, transparent);
+  --well: color-mix(in srgb, var(--ink) 6%, transparent);
   --raise: color-mix(in srgb, var(--ink) 12%, transparent);
   --hair: color-mix(in srgb, var(--ink) 10%, transparent);
   --on-streak: #000000;
 }
 :root {
+  --clock-font: Inter, system-ui, sans-serif;
+  --display-font: Manrope, Inter, system-ui, sans-serif;
+  --control-height: 38px;
+  --toolbar-gap: 6px;
+
   --text-clock: clamp(5rem, min(17vw, 30vh), 15rem);
   --text-hero: clamp(56px, 7vw, 88px);
   --text-figure: 32px;
   --text-stat: 1.5rem;
-  --text-title: 1.75rem;
+  --text-title: clamp(1.5rem, 2.2vw, 2rem);
   --text-heading: 17px;
   --text-body: 0.9375rem;
   --text-small: 0.8125rem;
@@ -268,11 +274,17 @@
   --space-6: 32px;
   --space-7: 48px;
   --space-8: 72px;
-  --round-control: 10px;
-  --round-panel: 20px;
+  --round-control: 9px;
+  --round-panel: 16px;
   --round-full: 999px;
   --quick: 140ms;
   --normal: 240ms;
+  --press: 90ms;
+  --release: 180ms;
+  --travel: 360ms;
+  --turn: 150ms;
+  --scene-time: 900ms;
+  --arrive: cubic-bezier(0.18, 0.78, 0.22, 1);
   --slow: 320ms;
   --settle: linear(
     0,

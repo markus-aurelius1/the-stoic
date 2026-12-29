@@ -41,7 +41,6 @@ try {
   };
   const choose = async () => {
     await click("Sound");
-    await click("Open Sound Studio");
     await click("Radio");
     await click("Listen to Lofi Girl");
     await frame.waitFor();
@@ -147,8 +146,7 @@ try {
   await picture("player-stations");
   await check();
   await click("Ambience");
-  await click("Mixer");
-  await page.locator(".add-sound summary").click();
+  await click("Noise");
   await click("Toggle Pink noise");
   await click("Stop ambience");
   await check();
@@ -257,7 +255,6 @@ try {
   const open = async (name) =>
     offline.getByRole("button", { name, exact: true }).first().click();
   await open("Sound");
-  await open("Open Sound Studio");
   await open("Radio");
   await offline.context().setOffline(true);
   await open("Listen to Lofi Girl");

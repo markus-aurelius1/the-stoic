@@ -126,7 +126,6 @@ async function live() {
   await p.goto("http://127.0.0.1:" + server.address().port + "/");
   await p.getByRole("button", { name: "Start", exact: true }).press("Enter");
   await click("Sound");
-  await click("Open Sound Studio");
   await click("Radio");
   await click("Listen to Lofi Girl");
   await ready();
@@ -198,7 +197,6 @@ async function live() {
   await pop();
   await click(/^Focus \d+:\d{2}/);
   await click("Sound");
-  await click("Open Sound Studio");
   await click("Your music");
   await click("Play album");
   await p.waitForFunction(() => !documentPictureInPicture.window);
@@ -363,7 +361,6 @@ async function checkDesktopFollow() {
     await click("Done");
     await click("Start focus");
     await click("Sound");
-    await click("Open Sound Studio");
     await click("Radio");
     const popup = p.waitForEvent("popup");
     await click("Listen to College Music");

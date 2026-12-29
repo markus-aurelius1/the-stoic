@@ -42,6 +42,7 @@ try {
   await page.getByRole("button", { name: "Start", exact: true }).press("Enter");
   await click("Start focus");
   await click("Sound");
+  await click("Ticking");
   await click("Mantel clock");
   await page.keyboard.press("Escape");
   await page.waitForFunction(() => window.starts);

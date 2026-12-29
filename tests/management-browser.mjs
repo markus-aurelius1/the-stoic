@@ -82,7 +82,12 @@ try {
   await click("Save entry", dialog);
   await gone();
   assert.equal(total((await state()).entries), 30 * MIN);
-  await p.getByText("Revision", { exact: true }).first().click();
+  await click("Expand all");
+  await p
+    .locator("main")
+    .getByText("Revision", { exact: true })
+    .first()
+    .click();
   await click("Split", dialog);
   await click("Save split", dialog);
   await gone();

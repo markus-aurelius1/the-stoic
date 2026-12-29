@@ -1,3 +1,4 @@
+import { renderHidden } from "./renderVisibility.ts";
 // All backdrops in one WebGL2 renderer. Every particle's place is a function of
 // time and a fixed seed, worked out on the graphics card, so there is no
 // per-flake JavaScript, nothing drifts apart, and frame N always looks the same.
@@ -114,6 +115,8 @@ export type Look = {
   amount?: number;
   progress?: number;
   still: boolean;
+  speed?: number;
+  quality?: "Adaptive" | "Battery saver" | "High";
   thumb?: boolean;
 };
 
@@ -137,6 +140,9 @@ void main(){
   vec2 box=view+2.*pad;
   float swayed=move.z*drift*(sin(time*(.25+b.x*.5)+a.w*6.283)+.4*sin(time*(.7+b.x)+a.w*17.));
   vec2 p=mod(vec2(a.x*box.x+(move.x*time+gust)*drift+swayed,a.y*box.y+fall*time),box)-pad;
+  // Shelter the reading axis and let wider, closer flakes move through it.
+  float axis=smoothstep(.12,.46,abs(p.x/view.x-.5));
+  float quiet=mix(.46,1.,axis);
   vec2 dir=normalize(vec2(move.x*drift,fall+.001));
   vec2 half_=vec2(size,size*max(1.,move.w*mix(.7,1.2,b.y)))+1./dpr;
   vec2 o=corner*half_;
@@ -144,7 +150,7 @@ void main(){
   uv=corner; along=corner.y;
   soft=near>.5?1.:mix(.32,.65,b.y);
   alpha=near>.5?mix(.06,.15,b.y):mix(.16,1.,mix(b.y*b.y,z,.5));
-  alpha*=mix(1.,extra.z,step(.001,extra.z));
+  alpha*=quiet*mix(1.,extra.z,step(.001,extra.z));
   if(extra.y>.5) alpha*=mix(.35,1.,a.z*a.z)*(.78+.22*sin(time*(.35+b.x*.9)+a.w*6.283));
   if(extra.x>.5){
     vec2 l=(p-vec2(view.x*.5,-view.y*.16))/view.y;
@@ -161,9 +167,9 @@ uniform vec3 flake; uniform vec4 move;
 out vec4 color;
 void main(){
   float d=length(uv), k;
-  if(move.w>1.) k=smoothstep(1.,.1,abs(uv.x))*smoothstep(1.,.0,abs(along));
-  else if(soft>=1.) k=exp(-d*d*2.6)*smoothstep(1.,.7,d);
-  else k=smoothstep(1.,1.-soft,d);
+  if(move.w>1.) k=(1.-smoothstep(.1,1.,abs(uv.x)))*(1.-smoothstep(0.,1.,abs(along)));
+  else if(soft>=1.) k=exp(-d*d*2.6)*(1.-smoothstep(.7,1.,d));
+  else k=1.-smoothstep(1.-soft,1.,d);
   float v=k*min(alpha,1.);
   color=vec4(flake*v,v);
 }`;
@@ -210,7 +216,7 @@ void main(){
       float crest=exp(-max(depth,0.)/3.2), under=exp(-max(depth,0.)/(bank*.55));
       float grain=h2(floor(p*dpr/1.25)+back*9.);
       float shine=step(.9975,grain)*(.35+.5*under);
-      float lit=.6+slope*.62*mix(1.,.6,back)+.3*crest+.16*under+(grain-.5)*.05;
+      float lit=.6+clamp(slope,-.7,.7)*.5*mix(1.,.6,back)+.3*crest+.16*under+(grain-.5)*.05;
       lit*=.84+.16*n1(x*1.9+31.+back*5.);
       if(lamp>.5) lit*=.3+1.*exp(-pow((p.x/view.x-.5)*2.6,2.));
       lit=clamp(lit,0.,1.);
@@ -225,7 +231,7 @@ void main(){
   color=vec4(c.rgb+dither*c.a,c.a);
 }`;
 
-const program = (gl: WebGL2RenderingContext, v: string, f: string) => {
+export const program = (gl: WebGL2RenderingContext, v: string, f: string) => {
   const p = gl.createProgram();
   for (const [type, source] of [
     [gl.VERTEX_SHADER, v],
@@ -333,8 +339,9 @@ export function createSnow(canvas: HTMLCanvasElement) {
     if (!look || dead) return;
     const s: Particle | typeof scenes.plain =
         scenes[look.scene] || scenes.plain,
-      w = canvas.clientWidth,
-      h = canvas.clientHeight;
+      // The gallery mounts inside a dialog before showModal runs.
+      w = canvas.clientWidth || (look.thumb ? 130 : 0),
+      h = canvas.clientHeight || (look.thumb ? 81 : 0);
     if (!w || !h) return;
     density = devicePixelRatio;
     dirty = false;
@@ -423,13 +430,17 @@ export function createSnow(canvas: HTMLCanvasElement) {
   const loop = (now: number) => {
     frame = requestAnimationFrame(loop);
     const gap = now - last;
-    if (gap < 15) return;
+    if (
+      gap <
+      (look.quality === "High" ? 0 : look.quality === "Battery saver" ? 31 : 12)
+    )
+      return;
     last = now;
     if (gap < 250) {
-      time += gap / 1000;
+      time += (gap / 1000) * (look.speed ?? 1);
       // Two seconds of slow frames thins the snow, once or twice, for good.
       slow = gap > 24 ? slow + gap : Math.max(0, slow - gap * 2);
-      if (slow > 2000 && quality > 0.4) {
+      if (look.quality === "Adaptive" && slow > 2000 && quality > 0.4) {
         dirty = true;
         quality -= 0.25;
         slow = 0;
@@ -441,10 +452,10 @@ export function createSnow(canvas: HTMLCanvasElement) {
   const run = () => {
     cancelAnimationFrame(frame);
     frame = 0;
-    if (dead || !look || document.hidden) return;
+    if (dead || !look || renderHidden()) return;
     dirty = true;
     paint();
-    if (!look.still && !document.hidden && look.scene !== "plain") {
+    if (!look.still && !renderHidden() && look.scene !== "plain") {
       last = performance.now();
       frame = requestAnimationFrame(loop);
     }
@@ -453,7 +464,7 @@ export function createSnow(canvas: HTMLCanvasElement) {
     if (
       look &&
       !dead &&
-      !document.hidden &&
+      !renderHidden() &&
       (width !== canvas.clientWidth || height !== canvas.clientHeight)
     ) {
       dirty = true;
@@ -485,8 +496,11 @@ export function createSnow(canvas: HTMLCanvasElement) {
   canvas.addEventListener("webglcontextlost", lost);
   canvas.addEventListener("webglcontextrestored", back);
   document.addEventListener("visibilitychange", run);
+  document.addEventListener("stoic-visibility", run);
   return {
     draw(options: Look) {
+      if (look?.quality !== options.quality)
+        quality = options.quality === "Battery saver" ? 0.5 : 1;
       const restart =
         !look ||
         options.scene !== look.scene ||
@@ -502,6 +516,7 @@ export function createSnow(canvas: HTMLCanvasElement) {
       canvas.removeEventListener("webglcontextlost", lost);
       canvas.removeEventListener("webglcontextrestored", back);
       document.removeEventListener("visibilitychange", run);
+      document.removeEventListener("stoic-visibility", run);
       gl.getExtension("WEBGL_lose_context")?.loseContext();
     },
   };

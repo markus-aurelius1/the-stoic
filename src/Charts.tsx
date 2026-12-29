@@ -1,3 +1,4 @@
+import { useId, useMemo } from "react";
 import { tone } from "./tones.ts";
 import {
   useEffect,
@@ -15,6 +16,7 @@ import {
   HOUR,
   duration,
   format,
+  off,
   type Data,
   type Entry,
 } from "./model.ts";
@@ -71,11 +73,16 @@ export function useSeen<T extends Element>() {
 }
 
 export const subjectColor = tone;
-export function segments(d: Data, rows: Entry[], scope = rows) {
+export function segments(
+  d: Data,
+  rows: Entry[],
+  scope = rows,
+  known?: string[],
+) {
   const parts = groups(rows, (x) => x.subject);
   const keys = scope === rows ? parts : groups(scope, (x) => x.subject);
   const keep = new Set(
-    keys.slice(0, keys.length > 8 ? 7 : 8).map((x) => x.key),
+    known ?? keys.slice(0, keys.length > 8 ? 7 : 8).map((x) => x.key),
   );
   const order = d.subjects.map((x) => x.id);
   const out = parts
@@ -119,13 +126,15 @@ export function Columns({
   pick: (p: Column, i: number) => void;
   children?: ReactNode;
 }) {
+  const gradient = useId();
   const { open } = useApp(),
     drag = useRef<number | null>(null),
     [range, select] = useState<number[]>([]),
     [active, set] = useState(-1),
+    [inspecting, inspect] = useState(false),
     [ref, seen] = useSeen<HTMLDivElement>();
-  const max = Math.max(goal || 1, ...points.map((p) => p.n)),
-    low = Math.max(0, ...points.map((p) => p.below || 0)),
+  const low = Math.max(0, ...points.map((p) => p.below || 0)),
+    max = Math.max(low, goal || 1, ...points.map((p) => p.n)),
     up = (n: number) => (n / max) * 100,
     bars = style === "Bars",
     // Tab lands on the newest column, which is usually the interesting one.
@@ -148,9 +157,23 @@ export function Columns({
       ref={ref}
       className={"plot" + (seen ? " seen" : "") + (bars ? "" : " lines")}
     >
+      <div className="plotScale" aria-hidden>
+        <small>
+          {label === "Session counts by length"
+            ? Math.max(0, ...points.map((p) => p.n)) + " sessions"
+            : duration(max === 1 ? 0 : max)}
+        </small>
+        <strong className="truncate">
+          {inspecting && points[active]?.tip}
+        </strong>
+      </div>
       <div className="scroll">
         <div
           className="cols"
+          onPointerEnter={() => inspect(true)}
+          onPointerLeave={() => inspect(false)}
+          onFocus={() => inspect(true)}
+          onBlur={() => inspect(false)}
           onPointerDown={(e) => {
             if (e.button !== 0) return;
             const el = e.currentTarget,
@@ -216,10 +239,24 @@ export function Columns({
             {
               "--n": points.length,
               "--h": height + "px",
-              "--low": low ? Math.max(6, (low / max) * height) + "px" : "0px",
+              "--low": low ? (low / max) * height + "px" : "0px",
             } as CSSProperties
           }
         >
+          <div className="plotGuides" aria-hidden>
+            <i
+              data-visible={
+                (inspecting && active >= 0 && active < points.length) ||
+                undefined
+              }
+              style={{
+                transform:
+                  "translateX(" +
+                  (points.length ? x(Math.max(0, stop)) : 0) +
+                  "%)",
+              }}
+            />
+          </div>
           {average && (
             <svg
               className="mean"
@@ -244,9 +281,16 @@ export function Columns({
           )}
           {!bars && (
             <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
+              <defs>
+                <linearGradient id={gradient} x1="0" x2="0" y1="0" y2="1">
+                  <stop stopColor="var(--ice)" stopOpacity=".36" />
+                  <stop offset="1" stopColor="var(--ice)" stopOpacity=".025" />
+                </linearGradient>
+              </defs>
               {style !== "Line" && (
                 <path
                   className="area"
+                  style={{ fill: "url(#" + gradient + ")" }}
                   d={path + `L${x(points.length - 1)} 100L${x(0)} 100Z`}
                 />
               )}
@@ -273,6 +317,7 @@ export function Columns({
                   : p.tip
               }
               data-tip={p.tip}
+              data-inspecting={(inspecting && i === active) || undefined}
               onFocus={() => set(i)}
               data-selected={
                 (range.length > 0 &&
@@ -292,7 +337,7 @@ export function Columns({
                 {bars ? (
                   <i
                     className={p.n ? undefined : "zero"}
-                    style={{ height: p.n ? `max(4px, ${up(p.n)}%)` : 4 }}
+                    style={{ height: up(p.n) + "%" }}
                   >
                     {p.parts &&
                       p.parts.map((s) => (
@@ -311,9 +356,7 @@ export function Columns({
                 <span className="below">
                   <i
                     style={{
-                      height: p.below
-                        ? `max(2px, ${(p.below / low) * 100}%)`
-                        : 0,
+                      height: p.below ? (p.below / low) * 100 + "%" : 0,
                     }}
                   />
                 </span>
@@ -351,6 +394,8 @@ export function Bars({
   color = false,
   average = false,
   breaks,
+  height,
+  activity = "Focus",
 }: {
   rows: Entry[];
   days: string[];
@@ -359,10 +404,14 @@ export function Bars({
   color?: boolean;
   average?: boolean;
   breaks?: Entry[];
+  height?: number;
+  activity?: string;
 }) {
   const { d, today, open } = useApp(),
     points = series(rows, days, unit, style),
-    rest = breaks && series(breaks, days, unit, "Bars");
+    rest = breaks && series(breaks, days, unit, "Bars"),
+    scope = segments(d, rows).map((p) => p.key),
+    parts = points.map((p) => segments(d, p.r, p.r, scope));
   const name = (k: string) =>
     unit === "Year"
       ? k.slice(0, 4)
@@ -373,11 +422,12 @@ export function Bars({
           : long(k);
   const label = (k: string, i: number) => {
     const last = i === points.length - 1;
-    if (unit === "Year") return k.slice(0, 4);
+    if (unit === "Year")
+      return i % Math.ceil(points.length / 8) === 0 ? k.slice(0, 4) : undefined;
     if (unit === "Month")
       return points.length <= 12
         ? format(k, { month: "short" })
-        : i % 6 === 0
+        : i % Math.ceil(points.length / 7) === 0
           ? format(k, { month: "short", year: "2-digit" })
           : undefined;
     if (unit === "Day" && points.length <= 7)
@@ -391,20 +441,29 @@ export function Bars({
   };
   return (
     <Columns
-      label="Focus history"
+      key={[activity, days[0], days.at(-1), unit].join("-")}
+      label={activity + " history"}
+      height={height}
       average={average}
       style={style}
-      goal={unit === "Day" && style !== "Growth" ? d.settings.goal * HOUR : 0}
+      goal={
+        activity === "Focus" &&
+        unit === "Day" &&
+        style !== "Growth" &&
+        days.some((k) => !off(d.settings, k))
+          ? d.settings.goal * HOUR
+          : 0
+      }
       points={points.map((p, i) => ({
         ...p,
         label: label(p.k, i),
 
-        parts: color && style === "Bars" ? segments(d, p.r, rows) : undefined,
+        parts: color && style === "Bars" ? parts[i] : undefined,
         below: rest ? rest[i].n : undefined,
         tip:
           name(p.k) +
           (color
-            ? segments(d, p.r, rows)
+            ? parts[i]
                 .map(
                   (x) =>
                     ", " +
@@ -427,15 +486,17 @@ export function Bars({
           rows:
             style === "Growth"
               ? points.slice(0, i + 1).flatMap((x) => x.r)
-              : p.r,
+              : rest
+                ? [...p.r, ...rest[i].r]
+                : p.r,
         })
       }
     />
   );
 }
-export function Season({ rows }: { rows: Entry[] }) {
+export function Season({ rows, end }: { rows: Entry[]; end?: string }) {
   const { today, open } = useApp(),
-    points = season(rows, today),
+    points = season(rows, end || today),
     values = points.map((p, i) => {
       const a = points.slice(Math.max(0, i - 6), i + 1);
       return a.reduce((s, x) => s + x.n, 0) / a.length;
@@ -451,7 +512,7 @@ export function Season({ rows }: { rows: Entry[] }) {
   return (
     <section ref={ref} className={"season" + (seen ? " seen" : "")}>
       <div className="row between wrap">
-        <h2>This season</h2>
+        <h2>90 days through {format(end || today)}</h2>
         <small>Daily focus and seven-day average</small>
         <small>{label(points[active])}</small>
       </div>
@@ -487,6 +548,7 @@ export function Season({ rows }: { rows: Entry[] }) {
             role="button"
             tabIndex={i === active ? 0 : -1}
             aria-label={label(p)}
+            data-tip={label(p)}
             onPointerEnter={() => set(i)}
             onFocus={() => set(i)}
             onClick={() =>
@@ -502,7 +564,7 @@ export function Season({ rows }: { rows: Entry[] }) {
       </svg>
       <div className="row between">
         <small>{format(points[0].k)}</small>
-        <small>Today</small>
+        <small>{end && end !== today ? format(end) : "Today"}</small>
       </div>
       <div className="accessible">
         <table>
@@ -526,16 +588,23 @@ export function Season({ rows }: { rows: Entry[] }) {
     </section>
   );
 }
-export function Dial({ rows }: { rows: Entry[] }) {
+export function Dial({
+  rows,
+  activity = "Focus",
+}: {
+  rows: Entry[];
+  activity?: string;
+}) {
   const { d, now, open } = useApp(),
-    { points } = hourly(rows),
+    { points } = useMemo(() => hourly(rows), [rows]),
+    scope = useMemo(() => segments(d, rows).map((x) => x.key), [d, rows]),
     peak = points.reduce((a, p) => (p.n > a.n ? p : a)),
     [active, set] = useState(-1);
   const stamp = new Date(now),
     hand = 15 * (stamp.getHours() + stamp.getMinutes() / 60);
   return (
     <section>
-      <h2>When you focus</h2>
+      <h2>{activity === "Focus" ? "When you focus" : activity + " by hour"}</h2>
       <svg
         className="hourDial"
         viewBox="-152 -152 304 304"
@@ -546,7 +615,7 @@ export function Dial({ rows }: { rows: Entry[] }) {
         onBlur={() => set(-1)}
       >
         {points.map((p, i) => {
-          const parts = segments(d, p.r, rows),
+          const parts = segments(d, p.r, p.r, scope),
             label =
               pad(i) +
               ":00, " +
@@ -592,7 +661,7 @@ export function Dial({ rows }: { rows: Entry[] }) {
                     x="-7"
                     y={-y}
                     width="14"
-                    height={Math.max(0.4, h - 1.5)}
+                    height={h}
                     rx="3"
                     fill={x.color}
                   />

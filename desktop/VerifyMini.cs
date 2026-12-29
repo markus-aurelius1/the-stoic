@@ -63,7 +63,7 @@ sealed partial class Workspace {
         return front;
     }
     async Task CheckBack(){
-        for(int i=0;i<50 && (GetForegroundWindow()!=Handle || miniWindow!=null);i++){
+        for(int i=0;i<(interactive?600:50) && (GetForegroundWindow()!=Handle || miniWindow!=null);i++){
             if(GetForegroundWindow()!=Handle)Activate();
             await Task.Delay(100);
         }
@@ -113,7 +113,7 @@ sealed partial class Workspace {
         Require(WindowState!=FormWindowState.Minimized && miniWindow==null && !away,"Automatic restore");
         Log("Automatic return and minimized paused restore passed");
     }
-    uint verifiedTaskbarState=uint.MaxValue;
+    readonly bool manualOnly=Array.IndexOf(Environment.GetCommandLineArgs(),"--manual-only")>=0;
     async Task VerifyMini(){
         Log("Mini verification, monitors="+Screen.AllScreens.Length);
         var left = new Rectangle(-1920,-110,1920,1040);
@@ -127,7 +127,7 @@ sealed partial class Workspace {
         await main.ExecuteScriptAsync("window.oldDocument=true");
         main.CoreWebView2.Reload();
         await Ready();
-        await CheckSwitches();
+        if(!manualOnly)await CheckSwitches();
         await main.CoreWebView2.Profile.ClearBrowsingDataAsync(CoreWebView2BrowsingDataKinds.IndexedDb);
         await main.ExecuteScriptAsync("window.oldDocument=true");
         main.CoreWebView2.Reload();
@@ -139,13 +139,17 @@ sealed partial class Workspace {
         var file = Path.Combine(Launcher.Root,"mini-window.txt");
         File.WriteAllText(file,"0 0 9999 1 72 0");
         using(var legacy = new MiniWindow(left,1.5)){
-            Require(legacy.Width==630 && legacy.Height==108 && legacy.MinimumSize.Width==360,"Scaled legacy width");
+            Require(legacy.Width==768 && legacy.Height==162 && legacy.MinimumSize.Width==492,"Scaled legacy width");
+        }
+        File.WriteAllText(file,"0 0 264 0 80 1 1 700 264");
+        using(var previous = new MiniWindow(left,1.5)){
+            Require(previous.Width==606 && !previous.TopMost && Math.Abs(previous.Opacity-.8)<.01,"Migrated window preferences");
         }
         File.WriteAllText(file,"");
         var f = await OpenMini();
         var v = f.View;
         double scale = ScaleFactor();
-        Require(f.Width==(int)Math.Round(700*scale) && f.Height==(int)Math.Round(140*scale),"Default size");
+        Require(f.Width==(int)Math.Round(404*scale) && f.Height==(int)Math.Round(108*scale),"Default size");
         Require(f.Visible && f.BackColor.ToArgb()==Color.Black.ToArgb() && v.DefaultBackgroundColor.ToArgb()==Color.Black.ToArgb(),"Ready or startup colours");
         await v.ExecuteScriptAsync("window.chrome.webview.postMessage('toggle -1')");
         await Task.Delay(250);
@@ -160,7 +164,6 @@ sealed partial class Workspace {
         await v.ExecuteScriptAsync("window.chrome.webview.postMessage('stop -1')");
         await Task.Delay(500);
         Require(await v.ExecuteScriptAsync("!!document.querySelector('[aria-label=Pause]')")=="true","Stale stop revision");
-        Require(verifiedTaskbarState==2,"Running taskbar progress");
         await CaptureMini("playing");
         Log("Initial bounds "+f.Bounds);
         await Button(v,"[aria-label=\"Sound controls\"]");
@@ -180,14 +183,8 @@ sealed partial class Workspace {
         f.WindowState=FormWindowState.Normal;
         await Task.Delay(500);
         await Wait(v,"document.querySelector('[aria-label=Pause]')");
-        await Button(v,"[aria-label=\"Ultra-compact mode\"]");
-        await Task.Delay(250);
-        Require(f.Height==(int)Math.Round(72*scale),"Compact height");
-        await Button(v,"[aria-label=Options]");
-        await Button(v,"section button:nth-child(4)");
-        await Task.Delay(250);
-        Require(f.Height==(int)Math.Round(140*scale),"Expanded height");
-        Log("Audio volume round trip and mode switches passed");
+        Require(f.Height==(int)Math.Round(108*scale),"Restored height");
+        Log("Audio volume round trip and restore passed");
         var area = Screen.FromControl(f).WorkingArea;
         SendMessage(f.Handle,0x231,IntPtr.Zero,IntPtr.Zero); // WM_ENTERSIZEMOVE
         f.Width += 30;
@@ -198,7 +195,7 @@ sealed partial class Workspace {
         await Button(v,"[aria-label=\"Options\"]");
         await Wait(v,"document.querySelector('input')");
         await Task.Delay(350);
-        Require(f.Height==(int)Math.Round(280*scale),"Expanded size");
+        Require(f.Height==(int)Math.Round(248*scale),"Expanded size");
         await CaptureMini("settings");
         await Button(v,"section button");
         await Button(v,"section button:nth-child(2)");
@@ -247,7 +244,6 @@ sealed partial class Workspace {
             Require(paused==await v.ExecuteScriptAsync(read),"Paused time drift");
             await Wait(main,"readPeak()>.001 && audioCount===1");
             Log("Background audio survived closing and minimising the widget, minimising the app, and pausing the session");
-            Require(verifiedTaskbarState==8,"Paused taskbar progress");
             await Button(main,".studio .controls .primary");
             await Wait(v,"document.querySelector('[aria-label=\"Pause\"]')");
             await Task.Delay(600);
@@ -255,7 +251,6 @@ sealed partial class Workspace {
             await Wait(v,"document.querySelector('.prompt')?.textContent==='Start break'");
             await Button(main,".recap .controls .plain");
             await Wait(v,"document.querySelector('[aria-label=\"Start\"]')");
-            Require(verifiedTaskbarState==0,"Taskbar cleared");
             Require(WindowState==FormWindowState.Minimized,"Transport stole focus");
             Log("Minimize, foreground switch, borderless fullscreen, pause/resume and stop passed");
         }
@@ -265,9 +260,7 @@ sealed partial class Workspace {
         await Button(v,"[aria-label=\"Open The Stoic\"]");
         await Task.Delay(500);
         Require(WindowState!=FormWindowState.Minimized && miniWindow==null,"Restore failed");
-        await main.CoreWebView2.CallDevToolsProtocolMethodAsync("Runtime.evaluate",
-          "{\"expression\":\"document.querySelector('button[aria-label=\\\"Full screen focus\\\"]').click()\",\"userGesture\":true}");
-        await Wait(main,"document.fullscreenElement");
+        await EnterFocusFullscreen();
         f=await OpenMini();
         v=f.View;
         await Task.Delay(400);

@@ -53,7 +53,7 @@ button.destructive:hover {
 .actionGrid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 9px;
+  gap: 6px;
   margin-top: 14px;
 }
 .resetGrid button,
@@ -219,5 +219,47 @@ dialog .inlineRename {
   }
   .dataPane .recordRow > .spacer {
     min-width: 0;
+  }
+}
+
+.dataPane section,
+.bulkbar {
+  border-color: var(--hair);
+}
+.recordRow {
+  border-radius: var(--round-control);
+  transition: background-color var(--quick);
+}
+.actionGrid button {
+  padding-inline: 12px;
+}
+.actionGrid button > svg {
+  color: var(--muted);
+}
+.actionGrid button.danger svg {
+  color: inherit;
+}
+.commands.choices .choices {
+  margin-top: 6px;
+}
+.commands.choices button:not(.icon) {
+  padding: 10px 12px;
+}
+.commands.choices button.selected {
+  background: var(--well);
+}
+.commands.choices button.selected svg {
+  color: var(--accent-text);
+}
+.commands button strong {
+  margin-left: auto;
+  color: var(--muted);
+}
+.commands button[aria-pressed="true"] strong {
+  color: var(--accent-text);
+}
+@media (min-width: 760px) {
+  dialog:has(.commands) {
+    width: min(570px, 90vw);
   }
 }

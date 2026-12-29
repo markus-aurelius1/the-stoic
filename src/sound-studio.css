@@ -585,20 +585,11 @@ dialog:has(.sound-shell) #dialog-error:not(:empty) {
   filter: brightness(0.95);
 }
 
-.quick-sound,
 .tick-controls {
   display: grid;
-  gap: 4px;
+  gap: 12px;
   min-width: 0;
 }
-.quick-sound h3 {
-  margin: 8px 0;
-  font-size: 16px;
-}
-.quick-sound span {
-  overflow-wrap: anywhere;
-}
-.quick-sound label,
 .tick-controls label {
   flex-direction: row;
   align-items: center;
@@ -607,10 +598,6 @@ dialog:has(.sound-shell) #dialog-error:not(:empty) {
   font-size: var(--text-small);
   font-weight: 550;
 }
-.quick-sound input[type="range"] {
-  min-height: 40px;
-}
-.quick-sound input[type="range"],
 .tick-controls input[type="range"] {
   display: block;
   min-width: 0;
@@ -628,12 +615,11 @@ dialog:has(.sound-shell) #dialog-error:not(:empty) {
 .movements {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 3px;
-  padding: 3px;
+  gap: 8px;
+  padding: 6px;
   border-radius: var(--round-control);
   background: var(--soft);
 }
-.studio .dock .movements button,
 .movements button {
   min-height: 40px;
   padding: 4px;
@@ -642,14 +628,12 @@ dialog:has(.sound-shell) #dialog-error:not(:empty) {
   color: var(--ink);
   font-size: var(--text-small);
 }
-.studio .dock .movements button[aria-pressed="true"],
 .movements button[aria-pressed="true"] {
-  background: var(--card);
-  box-shadow: 0 0 0 1px var(--line);
-  color: var(--accent-text);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 650;
 }
-.studio .dock .movements button:hover,
-.movements button:hover {
+.movements button:hover:not([aria-pressed="true"]) {
   color: var(--accent-text);
   text-decoration: underline;
 }
@@ -658,26 +642,6 @@ dialog:has(.sound-shell) #dialog-error:not(:empty) {
 }
 .tick-section p {
   color: var(--muted);
-}
-.add-sound {
-  margin-top: 16px;
-}
-.add-sound summary {
-  cursor: pointer;
-  color: var(--accent-text);
-  padding: 12px 0;
-}
-.add-sound summary:hover {
-  text-decoration: underline;
-}
-.add-sound button {
-  min-height: 40px;
-}
-.mix-actions {
-  flex-wrap: wrap;
-}
-.mix-actions input {
-  min-width: 110px;
 }
 @media (max-width: 540px) {
   .movements {
@@ -705,9 +669,6 @@ dialog:has(.sound-shell) #dialog-error:not(:empty) {
   }
   .sound-shell button {
     min-height: 40px;
-  }
-  .studio .quick-sound .row button {
-    min-width: 40px;
   }
 }
 .now-audio {
@@ -948,4 +909,83 @@ dialog:has(.sound-shell) #dialog-error:not(:empty) {
     opacity: 0.5;
     transform: translateY(3px);
   }
+}
+
+.sound-tabs button[aria-pressed="true"]:not(.icon) {
+  background: var(--well);
+  font-weight: 620;
+}
+.sound-tabs button[aria-pressed="true"] svg,
+.now-audio .listening {
+  color: var(--accent-text);
+}
+dialog:has(.sound-shell) .dialoghead {
+  box-shadow: none;
+}
+.sound-body {
+  scroll-padding: 16px;
+}
+.sound-transport .transport-play {
+  border-radius: 50%;
+}
+.sound-transport .master-value,
+.volume-value {
+  font: 500 12px Inter;
+  font-variant-numeric: tabular-nums;
+  min-width: 5ch;
+  text-align: right;
+  color: var(--muted);
+  margin-left: 6px;
+}
+.sound-transport .master {
+  max-width: 228px;
+}
+.sound-shell .record strong {
+  font-family: var(--display-font);
+  letter-spacing: -0.018em;
+}
+.record [aria-pressed="true"] .disc {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.layer.on {
+  box-shadow: inset 0 0 0 1px var(--hair);
+}
+.channel-list .layer {
+  border-radius: var(--round-control);
+}
+.sound-transport .summary:enabled:hover {
+  background: var(--well);
+}
+@media (min-width: 761px) {
+  .sound-shell input[type="range"] {
+    height: 25px;
+    padding-block: 10px;
+    background-clip: content-box;
+    background-origin: content-box;
+    outline-offset: 1px;
+  }
+  .sound-transport .master {
+    min-width: 180px;
+  }
+}
+@media (max-width: 760px) {
+  .sound-transport .master-value {
+    display: none;
+  }
+}
+@media (forced-colors: active) {
+  .sound-shell input[type="range"] {
+    appearance: auto;
+  }
+  .sound-shell input[type="range"]::-webkit-slider-thumb {
+    appearance: auto;
+  }
+}
+
+.sound-shell .sound-tabs {
+  gap: 8px;
+}
+.sound-shell .genres {
+  gap: 8px;
 }

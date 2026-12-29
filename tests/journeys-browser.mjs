@@ -88,6 +88,7 @@ try {
   assert.equal(day(night.end), "2026-02-11");
   await click("Progress");
   await click("Sessions");
+  await click("Expand all");
   await p.locator(".log .entry").first().waitFor();
   await click("Focus");
   const second = await context.newPage();
@@ -139,7 +140,10 @@ try {
   await click("Tasks");
   const quick = p.getByLabel("Quick add", { exact: true });
   await quick.fill("Past paper maths tomorrow 5pm 45m !high #exam");
-  assert.equal(await p.locator(".quickAdd button").count(), 6);
+  assert.equal(await p.locator('.quickAdd button[type="button"]').count(), 6);
+  assert.ok(
+    await p.getByRole("button", { name: "Add quick task" }).isEnabled(),
+  );
   await quick.press("Enter");
   await wait("Complete Past paper");
   assert.equal((await state()).tasks.at(-1).at, "17:00");

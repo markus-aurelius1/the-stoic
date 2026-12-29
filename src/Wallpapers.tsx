@@ -1,14 +1,25 @@
+import { renderHidden } from "./renderVisibility.ts";
 import { createPortal } from "react-dom";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { Heart, X, Headphones, ImagePlus } from "lucide-react";
+import { X, Headphones } from "lucide-react";
 import { useApp, useAppDialog, Check as Toggle, Tabs } from "./ui";
-import { Backdrop, ImportImage } from "./Backdrop.tsx";
+import { Backdrop } from "./Backdrop.tsx";
 import { isScene } from "./snow.ts";
 import { removeRows } from "./management";
 import { background, environmentFiles } from "./store";
 import { useEnvironmentAudio } from "./SoundStudio";
-import { lookSchema, type Look, type Data } from "./model";
-import { backdrops, nextBackdrop, sceneName, select } from "./wallpaper.ts";
+import {
+  atmosphereSchema,
+  type Atmosphere,
+  lookSchema,
+  type Look,
+  type Data,
+} from "./model";
+import { catalogue, nextBackdrop, sceneName, select } from "./wallpaper.ts";
+import { useMedia, Vista } from "./Landscape";
+import { Gallery } from "./SceneGallery";
+import { landscape, lights, seasons } from "./seasons";
+import { scapes } from "./library";
 import "./wallpapers.css";
 export { sceneName };
 type Prefs = Data["wallpapers"];
@@ -65,7 +76,15 @@ function style(l: Look): CSSProperties {
           (l.blur ? " blur(" + l.blur + "px)" : ""),
   };
 }
-function Surface({ look, motion }: { look: Look; motion: boolean }) {
+function Surface({
+  look,
+  motion,
+  ready,
+}: {
+  look: Look;
+  motion: boolean;
+  ready?: () => void;
+}) {
   const { open, page } = useApp();
   const [frame, show] = useState<{ url: string; video: boolean }>();
   const [error, fail] = useState(false);
@@ -79,6 +98,7 @@ function Surface({ look, motion }: { look: Look; motion: boolean }) {
       if (id !== revision) return;
       if (url) URL.revokeObjectURL(url);
       fail(!file);
+      if (!file) ready?.();
       url = file ? URL.createObjectURL(file) : "";
       show(file ? { url, video: file.type.startsWith("video/") } : undefined);
     }
@@ -96,12 +116,18 @@ function Surface({ look, motion }: { look: Look; motion: boolean }) {
     const query = matchMedia("(prefers-reduced-motion: reduce)");
     function sync() {
       if (!player) return;
-      if (!motion || query.matches) player.pause();
+      if (!motion || query.matches || renderHidden()) player.pause();
       else void player.play().catch(() => {});
     }
     sync();
     query.addEventListener("change", sync);
-    return () => query.removeEventListener("change", sync);
+    document.addEventListener("visibilitychange", sync);
+    document.addEventListener("stoic-visibility", sync);
+    return () => {
+      query.removeEventListener("change", sync);
+      document.removeEventListener("visibilitychange", sync);
+      document.removeEventListener("stoic-visibility", sync);
+    };
   }, [frame, motion]);
   return (
     <div className="wall-surface">
@@ -115,14 +141,22 @@ function Surface({ look, motion }: { look: Look; motion: boolean }) {
             muted
             loop
             playsInline
-            onError={() => fail(true)}
+            onLoadedData={ready}
+            onError={() => {
+              fail(true);
+              ready?.();
+            }}
           />
         ) : (
           <img
             src={frame.url}
             style={style(look)}
             alt=""
-            onError={() => fail(true)}
+            onLoad={ready}
+            onError={() => {
+              fail(true);
+              ready?.();
+            }}
           />
         ))}
       {!error && (
@@ -142,98 +176,234 @@ function Surface({ look, motion }: { look: Look; motion: boolean }) {
     </div>
   );
 }
-export function Environment() {
-  const { d } = useApp(),
-    s = d.settings;
+function Stage() {
+  const { d, modal } = useApp(),
+    p = d.wallpapers,
+    { scene, motion } = d.settings;
+  const still = useMedia("(prefers-reduced-motion: reduce)") || !motion;
+  const [held, hold] = useState(scene),
+    [ready, loaded] = useState("");
+  const changing = held !== scene && !(isScene(held) && isScene(scene));
+  const shown = changing ? [held, scene] : [scene];
+  useEffect(() => {
+    if (!changing) {
+      hold(scene);
+      loaded("");
+      return;
+    }
+    if (ready !== scene && !isScene(scene)) return;
+    const wait = setTimeout(
+      () => {
+        hold(scene);
+        loaded("");
+      },
+      still ? 0 : 940,
+    );
+    return () => clearTimeout(wait);
+  }, [scene, ready, changing, still]);
   return (
-    <div className="environment" aria-hidden>
+    <>
+      {shown.map((id, i) => {
+        const art = landscape(id),
+          done = () => loaded(id);
+        return (
+          <div
+            className="stage-layer"
+            key={isScene(id) ? "classic" : id}
+            data-enter={(i === 1 && motion) || undefined}
+            data-visible={i === 0 || ready === id || isScene(id) || undefined}
+          >
+            {art ? (
+              <Vista
+                scene={art}
+                ready={done}
+                air={p.atmosphere}
+                paused={modal?.type === "scene" || id !== scene}
+              />
+            ) : isScene(id) ? (
+              <Backdrop scene={id} />
+            ) : (
+              <Surface look={p.look} motion={motion} ready={done} />
+            )}
+          </div>
+        );
+      })}
+    </>
+  );
+}
+
+export function Environment() {
+  const { page, d } = useApp();
+  const contrast = useMedia("(forced-colors: active)");
+  return (
+    <div
+      className="environment"
+      style={
+        { "--haze": d.wallpapers.atmosphere.haze / 100 } as React.CSSProperties
+      }
+      aria-hidden
+    >
       <Rotation />
-      {isScene(s.scene) ? (
-        <Backdrop scene={s.scene} />
-      ) : (
-        <Surface look={d.wallpapers.look} motion={s.motion} />
-      )}
+      {page === "Focus Studio" && !contrast && <Stage />}
     </div>
   );
 }
 
-function Gallery() {
+function Air({
+  draft,
+  preview,
+}: {
+  draft: Partial<Atmosphere>;
+  preview: (value: Partial<Atmosphere>) => void;
+}) {
   const { d, save, open } = useApp(),
-    p = d.wallpapers;
-  const [error, fail] = useState(""),
-    [filter, pick] = useState("All");
-  const list =
-    filter === "Recent"
-      ? p.recent.filter(isScene)
-      : backdrops.filter((id) => filter === "All" || p.liked.includes(id));
+    p = d.wallpapers,
+    a = { ...p.atmosphere, ...draft };
+  const dragging = useRef(false);
+  const scene = landscape(d.settings.scene),
+    audio = useEnvironmentAudio();
+  const mix = scapes.find((x) => x.id === scene?.season.toLowerCase() + "-air");
+  function set(patch: Partial<Atmosphere>) {
+    void save((v) => Object.assign(v.wallpapers.atmosphere, patch), undefined, {
+      group: "air:" + Object.keys(patch)[0],
+    });
+  }
   return (
-    <div className="wall-scroll">
-      <div className="row wrap between">
-        <Tabs
-          label="Show backdrops"
-          options={["All", "Favourites", "Recent"]}
-          value={filter}
-          pick={pick}
-        />
-        <label className="wall-import row">
-          <ImagePlus size={17} />
-          Import
-          <ImportImage fail={fail} />
-        </label>
-      </div>
-      {error && <p role="alert">{error}</p>}
-      {!list.length && (
-        <p>
-          {filter === "Recent"
-            ? "Choose a backdrop in All to see it here."
-            : "Use the heart beside a backdrop in All to add it here."}
-        </p>
-      )}
-      {list.map((id) => {
-        const liked = p.liked.includes(id);
-        return (
-          <div key={id} className="wall-row">
-            <button
-              aria-pressed={d.settings.scene === id}
-              onClick={async () => {
-                if (
-                  await save((v) => {
-                    select(v, id);
-                    v.wallpapers.rotation = "Off";
-                  }, "Backdrop changed")
-                )
-                  open(null);
-              }}
-            >
-              {sceneName(id)}
-            </button>
-            <button
-              className="icon"
-              aria-pressed={liked}
-              aria-label={"Favourite " + sceneName(id)}
-              onClick={() =>
-                save((v) => {
-                  v.wallpapers.liked = liked
-                    ? p.liked.filter((k) => k !== id)
-                    : [id, ...p.liked];
-                })
-              }
-            >
-              <Heart fill={liked ? "currentColor" : "none"} />
-            </button>
-          </div>
-        );
-      })}
-      {d.photos.length > 0 && (
-        <button onClick={() => open({ type: "manage", collection: "photos" })}>
-          Manage your images
+    <div>
+      <div className="row between">
+        <h3>Atmosphere</h3>
+        <button onClick={() => set(atmosphereSchema.parse({}))}>
+          Reset effects
         </button>
+      </div>
+      <div className="row between wrap">
+        <span>Intensity</span>
+        <Tabs
+          label="Intensity"
+          options={["Light", "Medium", "Heavy"] as const}
+          value={p.amount}
+          pick={(n) =>
+            void save((v) => {
+              v.wallpapers.amount = n;
+            })
+          }
+        />
+      </div>
+      {scene && (
+        <Toggle
+          name="Pause weather"
+          value={a.paused}
+          on={(paused) => set({ paused })}
+        />
+      )}
+      {(
+        [
+          ["haze", "Background haze", 0, 100],
+          ["speed", "Animation speed", 25, 175],
+          ["brightness", "Brightness", 0, 150],
+          ["dim", "Dimming", 0, 90],
+        ] as const
+      )
+        .filter(([k]) => scene || k !== "haze")
+        .map(([k, label, min, max]) => (
+          <label className="wall-range" key={k}>
+            {label}
+            <input
+              type="range"
+              min={min}
+              max={max}
+              value={a[k]}
+              aria-label={label}
+              onPointerDown={(e) => {
+                dragging.current = true;
+                e.currentTarget.setPointerCapture(e.pointerId);
+              }}
+              onPointerUp={(e) => {
+                if (!dragging.current) return;
+                dragging.current = false;
+                set({ [k]: +e.currentTarget.value });
+                preview({});
+              }}
+              onPointerCancel={() => {
+                dragging.current = false;
+                preview({});
+              }}
+              onBlur={() => {
+                dragging.current = false;
+                preview({});
+              }}
+              onChange={(e) => {
+                const patch = { [k]: +e.target.value };
+                if (dragging.current) preview(patch);
+                else set(patch);
+              }}
+            />
+            <output>{a[k]}%</output>
+          </label>
+        ))}
+      {scene && (
+        <label className="row between line">
+          Lighting
+          <select
+            aria-label="Lighting"
+            value={a.light}
+            onChange={(e) =>
+              set({ light: e.target.value as Atmosphere["light"] })
+            }
+          >
+            {lights.map((l) => (
+              <option key={l}>{l}</option>
+            ))}
+          </select>
+        </label>
+      )}
+      <label className="row between line">
+        Quality
+        <select
+          aria-label="Quality"
+          value={a.quality}
+          onChange={(e) =>
+            set({ quality: e.target.value as Atmosphere["quality"] })
+          }
+        >
+          {["Adaptive", "Battery saver", "High"].map((l) => (
+            <option key={l}>{l}</option>
+          ))}
+        </select>
+      </label>
+      {scene?.season === "Monsoon" && (
+        <div className="row wrap">
+          <Toggle
+            name="Lightning"
+            value={a.lightning}
+            on={(lightning) => set({ lightning })}
+          />
+          <Toggle
+            name="Distant thunder"
+            value={!!audio.snapshot.levels.Thunderstorm}
+            on={audio.toggleThunder}
+          />
+        </div>
+      )}
+      {mix && (
+        <>
+          <h3>Sound Studio</h3>
+          <p>{Object.keys(mix.levels).join(" · ")}</p>
+          <div className="row wrap">
+            <button onClick={() => audio.playSeason(mix.id)}>
+              <Headphones />
+              Play {mix.name}
+            </button>
+            <button onClick={() => open({ type: "sounds" })}>Mix sounds</button>
+          </div>
+        </>
       )}
     </div>
   );
 }
 
 function Tune({ look, adjust }: { look: Look; adjust: (l: Look) => void }) {
+  const [draft, preview] = useState<Partial<Atmosphere>>({});
   const { d, set, save } = useApp(),
     s = d.settings,
     p = d.wallpapers;
@@ -242,6 +412,23 @@ function Tune({ look, adjust }: { look: Look; adjust: (l: Look) => void }) {
   }
   return (
     <div className="wall-scroll wall-tune">
+      {landscape(s.scene) && (
+        <div className="wall-sample tune-preview">
+          <div
+            className="haze-preview"
+            style={{ opacity: (draft.haze ?? p.atmosphere.haze) / 100 }}
+          />{" "}
+          <span aria-hidden className={"tune-clock" + (s.flip ? " split" : "")}>
+            <span>25</span>
+            <span>00</span>
+          </span>
+          <Vista
+            scene={landscape(s.scene)!}
+            air={{ ...p.atmosphere, ...draft }}
+            preview
+          />
+        </div>
+      )}
       <div>
         {s.scene === "custom" && (
           <div className="wall-sample">
@@ -277,7 +464,14 @@ function Tune({ look, adjust }: { look: Look; adjust: (l: Look) => void }) {
             aria-label="Rotation"
             value={p.rotation}
             onChange={(e) =>
-              change({ rotation: e.target.value as Prefs["rotation"] })
+              change({
+                rotation: e.target.value as Prefs["rotation"],
+                ...(p.rotation === "Off" &&
+                landscape(s.scene) &&
+                p.pool === "All"
+                  ? { pool: "Current season" }
+                  : {}),
+              })
             }
           >
             {["Off", "Time of day", "New session", "Interval"].map((k) => (
@@ -303,7 +497,7 @@ function Tune({ look, adjust }: { look: Look; adjust: (l: Look) => void }) {
               value={p.pool}
               onChange={(e) => change({ pool: e.target.value })}
             >
-              {["All", "Favourites"].map((k) => (
+              {["All", "Current season", "Favourites"].map((k) => (
                 <option key={k}>{k}</option>
               ))}
             </select>
@@ -311,16 +505,12 @@ function Tune({ look, adjust }: { look: Look; adjust: (l: Look) => void }) {
         </div>
         {p.rotation !== "Off" &&
           p.pool === "Favourites" &&
-          !p.liked.some(isScene) && <p>Add a favourite to start rotation.</p>}
+          !p.liked.some((id) => catalogue.includes(id)) && (
+            <p>Add a favourite to start rotation.</p>
+          )}
       </div>
       {s.scene !== "custom" ? (
-        <div>
-          <h3>Picture</h3>
-          <p>
-            Import a picture or video in Backdrops to adjust its framing and
-            colour.
-          </p>
-        </div>
+        <Air draft={draft} preview={preview} />
       ) : (
         <div>
           <div className="row between">
@@ -395,6 +585,8 @@ function Environments() {
               scene: current,
               look: p.look,
               motion: d.settings.motion,
+              atmosphere: p.atmosphere,
+              amount: p.amount,
               ...audio.snapshot,
             },
             ...v.wallpapers.saved.filter((a) => a.name !== n),
@@ -424,8 +616,11 @@ function Environments() {
       if (
         await save(
           (v) => {
-            select(v, a.scene);
             if (files?.art) delete v.wallpapers.photo;
+            select(v, a.scene);
+            v.wallpapers.rotation = "Off";
+            if (a.atmosphere) v.wallpapers.atmosphere = a.atmosphere;
+            if (a.amount) v.wallpapers.amount = a.amount;
             v.wallpapers.look = a.look;
             v.settings.motion = a.motion;
           },
@@ -509,7 +704,11 @@ function Environments() {
 export function Scene() {
   const { d, open, save, modal, notice, undo, reversible } = useApp(),
     p = d.wallpapers;
-  const [tab, visit] = useState(modal?.text || "Backdrops"),
+  const [tab, visit] = useState(
+      ["Adjust", "Environments"].includes(modal?.text ?? "")
+        ? modal!.text!
+        : "Backdrops",
+    ),
     [look, adjust] = useState(p.look);
   useEffect(() => {
     if (JSON.stringify(look) === JSON.stringify(p.look)) return;
@@ -546,7 +745,7 @@ export function Scene() {
         }}
       >
         <header>
-          <h2>Wallpapers</h2>
+          <h2>Backdrop Studio</h2>
           <Tabs
             label="Wallpaper settings"
             options={["Backdrops", "Adjust", "Environments"]}
@@ -567,7 +766,13 @@ export function Scene() {
           </div>
         )}
         {tab === "Backdrops" ? (
-          <Gallery />
+          <Gallery
+            initial={
+              seasons.find((s) => s === modal?.text) ??
+              landscape(d.settings.scene)?.season
+            }
+            adjust={() => visit("Adjust")}
+          />
         ) : tab === "Adjust" ? (
           <Tune look={look} adjust={adjust} />
         ) : (

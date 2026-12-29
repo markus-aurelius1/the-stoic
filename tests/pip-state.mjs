@@ -37,7 +37,7 @@ export async function checkHandoff(browser, url) {
     );
     assert.deepEqual(
       await p.evaluate(() => [requested.width, requested.height]),
-      [264, 72],
+      [404, 108],
     );
     await click("Settings");
 
@@ -75,7 +75,6 @@ export async function checkHandoff(browser, url) {
     );
     await p.waitForFunction(() => !documentPictureInPicture.window);
     await click("Sound");
-    await click("Open Sound Studio");
     await click("Radio");
     await click("Listen to College Music");
     await p.waitForFunction(() => !!window.testAudio);
@@ -129,7 +128,7 @@ export async function checkHandoff(browser, url) {
 
 export async function checkFace(browser, preview) {
   const page = await browser.newPage({
-    viewport: { width: 264, height: 72 },
+    viewport: { width: 404, height: 108 },
     locale: "en-US",
   });
   try {
@@ -201,13 +200,13 @@ export async function checkFace(browser, preview) {
       await show(state);
       await page.waitForFunction(() => commands.includes("ready"));
       assert.equal(await timer.textContent(), "07:28");
-      await waitForControls("0");
+      await waitForControls("0.42");
       assert.deepEqual(
         await actions.evaluate((el) => {
           const s = getComputedStyle(el);
           return [s.transitionDuration, s.transitionTimingFunction];
         }),
-        ["0.14s", "linear"],
+        ["0.24s", "cubic-bezier(0.18, 0.78, 0.22, 1)"],
       );
       const box = await timer.boundingBox();
       await shot(theme, "rest");
@@ -218,17 +217,37 @@ export async function checkFace(browser, preview) {
       assert.deepEqual(await timer.boundingBox(), box);
       await waitForControls("1");
       await shot(theme, "hover");
+      assert.equal(
+        await page
+          .locator("main")
+          .evaluate(
+            (el) =>
+              el.scrollWidth <= el.clientWidth &&
+              el.scrollHeight <= el.clientHeight,
+          ),
+        true,
+      );
+      await page.getByRole("button", { name: "Reset", exact: true }).click();
+      await page.getByRole("button", { name: "Cancel" }).click();
+      assert.equal(await page.locator(".mini-confirm").count(), 0);
       await page.click('[aria-label="Options"]');
-      await page.setViewportSize({ width: 264, height: 212 });
+      await page.setViewportSize({ width: 404, height: 248 });
       await shot(theme, "expanded");
+      assert.ok(await page.locator("section input").isVisible());
       await page.keyboard.press("Escape");
       await page.evaluate(() => document.activeElement.blur());
-      await page.setViewportSize({ width: 264, height: 72 });
+      await page.setViewportSize({ width: 404, height: 108 });
       await page.mouse.move(-1, -1);
       await show({ ...state, from: 0, banked: now - state.from, paused: true });
       assert.equal(await page.locator("small").textContent(), "Paused");
-      await waitForControls("0");
+      await waitForControls("0.42");
       await shot(theme, "paused");
+      await show({ ...state, prompt: "blocked" });
+      assert.equal(await page.locator(".prompt").count(), 0);
+      assert.equal(await actions.locator("button:enabled").count(), 0);
+      const restore = page.getByRole("button", { name: "Open The Stoic" });
+      assert.ok(await restore.isVisible());
+      assert.equal(await restore.getAttribute("title"), null);
       await show({ ...state, prompt: "break" });
       assert.equal(
         await page.locator("main i").evaluate(
@@ -261,13 +280,14 @@ export async function checkFace(browser, preview) {
         "Open The Stoic",
       );
     }
-    await page.setViewportSize({ width: 240, height: 72 });
+    await page.setViewportSize({ width: 328, height: 108 });
     for (const minutes of [65, 600]) {
       const state = miniState(d, { accent: "#abcdef", onAccent: "#123456" });
       await show({
         ...state,
         black: true,
         subject: "W".repeat(60),
+        task: "Chapter 6: Work and Economic Life ".repeat(15),
         from: now,
         target: minutes * MIN,
       });
@@ -281,7 +301,24 @@ export async function checkFace(browser, preview) {
       );
       await actions.hover();
       const box = await timer.boundingBox();
-      assert(box.x + box.width <= (await actions.boundingBox()).x);
+      assert(
+        box.x >= 0 && box.x + box.width <= (await actions.boundingBox()).x,
+      );
+      assert(
+        await page.evaluate(() => {
+          const root = document.documentElement;
+          const b = document.querySelector(".mini-tools b");
+          return (
+            root.scrollWidth <= innerWidth &&
+            root.scrollHeight <= innerHeight &&
+            b.scrollWidth > b.clientWidth &&
+            b.title.includes("Chapter 6") &&
+            [...document.querySelectorAll("button")].every(
+              (el) => el.getBoundingClientRect().right <= innerWidth,
+            )
+          );
+        }),
+      );
     }
     console.log("Mini timer states passed for six appearances");
   } finally {
@@ -406,7 +443,6 @@ export async function checkRadio(browser, url, desktop, preview, capture) {
     await p.keyboard.type("100");
     await p.keyboard.press("Enter");
     await click("Sound");
-    await click("Open Sound Studio");
     await click("Radio");
     const popup = desktop ? p.waitForEvent("popup") : null;
     await click("Listen to Lofi Girl");

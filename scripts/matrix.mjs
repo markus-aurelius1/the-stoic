@@ -263,11 +263,10 @@ export async function matrix(args) {
               await btn("Resume").waitFor();
               await shot("Paused");
               await click("Sound");
-              await click("Open Sound Studio");
               await click("Ambience", dialog);
               await click("Mixer", dialog);
               await shot("Mixer");
-              await dialog.locator(".add-sound summary").click();
+              await click("Add a sound", dialog);
               await shot("Mixer-add");
               await click("Radio", dialog);
               await click("Listen to Lofi Girl");
@@ -323,10 +322,10 @@ export async function matrix(args) {
               await shot("mini-controls", mini);
               await click("Options", mini);
               await shot("mini-options", mini);
-              await mini.setViewportSize({ width: 264, height: 212 });
+              await mini.setViewportSize({ width: 404, height: 248 });
               await shot("mini-native-options", mini);
               await mini.keyboard.press("Escape");
-              await mini.setViewportSize({ width: 264, height: 72 });
+              await mini.setViewportSize({ width: 404, height: 108 });
               await mini.mouse.move(-1, -1);
               await mini.evaluate(() => document.activeElement.blur());
               await shot("mini-native", mini);

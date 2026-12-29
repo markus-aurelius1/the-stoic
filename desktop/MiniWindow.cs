@@ -125,13 +125,13 @@ sealed class MiniWindow : Form {
         previous = IntPtr.Zero;
     }
     double scale;
-    bool wide=true, sizing;
-    int wideWidth=700;
+    bool sizing;
+    const int DefaultWidth=404, MinWidth=328, MaxWidth=512, FaceHeight=108, DrawerHeight=140;
     bool onTaskbar;
     readonly string file = Path.Combine(Launcher.Root, "mini-window.txt");
     bool autoHide = true, expanded;
     int alpha = 100;
-    Rectangle compact;
+    Rectangle restingBounds;
 
     internal MiniWindow(Rectangle home, double dpi){
         scale = dpi;
@@ -144,16 +144,18 @@ sealed class MiniWindow : Form {
         BackColor = View.DefaultBackgroundColor;
         TopMost = true;
         Controls.Add(View);
-        compact = new Rectangle(home.Right-Px(288),home.Bottom-Px(96),Px(264),Px(72));
+        restingBounds = new Rectangle(home.Right-Px(DefaultWidth+24),home.Bottom-Px(FaceHeight+24),Px(DefaultWidth),Px(FaceHeight));
         try {
             if(File.Exists(file)){
                 var values = Array.ConvertAll(File.ReadAllText(file).Split(' '), Int32.Parse);
-                if(values.Length == 6 || values.Length==9){
-                    wide=values.Length==9 && values[6]==1;
-                    if(values.Length==9)wideWidth=Clamp(values[7],520,920);
-                    compact.X = Clamp(values[0],-1000000,1000000);
-                    compact.Y = Clamp(values[1],-1000000,1000000);
-                    compact.Width = values.Length==9 ? Px(Clamp(values[8],240,420)):Clamp(values[2],Px(240),Px(420));
+                if(values.Length == 6 || values.Length == 7 || values.Length == 9){
+                    restingBounds.X = Clamp(values[0],-1000000,1000000);
+                    restingBounds.Y = Clamp(values[1],-1000000,1000000);
+                    // Older files store physical pixels or two logical widths.
+                    int width=values.Length==7 ? values[6] : values.Length==9 ?
+                        values[values[6]==1 ? 7 : 8] : (int)Math.Round(values[2]/scale);
+                    if(values.Length!=7 && (width==264 || width==700)) width=DefaultWidth;
+                    restingBounds.Width=Px(Clamp(width,MinWidth,MaxWidth));
                     TopMost = values[3] == 1;
                     alpha = Clamp(values[4],40,100);
                     autoHide = values[5] == 1;
@@ -161,7 +163,6 @@ sealed class MiniWindow : Form {
             }
         } catch(Exception ex){ System.Diagnostics.Debug.WriteLine(ex); }
         Opacity = alpha/100.0;
-        if(wide && !File.Exists(file))compact.X=home.Right-Px(wideWidth+24);
         ResizePanel(false);
         HandleCreated += (s,e) => ApplyCorners();
         Resize += (s,e) => { if(IsHandleCreated && !nativeCorners) RoundCorners(); };
@@ -232,12 +233,12 @@ sealed class MiniWindow : Form {
         try {
             expanded=show;
             previous=IntPtr.Zero;
-            int h=Px((wide ? 140 : 72)+(show ? 140 : 0));
-            var r=compact;
+            int h=Px(FaceHeight+(show ? DrawerHeight : 0));
+            var r=restingBounds;
             var area=WorkingArea(r);
-            int max=Math.Min(area.Width,Px(wide?920:420));
-            int min=Math.Min(max,Px(wide?520:240));
-            r.Width=Clamp(wide?Px(wideWidth):compact.Width,min,max);
+            int max=Math.Min(area.Width,Px(MaxWidth));
+            int min=Math.Min(max,Px(MinWidth));
+            r.Width=Clamp(restingBounds.Width,min,max);
             r.Height=h;
             MinimumSize=Size.Empty;
             MaximumSize=new Size(max,h);
@@ -247,11 +248,10 @@ sealed class MiniWindow : Form {
         } finally {sizing=false;}
     }
     void Remember(){
-        compact.X=Left;
-        compact.Y=Top;
-        if(wide)wideWidth=Clamp((int)Math.Round(Width/scale),520,920);
-        else compact.Width=Width;
-        compact.Height=Px(72);
+        restingBounds.X=Left;
+        restingBounds.Y=Top;
+        restingBounds.Width=Width;
+        restingBounds.Height=Px(FaceHeight);
     }
     internal void Settle(bool snap){
         if(sizing || WindowState!=FormWindowState.Normal)return;
@@ -271,11 +271,11 @@ sealed class MiniWindow : Form {
             BeginInvoke(new Action(()=>{if(!IsDisposed){ShowInTaskbar=false; ResizePanel(expanded);}}));
         }
         if(m.Msg==0x2E0 && scale>0 && !sizing){
-            int logical=(int)Math.Round(compact.Width/scale);
+            int logical=(int)Math.Round(restingBounds.Width/scale);
             double next=(m.WParam.ToInt32()&65535)/96.0;
             if(next>=.75 && next<=6){
                 scale=next;
-                compact=new Rectangle(Left,Top,Px(logical),Px(72));
+                restingBounds=new Rectangle(Left,Top,Px(logical),Px(FaceHeight));
                 ResizePanel(expanded);
                 Save();
             }
@@ -287,8 +287,8 @@ sealed class MiniWindow : Form {
 
     void Save(){
         try {
-            File.WriteAllText(file,String.Join(" ",compact.X,compact.Y,compact.Width,
-                TopMost ? 1 : 0,alpha,autoHide ? 1 : 0,wide?1:0,wideWidth,(int)Math.Round(compact.Width/scale)));
+            File.WriteAllText(file,String.Join(" ",restingBounds.X,restingBounds.Y,restingBounds.Width,
+                TopMost ? 1 : 0,alpha,autoHide ? 1 : 0,(int)Math.Round(restingBounds.Width/scale)));
         } catch(IOException){} catch(UnauthorizedAccessException){}
     }
 
@@ -297,20 +297,11 @@ sealed class MiniWindow : Form {
     }
 
     internal void SendPreferences(){
-        Post("prefs " + (TopMost ? "1" : "0") + " " + alpha + " " + (autoHide ? "1" : "0")+" "+(wide?"1":"0"));
+        Post("prefs " + (TopMost ? "1" : "0") + " " + alpha + " " + (autoHide ? "1" : "0"));
     }
 
     internal void Configure(string command){
         int value;
-        if(command=="wide" || command=="small"){
-            var right=Right;
-            var area=WorkingArea(Bounds);
-            wide=command=="wide";
-            if(right>=area.Right-Px(32))compact.X=right-(wide?Px(wideWidth):compact.Width);
-            ResizePanel(false);
-            Save();
-            return;
-        }
         if(command == "expand" || command == "collapse"){
             ResizePanel(command == "expand");
             return;

@@ -16,23 +16,6 @@
   letter-spacing: normal;
   font-weight: 500;
 }
-.studio {
-  --clock: var(--text-clock);
-  --foot: 92px;
-  min-height: calc(100dvh - var(--nav) - var(--bottom));
-  display: grid;
-  grid-template-rows: 1fr var(--foot);
-  grid-template-columns: minmax(0, 1fr);
-}
-.timerbody {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  padding: 16px 16px 12px;
-  min-width: 0;
-}
 .modes {
   position: relative;
   z-index: 1;
@@ -42,9 +25,10 @@
   gap: 2px;
   width: min(450px, 100%);
   padding: 4px;
-  border-radius: var(--round-full);
+  border-radius: 14px;
   background: var(--card);
-  margin-bottom: clamp(18px, 4.6vh, 44px);
+  box-shadow: var(--lift);
+  isolation: isolate;
 }
 .studio :is(.modes, .about, .dock) > button {
   background: none;
@@ -75,9 +59,8 @@
   position: relative;
   display: flex;
   justify-content: center;
-  font:
-    500 min(var(--clock), 34vw)/1.02 Manrope,
-    sans-serif;
+  font: 475 min(var(--clock), 33vw)/1.02 var(--clock-font);
+  font-variant-numeric: tabular-nums;
   letter-spacing: 0;
   color: var(--digit);
   user-select: none;
@@ -91,7 +74,7 @@
 .digits > span {
   pointer-events: none;
   display: block;
-  width: 0.605em;
+  width: 0.612em;
 }
 .digits .colon {
   width: 0.27em;
@@ -108,19 +91,19 @@
   font: 500 var(--text-small) Inter;
 }
 .digits.paused {
-  opacity: 0.6;
+  opacity: 0.82;
 }
 .editor input::selection {
   background: var(--raise);
   color: var(--digit);
 }
 .changed {
-  animation: rise 180ms var(--ease-out);
+  animation: rise var(--turn) var(--ease-out);
 }
 @keyframes rise {
   from {
-    transform: translateY(0.03em);
-    opacity: 0.55;
+    transform: translateY(-0.085em) rotateX(14deg);
+    opacity: 0.48;
   }
 }
 .caps {
@@ -162,10 +145,10 @@
 /* Split-flap cards. Each card folds along its middle when its number turns. */
 .digits.flip {
   gap: 0.075em;
-  font-family: Inter, sans-serif;
-  font-weight: 700;
+  font-family: var(--clock-font);
+  font-weight: 570;
   font-size: min(calc(var(--clock) * 0.94), 27vw);
-  letter-spacing: -0.055em;
+  letter-spacing: -0.025em;
   font-variant-numeric: tabular-nums;
   line-height: 1.18;
 }
@@ -175,10 +158,13 @@
 }
 .digits.flip > .card-flip {
   position: relative;
-  width: 1.5em;
+  width: 1.48em;
   height: 1.18em;
   perspective: 4.5em;
-  border-radius: 0.11em;
+  border-radius: 0.095em;
+  box-shadow:
+    var(--lift),
+    0 5px 18px #0001;
   background: var(--card);
 }
 .digits.flip small {
@@ -195,14 +181,14 @@
   display: block;
   width: 100%;
   text-align: center;
-  text-indent: -0.055em;
+  text-indent: -0.025em;
 }
 .card-flip::after {
   content: "";
   position: absolute;
   z-index: 3;
   inset: 50% 0 auto;
-  height: max(2px, 0.012em);
+  height: max(2px, 0.008em);
   margin-top: max(-1px, -0.006em);
   background: var(--ground);
 }
@@ -277,7 +263,7 @@
   align-items: center;
   gap: 32px;
   width: min(640px, 100%);
-  margin-top: clamp(20px, 4vh, 40px);
+  min-width: 0;
 }
 .studio .focustoday button {
   display: grid;
@@ -297,7 +283,7 @@
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
 }
-.focustoday > button:not(.goal) {
+.focustoday button:not(.goal) {
   min-width: 78px;
 }
 .studio .focustoday > button:first-child {
@@ -311,7 +297,7 @@
 .focustoday .flame {
   width: 17px;
 }
-.focustoday > button:not(.goal) b {
+.focustoday button:not(.goal) b {
   font-size: 1.5rem;
   line-height: 1.25;
 }
@@ -333,7 +319,7 @@
   align-items: center;
   justify-content: center;
   color: var(--muted);
-  margin: var(--space-2) 0 var(--space-5);
+  margin: 0;
   min-height: 1.5em;
   max-width: 100%;
   white-space: pre;
@@ -352,12 +338,7 @@
   margin-inline: 4px;
 }
 .studio .about button {
-  text-decoration: underline;
-  text-decoration-color: var(--line);
-  text-underline-offset: 5px;
-}
-.studio .about button:hover {
-  text-decoration-color: var(--accent);
+  border-radius: var(--round-control);
 }
 .lengths {
   gap: 4px;
@@ -375,7 +356,8 @@
   height: 48px;
   font-size: var(--text-body);
   font-weight: 650;
-  width: 140px;
+  width: 148px;
+  border-radius: var(--round-full);
   padding-inline: 16px;
   gap: 9px;
 }
@@ -400,15 +382,16 @@
   width: 14px;
 }
 .focus-quote {
-  margin: clamp(12px, 2.2vh, 28px) 0 0;
+  margin: 0;
   width: min(35rem, 100%);
   min-height: 5.4rem;
   position: relative;
 }
 @media (max-width: 600px) {
   .focus-quote {
-    min-height: 8.5rem;
+    min-height: 5.5rem;
   }
+
   .studio .focus-quote blockquote {
     font-size: 1rem;
   }
@@ -417,9 +400,7 @@
   min-height: 2lh;
   align-content: end;
   margin: 0;
-  font:
-    italic 400 1rem/1.55 Inter,
-    sans-serif;
+  font: 500 1rem/1.55 var(--display-font);
   text-wrap: balance;
 }
 .focus-quote figcaption {
@@ -478,14 +459,15 @@
   align-self: start;
   gap: 2px;
   padding: 6px;
-  border-radius: 28px;
+  border-radius: 18px;
   background: var(--card);
   box-shadow: 0 0 0 1px var(--hair);
   position: relative;
   z-index: 2;
 }
 .studio .dock > button {
-  height: 44px;
+  height: 42px;
+  border-radius: 12px;
   padding: 0 16px;
   font-size: 0.875rem;
 }
@@ -574,9 +556,8 @@
 }
 .readout {
   text-align: center;
-  font:
-    500 min(12vw, 60px) Manrope,
-    sans-serif;
+  font: 500 min(12vw, 60px) var(--clock-font);
+  font-variant-numeric: tabular-nums;
   margin-bottom: 12px;
 }
 .focus-picker button[aria-pressed="true"]:not(.icon) {
@@ -607,9 +588,6 @@
   width: min(65vw, 330px);
 }
 @media (max-width: 759px) {
-  .studio {
-    --foot: 76px;
-  }
   .timerbody {
     padding-inline: var(--space-5);
   }
@@ -622,7 +600,7 @@
     white-space: nowrap;
   }
 
-  .about span {
+  .about > span {
     white-space: pre-wrap;
     flex-shrink: 0;
     max-width: 65vw;
@@ -638,22 +616,6 @@
   }
   .studio .dock > button {
     padding-inline: 4px;
-  }
-}
-@media (max-height: 640px) {
-  .focus-quote {
-    display: none;
-  }
-  .app.immersive {
-    --nav: 56px;
-  }
-}
-@media (max-height: 480px) {
-  .modes {
-    display: none;
-  }
-  .about {
-    margin-bottom: 10px;
   }
 }
 @media (forced-colors: active) {
@@ -673,18 +635,13 @@
   .focustoday {
     gap: 10px;
   }
-  .focustoday > button:not(.goal) {
+  .focustoday button:not(.goal) {
     min-width: 62px;
   }
   .focustoday .goal .row {
     display: block;
   }
   .focustoday .goal .row > b {
-    display: none;
-  }
-}
-@media (max-height: 560px) {
-  .focustoday {
     display: none;
   }
 }
@@ -701,72 +658,10 @@
     flex-wrap: wrap;
     justify-content: center;
   }
-  .studio {
-    --foot: auto;
-  }
   .studio .dock > button {
     min-width: 30%;
   }
 }
-/* A short window keeps everything on screen and gives up size, not parts. */
-@media (max-height: 820px) {
-  .studio {
-    --foot: 76px;
-    --clock: min(var(--text-clock), 26.5vh);
-  }
-  .timerbody {
-    padding-block: 10px 8px;
-  }
-  .modes {
-    margin-bottom: clamp(10px, 2.6vh, 24px);
-  }
-  .about {
-    margin-bottom: 14px;
-  }
-  .focustoday {
-    margin-top: 12px;
-  }
-  .focus-quote {
-    margin-top: 6px;
-  }
-}
-@media (max-height: 690px) and (min-height: 641px) {
-  .studio {
-    --clock: min(var(--text-clock), 23vh);
-  }
-}
-@media (max-height: 640px) {
-  .studio {
-    --foot: 62px;
-  }
-  .studio .dock > button {
-    height: 42px;
-  }
-}
-@media (max-width: 759px) and (max-height: 640px) {
-  .studio {
-    --foot: 68px;
-  }
-  .studio .dock > button {
-    height: 50px;
-  }
-}
-@media (max-width: 600px) and (max-height: 720px) {
-  .focus-quote {
-    display: none;
-  }
-}
-@media (max-height: 480px) {
-  .studio {
-    --clock: 34dvh;
-  }
-}
-@media (max-width: 759px) and (max-height: 480px) {
-  .studio {
-    --clock: min(26vw, 24dvh);
-  }
-}
-
 .studio .dock > .backdrop-panel {
   z-index: 6;
 }
@@ -785,23 +680,30 @@
   display: none;
 }
 .studio .intention {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--ink);
   height: 30px;
   width: min(100%, 38ch);
   text-align: center;
   background: none;
   padding: 4px;
-  margin: -16px 0 12px;
+  margin: 0;
   font-size: 14px;
 }
 .studio .intention:focus {
   background: var(--well);
 }
 .intent {
-  max-width: 90%;
+  max-width: min(90%, 52ch);
+  flex-shrink: 0;
+  font-weight: 620;
+  margin-top: 0;
   text-overflow: ellipsis;
   overflow: hidden;
   white-space: nowrap;
-  margin-bottom: 10px;
+  margin-bottom: 0;
 }
 .capture {
   position: fixed;
@@ -849,8 +751,15 @@
   width: auto !important;
   padding: 10px;
 }
+.recap .goaltrack span {
+  animation: bank-progress 640ms 140ms var(--settle) backwards;
+}
+@keyframes bank-progress {
+  from {
+    width: var(--prior-width, 0%);
+  }
+}
 .recap .landing,
-.recap .goaltrack,
 .recap .measure {
   animation: land 520ms 360ms var(--spring) backwards;
   transform-origin: left;
@@ -868,51 +777,599 @@
 .skipped * {
   animation: none !important;
 }
-.finished {
-  --clock: min(14vh, 16vw);
+.studio .about .subject-pick {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 7px;
 }
-.finished .modes {
+.studio .subject-pick span {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 32vw;
+}
+.studio .subject-pick svg:last-child {
+  width: 14px;
+  color: var(--muted);
+}
+.studio .about .icon {
+  width: 30px;
+  height: 30px;
+  margin-left: 4px;
+}
+.studio .about .icon svg {
+  width: 15px;
+}
+.studio .about button:hover,
+.studio input.intention:hover,
+.studio .controls .icon {
+  background: var(--well);
+}
+.studio .controls .icon:hover {
+  background: var(--raise);
+  color: var(--ink);
+}
+.studio .about > span {
+  font-size: 0.875rem;
+}
+.studio .about:has(.subject-pick) {
+  min-height: 32px;
+}
+
+.studio .focustoday .focus-history > button:first-child {
+  grid-template-columns: auto auto;
+  align-items: center;
+  column-gap: 7px;
+}
+.focustoday .focus-history > button:first-child small {
+  grid-column: 1/-1;
+}
+.focustoday .focus-history > button:first-child svg {
+  color: var(--ice);
+  width: 18px;
+  height: 18px;
+}
+.studio .focustoday .goaltrack {
+  height: 6px;
+}
+.studio .focustoday button:not(.goal) b {
+  font: 660 1.32rem/1.25 var(--display-font);
+}
+.studio .focustoday small {
+  font-size: 0.8125rem;
+}
+.session-scale {
+  position: relative;
+  width: min(92%, 64vw, 62dvh, 46rem);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 14px;
+  margin: 0;
+}
+.session-scale i {
+  background: var(--fill);
+  height: 4px;
+  width: 1px;
+}
+.session-scale i:nth-child(5n + 1) {
+  height: 9px;
+  background: var(--muted);
+}
+.session-scale span {
+  position: absolute;
+  height: 2px;
+  background: var(--ice);
+  transform-origin: left;
+}
+.session-scale :is(span, b) {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  transition: transform 980ms linear;
+}
+.session-scale b {
+  height: 100%;
+  width: 0;
+  pointer-events: none;
+}
+.session-scale {
+  container-type: inline-size;
+}
+.session-scale b::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  translate: -50% -50%;
+  width: 4px;
+  height: 14px;
+  border-radius: 3px;
+  background: var(--ember);
+  box-shadow: 0 0 0 2px var(--ground);
+}
+.idle .session-scale {
+  opacity: 0;
+  transition: opacity 0.55s;
+  pointer-events: none;
+}
+@media (max-width: 520px) {
+  .studio .about > span {
+    font-size: 0.78rem;
+    max-width: 47vw;
+    white-space: normal;
+  }
+  .studio .about .subject-pick {
+    font-size: 0.82rem;
+    padding-inline: 3px;
+    gap: 3px;
+  }
+  .studio .about .icon {
+    margin: 0;
+  }
+  .studio .focustoday small {
+    font-size: 0.75rem;
+  }
+  .studio .focustoday .focusLead {
+    display: none;
+  }
+}
+@media (forced-colors: active) {
+  .session-scale i {
+    background: CanvasText;
+  }
+  .session-scale span,
+  .session-scale b::after {
+    background: Highlight;
+  }
+}
+
+/* WebView2 already reports the client rectangle in CSS pixels. Give the
+   transport, quote and dock their own tracks. Only the dial absorbs slack. */
+.app.immersive:has(.studio) {
+  --breath: clamp(6px, 4dvh - 22px, 32px);
+  --session-color: var(--ice);
+}
+.studio {
+  display: grid;
+  height: calc(100dvh - var(--nav) - var(--bottom));
+  min-height: min-content;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(min-content, 1fr) auto;
+  padding-block: var(--breath) max(10px, var(--breath));
+  gap: var(--breath);
+}
+.timerbody {
+  --reading: clamp(82px, 10dvh, 116px);
+  --summary: clamp(84px, 12dvh, 148px);
+  --line: clamp(36px, 5dvh, 64px);
+  --scale: clamp(18px, 3dvh, 46px);
+  --subject: clamp(34px, 4dvh, 52px);
+  --action: 48px;
+  place-self: center stretch;
+  height: 100%;
+  max-height: min(71rem, 54rem + 10dvh);
+  min-width: 0;
+  display: grid;
+  justify-items: center;
+  align-items: center;
+  text-align: center;
+  padding-inline: clamp(12px, 2vw, 32px);
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows:
+    auto minmax(84px, 1fr) var(--scale) var(--subject) var(--line)
+    var(--action) var(--summary) var(--reading);
+  grid-template-areas: "mode" "dial" "rail" "subject" "line" "play" "today" "verse";
+}
+.timerbody:not(:has(.focus-quote)) {
+  --reading: 0px;
+}
+.studio[data-pool="Full"] .timerbody:has(.focus-quote) {
+  --reading: max(120px, var(--full-verse, 0px));
+}
+.modes {
+  grid-area: mode;
+}
+.dial-window {
+  grid-area: dial;
+  place-self: stretch;
+  display: grid;
+  place-items: center;
+  container-type: size;
+  min-width: 0;
+}
+.dial-window .digits {
+  --clock: min(var(--text-clock), 82cqh, 30cqw);
+  font-weight: 510;
+  font-optical-sizing: auto;
+  transition:
+    color var(--normal),
+    opacity var(--normal);
+}
+.dial-window .digits.flip {
+  --clock: min(var(--text-clock), 78cqh, 30cqw);
+  font-weight: 575;
+}
+.dial-window .digits[data-size="7"],
+.dial-window .digits[data-size="8"] {
+  --clock: min(var(--text-clock), 80cqh, 25cqw);
+}
+.digits.flip > .card-flip,
+.flap {
+  background-image: linear-gradient(
+    178deg,
+    #ffffff09,
+    transparent 49.8%,
+    #00000008 50.2%,
+    transparent 86%
+  );
+  box-shadow:
+    inset 0 1px 0 #ffffff13,
+    inset 0 -2px 0 #0001,
+    0 6px 14px #0001;
+}
+.card-flip::after {
+  box-shadow: 0 1px 0 #ffffff0c;
+}
+.studio .session-scale {
+  grid-area: rail;
+}
+.timerbody > .about {
+  grid-area: subject;
+}
+.timerbody > .lengths {
+  grid-row: 4/6;
+}
+.timerbody > [role="alert"] {
+  grid-area: line;
+  align-self: end;
+  font-size: 13px;
+  color: var(--warm);
+}
+.timerbody:has(> [role="alert"]) .lengths {
+  align-self: start;
+}
+.focus-line {
+  grid-area: line;
+  min-width: 0;
+  max-width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding-bottom: clamp(2px, 1dvh, 12px);
+}
+.focus-line .intent {
+  max-width: min(48vw, 48ch);
+  font-size: 14px;
+}
+.focus-line .intent + .intention {
+  width: min(30vw, 26ch);
+  box-shadow: -1px 0 var(--hair);
+  border-radius: 0;
+}
+.timerbody > .controls {
+  grid-area: play;
+}
+.timerbody > .focustoday {
+  grid-area: today;
+}
+.timerbody > .focus-quote {
+  grid-area: verse;
+  min-height: 0;
+  width: min(42rem, 100%);
+  align-content: center;
+}
+.timerbody .focus-quote blockquote {
+  min-height: 0;
+  font-size: clamp(0.93rem, 1.7dvh, 1.12rem);
+  line-height: 1.42;
+  letter-spacing: -0.012em;
+}
+.timerbody .focus-quote[data-long] {
+  width: min(57rem, 100%);
+}
+.timerbody .focus-quote[data-long] blockquote {
+  font-size: 14px;
+  line-height: 1.32;
+}
+.timerbody .focus-quote figcaption {
+  margin-top: 4px;
+  line-height: 20px;
+  font-weight: 500;
+}
+.timerbody .focus-quote .icon {
+  bottom: -7px;
+}
+.timerbody .focustoday .goal {
+  gap: 5px;
+}
+.studio .focus-history .focus-revise {
+  top: calc(100% - 6px);
+}
+.studio .dock {
+  align-self: center;
+}
+.studio .modes,
+.studio .dock {
+  box-shadow:
+    inset 0 0 0 1px var(--hair),
+    0 4px 14px #00000009;
+}
+.studio .transport .primary {
+  box-shadow:
+    0 3px 14px color-mix(in srgb, var(--accent) 16%, transparent),
+    inset 0 1px #fff3;
+}
+.studio .transport .primary:hover {
+  box-shadow: 0 5px 24px color-mix(in srgb, var(--accent) 27%, transparent);
+}
+.studio[data-state="break"] {
+  --session-color: var(--pine);
+}
+.studio[data-state="paused"] {
+  --session-color: var(--ember);
+}
+.studio[data-state="paused"] .about > span {
+  color: var(--warm);
+}
+.studio .session-scale span {
+  background: var(--session-color);
+}
+.studio:not([data-state="running"], [data-state="break"])
+  .session-scale
+  :is(span, b) {
+  transition-duration: var(--release);
+}
+
+.studio[data-state="clock"] .timerbody > .about {
+  font-family: var(--display-font);
+  font-weight: 600;
+}
+/* Recap replaces the disabled selector. Otherwise its named grid area
+   becomes an implicit column outside the summary layout. */
+.studio[data-summary="Focus"] .modes {
   display: none;
 }
-@media (max-height: 740px) {
-  .finished .focus-quote {
-    display: none;
+.studio[data-summary="Focus"] .timerbody {
+  grid-template-areas: "dial" "recap" "verse";
+  grid-template-rows: minmax(64px, 1fr) auto var(--reading);
+  row-gap: var(--breath);
+}
+.studio .recap {
+  grid-area: recap;
+  gap: clamp(5px, 1.3dvh, 16px);
+}
+.studio .recap p {
+  margin: 0;
+}
+.studio .recap :is(.saved, label) {
+  max-width: 100%;
+  flex-wrap: nowrap;
+}
+.studio .recap :is(.saved, label) span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.studio .recap .saved strong {
+  flex: none;
+}
+.studio.finished .digits {
+  --clock: min(14dvh, 17vw, 80cqh);
+}
+.studio .recap .earned {
+  color: var(--ink);
+  font-weight: 650;
+}
+.studio .recap .earned:before {
+  color: var(--pine);
+  content: "✦";
+  margin-right: 6px;
+}
+.studio.finished .dial-window::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse closest-side,
+    color-mix(in srgb, var(--ice) 14%, transparent),
+    transparent
+  );
+  animation: afterglow 890ms var(--ease-out) both;
+}
+@keyframes afterglow {
+  from {
+    opacity: 0;
+    scale: 0.55;
   }
-  .studio .intention {
-    margin: -10px 0 5px;
+  40% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    scale: 1;
   }
 }
-@media (max-height: 600px) {
-  .finished .digits,
-  .studio .focus-quote {
-    display: none;
+@media (min-height: 1150px) {
+  .studio .dial-window .digits:not(.finished *) {
+    --clock: min(20rem, 20vw, 78cqh);
   }
-  .studio .modes {
-    margin-bottom: 6px;
+}
+@media (max-height: 740px) {
+  .app.immersive:has(.studio) {
+    --nav: 54px;
   }
-  .studio .about {
-    margin: 2px 0 10px;
+  .studio .dock {
+    padding: 4px;
+  }
+  .studio .dock > button {
+    height: 38px;
+  }
+  .studio .timerbody {
+    --summary: 80px;
+    --reading: 78px;
+  }
+  .timerbody .focus-quote blockquote {
+    font-size: 14px;
+  }
+}
+@media (min-width: 760px) and (max-height: 615px) {
+  .studio .timerbody {
+    grid-template-columns: minmax(0, 1.15fr) minmax(318px, 1fr);
+    grid-template-areas: "mode today" "dial today" "rail verse" "subject verse" "line verse" "play verse";
+    grid-template-rows: 44px minmax(76px, 1fr) 18px 34px 34px 46px;
+    column-gap: 3.2vw;
+    padding-inline: 3vw;
+  }
+  .timerbody .focustoday {
+    align-self: end;
+    gap: 6px;
+    padding-bottom: 24px;
+    width: min(100%, 480px);
+  }
+  .timerbody .focus-quote {
+    align-self: start;
+  }
+  .timerbody .goal .row {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .timerbody .focustoday button:not(.goal) {
+    min-width: 56px;
+  }
+  .timerbody .focus-quote[data-long] blockquote {
+    font-size: 13px;
+  }
+  .timerbody .focus-quote[data-long] {
+    align-self: center;
+    grid-row: 3/-1;
+  }
+  .studio[data-pool="Full"]:not([data-summary="Focus"])
+    .timerbody:has(.focus-quote) {
+    grid-template-areas: "mode today" "dial verse" "rail verse" "subject verse" "line verse" "play verse";
+  }
+  .studio[data-pool="Full"] .timerbody .focustoday {
+    align-self: start;
+    padding: 0;
+  }
+  .studio[data-pool="Full"]:not([data-summary="Focus"])
+    .timerbody
+    .focus-quote {
+    align-self: center;
+    grid-row: 2/-1;
+    margin-top: 48px;
+  }
+  .studio[data-summary="Focus"] .timerbody {
+    grid-template-columns: minmax(0, 1fr) minmax(355px, 1.08fr);
+    grid-template-rows: minmax(70px, 1fr) auto;
+    grid-template-areas: "dial recap" "verse recap";
+  }
+  .studio[data-summary="Focus"] .timerbody .focus-quote {
+    grid-area: verse;
+    margin: 0;
+    align-self: center;
+  }
+  .studio[data-summary="Focus"] .recap {
+    gap: clamp(3px, 3dvh - 9px, 6px);
+  }
+  .studio .timerbody:not(:has(.focus-quote)) .focustoday {
+    grid-row: 1/-1;
+    align-self: center;
+  }
+  .studio .session-scale {
+    width: min(95%, 52dvh);
+  }
+  .studio .subject-pick span {
+    max-width: 15vw;
+  }
+  .studio .controls .primary {
+    height: 42px;
+  }
+  .studio .focus-line {
+    padding-bottom: 2px;
+  }
+  .studio .intent {
+    max-width: 22vw;
+  }
+  .studio .intent:only-child {
+    max-width: 38vw;
+  }
+  .studio .digits.flip[data-size="7"],
+  .studio .digits.flip[data-size="8"] {
+    font-size: min(20cqw, 65cqh);
+  }
+  .studio .focustoday .goal > .row {
+    gap: 4px 12px;
+    justify-content: space-between;
+  }
+}
+@media (max-width: 759px) {
+  .timerbody {
+    --line: 46px;
+    --subject: 46px;
+    --reading: 116px;
+    --full-verse: 210px;
+    --summary: 105px;
+    --scale: 18px;
+  }
+  .studio {
+    padding-block: 8px;
+    gap: 8px;
+  }
+  .studio .dock > button {
+    height: 54px;
+  }
+  .studio .timerbody .focus-quote {
+    min-height: 0;
+  }
+  .studio .focus-quote blockquote {
+    font-size: 14px;
+  }
+  .timerbody .lengths {
+    row-gap: 2px;
+  }
+  .studio .focus-history .focus-revise {
+    min-height: 24px;
   }
   .studio .intention {
-    padding: 2px;
+    min-height: 30px;
   }
-  .recap {
+  .studio .controls .primary {
+    height: 44px;
+  }
+  .studio .about .subject-pick {
+    font-size: 13px;
+  }
+  .studio .focus-line {
+    padding: 0;
+  }
+  .studio .modes button {
+    min-height: 38px;
+  }
+  .studio .recap {
     gap: 6px;
   }
 }
-@media (min-width: 760px) and (min-height: 641px) and (max-height: 690px) {
-  .studio .focus-quote {
-    min-height: 3.6rem;
-  }
-  .studio {
-    --foot: 64px;
-    --clock: min(var(--text-clock), 20vh);
+@media (max-width: 759px) and (max-height: 740px) {
+  .studio .timerbody {
+    --reading: 102px;
+    --summary: 90px;
+    --line: 36px;
+    --subject: 40px;
   }
 }
-@media (max-height: 575px) {
-  .studio .intention {
-    height: 24px;
-    margin-bottom: 0;
-    font-size: 13px;
+@media (max-width: 390px) {
+  .studio .timerbody {
+    --full-verse: 206px;
+  }
+}
+@media (forced-colors: active) {
+  .studio .modes [aria-pressed="true"] {
+    outline: 2px solid Highlight;
   }
 }

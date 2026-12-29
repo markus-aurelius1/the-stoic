@@ -91,7 +91,10 @@ export function FocusQuote({
     menu.current?.hidePopover();
   }
   return (
-    <figure className="focus-quote">
+    <figure
+      className="focus-quote"
+      data-long={(shown?.text.length ?? 0) > 130 || undefined}
+    >
       <div className={shown !== item ? "swap" : undefined}>
         <blockquote>{shown?.text}</blockquote>
         <figcaption>{shown?.author}</figcaption>

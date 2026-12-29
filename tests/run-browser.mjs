@@ -3,14 +3,18 @@ import { spawnSync } from "node:child_process";
 
 const suites = [
   "calendar-browser.mjs",
+  "revision-browser.mjs",
   "tick-browser.mjs",
   "listening-browser.mjs",
   "accessibility-browser.mjs",
+  "black-browser.mjs",
   "workspace-browser.mjs",
+  "progress-browser.mjs",
   "management-browser.mjs",
   "recovery-browser.mjs",
   "playlist-browser.mjs",
   "wallpapers-browser.mjs",
+  "seasons-browser.mjs",
   "studio-browser.mjs",
   "browser-backup.mjs",
   "fullscreen.mjs",

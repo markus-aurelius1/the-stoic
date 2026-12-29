@@ -1,3 +1,4 @@
+import { useSelection } from "./motion";
 import { tone, subjectTone, darkTheme } from "./tones.ts";
 import {
   createContext,
@@ -10,6 +11,12 @@ import {
 } from "react";
 import {
   Atom,
+  ListFilter,
+  Ellipsis,
+  CalendarDays,
+  Columns2,
+  PanelsTopLeft,
+  Inbox,
   Calculator,
   BookOpen,
   Leaf,
@@ -56,6 +63,7 @@ export type Page =
   | "Today"
   | "Focus Studio"
   | "Tasks"
+  | "Revision"
   | "Calendar"
   | "Time log"
   | "Analytics"
@@ -102,7 +110,7 @@ export type Context = {
   canRedo: boolean;
   notice: string;
   reversible: boolean;
-  start: (p?: Partial<Draft>) => void;
+  start: (p?: Partial<Draft>, revising?: boolean) => void;
   stop: () => void;
   toggle: () => void;
   modal: Modal | null;
@@ -163,13 +171,16 @@ export function useAppDialog(visible: boolean, close: () => void) {
     }
     if (opener instanceof HTMLElement) {
       const r = opener.getBoundingClientRect();
-      dialog.style.transformOrigin =
-        r.x +
-        r.width / 2 -
-        innerWidth / 2 +
-        "px " +
-        (r.y + r.height / 2 - innerHeight / 2) +
-        "px";
+
+      const x = Math.max(
+        -0.45,
+        Math.min(0.45, (r.left + r.width / 2 - innerWidth / 2) / innerWidth),
+      );
+      const y = Math.max(
+        -0.45,
+        Math.min(0.45, (r.top + r.height / 2 - innerHeight / 2) / innerHeight),
+      );
+      dialog.style.transformOrigin = 50 + x * 100 + "% " + (50 + y * 100) + "%";
     }
     const target = dialog.querySelector<HTMLElement>("[data-autofocus]");
     if (!floating) {
@@ -215,6 +226,32 @@ export function Dialog({
   const app = useApp();
   const close = dismiss ?? (() => app.open(null));
   const { ref, shade } = useAppDialog(true, close);
+  function dismissPanel() {
+    const panel = ref.current;
+    if (
+      !panel?.matches(":modal") ||
+      !app?.d.settings.motion ||
+      matchMedia("(prefers-reduced-motion: reduce)").matches ||
+      (panel.contains(document.activeElement) &&
+        document.activeElement?.matches(":focus-visible"))
+    )
+      return close();
+    if (panel.hasAttribute("data-leaving")) return;
+    panel.setAttribute("data-leaving", "");
+    const exit = panel.animate(
+      [
+        { opacity: 1, scale: "1" },
+        { opacity: 0, scale: ".984" },
+      ],
+      { duration: 105, easing: "ease-in" },
+    );
+    exit.onfinish = () => {
+      if (ref.current === panel && panel.open) {
+        panel.removeAttribute("data-leaving");
+        close();
+      }
+    };
+  }
   return (
     <>
       {shade}
@@ -227,13 +264,13 @@ export function Dialog({
           close();
         }}
         onClick={(e) => {
-          if (e.target === ref.current) close();
+          if (e.target === ref.current) dismissPanel();
         }}
       >
         <article>
           <div className="row between dialoghead">
             <h2 title={name}>{name}</h2>
-            <Icon i={X} label="Close" act={close} />
+            <Icon i={X} label="Close" act={dismissPanel} />
           </div>
           {children}
           {app?.notice && (
@@ -262,8 +299,9 @@ export function Tabs<T extends string>({
   value: string;
   pick: (v: T) => void;
 }) {
+  const selection = useSelection<HTMLDivElement>(value);
   return (
-    <div className="tabs" role="group" aria-label={label}>
+    <div ref={selection} className="tabs" role="group" aria-label={label}>
       {options.map((v) => (
         <button
           type="button"
@@ -444,6 +482,7 @@ export function Empty({
 }) {
   return (
     <div className="empty">
+      <Inbox aria-hidden size={30} />
       <p>{children}</p>
       {act && (
         <button type="button" className="plain" onClick={act}>
@@ -512,12 +551,23 @@ export function Footer({
 export function usePanels() {
   const [panel, set] = useState("");
   function trigger(label: string, n?: number, key = label) {
+    const Glyph = (
+      {
+        Filter: ListFilter,
+        More: Ellipsis,
+        New: Plus,
+        Period: CalendarDays,
+        Compare: Columns2,
+        Views: PanelsTopLeft,
+      } as Record<string, LucideIcon>
+    )[key];
     return (
       <button
         className={label === "New" ? "primary" : ""}
         aria-expanded={panel === key}
         onClick={() => set(panel === key ? "" : key)}
       >
+        {Glyph && <Glyph />}
         {label}
         {n ? " (" + n + ")" : ""}
       </button>

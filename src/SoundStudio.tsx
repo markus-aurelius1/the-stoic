@@ -84,12 +84,12 @@ import { desktopBridge, type MiniAudio } from "./miniState";
 import type { Movement } from "./tick";
 const genres = [
   "Deep Focus",
-  "Ambient",
+  "Soundscapes",
   "Piano",
   "Lo-Fi",
   "Nature",
   "Noise",
-  "Clock Sounds",
+  "Cozy",
 ];
 const defaults = {
   ambience: 1,
@@ -114,8 +114,10 @@ const statusContext = createContext({
   audioCommand: (_cmd: string) => {},
   ambience: "",
   station: "",
-  stopAmbience: () => {},
-  setMaster: (_value: number) => {},
+
+  playSeason: (_id: string) => {},
+  toggleThunder: () => {},
+
   active: false,
   playing: false,
   toggle: () => {},
@@ -124,16 +126,22 @@ const statusContext = createContext({
   restore: (_v: AudioScene, _name: string, _file?: File) => {},
 });
 export function SoundControls() {
-  const { active, playing, toggle } = useContext(statusContext);
+  const { active, playing, toggle, miniAudio } = useContext(statusContext);
   return active ? (
-    <Icon
-      label={playing ? "Pause audio" : "Resume audio"}
-      i={playing ? Pause : Play}
-      act={toggle}
-    />
+    <button
+      className="icon listening"
+      aria-label={playing ? "Pause audio" : "Resume audio"}
+      data-tip={
+        (playing ? "Pause" : "Resume") +
+        (miniAudio?.title ? " · " + miniAudio.title : "")
+      }
+      onClick={toggle}
+    >
+      {playing ? <Pause /> : <Play />}
+    </button>
   ) : null;
 }
-function Ticking({ full = false }: { full?: boolean }) {
+function Ticking() {
   const [preview, hear] = useState<Movement>();
   const { toast } = useApp();
   const { d, save } = useApp(),
@@ -194,70 +202,35 @@ function Ticking({ full = false }: { full?: boolean }) {
         />
         Also tick during breaks
       </label>
-      {full && (
-        <div className="takes">
-          {assets.clocks.map((c) => (
-            <div className="station" key={c.name}>
-              <button
-                aria-label={
-                  (preview === c.name ? "Stop preview " : "Preview ") + c.name
+
+      <div className="takes">
+        {assets.clocks.map((c) => (
+          <div className="station" key={c.name}>
+            <button
+              aria-label={
+                (preview === c.name ? "Stop preview " : "Preview ") + c.name
+              }
+              onClick={() => {
+                if (!tick.volume || d.studio.master === 0) {
+                  toast(
+                    "Raise the master and ticking levels to hear a preview.",
+                  );
+                  return;
                 }
-                onClick={() => {
-                  if (!tick.volume || d.studio.master === 0) {
-                    toast(
-                      "Raise the master and ticking levels to hear a preview.",
-                    );
-                    return;
-                  }
-                  hear(preview === c.name ? undefined : (c.name as Movement));
-                }}
-              >
-                {preview === c.name ? <Pause /> : <Play />}
-                <span>
-                  <strong>{c.name}</strong>
-                  <small>
-                    {c.source} · {c.user}
-                  </small>
-                </span>
-              </button>
-              <Fave id={"clock:" + c.name} name={c.name} />
-            </div>
-          ))}
-        </div>
-      )}
-    </div>
-  );
-}
-export function SoundPanel() {
-  const { open } = useApp(),
-    { snapshot, ambience, station, stopAmbience, setMaster } =
-      useEnvironmentAudio();
-  return (
-    <div className="quick-sound">
-      <label>
-        Master volume
-        <Range name="Master" value={snapshot.master} on={setMaster} />
-      </label>
-      <div className="row between">
-        <span>Ambience{ambience ? ", " + ambience : " off"}</span>
-        {ambience ? (
-          <button onClick={stopAmbience}>Stop ambience</button>
-        ) : (
-          <button onClick={() => open({ type: "sounds", text: "Mixer" })}>
-            Add a sound
-          </button>
-        )}
-      </div>
-      <h3>Ticking</h3>
-      <Ticking />
-      <div className="row between wrap">
-        <button onClick={() => open({ type: "sounds", text: "Radio" })}>
-          Radio{station ? ", " + station : ""}
-        </button>
-        <SoundControls />
-        <button onClick={() => open({ type: "sounds" })}>
-          Open Sound Studio
-        </button>
+                hear(preview === c.name ? undefined : (c.name as Movement));
+              }}
+            >
+              {preview === c.name ? <Pause /> : <Play />}
+              <span>
+                <strong>{c.name}</strong>
+                <small>
+                  {c.source} · {c.user}
+                </small>
+              </span>
+            </button>
+            <Fave id={"clock:" + c.name} name={c.name} />
+          </div>
+        ))}
       </div>
     </div>
   );
@@ -352,6 +325,8 @@ function Range({
     <input
       type="range"
       aria-label={name + " volume"}
+      aria-valuetext={Math.round(value * 100) + "%"}
+      title={name + " · " + Math.round(value * 100) + "%"}
       value={Math.round(value * 100)}
       min={0}
       max={100}
@@ -416,7 +391,13 @@ export function SoundStudio({ children }: { children: ReactNode }) {
   useEffect(() => stream(false), [video?.key]);
   const visible = modal?.type === "sounds";
   useEffect(() => {
-    if (visible && modal?.text === "Settings") show("Settings");
+    if (
+      visible &&
+      (modal?.text === "Ticking" ||
+        modal?.text === "Alarm" ||
+        modal?.text === "Settings")
+    )
+      show(modal.text);
     if (visible && modal?.text === "Mixer") show("Mixer");
     if (visible && modal?.text === "Saved") show("Your music");
     if (visible && modal?.text === "Radio") show("Radio");
@@ -836,10 +817,10 @@ export function SoundStudio({ children }: { children: ReactNode }) {
           {label(n)}
         </button>
         <Fave id={"sound:" + n} name={label(n)} />
-        {!!value && (
+        {tab === "Mixer" && !!value && (
           <Range name={label(n)} value={value} on={(v) => change(n, v)} />
         )}
-        {!!value && (
+        {tab === "Mixer" && !!value && (
           <>
             <small>{Math.round(value * 100)}%</small>
             {switches(n)}
@@ -1085,18 +1066,18 @@ export function SoundStudio({ children }: { children: ReactNode }) {
             {on ? <Pause fill="currentColor" /> : <Play fill="currentColor" />}
           </span>
           <strong>{n}</strong>
-          <small>
-            {
-              [
-                "Focus · Upright piano & harp",
-                "Relax · Harp & cello",
-                "Meditation · Slow strings",
-                "Lo-Fi · Brushed beat",
-                "Piano · Soft upright",
-              ][index]
-            }
-          </small>
         </button>
+        <small>
+          {
+            [
+              "Focus · Upright piano & harp",
+              "Relax · Harp & cello",
+              "Meditation · Slow strings",
+              "Lo-Fi · Brushed beat",
+              "Piano · Soft upright",
+            ][index]
+          }
+        </small>
         <Fave id={"sound:" + n} name={n} />
       </div>
     );
@@ -1107,15 +1088,20 @@ export function SoundStudio({ children }: { children: ReactNode }) {
         miniAudio,
         audioCommand,
         ambience: hasLayers ? summary : "",
-        station: video?.name || (music.song?.stream ? music.song.name : ""),
-        stopAmbience: () => {
-          changed.current = true;
-          setValues({});
-          name("");
-          pending.current = "";
-          update({});
+        playSeason: (id) => {
+          const mix = scapes.find((s) => s.id === id);
+          if (mix)
+            apply(
+              scoreName
+                ? { ...mix.levels, [scoreName]: values[scoreName] }
+                : mix.levels,
+              mix.name,
+              mix.id,
+            );
         },
-        setMaster: (value) => setVolume("master", value),
+        toggleThunder: () =>
+          change("Thunderstorm", values.Thunderstorm ? 0 : 0.14),
+        station: video?.name || (music.song?.stream ? music.song.name : ""),
         active: miniAudio.active,
         playing: miniAudio.playing,
         toggle: () => audioCommand("play"),
@@ -1179,15 +1165,17 @@ export function SoundStudio({ children }: { children: ReactNode }) {
         {visible && (
           <Dialog name="Sound Studio" wide>
             <div className="sound-shell">
-              <div className="sound-tabs">
+              <div
+                className="sound-tabs"
+                role="group"
+                aria-label="Sound sections"
+              >
                 {tabs.map((t, i) => {
                   const Glyph = [Headphones, Radio, Music2, Watch, Bell][i];
                   return (
                     <button
                       key={t}
-                      aria-pressed={
-                        tab === t && (t !== "Ambience" || genre !== "Ambient")
-                      }
+                      aria-pressed={tab === t}
                       onClick={() => {
                         if (t === "Ambience") category("Deep Focus");
                         visit(t);
@@ -1198,16 +1186,6 @@ export function SoundStudio({ children }: { children: ReactNode }) {
                     </button>
                   );
                 })}
-                <button
-                  aria-pressed={tab === "Ambience" && genre === "Ambient"}
-                  onClick={() => {
-                    category("Ambient");
-                    visit("Ambience");
-                  }}
-                >
-                  <Layers />
-                  Soundscapes
-                </button>
                 <button
                   aria-pressed={tab === "Mixer"}
                   onClick={() => visit("Mixer")}
@@ -1234,7 +1212,7 @@ export function SoundStudio({ children }: { children: ReactNode }) {
                 {tab === "Ticking" && (
                   <section className="tick-section">
                     <h3>Clock Sounds</h3>
-                    <Ticking full />
+                    <Ticking />
                     <p>Ticking follows the timer and stops when you pause.</p>
                   </section>
                 )}
@@ -1263,7 +1241,7 @@ export function SoundStudio({ children }: { children: ReactNode }) {
                         </div>
                       </>
                     )}
-                    {genre === "Ambient" && (
+                    {genre === "Soundscapes" && (
                       <div className="soundscapes">{scapes.map(scape)}</div>
                     )}
                     {genre === "Nature" && (
@@ -1274,7 +1252,9 @@ export function SoundStudio({ children }: { children: ReactNode }) {
                     {genre === "Noise" && (
                       <div className="layers">{groups.Noise.map(layer)}</div>
                     )}
-                    {genre === "Clock Sounds" && <Ticking full />}
+                    {genre === "Cozy" && (
+                      <div className="layers">{groups.Cozy.map(layer)}</div>
+                    )}
                     {(genre === "Lo-Fi" || genre === "Piano") && (
                       <div className="shelf">
                         {cover(scores[genre === "Lo-Fi" ? 3 : 4])}
@@ -1296,7 +1276,6 @@ export function SoundStudio({ children }: { children: ReactNode }) {
                         </div>
                       </div>
                     )}
-                    {tone()}
                   </>
                 )}
                 {tab === "Mixer" && (
@@ -1327,64 +1306,16 @@ export function SoundStudio({ children }: { children: ReactNode }) {
                           <Watch />
                           {kind === "Off" ? "Add clock" : kind}
                         </button>
-                        {kind !== "Off" && (
-                          <>
-                            <Range
-                              name="Clock"
-                              value={level}
-                              on={(v) =>
-                                audioCommand("clock " + Math.round(v * 100))
-                              }
-                            />
-                            {switches("Clock")}
-                          </>
-                        )}
+                        {kind !== "Off" && <>{switches("Clock")}</>}
                       </div>
                     </div>
-                    {hasLayers ? (
+                    {hasLayers && (
                       <div className="layers">{selected.map(layer)}</div>
-                    ) : (
-                      <p>Add a sound to start a mix.</p>
                     )}
-                    {selected.length < sounds.length && (
-                      <details className="add-sound">
-                        <summary>Add a sound</summary>
-                        <section>
-                          <h3>Generative music</h3>
-                          <div className="row wrap">
-                            {scores.map((n) => (
-                              <button
-                                key={n}
-                                aria-pressed={scoreName === n}
-                                onClick={() => change(n, 0.68)}
-                              >
-                                {n}
-                              </button>
-                            ))}
-                          </div>
-                        </section>
-                        {Object.entries(groups).map(([group, names]) => {
-                          const available = names.filter((n) => !values[n]);
-                          return available.length ? (
-                            <section key={group}>
-                              <h3>{group}</h3>
-                              <div className="row wrap">
-                                {available.map((n) => (
-                                  <button
-                                    key={n}
-                                    aria-label={"Toggle " + label(n)}
-                                    onClick={() => change(n, 0.45)}
-                                  >
-                                    <Glyph name={n} />
-                                    {label(n)}
-                                  </button>
-                                ))}
-                              </div>
-                            </section>
-                          ) : null;
-                        })}
-                      </details>
-                    )}
+                    <button className="plain" onClick={() => visit("Ambience")}>
+                      <Headphones />
+                      Add a sound
+                    </button>
                   </>
                 )}
                 {tab === "Radio" &&
@@ -1641,71 +1572,92 @@ export function SoundStudio({ children }: { children: ReactNode }) {
                   />
                 </div>
               )}
-              {(!video || hasLayers) && (
-                <div className="sound-transport">
-                  <button
-                    className="transport-play"
-                    aria-label={playing ? "Pause mix" : "Resume mix"}
-                    disabled={!active}
-                    onClick={toggle}
-                  >
-                    {loading ? (
-                      <LoaderCircle className="spin" />
-                    ) : playing ? (
-                      <Pause fill="currentColor" />
-                    ) : (
-                      <Play fill="currentColor" />
-                    )}
-                  </button>
-                  <button className="summary" onClick={() => visit("Mixer")}>
-                    <strong>{summary}</strong>
-                    <small>
-                      {resting && (hold || quiet !== "Continue")
-                        ? "Break settings active"
-                        : description}
-                    </small>
-                  </button>
-                  {current && !video && (
+              <div
+                className="sound-transport"
+                data-playing={(playing && !loading) || undefined}
+              >
+                {" "}
+                {(!video || hasLayers) && (
+                  <>
                     <button
-                      className="song-pair"
-                      onClick={() =>
-                        tune(stations.find((s) => s.key === current.pair)!)
-                      }
+                      className="transport-play"
+                      aria-label={playing ? "Pause mix" : "Resume mix"}
+                      disabled={!active}
+                      onClick={toggle}
                     >
-                      <Music2 />
-                      Pair music
+                      {loading ? (
+                        <LoaderCircle className="spin" />
+                      ) : playing ? (
+                        <Pause fill="currentColor" />
+                      ) : (
+                        <Play fill="currentColor" />
+                      )}
                     </button>
-                  )}
-                  {hasLayers && tab !== "Mixer" && (
-                    <button className="edit-mix" onClick={() => visit("Mixer")}>
-                      <SlidersHorizontal />
-                      Edit mix
+                    <button className="summary" onClick={() => visit("Mixer")}>
+                      <strong>
+                        <span className="mix-pulse" aria-hidden>
+                          <i />
+                          <i />
+                          <i />
+                          <i />
+                          <i />
+                        </span>
+                        {summary}
+                      </strong>
+                      <small>
+                        {resting && (hold || quiet !== "Continue")
+                          ? "Break settings active"
+                          : description}
+                      </small>
                     </button>
-                  )}
-                  <div className="master row">
-                    <Icon
-                      i={master ? Volume2 : VolumeX}
-                      label={master ? "Mute master" : "Unmute master"}
-                      act={() => {
-                        if (master) beforeMute.current = master;
-                        setVolume("master", master ? 0 : beforeMute.current);
-                      }}
-                    />
-                    <Range
-                      name="Master"
-                      value={master}
-                      on={(value) => setVolume("master", value)}
-                    />
-                  </div>
-                  {active && (
-                    <Icon
-                      label={video ? "Stop ambience" : "Stop audio"}
-                      i={X}
-                      act={stop}
-                    />
-                  )}
+                    {current && !video && (
+                      <button
+                        className="song-pair"
+                        onClick={() =>
+                          tune(stations.find((s) => s.key === current.pair)!)
+                        }
+                      >
+                        <Music2 />
+                        Pair music
+                      </button>
+                    )}
+                    {hasLayers && tab !== "Mixer" && (
+                      <button
+                        className="edit-mix"
+                        onClick={() => visit("Mixer")}
+                      >
+                        <SlidersHorizontal />
+                        Edit mix
+                      </button>
+                    )}
+                  </>
+                )}{" "}
+                <div className="master row">
+                  <Icon
+                    i={master ? Volume2 : VolumeX}
+                    label={master ? "Mute master" : "Unmute master"}
+                    act={() => {
+                      if (master) beforeMute.current = master;
+                      setVolume("master", master ? 0 : beforeMute.current);
+                    }}
+                  />
+                  <Range
+                    name="Master"
+                    value={master}
+                    on={(value) => setVolume("master", value)}
+                  />
+                  <span className="master-value">
+                    {Math.round(master * 100)}%
+                  </span>
                 </div>
-              )}
+                {active && (!video || hasLayers) && (
+                  <Icon
+                    label={video ? "Stop ambience" : "Stop audio"}
+                    i={X}
+                    act={stop}
+                  />
+                )}
+              </div>
             </div>
           </Dialog>
         )}

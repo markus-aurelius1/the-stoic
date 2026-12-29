@@ -7,6 +7,8 @@ const types = {
   ".css": "text/css",
   ".woff2": "font/woff2",
   ".png": "image/png",
+  ".webp": "image/webp",
+  ".avif": "image/avif",
   ".svg": "image/svg+xml",
   ".json": "application/json",
   ".wav": "audio/wav",
@@ -23,7 +25,7 @@ export const server = http
     try {
       const path = req.url.split("?")[0];
       if (
-        !/^\/(?:(?:assets|audio)\/)?[a-zA-Z0-9_.-]*$/.test(path) ||
+        !/^\/(?:(?:assets|audio|scenery)\/)?[a-zA-Z0-9_.-]*$/.test(path) ||
         path.includes("..")
       )
         throw Error();

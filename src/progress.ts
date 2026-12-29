@@ -219,7 +219,7 @@ export function medals(d: Data, rows: Entry[], today: string): Medal[] {
       } else if (k !== today && !off(d.settings, k)) run = 0;
     }
   const ends = list
-    .map((g) => day(Math.max(...g.items.map((e) => e.end))))
+    .map((g) => day(g.items.reduce((n, e) => Math.max(n, e.end), 0) - 1))
     .sort();
   const longest = list[0],
     best = keys.reduce(
@@ -228,9 +228,7 @@ export function medals(d: Data, rows: Entry[], today: string): Medal[] {
     );
   const goal = d.settings.goal * HOUR,
     met = goal
-      ? keys.filter(
-          (k) => !awayOn(d.settings.away, k) && amount(all, k) >= goal,
-        )
+      ? keys.filter((k) => !off(d.settings, k) && amount(all, k) >= goal)
       : [];
   const between = (test: (hour: number) => boolean) =>
     Array.from(
@@ -246,7 +244,13 @@ export function medals(d: Data, rows: Entry[], today: string): Medal[] {
     late = between((h) => h >= 22 || h < 4);
   let wide = 0,
     fourth: string | undefined;
-  for (const { r: entries } of weeks(r, today, 53)) {
+  const weeksByStart = new Map<string, Entry[]>();
+  for (const k of keys) {
+    const id = week(k);
+    if (!weeksByStart.has(id)) weeksByStart.set(id, []);
+    for (const x of all[k]) weeksByStart.get(id)!.push(x);
+  }
+  for (const entries of weeksByStart.values()) {
     const seen = new Set<string>();
     for (const entry of entries) {
       seen.add(entry.subject || "-");
@@ -330,7 +334,7 @@ export function medals(d: Data, rows: Entry[], today: string): Medal[] {
       have: longest?.n || 0,
       on: list
         .filter((g) => g.n >= n * HOUR)
-        .map((g) => day(Math.max(...g.items.map((e) => e.end))))
+        .map((g) => day(g.items.reduce((n, e) => Math.max(n, e.end), 0) - 1))
         .sort()[0],
       need: n * HOUR,
       unit: "time",
@@ -420,7 +424,7 @@ export function medals(d: Data, rows: Entry[], today: string): Medal[] {
       text: plural(d.settings.challenge, "session") + " this month",
       have: count(month),
       on: groups(month, (e) => e.group)
-        .map((g) => day(Math.max(...g.items.map((e) => e.end))))
+        .map((g) => day(g.items.reduce((n, e) => Math.max(n, e.end), 0) - 1))
         .sort()[d.settings.challenge - 1],
       need: d.settings.challenge,
       unit: "sessions",
@@ -429,3 +433,38 @@ export function medals(d: Data, rows: Entry[], today: string): Medal[] {
   return out;
 }
 export const earned = (m: Medal) => m.have >= m.need;
+
+export function personalBests(rows: Entry[]) {
+  const map = daily(focus(rows)),
+    days = Object.keys(map).sort();
+  const best = (unit: string, key: (k: string) => string) => {
+    const bins = new Map<string, Entry[]>();
+    for (const k of days) {
+      const id = key(k);
+      if (!bins.has(id)) bins.set(id, []);
+      for (const e of map[k]) bins.get(id)!.push(e);
+    }
+    let winner = { unit, key: "", rows: [] as Entry[], n: 0 };
+    for (const [key, rows] of bins) {
+      const n = total(rows);
+      if (n > winner.n) winner = { unit, key, rows, n };
+    }
+    return winner;
+  };
+  const longest = groups(focus(rows), (e) => e.group)[0];
+  return [
+    best("Day", (k) => k),
+    best("Week", week),
+    best("Month", (k) => k.slice(0, 7) + "-01"),
+    {
+      unit: "Session",
+      key: longest
+        ? day(
+            longest.items.reduce((min, x) => Math.min(min, x.start), Infinity),
+          )
+        : "",
+      rows: longest?.items || [],
+      n: longest?.n || 0,
+    },
+  ];
+}

@@ -15,3 +15,11 @@ Run `npm test` to check the icon sizes, rotation and migration. After `npm run b
 ## Hourglass identity (2.2.0)
 
 The original graphite, warm silver and amber hourglass is authored as vector geometry in `public/icon.svg`. `scripts/build-identity.mjs` produces the 2048px master, PWA resources and the nine-resolution Windows ICO. Editable and raster masters live in `assets/identity`. The application host, mini window, installer, shortcut and web identity use these same assets. Licensed with the project under MIT.
+
+## Backdrop Studio (2.4)
+
+Each season has four 3840 × 2160 photos, a new native 1672 × 941 study painting and a procedural 3840 × 2160 print. See [credits](public/scenery/credits.md). The gallery uses 520 px thumbnails, larger previews for the selected scene and full 4K photos only when applied. All scenery ships locally and is included in the offline shell cache.
+
+The image pass samples the original through scene-specific foliage, water and window masks. A periodic noise texture drives wind, mist and moving light. A second instanced pass draws airborne particles with local depth, projected rotation and wind. Monsoon adds refractive beads or expanding ripple rings where appropriate. The renderer releases its context on unmount and falls back to the source image without WebGL2.
+
+StudyStream’s [focus rooms](https://www.studystream.live/focus-room), [LifeAt spaces](https://lifeat.io/feature/virtual-spaces) and [Lofi](https://lofi.co/) informed the separation of a quiet workspace from optional audio. [Apple’s wallpaper settings](https://support.apple.com/en-gb/guide/mac-help/mchlp3013/26/mac/26) informed the light choices. The [water](https://docs.wallpaperengine.io/en/scene/effects/effect/waterwaves.html) and [foliage](https://docs.wallpaperengine.io/en/scene/effects/effect/sway.html) design notes from Wallpaper Engine informed the use of source-space masks.

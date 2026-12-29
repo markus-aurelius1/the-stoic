@@ -1,0 +1,813 @@
+/* The day curve and the comparison spread share the same reading order. */
+.progresspage {
+  --paper: color-mix(in srgb, var(--card) 78%, var(--bg));
+  --print-ice: color-mix(in srgb, var(--ice) 68%, var(--ink));
+  --gutter: clamp(18px, 2.5vw, 36px);
+  --text-hero: clamp(44px, 5.2vw, 74px);
+}
+.progresspage .sections {
+  margin-bottom: 4px;
+}
+.progresspage .pagehead {
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 0;
+}
+.progresspage .pagehead > .row {
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+.progresspage
+  :is(h1, h2, .heroic, .figure strong, .ledgerBranch b, .stat strong) {
+  font-family: Manrope, Inter, sans-serif;
+}
+.progresspage h1 {
+  font-size: clamp(23px, 2.1vw, 30px);
+  letter-spacing: -0.04em;
+}
+.progresspage h2 {
+  letter-spacing: -0.022em;
+}
+.progresspage :is(.heroGrid, .reportLead) {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 10fr) minmax(0, 11fr);
+  align-items: center;
+  gap: 26px var(--gutter);
+  padding: var(--gutter);
+  margin: 0;
+  border-radius: var(--round-panel);
+  background: var(--paper);
+}
+@media (min-width: 901px) {
+  .heroGrid > .curve {
+    grid-row: 1;
+    grid-column: 2;
+  }
+}
+.reportRange:only-of-type:not(:has(+ .paired)) {
+  grid-column: 1/-1;
+}
+.progresspage .heroic .measure em {
+  margin-left: 0.08em;
+}
+.logbars button > i {
+  gap: 0;
+}
+@media (max-width: 640px) {
+  .progresspage .report .pagehead > .row {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    width: 100%;
+  }
+  .progresspage .report .pagehead > .row select {
+    grid-column: 1/-1;
+    width: 100%;
+  }
+  .progresspage .report .pagehead > .row button {
+    padding-inline: 3px;
+    font-size: 12px;
+  }
+  .progresspage .ledgerTools .plain {
+    padding: 6px;
+  }
+  .progresspage .heroGrid > .curve {
+    order: 1;
+  }
+  .progresspage .heroGrid .stats {
+    order: 2;
+  }
+}
+.heroGrid > div:first-child {
+  display: contents;
+}
+.progresspage .heroic {
+  margin: 10px 0 14px;
+  line-height: 1.12;
+  font-weight: 640;
+  letter-spacing: -0.055em;
+}
+.heroGrid .daygoal {
+  margin-top: 20px;
+}
+.progresspage :is(.reportLead, .heroGrid) .stats {
+  grid-column: 1/-1;
+  margin: 0;
+  gap: 16px;
+  align-items: start;
+}
+.progresspage .stats .stat strong {
+  font-size: clamp(18px, 1.9vw, 27px);
+  font-weight: 650;
+}
+.progresspage .stat small {
+  font-size: 13px;
+}
+.countTime {
+  position: relative;
+  white-space: nowrap;
+}
+.countTime .measure span {
+  animation: none;
+}
+.countTime[data-count] .measure {
+  opacity: 0;
+}
+.countTime[data-count]::after {
+  content: attr(data-count);
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.progresspage .curve svg {
+  height: 158px;
+  margin: 18px 0 4px;
+  overflow: visible;
+}
+.progresspage .curve path {
+  stroke-width: 1;
+}
+.progresspage .curve path[stroke-linecap="round"] {
+  stroke-width: 8;
+}
+.progresspage .curve .row:first-child {
+  flex-wrap: wrap;
+}
+.progresspage .curve .row + small {
+  display: block;
+  margin-top: 8px;
+  font-size: 12px;
+}
+.weekLine {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 16px;
+  align-items: center;
+  padding-inline: var(--gutter);
+  font-size: 14px;
+}
+.weekLine .bar {
+  height: 5px;
+}
+.progresspage .streakcard {
+  background: color-mix(in srgb, var(--ember) 4%, var(--paper));
+  padding: var(--gutter);
+}
+.progresspage :is(.activity, .activity + .bests, .goalSection + .goalSection) {
+  margin-top: 20px;
+}
+.progresspage .bests,
+.progresspage .goalSection:first-of-type,
+.progresspage .gauges {
+  padding: var(--gutter);
+  background: var(--paper);
+  border-radius: var(--round-panel);
+}
+.progresspage .gauges {
+  gap: 10px;
+}
+.gauge .balance {
+  font-size: 13px;
+  color: var(--print-ice);
+  font-weight: 650;
+}
+.gauge [data-met] {
+  color: color-mix(in srgb, var(--pine) 62%, var(--ink));
+}
+.progresspage .goals .goalSection {
+  margin-top: 12px;
+}
+.milestoneLog .scroll {
+  display: flex;
+  gap: 0;
+  padding: 10px 4px 14px;
+}
+.milestoneLog button {
+  display: grid;
+  flex: 1 0 160px;
+  gap: 10px;
+  border-radius: 10px;
+  padding: 14px 0;
+  background: none;
+  text-align: center;
+}
+.milestoneLog button i {
+  height: 12px;
+  background: linear-gradient(var(--hair), var(--hair)) center/100% 1px
+    no-repeat;
+  display: grid;
+  place-items: center;
+}
+.milestoneLog button i::after {
+  content: "";
+  border-radius: 50%;
+  background: var(--pine);
+  width: 8px;
+  height: 8px;
+  box-shadow: 0 0 0 4px var(--paper);
+}
+.focusLead {
+  display: inline-block;
+  max-width: 54%;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+  vertical-align: bottom;
+}
+.focustoday .goaltrack,
+.progresspage .goaltrack {
+  gap: 0;
+}
+.focustoday .goaltrack span,
+.progresspage .goaltrack span {
+  min-width: 0;
+}
+.reportLead .trackedNote {
+  grid-column: 1/-1;
+  margin-top: -8px;
+}
+.reportRange {
+  overflow-wrap: anywhere;
+}
+.compareLink {
+  display: block;
+  background: none;
+  padding: 5px 0;
+  text-align: left;
+  color: var(--print-ice);
+  border-radius: 5px;
+}
+.reportRange .subjectBrief {
+  margin-top: 12px;
+  color: var(--ink);
+}
+.paired {
+  min-width: 0;
+}
+.paired select,
+.ledgerTools select,
+.breakdown select {
+  font-size: 13px;
+  padding: 7px 9px;
+}
+.duets {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  height: 126px;
+  margin: 14px 0;
+  gap: 4px;
+  background: linear-gradient(var(--hair), var(--hair)) 0 calc(100% - 24px) /
+    100% 1px no-repeat;
+}
+.duets > div {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 3px;
+  grid-template-rows: 1fr 24px;
+  justify-items: stretch;
+}
+.duets small {
+  align-self: end;
+  grid-column: 1/-1;
+  text-align: center;
+  font-size: 12px;
+}
+.duets button {
+  background: transparent;
+  align-items: flex-end;
+  padding: 0;
+  border-radius: 6px;
+}
+.duets button:first-child {
+  justify-content: end;
+}
+.duets button:nth-child(2) {
+  justify-content: start;
+}
+.duets button i,
+.duetKey small::before {
+  width: min(15px, 100%);
+  background: var(--muted);
+  border-radius: 5px 5px 0 0;
+  transition: height var(--slow) var(--ease-out);
+}
+.duets button:nth-child(2) i,
+.duetKey small:nth-child(2)::before {
+  background: var(--ice);
+}
+.duetKey {
+  display: flex;
+  align-items: center;
+  gap: 6px 16px;
+  flex-wrap: wrap;
+}
+.duetKey small {
+  font-size: 12px;
+}
+.duetKey small:not(:last-child)::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  margin-right: 5px;
+}
+.duetKey small:last-child {
+  margin-left: auto;
+}
+.viewEditor {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(256px, 100%), 1fr));
+  gap: var(--gutter);
+  background: var(--paper);
+  padding: var(--gutter);
+  border-radius: var(--round-panel);
+}
+.viewEditor h2 {
+  margin-bottom: 12px;
+}
+.viewEditor label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 14px;
+  min-height: 34px;
+}
+.viewEditor .row {
+  margin-block: 5px;
+}
+.viewEditor .row button:has(> svg:only-child) {
+  padding: 10px;
+}
+.viewEditor input:not([type="checkbox"]) {
+  flex: 1 1 140px;
+}
+.viewEditor :is(input, select) {
+  font-size: 14px;
+}
+.progresspage .reportModule {
+  margin: 16px 0;
+  gap: 30px;
+}
+.reportModule > .chapter {
+  margin: 0;
+  padding-top: 18px;
+  border-top: 1px solid var(--hair);
+}
+.reportModule > .chapter h2 {
+  font-size: clamp(19px, 2vw, 25px);
+  max-width: 48ch;
+  margin-block: 6px 0;
+  overflow-wrap: anywhere;
+}
+.reportModule .spread {
+  gap: var(--gutter);
+  align-items: start;
+}
+.reportModule .spread.reverse {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.reportModule .spread.reverse:has(.patterns) {
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  align-items: center;
+}
+.breakdown > p {
+  overflow-wrap: anywhere;
+}
+.allocationLine {
+  margin: 12px 0 0;
+}
+.allocationLine button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 0 0;
+  background: none;
+  text-align: left;
+  font-size: 14px;
+  border-radius: 6px;
+}
+.allocationLine button:hover span {
+  text-decoration: underline;
+}
+.allocationLine button.oldBar {
+  padding: 4px 0 6px;
+}
+.allocationLine i {
+  display: block;
+  height: 7px;
+  border-radius: 0 6px 6px 0;
+  grid-column: 1/-1;
+  transition: width var(--slow) var(--ease-out);
+}
+.allocationLine .oldBar i {
+  height: 3px;
+  background: var(--muted);
+}
+.allocationLine small {
+  font-size: 12px;
+}
+.progresspage .plot {
+  margin-top: 12px;
+}
+.plotScale {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  height: 18px;
+  line-height: 18px;
+  margin: 6px 0 22px;
+  font-size: 12px;
+}
+.plotGuides {
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--h);
+  pointer-events: none;
+  background: linear-gradient(to bottom, var(--hair) 1px, transparent 1px) 0
+    0/100% 25%;
+  border-bottom: 1px solid var(--hair);
+}
+.progresspage .stem > i:not(.dot) {
+  border-radius: 6px 6px 2px 2px;
+  gap: 0;
+}
+.progresspage .stem > i > i {
+  min-height: 0;
+}
+.progresspage .plot .hit:only-of-type .dot {
+  opacity: 1;
+}
+.progresspage .plot .below i {
+  background: var(--muted);
+}
+.progresspage .heat.year button {
+  transition: background-color var(--normal);
+  border-radius: 28%;
+}
+.progresspage .heat.year button[data-range] {
+  outline: 0;
+  box-shadow: inset 0 -2px var(--muted);
+}
+.progresspage .heat.year button.today {
+  outline: 2px solid var(--ember);
+  outline-offset: 1px;
+}
+.progresspage .heat.year button:focus-visible {
+  outline: 2px solid var(--ink);
+}
+.progresspage .heat.hours button:not(.plain) {
+  height: 34px;
+  border-radius: 5px;
+}
+.progresspage .heat.hours > div:nth-child(8) {
+  padding-top: 8px;
+  border-top: 1px solid var(--hair);
+}
+.progresspage .logsummary {
+  background: var(--paper);
+}
+.ledgerTools {
+  margin-bottom: 18px;
+}
+.ledger {
+  padding: 0 2px;
+}
+.ledger .ledgerBranch {
+  margin: 0;
+  min-width: 0;
+}
+.ledger > small {
+  display: block;
+  margin-bottom: 10px;
+}
+.ledger .ledgerBranch h2 {
+  margin: 0;
+  padding: 0;
+  position: static;
+  background: none;
+}
+.ledgerBranch h2 button {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr) auto minmax(56px, 18%) minmax(
+      85px,
+      auto
+    );
+  gap: 12px;
+  align-items: center;
+  padding: 14px 12px;
+  background: none;
+  border-radius: 10px;
+  font-size: 15px;
+  letter-spacing: -0.012em;
+  text-align: left;
+  font-weight: 550;
+}
+.ledgerBranch h2 button:hover {
+  background: var(--well);
+}
+.ledgerBranch h2 button svg {
+  color: var(--muted);
+  transition: transform var(--normal) var(--settle);
+}
+.ledgerBranch h2 button[aria-expanded="true"] svg {
+  transform: rotate(90deg);
+}
+.ledgerBranch h2 button small {
+  font-size: 13px;
+  font-weight: 450;
+  white-space: nowrap;
+}
+.ledgerBranch h2 b {
+  text-align: right;
+  white-space: nowrap;
+}
+.ledgerBranch .otherTime {
+  grid-column: 3/-1;
+  text-align: right;
+  margin-top: -8px;
+}
+.ledgerBranch[data-level="root"] {
+  border-top: 1px solid var(--hair);
+}
+.ledgerBranch[data-level="root"] > h2 button {
+  font-size: 20px;
+  font-weight: 650;
+  padding-block: 18px;
+}
+.ledgerBranch[data-level="month"] > h2 button {
+  font-size: 17px;
+}
+.ledgerInk {
+  height: 6px;
+  background: var(--well);
+  border-radius: 3px;
+  display: flex;
+  overflow: hidden;
+}
+.ledgerBody {
+  padding-left: 20px;
+  margin-left: 20px;
+  border-left: 1px solid var(--hair);
+}
+.ledgerBody:has(> .entry) {
+  padding: 4px 16px;
+  margin-bottom: 10px;
+  background: var(--paper);
+  border-radius: 14px;
+  border: 0;
+}
+.ledgerBody > .ribbon {
+  margin-block: 14px;
+}
+@media (max-width: 900px) {
+  .progresspage :is(.heroGrid, .reportLead),
+  .reportModule .spread.reverse,
+  .reportModule .spread.reverse:has(.patterns) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .progresspage .heroic {
+    font-size: clamp(40px, 9vw, 60px);
+  }
+  .reportLead .stats,
+  .heroGrid .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 640px) {
+  .progresspage .heroic {
+    font-size: clamp(33px, 9vw, 50px);
+  }
+  .progresspage .report .pagehead > .row {
+    gap: 6px;
+  }
+  .report .pagehead :is(select, button) {
+    font-size: 13px;
+    padding: 9px 10px;
+  }
+  .weekLine {
+    grid-template-columns: 1fr auto;
+    gap: 6px;
+    padding-inline: 0;
+  }
+  .weekLine .bar {
+    grid-column: 1/-1;
+    grid-row: 2;
+  }
+  .weekLine strong {
+    font-size: 13px;
+  }
+  .ledgerBranch h2 button {
+    grid-template-columns: 16px minmax(0, 1fr) auto auto;
+    gap: 8px;
+    padding: 14px 4px;
+    font-size: 13px;
+  }
+  .ledgerBranch h2 button small {
+    font-size: 12px;
+  }
+  .ledgerInk,
+  .focusLead {
+    display: none;
+  }
+  .ledgerBranch .otherTime {
+    margin-top: 0;
+  }
+  .ledgerBody,
+  .ledgerBody:has(> .entry) {
+    margin-left: 4px;
+    padding-left: 5px;
+    padding-right: 0;
+  }
+  .ledgerTools {
+    gap: 6px;
+  }
+  .ledgerTools .spacer {
+    flex: 1 0 100%;
+    height: 0;
+  }
+  .progresspage .gauges {
+    padding: 16px 6px;
+  }
+  .gauge .ring {
+    max-width: 100%;
+    height: auto;
+  }
+  .progresspage .goals .pagehead > div {
+    flex-basis: 100%;
+  }
+  .progresspage .stats .stat strong {
+    font-size: 17px;
+  }
+  .progresspage .stats .stat small {
+    font-size: 12px;
+  }
+  .progresspage .reportModule {
+    margin-block: 8px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .app:not(.still) .ledgerBody {
+    animation: unfold 210ms var(--ease-out);
+  }
+  .app:not(.still) .milestoneLog i::after {
+    animation: unfold 350ms var(--ease-out);
+  }
+  .app:not(.still) .todayFill {
+    animation: trace 0.65s var(--ease-out);
+  }
+}
+@keyframes unfold {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+@media (forced-colors: active) {
+  .duets button i,
+  .allocationLine i,
+  .ledgerInk i,
+  .progresspage .stem > i > i {
+    background: ButtonText !important;
+  }
+  .duets button:first-child i,
+  .allocationLine .oldBar i {
+    background: Highlight !important;
+  }
+  .progresspage .heat button:not(.plain) {
+    border: 1px solid ButtonText;
+  }
+}
+@media print {
+  .countTime .measure {
+    opacity: 1 !important;
+  }
+  .countTime::after {
+    display: none;
+  }
+}
+
+.progresspage .sections {
+  background: none;
+  padding: 0;
+  gap: 4px;
+}
+.progresspage .sections button.selected {
+  background: var(--well);
+  box-shadow: none;
+}
+.progresspage .sections button.selected svg {
+  color: var(--print-ice);
+}
+.progresspage .sections button:hover {
+  background: var(--well);
+}
+.progresspage .curve-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin-top: 9px;
+}
+.curve-key small {
+  font-size: 12px;
+}
+.curve-key small[data-tip] {
+  cursor: help;
+}
+.curve-key :is(.goal-key, .band-key)::before {
+  content: "";
+  display: inline-block;
+  vertical-align: middle;
+  width: 16px;
+  border-top: 1px dashed var(--muted);
+  margin-right: 5px;
+}
+.curve-key .band-key::before {
+  height: 10px;
+  border: 0;
+  background:
+    linear-gradient(var(--ice), var(--ice)) center/100% 2px no-repeat,
+    var(--raise);
+}
+.plotScale small {
+  white-space: nowrap;
+}
+.plotScale strong {
+  font-size: 13px;
+  color: var(--ink);
+}
+.plot .hit[data-inspecting] {
+  background: var(--well);
+}
+.duets > div[data-current] {
+  background: var(--well);
+  border-radius: 6px;
+}
+.duets > div[data-current] small {
+  color: var(--ink);
+  font-weight: 650;
+}
+.duetKey b {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.duetKey {
+  min-height: 20px;
+}
+.progresspage .gauges {
+  background: transparent;
+  padding: var(--space-4) 0;
+}
+.gauge:hover,
+.medals button:hover,
+.milestoneLog button:hover {
+  background: var(--well);
+}
+.award-detail {
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+.award-detail > span {
+  scale: 1.35;
+}
+.ledgerBranch button:hover,
+.ledgerBranch button:focus-visible {
+  background: var(--well);
+}
+.reportLoading::after {
+  content: "";
+  display: block;
+  width: 100%;
+  height: 144px;
+  margin-top: 20px;
+  background: var(--well);
+  border-radius: var(--round-panel);
+  animation: loading-history 1.2s ease-in-out alternate infinite;
+}
+@keyframes loading-history {
+  to {
+    opacity: 0.5;
+  }
+}
+@media (min-width: 761px) {
+  .progresspage .sections {
+    margin-left: -10px;
+  }
+  .progresspage .sections button {
+    padding-inline: 11px;
+  }
+}
+@media (max-width: 760px) {
+  .progresspage .sections {
+    gap: 3px;
+  }
+  .app .sections button.selected {
+    background: var(--raise);
+  }
+}

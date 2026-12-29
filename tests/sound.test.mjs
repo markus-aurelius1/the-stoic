@@ -40,7 +40,12 @@ test("field library and packs match locally distributed stereo assets and credit
   }
 });
 test("all soundscapes have playable sources and music pairings", () => {
-  assert.equal(scapes.length, 8);
+  assert.equal(scapes.length, 13);
+  assert.equal(
+    scapes.filter((s) => s.id.endsWith("-air") && !s.levels.Thunderstorm)
+      .length,
+    5,
+  );
   for (const s of scapes) {
     assert(Object.keys(s.levels).length >= 3);
     for (const [name, value] of Object.entries(s.levels)) {

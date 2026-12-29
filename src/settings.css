@@ -264,3 +264,67 @@ dialog .actionGrid button:hover {
     background: none;
   }
 }
+
+.welcome-mark {
+  margin: auto;
+  border-radius: 18px;
+}
+.first-run form .swatches {
+  margin-bottom: 16px;
+}
+.first-run .swatches button {
+  min-height: 106px;
+}
+.swatches button span {
+  font-weight: 540;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+.settings-menu.choices button:not(.icon) {
+  justify-content: flex-start;
+  gap: 10px;
+  padding: 12px 10px;
+}
+.settings-menu button svg:last-child {
+  margin-left: auto;
+  width: 14px;
+}
+.settings-menu button .pref-icon {
+  display: block;
+}
+.settings-menu button[aria-current] .pref-icon {
+  color: var(--ink);
+}
+.settings-results section > h3 {
+  font-size: 1.17rem;
+  font-weight: 710;
+}
+.setting-row {
+  padding: 12px 0;
+  border-color: var(--hair);
+}
+.setting-row > label,
+.setting-link {
+  font-weight: 500;
+  font-size: 0.9rem;
+}
+.setting-row small {
+  max-width: 58ch;
+  line-height: 1.55;
+}
+.settings-results:focus {
+  outline: none;
+}
+.settings-results:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 1px;
+}
+@media (max-width: 759px) {
+  .settings-menu.choices button:not(.icon) {
+    font-size: 0.94rem;
+    min-height: 52px;
+  }
+  .first-run .swatches button {
+    min-height: 78px;
+  }
+}

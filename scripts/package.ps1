@@ -13,7 +13,7 @@ New-Item -ItemType Directory -Force -Path $releaseRoot | Out-Null
 $web = "release/web/the-stoic-$version"
 New-Item -ItemType Directory -Force $web | Out-Null
 Copy-Item -LiteralPath dist -Destination $web -Recurse
-Copy-Item -LiteralPath server.mjs, launch.mjs, 'Open The Stoic.cmd', LICENSE, ASSETS.md, NOTICES.txt, SOUND.md -Destination $web
+Copy-Item -LiteralPath server.mjs, launch.mjs, 'Open The Stoic.cmd', LICENSE, ASSETS.md, ARTWORK.md, NOTICES.txt, SOUND.md -Destination $web
 Compress-Archive -Path $web -DestinationPath "release/the-stoic-$version-web.zip" -Force
 $webRoot = [IO.Path]::GetFullPath((Join-Path $PWD 'release/web'))
 if (!$webRoot.StartsWith($releaseRoot + [IO.Path]::DirectorySeparatorChar, [StringComparison]::OrdinalIgnoreCase)) { throw 'Unsafe web staging path.' }

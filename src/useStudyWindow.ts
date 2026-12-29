@@ -126,8 +126,8 @@ export function useStudyWindow(
       current.close();
     }
     const w = await api.requestWindow({
-      width: radio ? 480 : 264,
-      height: radio ? 348 : 72,
+      width: radio ? 480 : 404,
+      height: radio ? 348 : 108,
       preferInitialWindowPlacement: true,
     });
     native.current = w;
@@ -236,7 +236,7 @@ export function useStudyWindow(
       if (mini) {
         w.document.title = "The Stoic";
         try {
-          w.resizeBy(264 - w.innerWidth, 72 - w.innerHeight);
+          w.resizeBy(404 - w.innerWidth, 108 - w.innerHeight);
         } catch {
           // Some browsers only allow the user to resize the window.
         }

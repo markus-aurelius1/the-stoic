@@ -35,6 +35,38 @@ import {
   duplicateSelection,
   validateExtras,
 } from "../src/management.ts";
+test("revision migration reconstructs legacy v1 and v2 segments without trusting cached totals", () => {
+  for (const version of [1, 2]) {
+    const d = initial();
+    d.version = version;
+    delete d.revision;
+    delete d.knowledge;
+    const task = d.tasks[0];
+    for (const [i, minutes] of [
+      [0, 20],
+      [1, 6],
+      [2, 15],
+    ]) {
+      const start = midnight("2024-06-0" + (i + 1)) + 8 * HOUR;
+      d.entries.push({
+        ...row(),
+        task: task.id,
+        subject: task.subject,
+        start,
+        end: start + minutes * MIN,
+      });
+    }
+    const migrated = restoreData(d);
+    assert.deepEqual(migrated.entries, d.entries);
+    assert.equal(migrated.knowledge[0].events.length, 1);
+    assert.equal(migrated.knowledge[0].events[0].source, "Inferred");
+    assert.equal(migrated.knowledge[0].total, 41 * MIN);
+    assert.deepEqual(
+      restoreData({ ...migrated, knowledge: [{ total: 9000 }] }),
+      migrated,
+    );
+  }
+});
 const at = Date.parse("2025-01-31T12:00Z");
 const fresh = async () =>
   change(await load(), (v) => resetData(v, "factory"), { reset: "factory" });
@@ -323,6 +355,8 @@ test("v1 and v2 fixtures with a three-segment session restore unchanged", () => 
   for (const fixture of [v1, v2]) {
     const r = restoreData(JSON.parse(JSON.stringify(fixture)));
     assert.equal(r.version, 2);
+    assert.equal(r.wallpapers.atmosphere.haze, 100);
+    assert.equal(r.wallpapers.atmosphere.paused, false);
     assert.deepEqual(r.entries, v2.entries);
     assert.deepEqual(summary(r), summary(v2));
     assert.equal(count(r.entries), 2);
@@ -663,4 +697,17 @@ test("Listening settings round-trip without rewriting older environments or time
   assert.deepEqual(copy.studio, d.studio);
   assert.deepEqual(copy.mixes, d.mixes);
   assert.deepEqual(copy.entries, d.entries);
+});
+
+test("pre-season settings default safely and custom favourites and seasonal edits survive restore", () => {
+  const d = initial();
+  delete d.wallpapers.atmosphere;
+  const upgraded = restoreData(d);
+  assert.equal(upgraded.wallpapers.atmosphere.lightning, false);
+  assert.equal(upgraded.wallpapers.atmosphere.speed, 100);
+  upgraded.settings.scene = "downpour";
+  upgraded.wallpapers.atmosphere.dim = 27;
+  upgraded.wallpapers.liked = ["import:kept", "downpour", "lamp"];
+  upgraded.wallpapers.pool = "Current season";
+  assert.deepEqual(restoreData(structuredClone(upgraded)), upgraded);
 });

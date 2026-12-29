@@ -1,5 +1,16 @@
 import { useState, useRef, type ReactNode } from "react";
-import { ChevronLeft, ChevronRight, Search } from "lucide-react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  Search,
+  Palette,
+  Mountain,
+  Timer,
+  Headphones,
+  Target,
+  Database,
+  Info,
+} from "lucide-react";
 import {
   useApp,
   Dialog,
@@ -9,12 +20,11 @@ import {
   Choice,
   type Modal,
 } from "./ui.tsx";
-import { themes, movements, type Settings, type Data } from "./model.ts";
+import { themes, type Settings, type Data } from "./model.ts";
 import { colorsFor, customColors } from "./appearance.ts";
 import { sceneName } from "./wallpaper.ts";
 import { desktopBridge } from "./miniState.ts";
-import { useEnvironmentAudio } from "./SoundStudio.tsx";
-import { unlock, chime } from "./sound.ts";
+
 import { resetLabels, type Reset } from "./management.ts";
 import { version } from "../package.json";
 import licence from "../LICENSE?raw";
@@ -66,8 +76,15 @@ export function FirstRun({ done }: { done: () => void }) {
           else wait(false);
         }}
       >
+        <img
+          className="welcome-mark"
+          width="68"
+          height="68"
+          alt=""
+          src="/icon.svg"
+        />
         <h1>The Stoic</h1>
-        <p>A quiet place to work.</p>
+        <p>Choose your appearance</p>
         <Appearance pick={(theme) => set({ theme })} />
         <Field name="Your name (optional)" value={name} on={change} autoFocus />
         <button className="primary" disabled={busy}>
@@ -95,6 +112,7 @@ export function Shortcuts() {
           S: "Sound in Focus",
           B: "Backdrop in Focus",
           Q: "Next quote in Focus",
+          C: "Capture a thought in Focus",
         }).map(([key, text]) => (
           <div className="row between line" key={key}>
             {text}
@@ -163,22 +181,13 @@ export function Preferences() {
     [s, local] = useState(d.settings);
   const results = useRef<HTMLDivElement>(null),
     menu = useRef<HTMLDivElement>(null);
-  const { snapshot, setMaster } = useEnvironmentAudio();
-  const p = d.wallpapers,
-    a = d.studio,
-    t = a.tick;
+  const p = d.wallpapers;
   function set(patch: Partial<Settings>) {
     local((v) => ({ ...v, ...patch }));
     commit(patch);
   }
   function wall(patch: Partial<typeof p>) {
     void save((v) => Object.assign(v.wallpapers, patch));
-  }
-  function sound(patch: Partial<typeof a>) {
-    void save((v) => Object.assign(v.studio, patch));
-  }
-  function tick(patch: Partial<typeof t>) {
-    void save((v) => Object.assign(v.studio.tick, patch));
   }
   const link = (name: string, label: string, m: Modal, hint?: string) =>
     row(
@@ -206,20 +215,6 @@ export function Preferences() {
     );
   const check = (name: string, value: boolean, on: (x: boolean) => void) =>
     row(name, <Check {...{ name, value, on }} />);
-  const volume = (name: string, value: number, on: (value: number) => void) =>
-    row(
-      name,
-      <label>
-        {name}
-        <input
-          type="range"
-          min={0}
-          max={100}
-          value={Math.round(value * 100)}
-          onChange={(e) => on(+e.target.value / 100)}
-        />
-      </label>,
-    );
   const data = (name: string, label: string, id: string, hint?: string) =>
     link(name, label, { type: "storage", id }, hint);
   const groups: Row[][] = [
@@ -272,14 +267,14 @@ export function Preferences() {
         "Backdrop",
         sceneName(s.scene),
         { type: "scene" },
-        "Choose a wallpaper or import an image or video.",
+        "Landscapes, images and video",
       ),
       choice(
         "Amount",
         p.amount,
         ["Light", "Medium", "Heavy"],
         (amount) => wall({ amount: amount as typeof p.amount }),
-        "How much snow falls.",
+        "Effect intensity",
       ),
       choice(
         "Background colour",
@@ -297,7 +292,6 @@ export function Preferences() {
               (k) => rotation[k] === x,
             ),
           }),
-        "Set a rotation interval or change by time of day. Use all backdrops or favourites.",
       ),
       ...(p.rotation === "Interval"
         ? [
@@ -311,8 +305,11 @@ export function Preferences() {
         : []),
       ...(p.rotation !== "Off"
         ? [
-            choice("Rotate through", p.pool, ["All", "Favourites"], (pool) =>
-              wall({ pool }),
+            choice(
+              "Rotate through",
+              p.pool,
+              ["All", "Current season", "Favourites"],
+              (pool) => wall({ pool }),
             ),
           ]
         : []),
@@ -320,7 +317,7 @@ export function Preferences() {
         "Picture adjustments",
         "Adjust",
         { type: "scene", text: "Adjust" },
-        "Fit, horizontal and vertical position, brightness, contrast, saturation, dimming and blur.",
+        "Position, brightness, contrast, saturation and blur",
       ),
       link("Saved environments", "Environments", {
         type: "scene",
@@ -361,18 +358,14 @@ export function Preferences() {
       check("Fade controls while running", s.fade, (fade) => set({ fade })),
     ],
     [
-      link(
-        "Timer mode and length",
-        "Timer settings",
-        { type: "timer" },
-        "Choose a duration and activity type.",
-      ),
-      link(
-        "Break lengths and rounds",
-        "Pomodoro",
-        { type: "timer", text: "Pomodoro" },
-        "Short and long breaks.",
-      ),
+      link("Revision schedule and reminders", "Revision settings", {
+        type: "revision-settings",
+      }),
+      link("Timer mode and length", "Timer settings", { type: "timer" }),
+      link("Break lengths and rounds", "Pomodoro", {
+        type: "timer",
+        text: "Pomodoro",
+      }),
       link("Timer presets", "Manage presets", {
         type: "manage",
         collection: "presets",
@@ -389,7 +382,7 @@ export function Preferences() {
             on={(x) => set({ [key]: Math.max(0, +x) })}
           />,
           i
-            ? "Idle time uses input in this tab. Set to zero to turn off."
+            ? "Task focus pauses at the last input in this tab. Set to zero to turn off."
             : "Reminders appear while the app is open. Set to zero to turn off.",
         );
       }),
@@ -431,45 +424,25 @@ export function Preferences() {
           </button>
         </div>,
         desktopBridge
-          ? "Always on top, opacity and fading controls."
+          ? "Pin, opacity and control visibility"
           : "Fade controls when idle. Opacity and always on top are in the Windows app.",
       ),
     ],
     [
-      volume("Master volume", snapshot.master, setMaster),
-      choice("Ticking", t.kind, movements, (x) => {
-        if (x !== "Off") unlock();
-        tick({ kind: x as typeof t.kind });
+      link("Master volume and layer levels", "Mixer", {
+        type: "sounds",
+        text: "Mixer",
       }),
-      volume("Ticking volume", t.volume, (volume) => tick({ volume })),
-      check("Tick during breaks", t.breaks, (breaks) => tick({ breaks })),
-      choice(
-        "Alarm",
-        d.settings.chime ? a.bell : "Off",
-        ["Off", "Glass", "Dawn", "Wood"],
-        (x) => {
-          if (x === "Off") return set({ chime: false });
-          const bell = x as typeof a.bell;
-          unlock();
-          chime(bell);
-          void save((v) => {
-            v.settings.chime = true;
-            v.studio.bell = bell;
-          });
-        },
-        "Timer completion sound.",
-      ),
-      choice(
-        "Ambience during breaks",
-        a.breakAmbience,
-        ["Continue", "Quieter", "Pause"],
-        (x) => sound({ breakAmbience: x as typeof a.breakAmbience }),
-      ),
-      choice("Music during breaks", a.breakMusic, ["Continue", "Pause"], (x) =>
-        sound({ breakMusic: x as typeof a.breakMusic }),
-      ),
+      link("Ticking volume and breaks", "Ticking", {
+        type: "sounds",
+        text: "Ticking",
+      }),
+      link("Timer completion sound", "Alarm", {
+        type: "sounds",
+        text: "Alarm",
+      }),
       link(
-        "When focus starts",
+        "Focus start and break audio",
         "Sound settings",
         { type: "sounds", text: "Settings" },
         "Choose a soundscape or mix and manage offline pack downloads.",
@@ -638,25 +611,37 @@ export function Preferences() {
           />
         </label>
         <div className="settings-menu choices" ref={menu}>
-          {sections.map((item) => (
-            <button
-              key={item}
-              aria-current={
-                !q && item === (section || sections[0]) ? "true" : undefined
-              }
-              onClick={() => {
-                visit(item);
-                search("");
-                requestAnimationFrame(() => {
-                  results.current?.scrollTo(0, 0);
-                  results.current?.focus();
-                });
-              }}
-            >
-              {item}
-              <ChevronRight />
-            </button>
-          ))}
+          {sections.map((item, i) => {
+            const Glyph = [
+              Palette,
+              Mountain,
+              Timer,
+              Headphones,
+              Target,
+              Database,
+              Info,
+            ][i];
+            return (
+              <button
+                key={item}
+                aria-current={
+                  !q && item === (section || sections[0]) ? "true" : undefined
+                }
+                onClick={() => {
+                  visit(item);
+                  search("");
+                  requestAnimationFrame(() => {
+                    results.current?.scrollTo(0, 0);
+                    results.current?.focus();
+                  });
+                }}
+              >
+                <Glyph className="pref-icon" />
+                {item}
+                <ChevronRight />
+              </button>
+            );
+          })}
         </div>
         <div ref={results} tabIndex={-1} className="settings-results">
           <button

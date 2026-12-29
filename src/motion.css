@@ -1,0 +1,449 @@
+/* A travelling surface always sits behind stationary text. */
+:is(.modes, .tabs, .topbar nav)[data-slider] {
+  isolation: isolate;
+}
+.tabs[data-slider] {
+  position: relative;
+}
+@media (min-width: 760px) {
+  .topbar nav[data-slider] {
+    position: relative;
+  }
+}
+@media (forced-colors: none) {
+  :is(.modes, .tabs, .topbar nav)[data-slider]::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    pointer-events: none;
+    z-index: -1;
+    width: var(--tab-width);
+    height: var(--tab-height);
+    transform: translate(var(--tab-x), var(--tab-y));
+    border-radius: var(--round-control);
+    box-shadow:
+      inset 0 0 0 1px var(--hair),
+      0 2px 5px #0001;
+    background: var(--raise);
+    transition:
+      transform var(--travel) var(--spring),
+      width var(--normal) var(--arrive),
+      height var(--normal) var(--arrive),
+      background-color var(--release);
+  }
+  .tabs[data-slider]::before {
+    background: var(--card);
+  }
+  .app
+    :is(.modes, .tabs, .topbar nav)[data-slider]
+    > button:is(
+      .selected,
+      [aria-current],
+      [aria-pressed="true"],
+      [data-current="true"]
+    ) {
+    background: transparent;
+    box-shadow: none;
+  }
+  .topbar nav[data-slider] button[aria-current]::after {
+    display: none;
+  }
+  .topbar nav[data-slider]::before {
+    background: var(--soft);
+    box-shadow: inset 0 0 0 1px var(--hair);
+  }
+}
+.topbar .brand {
+  background: none;
+  padding-inline: 6px;
+  gap: 9px;
+}
+.app .topbar nav button {
+  font-weight: 550;
+}
+.topbar nav button[aria-current] {
+  font-weight: 630;
+}
+.app .topbar nav button[aria-current] svg {
+  stroke-width: 2.1;
+}
+@media (min-width: 1100px) {
+  .topbar .brand {
+    font: 750 17px var(--display-font);
+    letter-spacing: -0.03em;
+  }
+  .topbar nav {
+    gap: 6px;
+  }
+  .topbar nav button {
+    gap: 7px;
+  }
+}
+@media (min-width: 760px) and (max-width: 1099px) {
+  .app .topbar nav {
+    gap: 1px;
+  }
+  .app .topbar nav time {
+    font-size: 11px;
+  }
+}
+@media (max-width: 759px) {
+  .topbar nav[data-slider]::before {
+    border-radius: 13px;
+  }
+}
+@keyframes lift-into-place {
+  from {
+    opacity: 0.22;
+    translate: 0 6px;
+  }
+}
+@keyframes mark-in {
+  from {
+    opacity: 0;
+    scale: 0.94;
+    translate: 0 5px;
+  }
+}
+@keyframes console-in {
+  from {
+    opacity: 0.35;
+    translate: 0 3px;
+  }
+}
+@keyframes surface-in {
+  from {
+    opacity: 0.15;
+    transform: translateY(-3px) scale(0.994);
+  }
+}
+@keyframes icon-in {
+  from {
+    opacity: 0.3;
+    scale: 0.86;
+  }
+}
+@keyframes dim-in {
+  from {
+    opacity: 0;
+  }
+}
+.first-run form,
+.recovery,
+.studio .dial-window {
+  animation: lift-into-place var(--travel) var(--arrive);
+}
+.welcome-mark {
+  animation: mark-in var(--reveal) var(--settle);
+}
+.studio .transport .primary svg,
+.transport-play svg {
+  animation: icon-in var(--normal) var(--spring);
+}
+.studio .timerbody > .focus-line:has(.intent),
+.capture,
+.app
+  :is(
+    .settings-menu,
+    .preferences,
+    .rev-detail,
+    .rev-insights,
+    .workpanel,
+    .empty,
+    .commands,
+    .rev-empty,
+    .rev-plan
+  ) {
+  animation: console-in var(--normal) var(--arrive);
+}
+.studio .intent {
+  transition: opacity var(--slow);
+}
+.studio.idle .focus-line {
+  opacity: 0.35;
+  transition: opacity 700ms;
+}
+.studio:not(.idle) .focus-line {
+  transition: opacity var(--release);
+}
+.studio .session-scale i:nth-child(10n + 1) {
+  height: 12px;
+  width: 2px;
+  border-radius: 1px;
+}
+.studio .session-scale i:nth-child(30n + 1) {
+  background: var(--ink);
+}
+.studio .session-scale b::after {
+  box-shadow:
+    0 0 0 2px var(--ground),
+    0 0 9px color-mix(in srgb, var(--ember) 34%, transparent);
+}
+.studio .recap .earned {
+  animation: mark-in var(--reveal) 150ms var(--spring) backwards;
+}
+.app .focus-quote .icon {
+  transition:
+    opacity var(--release),
+    background-color var(--quick);
+}
+.studio .dock button svg,
+.app .settings-menu button svg,
+.app .commands button svg,
+.app .layer svg {
+  transition:
+    transform var(--travel) var(--spring),
+    color var(--release);
+}
+@media (hover: hover) {
+  .studio .dock > button:hover svg,
+  .settings-menu button:hover svg:first-child,
+  .app .layer:hover svg:first-child {
+    transform: translateY(-1px);
+    color: var(--accent-text);
+  }
+  .commands button:hover svg {
+    transform: translateX(2px);
+  }
+}
+.app .quote-options:popover-open,
+.app .task-options[open] > :not(summary),
+.app .rev-branch[open] > :not(summary),
+.app .sessionGroup[open] > .entry {
+  animation: surface-in 210ms var(--arrive);
+}
+dialog[open]::backdrop {
+  animation: dim-in var(--release) var(--arrive);
+}
+dialog[data-leaving]::backdrop {
+  opacity: 0;
+  transition: opacity 105ms ease-in;
+}
+.app .tip {
+  animation: console-in var(--release) var(--arrive);
+  font-variant-numeric: tabular-nums;
+}
+.app .notice[role="status"],
+.app [role="alert"]:not(:empty) {
+  animation: console-in var(--release) var(--arrive);
+}
+.app .toast {
+  box-shadow:
+    var(--lift),
+    0 6px 22px #0002;
+}
+.task[data-lifted] {
+  opacity: 0.52;
+}
+.task[data-target]:not([data-lifted]) {
+  box-shadow: inset 0 2px 0 var(--spine);
+  background: var(--well);
+}
+.departing-row {
+  position: fixed;
+  pointer-events: none;
+  border-radius: 10px;
+}
+.app .task.child {
+  border-inline-start: 2px solid
+    color-mix(in srgb, var(--spine) 58%, transparent);
+  padding-inline-start: 10px;
+}
+.task .taskmeter i,
+.rev-progress i,
+.rev-bars i {
+  transition:
+    width var(--travel) var(--settle),
+    height var(--travel) var(--settle);
+}
+.app
+  :is(
+    .rev-row,
+    .recordRow,
+    .ledgerBranch h2 button,
+    .monthDay,
+    .task,
+    .setting-row,
+    .entry
+  ) {
+  transition:
+    background-color var(--quick),
+    box-shadow var(--release),
+    border-color var(--quick);
+}
+.app
+  :is(.rev-row, .recordRow, .setting-row, .ledgerBranch h2 button):is(
+    :hover,
+    :focus-within
+  ) {
+  background-color: var(--well);
+}
+.app .ledgerBranch h2 button[aria-expanded="true"] {
+  color: var(--accent-text);
+}
+.app .ledgerBody:focus-within {
+  border-color: var(--ice);
+}
+.app .rev-row[data-primary="true"] .rev-name b {
+  font-family: var(--display-font);
+  letter-spacing: -0.012em;
+}
+.app .rev-map button,
+.app .heat button,
+.app .dotgrid button,
+.app .habitdays button {
+  transition:
+    scale var(--normal) var(--spring),
+    outline-color var(--quick),
+    background-color var(--normal);
+}
+.app
+  :is(.rev-map, .heat, .dotgrid, .habitdays)
+  button:enabled:is(:hover, :focus-visible) {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+  scale: 1.075;
+  z-index: 2;
+}
+.plotGuides i {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition:
+    opacity var(--quick),
+    transform 110ms var(--arrive);
+}
+.plotGuides i::before {
+  content: "";
+  display: block;
+  border-left: 1px dashed var(--muted);
+  height: 100%;
+}
+.plotGuides i[data-visible] {
+  opacity: 0.72;
+}
+.plotGuides {
+  contain: paint;
+}
+.app .plot .cols:has(.hit[data-selected]) .plotGuides i {
+  transition-duration: 0s;
+}
+.app .plot .hit[data-inspecting] .dot {
+  opacity: 1;
+  box-shadow:
+    0 0 0 3px var(--card),
+    0 0 0 5px var(--ice);
+}
+.app .plot .hit[data-inspecting] small {
+  color: var(--ink);
+  font-weight: 650;
+}
+.app .stem > i > i {
+  transition:
+    flex-grow var(--travel) var(--settle),
+    opacity var(--release);
+}
+.app .ledgerInk span,
+.app .goaltrack span {
+  transition:
+    width var(--reveal) var(--settle),
+    opacity var(--release);
+}
+.app .calendarSurface {
+  animation: surface-in 270ms var(--arrive);
+}
+.app .dayColumn:has(.previewBlock) {
+  background: color-mix(in srgb, var(--ice) 7%, transparent);
+}
+.app .dayColumn .previewBlock {
+  border-radius: 7px;
+  outline: 1.5px solid var(--ice);
+  box-shadow: 0 5px 16px #0002;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  animation: dim-in var(--quick) ease-out;
+}
+.app .dayColumn [data-moving] {
+  opacity: 0.42;
+}
+.app .dayColumn :is(.planBlock, .doneBlock):is(:hover, :focus-visible) {
+  box-shadow:
+    inset 0 0 0 1px var(--tone),
+    0 3px 9px #0002;
+}
+.app .monthDay:focus-within {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.app .sound-transport .transport-play {
+  border-radius: 50%;
+}
+.app .sound-transport[data-playing] .transport-play {
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 13%, transparent);
+}
+.mix-pulse {
+  display: inline-flex;
+  height: 12px;
+  gap: 2px;
+  align-items: center;
+  margin-inline-end: 8px;
+  vertical-align: middle;
+}
+.mix-pulse i {
+  background: var(--accent-text);
+  width: 2px;
+  border-radius: 3px;
+  height: 12px;
+  transform: scaleY(0.22);
+}
+[data-playing] .mix-pulse i {
+  transform: scaleY(0.75);
+  animation: play-pulse 0.81s alternate infinite ease-in-out;
+}
+[data-playing] .mix-pulse i:nth-child(even) {
+  animation-duration: 0.53s;
+  animation-delay: -0.31s;
+  transform: scaleY(0.44);
+}
+[data-playing] .mix-pulse i:nth-child(3n) {
+  animation-duration: 0.67s;
+  animation-delay: -0.72s;
+}
+[data-playing] .mix-pulse i:last-child {
+  animation-delay: -0.54s;
+}
+@keyframes play-pulse {
+  from {
+    transform: scaleY(0.24);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+.app .sound-shell input[type="range"] {
+  transition:
+    accent-color var(--quick),
+    box-shadow var(--release);
+}
+.app .sound-shell input[type="range"]:active {
+  accent-color: var(--ink);
+}
+.app .sound-shell :is(.layer, .station, .playlist) {
+  transition:
+    background-color var(--release),
+    box-shadow var(--normal);
+}
+html[data-minimized] .app *,
+html[data-minimized] .app *::before,
+html[data-minimized] .app *::after {
+  animation-play-state: paused !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  dialog::backdrop {
+    animation: none !important;
+  }
+}
+.still dialog::backdrop {
+  animation: none !important;
+}

@@ -84,7 +84,7 @@ try {
   await click("Start");
   await p.waitForFunction(() => framesDrawn > 2);
   await click("Settings");
-  await animation("open-dialog", "0.34s");
+  await animation("open-dialog", "0.21s");
   // New workspaces open in Dark, so a change of theme starts from there.
   await click("Light");
   await p.waitForFunction(() =>
@@ -129,7 +129,7 @@ try {
   await key("Escape");
   // Focus in the dock keeps the controls on screen.
   await btn("Pause").focus();
-  await animation("rise", "0.18s");
+  await animation("rise", "0.15s");
   await animation("filter", "0.42s");
   await p.waitForFunction(
     () =>

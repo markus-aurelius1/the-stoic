@@ -70,7 +70,8 @@ async function demo() {
   process.argv[2] = "0";
   const { server } = await import("../server.mjs");
   if (!server.listening) await once(server, "listening");
-  await mkdir("docs/screenshots", { recursive: true });
+  const output = process.env.STOIC_SCREENSHOTS || "docs/screenshots";
+  await mkdir(output, { recursive: true });
 
   const browser = await chromium.launch({
     channel: process.env.STOIC_BROWSER || "msedge",
@@ -130,7 +131,7 @@ async function demo() {
     const shot = async (name) => {
       await page.waitForTimeout(900);
       await page.screenshot({
-        path: `docs/screenshots/${name}.jpg`,
+        path: `${output}/${name}.jpg`,
         quality: 85,
       });
       console.log(name);
@@ -145,12 +146,20 @@ async function demo() {
       await click(name);
       await shot(file);
     }
+    for (const name of ["Sessions", "Analytics", "Goals", "Achievements"]) {
+      await click(name);
+      await shot(name.toLowerCase() + "-desktop");
+      await page.setViewportSize({ width: 390, height: 844 });
+      await shot(name.toLowerCase() + "-phone");
+      await page.setViewportSize({ width: 1440, height: 900 });
+    }
     await click("Focus");
     await click("Sound");
-    await click("Open Sound Studio");
     await shot("sound-studio");
     await page.keyboard.press("Escape");
     await click("Backdrop");
+    await click("Spring");
+    await page.locator(".scene-feature [data-ready]").waitFor();
     await shot("wallpapers");
     await page.keyboard.press("Escape");
     await page.setViewportSize({ width: 390, height: 844 });

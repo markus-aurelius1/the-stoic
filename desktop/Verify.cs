@@ -19,6 +19,27 @@ sealed partial class Workspace {
         await Wait(v,"document.querySelector('"+query+"')");
         await v.ExecuteScriptAsync("document.querySelector('"+query+"').click()");
     }
+    // Exercise the actual hit target with trusted WebView input.
+    async Task EnterFocusFullscreen(){
+        var point=await main.ExecuteScriptAsync("(()=>{const b=document.querySelector('[aria-label=\"Full screen focus\"]');b.scrollIntoView({block:'nearest'});const r=b.getBoundingClientRect();return [Math.round(r.x+r.width/2),Math.round(r.y+r.height/2)]})()");
+        var xy=point.Trim('[',']').Split(',');
+        foreach(var kind in new[]{"mouseMoved","mousePressed","mouseReleased"})
+            await main.CoreWebView2.CallDevToolsProtocolMethodAsync("Input.dispatchMouseEvent",
+                "{\"type\":\""+kind+"\",\"x\":"+xy[0]+",\"y\":"+xy[1]+",\"button\":\"left\",\"clickCount\":1}");
+        await Wait(main,"document.fullscreenElement");
+    }
+    async Task CheckClientFit(string mode){
+        var report=await main.ExecuteScriptAsync(@"(()=>{
+            const root=document.documentElement;
+            const outside=[...document.querySelectorAll('.studio .digits,.studio .modes,.studio .controls button,.studio .dock,.studio .focustoday,.studio .focus-quote')].filter(el=>{
+                const b=el.getBoundingClientRect();
+                return !b.width || b.left<-.5 || b.top<-.5 || b.right>innerWidth+.5 || b.bottom>innerHeight+.5;
+            });
+            return [innerWidth,innerHeight,devicePixelRatio,root.scrollWidth-innerWidth,root.scrollHeight-innerHeight,outside.length];
+        })()");
+        Log(mode+" [cssWidth,cssHeight,dpr,overflowX,overflowY,outside]="+report);
+        Require(report.EndsWith(",0,0,0]"),"Focus exceeded client rectangle: "+report);
+    }
     async Task CheckFullscreen(bool maximize){
         Activate();
         main.Focus();
@@ -33,14 +54,14 @@ sealed partial class Workspace {
         var display=Screen.FromControl(this).Bounds;
         await Wait(main,"document.querySelector('button[aria-label=\"Full screen focus\"]')");
         Log("Active="+(GetForegroundWindow()==Handle)+" visible="+Visible+" focused="+main.Focused+" "+await main.ExecuteScriptAsync("[document.visibilityState,document.hasFocus(),document.fullscreenEnabled]"));
-        Log(await main.CoreWebView2.CallDevToolsProtocolMethodAsync("Runtime.evaluate",
-          "{\"expression\":\"document.querySelector('button[aria-label=\\\"Full screen focus\\\"]').click()\",\"userGesture\":true}"));
-        await Wait(main,"document.fullscreenElement");
+        await CheckClientFit(before.ToString());
+        await EnterFocusFullscreen();
         // The dock stays visible while it has keyboard focus.
         await main.ExecuteScriptAsync("document.querySelector('.studio .controls .primary').focus()");
         await Wait(main,"document.querySelector('.backdrop canvas')?.clientWidth > 0");
         Log("Focus backdrop mounted in fullscreen");
         await Task.Delay(400);
+        await CheckClientFit("Fullscreen");
         var visible=main.RectangleToScreen(main.ClientRectangle);
         Log("From "+before+" border="+FormBorderStyle+" viewport="+visible+" monitor="+display);
         if(FormBorderStyle!=FormBorderStyle.None || visible!=display || !fullscreen)
@@ -77,12 +98,72 @@ sealed partial class Workspace {
         await Wait(main,button);
         await main.ExecuteScriptAsync(button+".click()");
     }
+    // A background runner may launch without permission to take foreground.
+    readonly bool interactive=Array.IndexOf(Environment.GetCommandLineArgs(),"--interactive")>=0;
     async Task Verify(){
         File.WriteAllText("tmp/native.log","");
+        if(interactive){
+            Text="The Stoic - Verification";
+            Log("Waiting for activation");
+            for(int i=0;i<600 && GetForegroundWindow()!=Handle;i++)await Task.Delay(100);
+            Require(GetForegroundWindow()==Handle,"Activate the verification window first");
+            main.Focus();
+        }
         await Ready();
+        if(Array.IndexOf(Environment.GetCommandLineArgs(),"--progress")>=0){
+            await ClickText("nav button","Progress");
+            await Wait(main,"document.querySelectorAll('.curve .hit').length===97");
+            await ClickText(".sections button","Sessions");
+            await Wait(main,"document.querySelector('.ledgerTools select')");
+            await ClickText(".sections button","Analytics");
+            await Wait(main,"document.querySelector('.report .overview .plot') && document.querySelectorAll('.duets button').length===14");
+            await ClickText(".report .pagehead button","Views");
+            await Wait(main,"document.querySelector('.viewEditor form')");
+            await ClickText(".sections button","Goals");
+            await Wait(main,"document.querySelectorAll('.gauges .gauge').length===4");
+            await ClickText(".sections button","Achievements");
+            await Wait(main,"document.querySelector('.ranktrack')");
+            await ClickText("nav button","Focus");
+            var widget=await OpenMini();
+            await Button(widget.View,"[aria-label=Start]");
+            await Wait(main,"document.querySelector('.studio .controls .primary').textContent==='Pause'");
+            await Button(widget.View,"[aria-label=Pause]");
+            await Wait(main,"document.querySelector('.studio .controls .primary').textContent==='Resume'");
+            Log("PASS Progress, history, reports, layout, targets, achievements and manual mini timer");
+            Close();
+            return;
+        }
+        if(Array.IndexOf(Environment.GetCommandLineArgs(),"--seasons")>=0){
+            await main.CoreWebView2.Profile.ClearBrowsingDataAsync(CoreWebView2BrowsingDataKinds.IndexedDb);
+            await main.ExecuteScriptAsync("window.oldDocument=true");
+            main.CoreWebView2.Reload();
+            await Ready();
+            // Open before starting, so automatic follow cannot race the toggle.
+            var mini=await OpenMini();
+            await Button(main,"[aria-label=\"Start focus\"]");
+            await Button(main,"button[data-key=b]");
+            await ClickText(".season-strip button","Monsoon");
+            await ClickText(".scene-choice","Rain on Plitvice");
+            await Wait(main,"document.querySelector('.environment .vista[data-id=mirror] img')?.naturalWidth===3840 && document.querySelector('.environment .vista canvas:not([hidden])')?.width>300");
+            await Wait(mini.View,"document.querySelector('[aria-label=Pause]')");
+            await main.ExecuteScriptAsync("window.paints=0;const proto=WebGL2RenderingContext.prototype,draw=proto.drawArrays;proto.drawArrays=function(...a){window.paints++;return draw.apply(this,a)}");
+            await Wait(main,"window.paints>2");
+            WindowState=FormWindowState.Minimized;
+            await Task.Delay(900);
+            await Wait(main,"document.documentElement.hasAttribute('data-minimized')");
+            var before=await main.ExecuteScriptAsync("window.paints");
+            await Task.Delay(900);
+            Require(before==await main.ExecuteScriptAsync("window.paints"),"Weather still running while minimized");
+            WindowState=FormWindowState.Normal;
+            await Wait(main,"window.paints>"+before);
+            await Wait(main,"document.querySelector('.studio .controls .primary').textContent==='Pause'");
+            Log("PASS 4K photo, WebGL2, running timer, mini window, paused and resumed graphics");
+            Close();
+            return;
+        }
         if(Array.IndexOf(Environment.GetCommandLineArgs(),"--mini")>=0){
             await VerifyMini();
-            Log("PASS mini");
+            Log(manualOnly?"PASS manual mini":"PASS mini");
             Close();
             return;
         }
@@ -136,7 +217,7 @@ sealed partial class Workspace {
             return;
         }
         await Button(main,"button[data-key=s]");
-        await ClickText(".quick-sound button","Open Sound Studio");
+
         await ClickText(".sound-tabs button","Radio");
         foreach(var station in new[]{"Lofi Girl","Chillhop Music"}){
             Log(station);
