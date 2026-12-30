@@ -447,3 +447,9 @@ html[data-minimized] .app *::after {
 .still dialog::backdrop {
   animation: none !important;
 }
+/* A highlighted row keeps its text clear of the highlight's edge. The section
+   heading is indented with it, so both stay on one line. */
+.app .settings-results section > h3,
+.app :is(.setting-row, .rev-row, .recordRow) {
+  padding-inline: 10px;
+}

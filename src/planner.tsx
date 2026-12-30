@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import {
   uid,
+  local,
   tagsOf,
   day,
   complete,
@@ -478,6 +479,7 @@ export function TaskEditor({ task }: { task: Task }) {
               on={(repeat) =>
                 field({
                   repeat: repeat as Task["repeat"],
+                  flex: repeat === "Never" ? t.flex : undefined,
                   monthDay: undefined,
                   repeatUntil: repeat === "Never" ? undefined : t.repeatUntil,
                 })
@@ -509,6 +511,87 @@ export function TaskEditor({ task }: { task: Task }) {
             </label>
           </div>
         </details>
+        {!t.event && (
+          <details className="task-options">
+            <summary>Advanced planning</summary>
+            <div className="two">
+              <Choice
+                name="Priority"
+                value={t.priority}
+                items={["High", "Normal", "Low"]}
+                on={(priority) =>
+                  field({ priority: priority as Task["priority"] })
+                }
+              />
+              <Field
+                name="Estimate (minutes)"
+                type="number"
+                min={0}
+                max={1440}
+                value={t.estimate || ""}
+                on={(v) => field({ estimate: +v })}
+              />
+              <Field
+                name="Topic"
+                value={t.topic}
+                on={(topic) => field({ topic })}
+              />
+              <Field
+                name="Fixed start"
+                type="time"
+                value={t.at}
+                on={(at) =>
+                  field({
+                    at,
+                    due: at ? t.due || day() : t.due,
+                    flex: at ? undefined : t.flex,
+                  })
+                }
+              />
+            </div>
+          </details>
+        )}
+        {t.flex && (
+          <div className="rev-book">
+            <b>{t.flex.review ? "Review block" : "Study block"}</b>
+            <div className="two">
+              <Field
+                name="Planned start"
+                type="datetime-local"
+                required
+                value={local(t.flex.start).slice(0, 16)}
+                on={(v) => {
+                  if (v)
+                    field({
+                      flex: { ...t.flex!, start: Date.parse(v), locked: true },
+                    });
+                }}
+              />
+              <Field
+                name="Block minutes"
+                type="number"
+                min={1}
+                max={1440}
+                required
+                value={t.flex.minutes || ""}
+                on={(v) =>
+                  field({ flex: { ...t.flex!, minutes: +v, locked: true } })
+                }
+              />
+            </div>
+            <Toggle
+              name="Lock block"
+              value={t.flex.locked}
+              on={(locked) => field({ flex: { ...t.flex!, locked } })}
+            />
+            <button
+              type="button"
+              onClick={() => field({ flex: undefined, skipPlan: day() })}
+            >
+              Remove block for today
+            </button>
+          </div>
+        )}
         {knowledge && (
           <button
             type="button"

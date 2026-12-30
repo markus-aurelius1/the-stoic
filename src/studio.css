@@ -1149,6 +1149,11 @@
   max-width: 100%;
   flex-wrap: nowrap;
 }
+.studio .recap label.row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  min-width: 0;
+}
 .studio .recap :is(.saved, label) span {
   white-space: nowrap;
   overflow: hidden;

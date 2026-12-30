@@ -1,0 +1,144 @@
+/* Keep the start control centred on the clock, including while paused. */
+.studio .transport .icon.focus-tool {
+  right: calc(100% + var(--space-2));
+  left: auto;
+}
+.studio .transport:has(.extend) .icon.focus-tool {
+  left: calc(100% + var(--space-2) * 2 + 48px);
+  right: auto;
+}
+@media (max-width: 440px) {
+  .studio .transport:has(.extend) {
+    translate: 0;
+    gap: 4px;
+  }
+  .studio .transport:has(.extend) :is(.icon, .extend) {
+    position: static;
+    width: 36px;
+  }
+  .studio .transport:has(.extend) .extend {
+    order: -1;
+    width: auto;
+  }
+  .studio .transport:has(.extend) .primary {
+    width: auto;
+  }
+}
+.studio .capture {
+  width: min(480px, 94vw);
+}
+.studio .capture input {
+  min-width: 0;
+}
+.studio .capture select {
+  width: auto;
+}
+.studio .recap-replay {
+  padding: 2px 6px;
+  min-height: 28px;
+  font-size: 13px;
+}
+.thought p,
+.ritual-name,
+.balance-row > span:first-child {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.ritual .ritual-name {
+  flex: 1 1 110px;
+  justify-content: flex-start;
+}
+.ritual details[open] {
+  flex-basis: 100%;
+}
+.ritual :is(summary, small),
+.thought p {
+  margin-block: 8px;
+}
+.ritual .icon[aria-pressed="true"] {
+  color: var(--ember);
+}
+.study-ledger {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(195px, 100%), 1fr));
+  gap: 18px;
+  margin-block: 18px;
+  font-variant-numeric: tabular-nums;
+}
+.study-ledger dt {
+  color: var(--muted);
+  font-size: 13px;
+}
+.study-ledger dd {
+  margin: 4px 0 0;
+  font: 650 1.15rem var(--display-font);
+  color: var(--ink);
+}
+.decisions .line > span {
+  flex: 1 1 225px;
+}
+.decisions .line {
+  padding-block: 12px;
+}
+.insights summary,
+.bests summary,
+.review summary,
+.ritual summary {
+  cursor: pointer;
+  padding-block: 8px;
+  color: var(--accent);
+}
+.review .transport input {
+  flex: 1;
+  min-width: 64px;
+  accent-color: var(--ice);
+}
+.review input[type="date"] {
+  max-width: 100%;
+  width: auto;
+}
+.replay-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  align-content: start;
+  min-height: min(320px, 40dvh);
+  padding-block: 12px;
+  border-block: 1px solid var(--line);
+}
+.replay-stage .heroic {
+  font: 650 clamp(24px, 5vw, 52px)/1.15 var(--display-font);
+  color: var(--ice);
+}
+.replay-stage > button:not(.balance-row) {
+  justify-self: start;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+.replay-stage .balance-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(30px, 2fr) auto;
+  gap: 12px;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+.balance-row .bar {
+  width: 100%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .app:not(.still) .replay-stage {
+    animation: study-enter 0.22s ease-out;
+  }
+}
+@keyframes study-enter {
+  from {
+    opacity: 0.45;
+    transform: translateY(4px);
+  }
+}
+@media (forced-colors: active) {
+  .balance-row .bar > span {
+    background: Highlight !important;
+  }
+}

@@ -1,4 +1,4 @@
-import { planInterval } from "./calendar.ts";
+import { calendarTasks, planInterval } from "./calendar.ts";
 import { useRef, useState, type CSSProperties } from "react";
 import {
   add,
@@ -21,6 +21,7 @@ export function DayRibbon({
   plans,
   hot,
   highlight,
+  fullDay = false,
   passive = false,
   invite,
   land,
@@ -31,6 +32,7 @@ export function DayRibbon({
   plans?: Task[];
   hot?: string;
   highlight?: (group: string) => void;
+  fullDay?: boolean;
   passive?: boolean;
   invite?: () => void;
   land?: string;
@@ -42,7 +44,9 @@ export function DayRibbon({
     blocks = [
       ...(
         plans ??
-        (size === "stage" ? d.tasks.filter((t) => available(d, t)) : [])
+        (size === "stage"
+          ? calendarTasks(d, date).filter((t) => available(d, t))
+          : [])
       )
         .filter((t) => {
           const interval = planInterval(t);
@@ -71,11 +75,12 @@ export function DayRibbon({
         pause: x.kind !== "Focus",
       })),
     ].sort((a, b) => a.start - b.start);
-  const a = Math.min(
-      Date.parse(date + "T06:00"),
-      ...blocks.map((b) => b.start),
-    ),
-    b = Math.max(Date.parse(date + "T22:00"), ...blocks.map((b) => b.end));
+  const a = fullDay
+      ? midnight(date)
+      : Math.min(Date.parse(date + "T06:00"), ...blocks.map((b) => b.start)),
+    b = fullDay
+      ? end
+      : Math.max(Date.parse(date + "T22:00"), ...blocks.map((b) => b.end));
   const pct = (x: number) => (100 * x) / (b - a) + "%";
   return (
     <div

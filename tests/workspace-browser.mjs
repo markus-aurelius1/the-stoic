@@ -643,7 +643,10 @@ try {
   await reported.nth(3).waitFor();
   const all = await reported.allInnerTexts();
   check(
-    all.length === 4 && all.filter((x) => x.includes("2 pauses")).length === 2,
+    // Only today's timer has an intact trace. The legacy group has unmeasured gaps.
+    all.length === 4 &&
+      all.filter((x) => x.includes("2 pauses")).length === 1 &&
+      all.some((x) => x.includes("25m") && !x.includes("pause")),
     "Reports lists " + JSON.stringify(all),
   );
   assert.deepEqual(failures, []);

@@ -1,0 +1,115 @@
+body {
+  margin: 0;
+}
+main {
+  min-height: 100dvh;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  background: var(--card);
+  color: var(--ink);
+  font:
+    500 14px/1.4 Inter,
+    sans-serif;
+  padding: 8px 12px 0;
+  border: 1px solid var(--line);
+}
+header,
+button,
+footer {
+  display: flex;
+  align-items: center;
+}
+header strong {
+  font:
+    800 17px Manrope,
+    sans-serif;
+  flex: 1;
+}
+button {
+  cursor: pointer;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  font: inherit;
+  text-align: left;
+  min-height: 32px;
+  gap: 8px;
+  justify-content: center;
+  padding: 6px;
+  border-radius: 9px;
+}
+button:hover,
+button[aria-pressed="true"] {
+  color: var(--accent);
+  background: var(--soft);
+}
+button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+.move {
+  cursor: move;
+  margin-right: 4px;
+}
+.size {
+  cursor: nwse-resize;
+}
+footer {
+  justify-content: flex-end;
+  margin: auto -8px 0 0;
+}
+.study,
+.next,
+.reviews {
+  justify-content: space-between;
+  padding: 10px;
+  flex: 1;
+}
+.study {
+  background: var(--soft);
+  margin: 8px 0 0;
+  flex-wrap: wrap;
+}
+.study b {
+  font:
+    800 23px Manrope,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+progress {
+  width: 100%;
+  height: 8px;
+  accent-color: var(--ice);
+}
+small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+}
+.next strong {
+  overflow-wrap: anywhere;
+}
+.reviews {
+  border-top: 1px solid var(--line);
+}
+.reviews svg:last-child {
+  margin-left: auto;
+}
+.resume,
+.resume:hover {
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 650;
+  margin-top: 4px;
+}
+@media (forced-colors: active) {
+  button {
+    border: 1px solid ButtonText;
+  }
+}

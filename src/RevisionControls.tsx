@@ -9,13 +9,13 @@ import {
   defaults,
   duration,
   format,
-  MIN,
   subjectName,
   time,
   type Subject,
 } from "./model";
 import {
   correct,
+  recordReview,
   indexFor,
   schedule,
   setReview,
@@ -103,8 +103,8 @@ export function RevisionSettings() {
           </button>
         </div>
         <small>
-          After a review, the next gap starts on the day you revised. Changes
-          apply to the next suggestion.
+          Late reviews shift the remaining dates by the delay. An early review
+          keeps the original dates. Changes apply to the next suggestion.
         </small>
         <Check
           name="Daily summary while The Stoic is open"
@@ -115,11 +115,10 @@ export function RevisionSettings() {
         <details>
           <summary>How sessions count</summary>
           <p>
-            One minute of saved task focus opens a topic. On a later day, five
-            focused minutes can advance one stage after six hours and 80% of the
-            gap. Older sessions need ten minutes and a reached date. Starting
-            here or marking a revision needs three minutes on a later day.
-            Same-day sessions add time only.
+            One minute of saved task focus opens a topic. On a later local day,
+            finish a revision timer or mark a review manually to advance once.
+            Ordinary focus adds time only. Again keeps the same stage for
+            tomorrow. Defer only hides the suggestion until the chosen day.
           </p>
         </details>
         <button className="primary">Save settings</button>
@@ -128,13 +127,55 @@ export function RevisionSettings() {
   );
 }
 export function SubjectsDialog() {
-  const { d } = useApp();
+  const { d, save, today } = useApp();
+  const subjects = activeSubjects(d);
+  const inactive = new Set(subjects.filter((s) => s.inactive).map((s) => s.id));
+  const counts = new Map<
+    string,
+    { topics: number; sessions: number; due: number }
+  >();
+  for (const k of d.knowledge) {
+    if (k.archived) continue;
+    const c = counts.get(k.subject) ?? { topics: 0, sessions: 0, due: 0 };
+    c.topics++;
+    c.sessions += k.count;
+    if (k.next && k.next <= today) c.due++;
+    counts.set(k.subject, c);
+  }
+  const preview = Array.from(inactive, (id) => counts.get(id));
   return (
     <Dialog name="Revision subjects">
       <p>Inactive subjects stay in your library and historical reports.</p>
-      {activeSubjects(d).map((s) => (
+      {inactive.size > 0 && (
+        <div className="rev-book">
+          <p>
+            Activating {inactive.size} subjects will include{" "}
+            {preview.reduce((n, c) => n + (c?.topics ?? 0), 0)} studied topics
+            and {preview.reduce((n, c) => n + (c?.due ?? 0), 0)} reviews due.
+            Reminders use one daily summary.
+          </p>
+          <button
+            onClick={() =>
+              save((v) => {
+                for (const s of v.subjects)
+                  if (inactive.has(s.id)) s.inactive = false;
+              }, "Revision subjects activated")
+            }
+          >
+            Activate all
+          </button>
+        </div>
+      )}
+      {subjects.map((s) => (
         <div key={s.id} className="row between line">
-          <b>{s.name}</b>
+          <div>
+            <b>{s.name}</b>
+            <br />
+            <small>
+              {counts.get(s.id)?.sessions ?? 0} linked sessions ·{" "}
+              {counts.get(s.id)?.due ?? 0} due
+            </small>
+          </div>
           <SubjectSwitch subject={s} />
         </div>
       ))}
@@ -148,7 +189,8 @@ export function StartReview({
   topic: Knowledge;
   primary?: boolean;
 }) {
-  const { d, start, toast } = useApp();
+  const { d, start, toast, today } = useApp();
+  if (!k.active || !k.suggested || k.anchorDate >= today) return null;
   return (
     <button
       className={primary ? "primary" : "rev-start"}
@@ -164,11 +206,6 @@ export function StartReview({
             project: k.project,
             tags: k.tags,
             round: 1,
-            ...(d.draft.minutes < 3 &&
-            d.draft.mode !== "Stopwatch" &&
-            d.draft.mode !== "Flowtime"
-              ? { minutes: 5 }
-              : {}),
           },
           true,
         );
@@ -200,7 +237,9 @@ export function TopicDialog({ id }: { id: string }) {
     };
   }, [d, id, today]);
   const [limit, more] = useState(30),
-    [plan, choose] = useState(k?.planned || today);
+    [plan, choose] = useState(
+      k?.planned || (k && k.anchorDate >= today ? add(k.anchorDate, 1) : today),
+    );
   if (!k)
     return (
       <Dialog name="Learning history">No saved sessions remaining.</Dialog>
@@ -208,6 +247,15 @@ export function TopicDialog({ id }: { id: string }) {
   const index = indexFor(d, today);
   const set = (prefs: Parameters<typeof setReview>[2]) =>
     save((v) => setReview(v, k, prefs), "Revision updated");
+  const action = (kind: Parameters<typeof recordReview>[2]) =>
+    save(
+      (v) => recordReview(v, k, kind),
+      kind === "Restart"
+        ? "Cycle restarted"
+        : kind === "Again"
+          ? "Try again tomorrow"
+          : "Review saved without time",
+    );
   const perWeek =
     k.count /
     Math.max(
@@ -259,6 +307,40 @@ export function TopicDialog({ id }: { id: string }) {
                 : "Schedule complete"}
           </span>
         </div>
+        {k.estimated && (
+          <small>
+            Estimated from linked history. Only explicit reviews advance the
+            cycle. Correct a session below or restart from today.
+          </small>
+        )}
+        {k.active && (
+          <div className="row wrap">
+            {k.suggested && k.anchorDate < today && (
+              <>
+                <button disabled={!!d.timer} onClick={() => action("Reviewed")}>
+                  Mark reviewed
+                </button>
+                <button disabled={!!d.timer} onClick={() => action("Again")}>
+                  Again tomorrow
+                </button>
+                <small>Manual reviews add no time.</small>
+              </>
+            )}
+            {(!k.suggested || k.estimated) && (
+              <button disabled={!!d.timer} onClick={() => action("Restart")}>
+                Restart cycle
+              </button>
+            )}
+            {k.suggested && k.anchorDate >= today && (
+              <small>
+                One stage per day. Next review on {dateLabel(k.suggested)}.
+              </small>
+            )}
+            {k.next && k.next !== k.suggested && (
+              <small>Original due date · {dateLabel(k.suggested)}</small>
+            )}
+          </div>
+        )}
         <div className="row wrap">
           {k.active && k.next && (
             <button
@@ -288,7 +370,7 @@ export function TopicDialog({ id }: { id: string }) {
             </button>
           )}
         </div>
-        {k.active && (
+        {k.active && k.suggested && (
           <details>
             <summary>
               {k.planned
@@ -305,7 +387,7 @@ export function TopicDialog({ id }: { id: string }) {
               <input
                 aria-label="Revision date"
                 type="date"
-                min={today}
+                min={k.anchorDate >= today ? add(k.anchorDate, 1) : today}
                 value={plan}
                 required
                 onChange={(e) => choose(e.target.value)}
@@ -378,20 +460,54 @@ export function TopicDialog({ id }: { id: string }) {
               <details key={v.group} data-revised={v.revision}>
                 <summary>
                   <span>{dateLabel(v.date)}</span>
-                  <b>{v.kind}</b> <span>{duration(v.ms)}</span>
+                  <b>{v.kind}</b>{" "}
+                  <span>{v.ms ? duration(v.ms) : "No time added"}</span>
                   <small>
                     {v.source}
                     {v.revision && " · " + v.gap + "d gap"}
                   </small>
                 </summary>
-                <p>
-                  {dateLabel(day(v.start))} at {time(v.start)} – {time(v.end)} ·{" "}
-                  {v.ids.length} {v.ids.length === 1 ? "segment" : "segments"}
-                  {v.due && " · Suggested " + dateLabel(v.due)}
-                  {v.next && " · Next " + dateLabel(v.next)}
-                </p>
+                {v.ms > 0 && (
+                  <p>
+                    {dateLabel(day(v.start))} at {time(v.start)} – {time(v.end)}{" "}
+                    · {v.ids.length}{" "}
+                    {v.ids.length === 1 ? "segment" : "segments"}
+                    {v.due && " · Suggested " + dateLabel(v.due)}
+                    {v.next && " · Next " + dateLabel(v.next)}
+                  </p>
+                )}
                 <div className="row wrap">
-                  {v !== k.history[0] && (
+                  {v.source === "Manual" && (
+                    <button
+                      onClick={() =>
+                        save((d) => {
+                          for (const t of d.tasks)
+                            if (k.members.includes(t.id) && t.review?.actions)
+                              t.review.actions = t.review.actions.filter(
+                                (x) => x.id !== v.group,
+                              );
+                        }, "Manual action removed")
+                      }
+                    >
+                      Remove manual action
+                    </button>
+                  )}
+                  {v.revision && v.ms > 0 && (
+                    <button
+                      onClick={() =>
+                        save((d) => {
+                          for (const e of d.entries)
+                            if (v.ids.includes(e.id))
+                              e.again = v.kind !== "Again";
+                        }, "Recall updated")
+                      }
+                    >
+                      {v.kind === "Again"
+                        ? "Count as reviewed"
+                        : "Again tomorrow"}
+                    </button>
+                  )}
+                  {v !== k.history[0] && v.ms > 0 && (
                     <>
                       <button
                         onClick={() =>
@@ -407,8 +523,7 @@ export function TopicDialog({ id }: { id: string }) {
                         }
                         disabled={
                           !v.revision &&
-                          (v.ms < 3 * MIN ||
-                            !v.gap ||
+                          (!v.gap ||
                             (day(v.start) !== v.date &&
                               day(v.start) <= add(v.date, -v.gap)))
                         }
@@ -446,7 +561,7 @@ export function TopicDialog({ id }: { id: string }) {
               </details>
             ))}
         </div>
-        {limit < k.count && (
+        {limit < k.history.length && (
           <button onClick={() => more(limit + 30)}>Earlier sessions</button>
         )}
       </div>

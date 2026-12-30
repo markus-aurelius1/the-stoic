@@ -1,6 +1,7 @@
 import { lazy, Suspense, useMemo, useState, useDeferredValue } from "react";
 import {
   BookOpenCheck,
+  GraduationCap,
   ChevronRight,
   LibraryBig,
   ListFilter,
@@ -26,13 +27,15 @@ import {
   coverage,
   neglected,
   rank,
+  queueDate,
   type Knowledge,
 } from "./revision";
+import { Preparation } from "./Preparation";
 import { StartReview } from "./RevisionControls";
 import { Icon, useApp } from "./ui";
 import { tone } from "./tones";
 const Insights = lazy(() => import("./LearningAnalytics"));
-const tabs = ["Queue", "Library", "Learning analytics"];
+const tabs = ["Queue", "Library", "Learning analytics", "Exam prep"];
 const modes = [
   "Recommended",
   "Due today",
@@ -108,8 +111,8 @@ export default function Revision() {
       recent = list
         .filter((k) => k.revised)
         .sort((a, b) => b.revised - a.revised);
-    const due = queue.filter((k) => k.next === today),
-      late = queue.filter((k) => k.next < today),
+    const due = queue.filter((k) => queueDate(k, today) === today),
+      late = queue.filter((k) => queueDate(k, today) < today),
       next = queue.filter((k) => k.next > today).sort(byDate);
     const suggested = [...due, ...late].sort((a, b) => rank(a, b, today));
     return {
@@ -155,7 +158,12 @@ export default function Revision() {
       <div className="rev-tools">
         <div role="group" aria-label="Revision sections" className="rev-tabs">
           {tabs.map((name, i) => {
-            const I = [BookOpenCheck, LibraryBig, ChartNoAxesCombined][i];
+            const I = [
+              BookOpenCheck,
+              LibraryBig,
+              ChartNoAxesCombined,
+              GraduationCap,
+            ][i];
             return (
               <button
                 key={name}
@@ -168,22 +176,24 @@ export default function Revision() {
             );
           })}
         </div>
-        <div className="rev-search">
-          <Search size={16} />
-          <input
-            aria-label="Search knowledge"
-            placeholder="Find a topic…"
-            type="search"
-            value={q}
-            onChange={(e) => query(e.target.value)}
-          />
-          <button aria-expanded={show} onClick={() => toggle(!show)}>
-            <ListFilter />
-            Filters{count ? " · " + count : ""}
-          </button>
-        </div>
+        {tab !== 3 && (
+          <div className="rev-search">
+            <Search size={16} />
+            <input
+              aria-label="Search knowledge"
+              placeholder="Find a topic…"
+              type="search"
+              value={q}
+              onChange={(e) => query(e.target.value)}
+            />
+            <button aria-expanded={show} onClick={() => toggle(!show)}>
+              <ListFilter />
+              Filters{count ? " · " + count : ""}
+            </button>
+          </div>
+        )}
       </div>
-      {show && (
+      {show && tab !== 3 && (
         <div className="rev-filters">
           {(Object.keys(blank) as (keyof typeof blank)[]).map((name, i) => (
             <select
@@ -205,7 +215,9 @@ export default function Revision() {
           <button onClick={reset}>Clear</button>
         </div>
       )}
-      {!d.knowledge.length ? (
+      {tab === 3 ? (
+        <Preparation />
+      ) : !d.knowledge.length ? (
         <section className="rev-empty">
           <LibraryBig size={36} />
           <h2>Your library starts with a focus session</h2>
@@ -389,6 +401,7 @@ function WindowList({
 function TopicRow({ k, primary }: { k: Knowledge; primary: boolean }) {
   const { d, today, open } = useApp(),
     days = age(k, today),
+    due = queueDate(k, today),
     exam = d.projects.find((p) => p.id === k.project);
   return (
     <div className="rev-row" data-primary={primary}>
@@ -405,9 +418,9 @@ function TopicRow({ k, primary }: { k: Knowledge; primary: boolean }) {
           </small>
         </span>
         <span>
-          {duration(k.total)} studied
+          {duration(k.total)} studied{k.estimated && " · Estimated schedule"}
           <small>
-            {format(day(k.last - 1))} · {days ? days + "d ago" : "Today"}
+            {format(k.lastDate)} · {days ? days + "d ago" : "Today"}
           </small>
         </span>
         <span
@@ -431,9 +444,9 @@ function TopicRow({ k, primary }: { k: Knowledge; primary: boolean }) {
               : k.dismissed
                 ? "Dismissed"
                 : !k.next
-                  ? "No date"
+                  ? "Cycle complete"
                   : (k.planned ? "Planned " : "") +
-                    (k.next === today ? "Today" : format(k.next))}
+                    (due === today ? "Today" : format(due))}
           <small>
             {k.estimate ? (
               "~" + duration(k.estimate)

@@ -1,10 +1,10 @@
 import { DurationFigure, dateLabel } from "./ReportFigures.tsx";
-import { personalBests } from "./progress.ts";
+import { studyRecords, personalBests } from "./progress.ts";
 import { HOUR, clip, midnight, daily } from "./model.ts";
 import { useId } from "react";
 import { usual } from "./pace.ts";
 import { Tabs, Measure, Dialog } from "./ui.tsx";
-import { weekday, pad } from "./model.ts";
+import { pad } from "./model.ts";
 import { Dial, navigate } from "./Charts.tsx";
 import { Legend } from "./StudySummary.tsx";
 import { DayRibbon } from "./DayRibbon.tsx";
@@ -343,11 +343,16 @@ export function BestDays({
     best = list.reduce((a, x) => (x.n > a.n ? x : a), list[0]);
   return (
     <section>
-      <h2>Best days</h2>
+      <h2>Weekday averages</h2>
       <p className="lead">
-        {best?.n && count(rows) >= 5
-          ? workTime(best.n) + " on an average " + names[best.i]
-          : "Your strongest weekday shows here."}
+        {best?.n && best.days >= 3 && count(rows) >= 5
+          ? workTime(best.n) +
+            " on an average " +
+            names[best.i] +
+            " · " +
+            best.days +
+            " dates"
+          : "Averages include days without study."}
       </p>
       <Columns
         label="Average focus by weekday"
@@ -661,12 +666,9 @@ export function Dashboard() {
           <p>
             {format(today, { weekday: "long", month: "long", day: "numeric" })}
           </p>
-          {((weekday(today) === 6 && stamp.getHours() >= 17) ||
-            weekday(today) === 0) && (
-            <button onClick={() => open({ type: "weekReview" })}>
-              Week in review
-            </button>
-          )}
+          <button onClick={() => open({ type: "weekReview", date: today })}>
+            Study replay
+          </button>
         </div>
         <button
           className="primary"
@@ -817,34 +819,64 @@ const amount = (m: Medal, n: number) =>
 const progressText = (m: Medal) =>
   amount(m, Math.min(m.have, m.need)) + " of " + amount(m, m.need);
 export function Records() {
-  const { d, open } = useApp(),
-    list = useMemo(() => personalBests(d.entries), [d.entries]);
+  const { d, open, today } = useApp(),
+    list = useMemo(() => personalBests(d.entries), [d.entries]),
+    history = useMemo(() => studyRecords(d, today), [d, today]),
+    x = history.detail;
   if (!list[0].n) return null;
   return (
     <section className="bests">
       <h2>Personal bests</h2>
       <p>Finished focus sessions across your full history</p>
-      <div className="stats">
-        {list.map((x) => (
-          <Stat
-            key={x.unit}
-            name={"Best " + x.unit.toLowerCase()}
-            value={duration(x.n)}
-            note={
-              x.unit === "Month"
-                ? format(x.key, { month: "long", year: "numeric" })
-                : (x.unit === "Week" ? "From " : "") + dateLabel(x.key)
-            }
-            act={() =>
-              open({
-                type: "sessions",
-                text: x.unit + " · " + dateLabel(x.key),
-                rows: x.rows,
-              })
-            }
-          />
-        ))}
-      </div>
+      {x && (
+        <dl className="study-ledger">
+          <div>
+            <dt>Active day streak</dt>
+            <dd>{history.figures.bestStreak} days</dd>
+          </div>
+          <div>
+            <dt>Longest uninterrupted</dt>
+            <dd>{x.longest === null ? "—" : duration(x.longest)}</dd>
+          </div>
+          <div>
+            <dt>All scheduled days studied</dt>
+            <dd>
+              {x.consistent} weeks {x.through && "to " + dateLabel(x.through)}
+            </dd>
+          </div>
+          <div>
+            <dt>Most reviews in a week</dt>
+            <dd>
+              {x.mostReviews}{" "}
+              {x.reviewWeek && "from " + dateLabel(x.reviewWeek)}
+            </dd>
+          </div>
+        </dl>
+      )}
+      <details>
+        <summary>Time records</summary>
+        <div className="stats">
+          {list.map((x) => (
+            <Stat
+              key={x.unit}
+              name={"Best " + x.unit.toLowerCase()}
+              value={duration(x.n)}
+              note={
+                x.unit === "Month"
+                  ? format(x.key, { month: "long", year: "numeric" })
+                  : (x.unit === "Week" ? "From " : "") + dateLabel(x.key)
+              }
+              act={() =>
+                open({
+                  type: "sessions",
+                  text: x.unit + " · " + dateLabel(x.key),
+                  rows: x.rows,
+                })
+              }
+            />
+          ))}
+        </div>
+      </details>
     </section>
   );
 }

@@ -2,6 +2,7 @@ import {
   add,
   day,
   MIN,
+  uid,
   HOUR,
   type Data,
   type Task,
@@ -16,13 +17,16 @@ export type Visit = {
   ms: number;
   date: string;
   kind:
+    | "Restart"
+    | "Again"
     | "Initial learning"
     | "Continuation"
     | "Additional study"
     | "Scheduled revision"
     | "Early revision"
     | "Overdue revision";
-  source: "Inferred" | "Automatic" | "Explicit" | "Learning override";
+  source:
+    "Manual" | "Inferred" | "Automatic" | "Explicit" | "Learning override";
   due: string;
   next: string;
   stage: number;
@@ -43,6 +47,7 @@ export type Knowledge = {
   archived: boolean;
   first: number;
   last: number;
+  lastDate: string;
   revised: number;
   total: number;
   learning: number;
@@ -54,6 +59,8 @@ export type Knowledge = {
   events: Visit[];
   next: string;
   anchor: string;
+  anchorDate: string;
+  estimated: boolean;
   estimate: number;
   planned: string;
   suggested: string;
@@ -80,13 +87,60 @@ export function schedule(d: Data, days: number[], at = Date.now()) {
   d.revision.changes.sort((a, b) => a.at - b.at);
   d.revision.days = days;
 }
-function classify(d: Data, entries: Entry[]) {
+type Action = NonNullable<NonNullable<Task["review"]>["actions"]>[number];
+
+function classify(d: Data, entries: Entry[], actions: Action[]) {
   const groups = new Map<string, Entry[]>();
   for (const e of entries) {
     const rows = groups.get(e.group) ?? [];
     rows.push(e);
     groups.set(e.group, rows);
   }
+  // Replay by completion. A pause spanning another day still belongs to a single visit.
+  const visits = Array.from(groups.values(), (rows) => {
+    rows.sort((a, b) => a.start - b.start);
+    const first = rows[0],
+      end = rows.at(-1)!.end;
+    const intent = first.correction ?? first.study;
+    const source: Visit["source"] =
+      intent === "revision"
+        ? "Explicit"
+        : intent === "learning"
+          ? "Learning override"
+          : first.study === "study"
+            ? "Automatic"
+            : "Inferred";
+    return {
+      group: first.group,
+      ids: rows.map((e) => e.id),
+      start: first.start,
+      end,
+      date: day(end - 1),
+      ms: rows.reduce((n, e) => n + e.end - e.start, 0),
+      source,
+      again: first.again,
+      restart: false,
+    };
+  }).sort((a, b) => a.end - b.end);
+  const initialIndex = visits.findIndex((v) => v.ms >= MIN);
+  if (initialIndex < 0) return null;
+  const firstStudy = visits[initialIndex];
+  const stream = [
+    ...visits.slice(initialIndex),
+    ...actions
+      .filter((a) => a.at >= firstStudy.end && a.date >= firstStudy.date)
+      .map((a) => ({
+        group: a.id,
+        ids: [] as string[],
+        start: a.at,
+        end: a.at,
+        date: a.date,
+        ms: 0,
+        source: "Manual" as const,
+        again: a.kind === "Again",
+        restart: a.kind === "Restart",
+      })),
+  ].sort((a, b) => a.end - b.end);
   const history: Visit[] = [],
     events: Visit[] = [];
   let last: Visit | undefined,
@@ -94,89 +148,88 @@ function classify(d: Data, entries: Entry[]) {
     revision = 0,
     stage = 0,
     initial = 0;
-  // One visit per timer, even across pauses and midnight. Credit the final occupied local day.
-  const visits = Array.from(groups.values(), (xs) =>
-    xs.sort((a, b) => a.start - b.start),
-  ).sort((a, b) => a[0].start - b[0].start);
-  // A false start before any real work cannot seed tomorrow's revision.
-  const firstStudy = visits.findIndex(
-    (rows) => rows.reduce((n, e) => n + e.end - e.start, 0) >= MIN,
-  );
-  if (firstStudy < 0) return null;
-  for (const rows of visits.slice(firstStudy)) {
-    const first = rows[0],
-      end = rows.at(-1)!.end,
-      ms = rows.reduce((n, e) => n + e.end - e.start, 0),
-      date = day(end - 1);
-    const intent = first.correction ?? first.study;
-    const source =
-      intent === "learning"
-        ? "Learning override"
-        : intent === "revision"
-          ? "Explicit"
-          : first.study
-            ? "Automatic"
-            : "Inferred";
-    const days = planAt(d, first.start);
-    const intended = last && stage < days.length ? interval(days, stage) : 0;
-    const due = last && intended ? add(last.date, intended) : "";
+  // The nominal anchor preserves the original calendar for early reviews.
+  let nominal = "",
+    retry = "",
+    estimated = firstStudy.source === "Inferred";
+  const pending = (days: number[]) =>
+    stage < days.length ? retry || add(nominal, interval(days, stage)) : "";
+  for (const item of stream) {
+    const { source, date, ms, start, end, restart } = item;
+    const days = planAt(d, end);
+    const due = last ? pending(days) : "";
     const elapsed = last ? gap(last.date, date) : 0;
-    const explicit = source === "Explicit";
-    const near = due && elapsed >= Math.ceil(intended * 0.8);
-    const qualifies =
-      !!last &&
+    const intended = due && last ? gap(last.date, due) : 0;
+    const deliberate = source === "Explicit" || source === "Manual";
+    const attempt = !!(
+      !restart &&
+      last &&
+      due &&
+      deliberate &&
       elapsed > 0 &&
-      day(first.start) > last.date &&
-      source !== "Learning override" &&
-      ms >= (explicit ? 3 : source === "Inferred" ? 10 : 5) * MIN &&
-      (explicit ||
-        (first.start - last.end >= 6 * HOUR &&
-          near &&
-          (source !== "Inferred" || date >= due)));
+      (source === "Manual" || day(start) > last.date)
+    );
+    if (source === "Manual" && !restart && !attempt) continue;
+    const again = attempt && !!item.again;
+    const qualifies = attempt && !again;
     const kind: Visit["kind"] = !last
       ? "Initial learning"
-      : qualifies
-        ? !due || date === due
-          ? "Scheduled revision"
-          : date < due
-            ? "Early revision"
-            : "Overdue revision"
-        : !elapsed
-          ? "Continuation"
-          : "Additional study";
-    if (qualifies) {
-      revision += ms;
-      if (due) stage++;
+      : restart
+        ? "Restart"
+        : again
+          ? "Again"
+          : qualifies
+            ? date === due
+              ? "Scheduled revision"
+              : date < due
+                ? "Early revision"
+                : "Overdue revision"
+            : !elapsed
+              ? "Continuation"
+              : "Additional study";
+    if (!last || restart) {
+      nominal = date;
+      stage = 0;
+      retry = "";
+      if (restart) estimated = false;
+    } else if (again) {
+      retry = add(date, 1);
+    } else if (qualifies) {
+      nominal = date > due ? date : due;
+      retry = "";
+      stage++;
+      estimated = false;
     }
-    if (!last || (!events.length && !elapsed)) initial += ms;
-    const anchor = qualifies || !last ? date : last.date;
-    const after = planAt(d, end);
+    if (attempt) revision += ms;
+    if (date === firstStudy.date) initial += ms;
     const visit: Visit = {
-      group: first.group,
-      ids: rows.map((e) => e.id),
-      start: first.start,
+      group: item.group,
+      ids: item.ids,
+      start,
       end,
-      ms,
       date,
+      ms,
       source,
       kind,
       due,
       stage,
       gap: elapsed,
       intended,
-      revision: !!qualifies,
-      next: stage < after.length ? add(anchor, interval(after, stage)) : "",
+      revision: attempt,
+      next: pending(days),
     };
-    if (!last || qualifies) last = visit;
+    if (!last || attempt || restart) last = visit;
     if (qualifies) events.push(visit);
     history.push(visit);
     total += ms;
   }
-  const anchor = last!.group;
-  const days = d.revision.days;
-  const suggested =
-    stage < days.length ? add(last!.date, interval(days, stage)) : "";
-  const typical = events.map((x) => x.ms).sort((a, b) => a - b);
+  const anchor = last!.group,
+    anchorDate = last!.date;
+  const suggested = pending(d.revision.days);
+  const typical = events
+    .filter((x) => x.ms)
+    .map((x) => x.ms)
+    .sort((a, b) => a - b);
   const estimate =
     typical.length >= 2
       ? Math.round(
@@ -193,9 +246,12 @@ function classify(d: Data, entries: Entry[]) {
     revision,
     initial,
     stage,
-    count: history.length,
+    count: visits.length - initialIndex,
+    anchorDate,
+    estimated,
     first: history[0].start,
-    last: history.at(-1)!.end,
+    last: history.findLast((v) => v.kind !== "Restart")!.end,
+    lastDate: history.findLast((v) => v.kind !== "Restart")!.date,
     revised: events.at(-1)?.end ?? 0,
     anchor,
     suggested,
@@ -215,6 +271,7 @@ function sameSession(a: Entry | undefined, b: Entry) {
     a.end === b.end &&
     a.group === b.group &&
     a.study === b.study &&
+    a.again === b.again &&
     a.correction === b.correction
   );
 }
@@ -277,6 +334,9 @@ export function syncKnowledge(d: Data, previous?: Data) {
     (reusable ? previous.entries : []).map((e) => [e.id, e]),
   );
   const changed = new Set<string>();
+  const previousTasks = new Map(
+    (reusable ? previous.tasks : []).map((t) => [t.id, t]),
+  );
   for (const e of d.entries) {
     if (e.kind !== "Focus" || !e.task) continue;
     const t = tasks.get(e.task);
@@ -300,9 +360,11 @@ export function syncKnowledge(d: Data, previous?: Data) {
     const info =
       prior &&
       !changed.has(key) &&
+      JSON.stringify(previousTasks.get(prior.task)?.review?.actions) ===
+        JSON.stringify(t.review?.actions) &&
       prior.history.reduce((n, v) => n + v.ids.length, 0) === entries.length
         ? prior
-        : classify(d, entries);
+        : classify(d, entries, t.review?.actions ?? []);
     if (!info) continue;
     const prefs = t.review;
     const current = prefs?.anchor === info.anchor ? prefs : undefined;
@@ -315,12 +377,13 @@ export function syncKnowledge(d: Data, previous?: Data) {
       !subject?.archived &&
       !hidden.has(project) &&
       !hidden.has(subject?.project || "");
-    const next = dismissed
-      ? ""
-      : planned ||
-        (current?.defer && current.defer > info.suggested
-          ? current.defer
-          : info.suggested);
+    const next =
+      dismissed || !info.suggested
+        ? ""
+        : planned ||
+          (current?.defer && current.defer > info.suggested
+            ? current.defer
+            : info.suggested);
     result.push({
       ...info,
       id,
@@ -364,14 +427,42 @@ export function setReview(d: Data, k: Knowledge, prefs: Task["review"]) {
           date: prefs?.planned || prefs?.defer || "",
         } as const,
       ];
-      t.review = { ...prefs, anchor: k.anchor, log };
+      t.review = {
+        ...(t.review?.actions ? { actions: t.review.actions } : {}),
+        ...prefs,
+        anchor: k.anchor,
+        log,
+      };
+    }
+}
+export function recordReview(
+  d: Data,
+  k: Knowledge,
+  kind: Action["kind"],
+  at = Date.now(),
+) {
+  const date = day(at);
+  if (
+    !k.active ||
+    (kind !== "Restart" && (!k.suggested || date <= k.anchorDate))
+  )
+    return;
+  const action = { id: uid(), at, date, kind };
+  for (const t of d.tasks)
+    if ((t.series || t.id) === k.id.slice("knowledge:".length)) {
+      const actions = t.review?.actions ?? [];
+      if (actions.some((x) => x.date === date && x.kind === kind)) continue;
+      t.review = { ...t.review, actions: [...actions, action] };
     }
 }
 export function correct(d: Data, v: Visit, study: Entry["correction"]) {
   const ids = new Set(v.ids);
   for (const e of d.entries) if (ids.has(e.id)) e.correction = study;
 }
-export const age = (k: Knowledge, today: string) => gap(day(k.last - 1), today);
+// A deferral gates visibility only. Once visible, retain the actual deadline.
+export const queueDate = (k: Knowledge, today: string) =>
+  k.next && k.next <= today && !k.planned ? k.suggested : k.next;
+export const age = (k: Knowledge, today: string) => gap(k.lastDate, today);
 export const neglected = (k: Knowledge, today: string) =>
   k.total >= HOUR && age(k, today) >= 30;
 export const opportunities = (ks: Knowledge[]) =>
@@ -380,7 +471,7 @@ export function rank(a: Knowledge, b: Knowledge, today: string) {
   return (
     Number(!!b.planned) - Number(!!a.planned) ||
     Number(neglected(b, today)) - Number(neglected(a, today)) ||
-    a.next.localeCompare(b.next) ||
+    queueDate(a, today).localeCompare(queueDate(b, today)) ||
     a.last - b.last ||
     a.events.length - b.events.length ||
     b.total - a.total ||
@@ -392,7 +483,7 @@ export function coverage(list: Knowledge[], today: string) {
     covered = 0;
   for (const k of list) {
     if (!k.active) continue;
-    const last = k.events.findLast((v) => v.due);
+    const last = k.stage && k.events.findLast((v) => v.due);
     if (k.suggested && k.suggested <= today) eligible++;
     else if (last) {
       eligible++;

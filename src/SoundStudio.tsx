@@ -82,15 +82,7 @@ import { Album } from "./Album";
 import assets from "./acoustics.json";
 import { desktopBridge, type MiniAudio } from "./miniState";
 import type { Movement } from "./tick";
-const genres = [
-  "Deep Focus",
-  "Soundscapes",
-  "Piano",
-  "Lo-Fi",
-  "Nature",
-  "Noise",
-  "Cozy",
-];
+const genres = ["Deep Focus", "Soundscapes", "Nature", "Noise", "Cozy"];
 const defaults = {
   ambience: 1,
   warmth: 0.52,
@@ -115,14 +107,12 @@ const statusContext = createContext({
   ambience: "",
   station: "",
 
-  playSeason: (_id: string) => {},
-  toggleThunder: () => {},
-
   active: false,
   playing: false,
   toggle: () => {},
   snapshot: {} as AudioScene,
   localSong: undefined as File | undefined,
+  prepare: (_v: AudioScene, _label: string, _file?: File) => {},
   restore: (_v: AudioScene, _name: string, _file?: File) => {},
 });
 export function SoundControls() {
@@ -158,20 +148,47 @@ function Ticking() {
   return (
     <div className="tick-controls">
       <div role="group" aria-label="Movement" className="movements">
-        {movements.map((kind) => (
-          <button
-            key={kind}
-            aria-pressed={tick.kind === kind}
-            onClick={() => {
-              if (kind !== "Off") unlock();
-              void save((v) => {
-                v.studio.tick.kind = kind;
-              }, "Ticking changed");
-            }}
-          >
-            {kind}
-          </button>
-        ))}
+        {movements.map((kind) => {
+          const take = assets.clocks.find((c) => c.name === kind);
+          return (
+            <div className="movement" key={kind}>
+              <button
+                aria-pressed={tick.kind === kind}
+                title={take && take.source + " · " + take.user}
+                onClick={() => {
+                  if (kind !== "Off") unlock();
+                  void save((v) => {
+                    v.studio.tick.kind = kind;
+                  }, "Ticking changed");
+                }}
+              >
+                {kind}
+              </button>
+              {take && (
+                <>
+                  <button
+                    className="icon"
+                    aria-label={
+                      (preview === kind ? "Stop preview " : "Preview ") + kind
+                    }
+                    onClick={() => {
+                      if (!tick.volume || d.studio.master === 0) {
+                        toast(
+                          "Raise the master and ticking levels to hear a preview.",
+                        );
+                        return;
+                      }
+                      hear(preview === kind ? undefined : (kind as Movement));
+                    }}
+                  >
+                    {preview === kind ? <Pause /> : <Play />}
+                  </button>
+                  <Fave id={"clock:" + kind} name={kind} />
+                </>
+              )}
+            </div>
+          );
+        })}
       </div>
       <label>
         Ticking volume
@@ -202,36 +219,6 @@ function Ticking() {
         />
         Also tick during breaks
       </label>
-
-      <div className="takes">
-        {assets.clocks.map((c) => (
-          <div className="station" key={c.name}>
-            <button
-              aria-label={
-                (preview === c.name ? "Stop preview " : "Preview ") + c.name
-              }
-              onClick={() => {
-                if (!tick.volume || d.studio.master === 0) {
-                  toast(
-                    "Raise the master and ticking levels to hear a preview.",
-                  );
-                  return;
-                }
-                hear(preview === c.name ? undefined : (c.name as Movement));
-              }}
-            >
-              {preview === c.name ? <Pause /> : <Play />}
-              <span>
-                <strong>{c.name}</strong>
-                <small>
-                  {c.source} · {c.user}
-                </small>
-              </span>
-            </button>
-            <Fave id={"clock:" + c.name} name={c.name} />
-          </div>
-        ))}
-      </div>
     </div>
   );
 }
@@ -376,6 +363,8 @@ export function SoundStudio({ children }: { children: ReactNode }) {
   const [genre, category] = useState("Deep Focus");
   const [listening, listen] = useState<Listening>(prefs.listening ?? defaults);
   const remembered = useRef(prefs.last?.piano);
+  const staged = useRef<{ key: string; file?: File } | undefined>(undefined);
+  const ritualReady = useRef(false);
   const [tab, show] = useState<Tab>("Ambience"),
     [values, setValues] = useState<Levels>(() =>
       normalise(prefs.last?.levels ?? {}),
@@ -500,13 +489,28 @@ export function SoundStudio({ children }: { children: ReactNode }) {
     );
   }
   const hasLayers = selected.length > 0,
-    active = hasLayers || !!music.song || !!remembered.current;
+    active =
+      hasLayers || !!music.song || !!remembered.current || !!staged.current;
   const playing =
     !paused &&
     (selected.some((n) => (scores.includes(n) ? !hold : quiet !== "Pause")) ||
       (!!music.song && !music.paused && !hold));
   const toggle = () => {
     unlock();
+    const queued = staged.current;
+    if (queued) {
+      staged.current = undefined;
+      const station = allStations.find((s) => s.key === queued.key);
+      if (queued.file) {
+        music.start([{ name: queued.file.name, file: queued.file }]);
+        pause(false);
+      } else if (station && !station.external) tune(station);
+      else {
+        toast("Track unavailable. Choose another in Sound Studio.");
+        pause(false);
+      }
+      return;
+    }
     const resume = remembered.current;
     if (resume) {
       remembered.current = undefined;
@@ -564,6 +568,8 @@ export function SoundStudio({ children }: { children: ReactNode }) {
     settings?: { listening?: Listening; tick?: Prefs["tick"] },
   ) {
     changed.current = true;
+    staged.current = undefined;
+    ritualReady.current = false;
     remembered.current = undefined;
     if (settings?.listening || settings?.tick) {
       listen(settings.listening ?? defaults);
@@ -604,6 +610,7 @@ export function SoundStudio({ children }: { children: ReactNode }) {
     );
   }
   function dropScore() {
+    staged.current = undefined;
     remembered.current = undefined;
     changed.current = true;
     if (scoreName) {
@@ -679,6 +686,7 @@ export function SoundStudio({ children }: { children: ReactNode }) {
       t &&
       t.id !== previous.current &&
       t.kind === "Focus" &&
+      !ritualReady.current &&
       prefs.focus &&
       (document.hasFocus() || !!desktopBridge)
     ) {
@@ -695,6 +703,7 @@ export function SoundStudio({ children }: { children: ReactNode }) {
           "tick" in found ? found : undefined,
         );
     }
+    if (t) ritualReady.current = false;
     previous.current = t?.id;
   }, [d.timer?.id]);
   useEffect(() => {
@@ -723,6 +732,27 @@ export function SoundStudio({ children }: { children: ReactNode }) {
     );
     if (paused) update({});
   }, [values, master, paused, quiet, hold, listening, soloActive]);
+  // Pausing the timer pauses the audio, and resuming the timer brings it back.
+  const clock = useRef(d.timer);
+  const heldByTimer = useRef(false);
+  useEffect(() => {
+    const before = clock.current,
+      now = d.timer;
+    clock.current = now;
+    if (before?.from && now && !now.from && before.id === now.id) {
+      if (playing || (video && streaming)) {
+        heldByTimer.current = true;
+        pause(true);
+      }
+    } else if (now?.from && heldByTimer.current) {
+      heldByTimer.current = false;
+      pause(false);
+    }
+  }, [d.timer?.id, d.timer?.from]);
+  // Pressing play yourself takes control back from the timer.
+  useEffect(() => {
+    if (!paused) heldByTimer.current = false;
+  }, [paused]);
   useEffect(() => {
     const key = pending.current;
     if (
@@ -816,7 +846,7 @@ export function SoundStudio({ children }: { children: ReactNode }) {
           </span>
           {label(n)}
         </button>
-        <Fave id={"sound:" + n} name={label(n)} />
+        {tab !== "Mixer" && <Fave id={"sound:" + n} name={label(n)} />}
         {tab === "Mixer" && !!value && (
           <Range name={label(n)} value={value} on={(v) => change(n, v)} />
         )}
@@ -1088,32 +1118,44 @@ export function SoundStudio({ children }: { children: ReactNode }) {
         miniAudio,
         audioCommand,
         ambience: hasLayers ? summary : "",
-        playSeason: (id) => {
-          const mix = scapes.find((s) => s.id === id);
-          if (mix)
-            apply(
-              scoreName
-                ? { ...mix.levels, [scoreName]: values[scoreName] }
-                : mix.levels,
-              mix.name,
-              mix.id,
-            );
-        },
-        toggleThunder: () =>
-          change("Thunderstorm", values.Thunderstorm ? 0 : 0.14),
         station: video?.name || (music.song?.stream ? music.song.name : ""),
         active: miniAudio.active,
         playing: miniAudio.playing,
         toggle: () => audioCommand("play"),
-        localSong: music.song?.file,
+        localSong: music.song?.file ?? staged.current?.file,
         snapshot: {
           levels: values,
           listening,
           tick: prefs.tick,
           master,
           music:
-            video?.key || music.song?.recording?.file || music.song?.key || "",
+            video?.key ||
+            music.song?.recording?.file ||
+            music.song?.key ||
+            remembered.current ||
+            staged.current?.key ||
+            "",
           musicVolume: music.level,
+        },
+        prepare: (v, label, file) => {
+          playlist.cancel();
+          watch(undefined);
+          music.stop();
+          pause(true);
+          pending.current = "";
+          ritualReady.current = true;
+          changed.current = true;
+          const piano = collection.find((s) => s.recording?.file === v.music);
+          remembered.current = piano?.recording?.file;
+          const station = allStations.find(
+            (s) => s.key === v.music && !s.external,
+          );
+          staged.current = file || station ? { key: v.music, file } : undefined;
+          if (v.music && !file && !station && !piano)
+            toast("Saved track unavailable. Timer and mix ready.");
+          setValues(normalise(v.levels));
+          name(file?.name || station?.name || piano?.name || label);
+          update({});
         },
         restore: (v, label, file) => {
           playlist.cancel();
@@ -1211,7 +1253,7 @@ export function SoundStudio({ children }: { children: ReactNode }) {
                 {tab === "Saved" && <Saved render={saved} />}
                 {tab === "Ticking" && (
                   <section className="tick-section">
-                    <h3>Clock Sounds</h3>
+                    <h3>Clock sounds</h3>
                     <Ticking />
                     <p>Ticking follows the timer and stops when you pause.</p>
                   </section>
@@ -1236,9 +1278,8 @@ export function SoundStudio({ children }: { children: ReactNode }) {
                           <h3>Music that evolves</h3>
                           <small>Generated on this device</small>
                         </div>
-                        <div className="records">
-                          {scores.slice(0, 3).map(cover)}
-                        </div>
+                        <div className="records">{scores.map(cover)}</div>
+                        <PianoAlbum piano={startPiano} />
                       </>
                     )}
                     {genre === "Soundscapes" && (
@@ -1254,27 +1295,6 @@ export function SoundStudio({ children }: { children: ReactNode }) {
                     )}
                     {genre === "Cozy" && (
                       <div className="layers">{groups.Cozy.map(layer)}</div>
-                    )}
-                    {(genre === "Lo-Fi" || genre === "Piano") && (
-                      <div className="shelf">
-                        {cover(scores[genre === "Lo-Fi" ? 3 : 4])}
-                        <div>
-                          {genre === "Piano"
-                            ? collection.map((c, i) => (
-                                <div key={c.name} className="station">
-                                  <button onClick={() => startPiano(i)}>
-                                    <Play />
-                                    {c.name}
-                                  </button>
-                                </div>
-                              ))
-                            : allStations
-                                .filter((s) =>
-                                  /lo.?fi/i.test(s.genre + " " + s.name),
-                                )
-                                .map(station)}
-                        </div>
-                      </div>
                     )}
                   </>
                 )}
@@ -1301,13 +1321,15 @@ export function SoundStudio({ children }: { children: ReactNode }) {
                           />
                         </div>
                       )}
-                      <div>
-                        <button onClick={() => visit("Ticking")}>
-                          <Watch />
-                          {kind === "Off" ? "Add clock" : kind}
-                        </button>
-                        {kind !== "Off" && <>{switches("Clock")}</>}
-                      </div>
+                      {kind !== "Off" && (
+                        <div>
+                          <button onClick={() => visit("Ticking")}>
+                            <Watch />
+                            {kind}
+                          </button>
+                          {switches("Clock")}
+                        </div>
+                      )}
                     </div>
                     {hasLayers && (
                       <div className="layers">{selected.map(layer)}</div>
@@ -1356,7 +1378,6 @@ export function SoundStudio({ children }: { children: ReactNode }) {
                 {tab === "Your music" && (
                   <>
                     <LocalMusic
-                      piano={startPiano}
                       files={(files) => {
                         playlist.cancel();
                         unlock();
@@ -1760,13 +1781,38 @@ function Saved({ render }: { render: (key: string) => ReactNode }) {
     </>
   );
 }
-function LocalMusic({
-  piano,
-  files,
-}: {
-  piano: (i: number) => void;
-  files: (f: File[]) => void;
-}) {
+function PianoAlbum({ piano }: { piano: (i: number) => void }) {
+  return (
+    <>
+      <div className="radio-local row wrap">
+        <div className="row">
+          <span className="vinyl">
+            <Disc3 />
+          </span>
+          <div>
+            <strong>Meditation Impromptu</strong>
+            <small>Kevin MacLeod, Piano, 12 min</small>
+          </div>
+        </div>
+        <button onClick={() => piano(0)}>
+          <Play />
+          Play album
+        </button>
+      </div>
+      <div className="soundscapes">
+        {collection.map((c, i) => (
+          <div key={c.name} className="station">
+            <button onClick={() => piano(i)}>
+              <Play size={16} />
+              <span>{c.name}</span>
+            </button>
+          </div>
+        ))}
+      </div>
+    </>
+  );
+}
+function LocalMusic({ files }: { files: (f: File[]) => void }) {
   const input = useRef<HTMLInputElement>(null);
   return (
     <div className="radio-local row wrap">
@@ -1775,14 +1821,10 @@ function LocalMusic({
           <Disc3 />
         </span>
         <div>
-          <strong>Meditation Impromptu</strong>
-          <small>Kevin MacLeod, Piano, 12 min</small>
+          <strong>Files on this device</strong>
+          <small>Play your own audio</small>
         </div>
       </div>
-      <button onClick={() => piano(0)}>
-        <Play />
-        Play album
-      </button>
       <button onClick={() => input.current?.click()}>
         <FolderOpen />
         Local files

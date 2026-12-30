@@ -31,13 +31,15 @@ sealed partial class Workspace {
     async Task CheckClientFit(string mode){
         var report=await main.ExecuteScriptAsync(@"(()=>{
             const root=document.documentElement;
-            const outside=[...document.querySelectorAll('.studio .digits,.studio .modes,.studio .controls button,.studio .dock,.studio .focustoday,.studio .focus-quote')].filter(el=>{
+            const outside=[...document.querySelectorAll('.studio .digits,.studio:not(.finished) .modes,.studio .controls button,.studio .dock,.studio .focustoday,.studio .focus-quote,.studio .recap')].filter(el=>{
                 const b=el.getBoundingClientRect();
                 return !b.width || b.left<-.5 || b.top<-.5 || b.right>innerWidth+.5 || b.bottom>innerHeight+.5;
             });
+            if(outside.length)window.outsideLabels=outside.map(el=>el.className);
             return [innerWidth,innerHeight,devicePixelRatio,root.scrollWidth-innerWidth,root.scrollHeight-innerHeight,outside.length];
         })()");
         Log(mode+" [cssWidth,cssHeight,dpr,overflowX,overflowY,outside]="+report);
+        if(!report.EndsWith(",0,0,0]"))Log(await main.ExecuteScriptAsync("window.outsideLabels"));
         Require(report.EndsWith(",0,0,0]"),"Focus exceeded client rectangle: "+report);
     }
     async Task CheckFullscreen(bool maximize){
@@ -88,6 +90,114 @@ sealed partial class Workspace {
         if(WindowState!=before || FormBorderStyle!=border || restored!=windowed || fullscreen)
             throw new Exception("Did not restore "+windowed);
     }
+    async Task CheckAgenda(){
+        Require(agenda==null,"Agenda must be opt-in");
+        WindowState=FormWindowState.Maximized;
+        await Task.Delay(450);
+        Log("Display "+Screen.FromControl(this).Bounds+" work "+Screen.FromControl(this).WorkingArea+" client "+main.ClientSize);
+        await CheckClientFit("Idle");
+        await Button(main,".edit-clock");
+        await Wait(main,"document.querySelector('.digits.editor')");
+        await CheckClientFit("Editing");
+        await main.ExecuteScriptAsync("document.querySelector('.editor input').dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))");
+        await Button(main,"button[aria-label=\"Settings\"]");
+        await ClickText(".settings-menu button","Timer");
+        await ClickText(".settings-results button","Show agenda");
+        for(int i=0;i<80 && (agenda==null || !agenda.Visible);i++)await Task.Delay(100);
+        Require(agenda!=null && agenda.Visible && agenda.Private,"No private agenda");
+        var v=agenda.View;
+        await Wait(v,"document.querySelector('.study')");
+        Log("Agenda "+agenda.Bounds+" "+await v.ExecuteScriptAsync("document.body.innerText"));
+        int width=agenda.Width;
+        await v.ExecuteScriptAsync("document.querySelector('.size').dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}))");
+        await Task.Delay(400);
+        Require(agenda.Width>width && Screen.FromControl(agenda).WorkingArea.Contains(agenda.Bounds),"Keyboard resize");
+        await Button(v,"[aria-label=\"Pin agenda\"]");
+        await Task.Delay(300);
+        Require(agenda.TopMost,"Pin");
+        await Button(v,"[aria-label=\"Hide task names\"]");
+        await Wait(v,"document.querySelector('[aria-label=\"Hide task names\"][aria-pressed=false]')");
+        await Button(v,"[aria-label=\"Hide task names\"]");
+        await Wait(v,"document.querySelector('[aria-label=\"Hide task names\"][aria-pressed=true]')");
+        await Button(v,".reviews");
+        await Wait(main,"document.querySelector('.rev-tabs')");
+        await Button(v,".study");
+        await Wait(main,"document.querySelector('.daily-plan')");
+        await Button(v,".next");
+        await Wait(main,"document.querySelector('dialog[open]')");
+        await Button(main,"dialog button[aria-label=\"Close\"]");
+        await ClickText("nav button","Focus");
+        await Button(main,"button[data-key=r]");
+        await Wait(main,"document.querySelector('input[placeholder=\"Morning reading\"]')");
+        await main.ExecuteScriptAsync("(()=>{const el=document.querySelector('input[placeholder=\"Morning reading\"]');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(el,'Daily reading');el.dispatchEvent(new Event('input',{bubbles:true}))})()");
+        await ClickText("dialog button","Save current");
+        await Button(main,".ritual-name");
+        await Wait(main,"!document.querySelector('dialog[open]')");
+        await Button(v,".study");
+        await ClickText(".daily-plan button","Start");
+        await Wait(main,"document.querySelector('.studio[data-state=running]')");
+        await Button(main,"button[data-key=c]");
+        await Wait(main,"document.querySelector('.capture input')");
+        await main.ExecuteScriptAsync("document.querySelector('.capture input').value='Private synthetic thought';document.querySelector('.capture').requestSubmit()");
+        await Wait(main,"!document.querySelector('.capture')");
+        await main.ExecuteScriptAsync("window.actual=Date.now;window.delta=120000;Date.now=()=>actual()+delta");
+        await Wait(v,"document.querySelector('.resume')");
+        await CheckClientFit("Running");
+        WindowState=FormWindowState.Minimized;
+        await Task.Delay(650);
+        await Button(v,".resume");
+        await Task.Delay(700);
+        Require(WindowState==FormWindowState.Maximized,"Return from minimized");
+        await ClickText(".studio .controls button","Pause");
+        await Wait(main,"document.querySelector('.studio[data-state=paused]')");
+        await CheckClientFit("Paused");
+        await main.ExecuteScriptAsync("window.delta+=60000");
+        await ClickText(".studio .controls button","Resume");
+        await Wait(main,"document.querySelector('.studio[data-state=running]')");
+        await main.ExecuteScriptAsync("window.delta+=120000");
+        await Task.Delay(800);
+        await Button(main,"[aria-label=\"Finish session\"]");
+        await Wait(main,"document.querySelector('.recap')");
+        await Task.Delay(900);
+        await CheckClientFit("Finished");
+        await ClickText(".recap button","Done");
+        await Wait(v,"!document.querySelector('.resume') && document.querySelector('.study b')?.innerText==='4m'");
+        Require(await v.ExecuteScriptAsync("!document.body.innerText.includes('synthetic')")=="true","Journal exposed");
+        await main.ExecuteScriptAsync("window.delta+=86400000");
+        await Wait(v,"document.querySelector('.reviews')?.innerText.includes('1 review due')");
+        await Button(v,".reviews");
+        await Button(main,".rev-info");
+        await ClickText("dialog button","Mark reviewed");
+        await Wait(v,"document.querySelector('.reviews')?.innerText.includes('0 reviews due')");
+        await Button(main,"dialog button[aria-label=\"Close\"]");
+        Log("PASS task route, ritual, private note, 4 active minutes, due queue after a day, manual review");
+        await Button(v,"[aria-label=\"Hide agenda\"]");
+        await Task.Delay(300);
+        Require(!agenda.Visible,"Hide");
+        ShowAgenda();
+        await Wait(v,"document.querySelector('.study')");
+        await Button(v,"[aria-label=\"Close agenda\"]");
+        await Task.Delay(300);
+        Require(agenda==null,"Close");
+        await Button(main,"button[aria-label=\"Settings\"]");
+        await ClickText(".settings-menu button","Your data");
+        await ClickText(".settings-results button","Data and storage");
+        await main.ExecuteScriptAsync("Array.from(document.querySelectorAll('summary')).find(x=>x.textContent.includes('Scheduled backups')).click()");
+        await ClickText("dialog button","Choose folder and enable");
+        await Wait(main,"document.body.innerText.includes('Last successful backup') && !document.body.innerText.match(/Last successful backup[^\\n]*None/) && !document.querySelector('dialog [role=alert]')");
+        var dir=Path.Combine(Launcher.Root,"exports");
+        var marker=Path.Combine(dir,"Stoic-unrelated.stoic");
+        File.WriteAllText(marker,"preserve");
+        await main.ExecuteScriptAsync("const keepChoice=Array.from(document.querySelectorAll('dialog select')).find(s=>s.innerText.includes('copies'));keepChoice.value='2';keepChoice.dispatchEvent(new Event('change',{bubbles:true}))");
+        for(int i=0;i<2;i++){
+            await Task.Delay(600);
+            await ClickText("dialog button","Back up now");
+            await Task.Delay(600);
+            await Wait(main,"!document.querySelector('dialog [role=alert]') && !document.querySelector('dialog fieldset:disabled')");
+        }
+        Require(File.ReadAllText(marker)=="preserve" && Directory.GetFiles(dir,"*.stoic").Length==3 && Directory.GetFiles(dir,"*.partial").Length==0,"Retention");
+        Log("PASS agenda, daily navigation, pin, keyboard resize, session, hide, close, scheduled native archives and retention "+dir);
+    }
     async Task Ready(){
         await Wait(main,"!window.oldDocument && document.querySelector('.first-run button.primary,.studio')");
         await main.ExecuteScriptAsync("document.querySelector('.first-run button.primary')?.click()");
@@ -110,6 +220,33 @@ sealed partial class Workspace {
             main.Focus();
         }
         await Ready();
+        var switches=Environment.GetCommandLineArgs();
+        if(Array.IndexOf(switches,"--seed-280")>=0 || Array.IndexOf(switches,"--check-upgrade")>=0){
+            bool seed=Array.IndexOf(switches,"--seed-280")>=0;
+            string file=Path.Combine(Launcher.Root,"previous-timer.txt");
+            if(seed){
+                await Wait(main,"document.querySelector('.intention')");
+                await main.ExecuteScriptAsync("(()=>{let el=document.querySelector('.intention');el.value='Sample upgrade';el.dispatchEvent(new FocusEvent('focusout',{bubbles:true}))})()");
+                await Task.Delay(600);
+                await ClickText(".studio .controls button","Start");
+            }
+            await Wait(main,"document.querySelector('.studio[data-state=running]')");
+            await main.ExecuteScriptAsync(@"(()=>{const r=indexedDB.open('the-stoic');r.onsuccess=()=>{
+                const x=r.result.transaction('state').objectStore('state').get('main');
+                x.onsuccess=()=>{const d=x.result;window.fixture=[d.timer.id,d.timer.from,d.timer.title,d.tasks.map(t=>t.id),d.subjects.map(s=>s.id),d.settings.theme];r.result.close()}
+            }})()");
+            await Wait(main,"window.fixture?.[0]");
+            Require(await main.ExecuteScriptAsync("window.fixture[2]==='Sample upgrade'")=="true","Missing title "+await main.ExecuteScriptAsync("window.fixture"));
+            string sample=await main.ExecuteScriptAsync("window.fixture");
+            if(seed)File.WriteAllText(file,sample);
+            else Require(File.ReadAllText(file)==sample,"Workspace changed across update");
+            Log("PASS "+(seed?"2.8 web profile seeded":"2.9 upgrade preserved running timer, title, task and subject IDs and theme"));
+            Close();return;
+        }
+        if(Array.IndexOf(Environment.GetCommandLineArgs(),"--agenda")>=0){
+            await CheckAgenda();
+            Close();return;
+        }
         if(Array.IndexOf(Environment.GetCommandLineArgs(),"--progress")>=0){
             await ClickText("nav button","Progress");
             await Wait(main,"document.querySelectorAll('.curve .hit').length===97");

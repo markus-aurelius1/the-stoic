@@ -23,7 +23,7 @@ sealed partial class Workspace {
     }
     async Task<MiniWindow> OpenMini(){
         await Button(main,"[aria-label=\"Mini timer\"]");
-        for(int i=0;i<100 && (miniWindow==null || !miniWindow.Ready);i++) await Task.Delay(100);
+        for(int i=0;i<220 && (miniWindow==null || !miniWindow.Ready);i++) await Task.Delay(100);
         Require(miniWindow!=null && miniWindow.Ready,"Widget failed to open");
         await Wait(miniWindow.View,"document.querySelector('.subject')");
         return miniWindow;

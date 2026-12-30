@@ -229,6 +229,10 @@ test("new JSON backups check metadata and still accept older envelopes", async (
   await decodeBackup(copy);
   copy.data.settings.name = "Changed";
   await assert.rejects(decodeBackup(copy), /checksum/);
+  // Recreate an actual pre-checksum envelope without modern metadata.
+  delete copy.manifestChecksum;
+  delete copy.appVersion;
+  delete copy.createdAt;
   delete copy.stateChecksum;
   assert.equal((await decodeBackup(copy)).data.settings.name, "Changed");
 });

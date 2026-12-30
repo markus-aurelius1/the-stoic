@@ -50,7 +50,15 @@ export function Recap() {
     };
     const key = (e: KeyboardEvent) => {
       skip();
-      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (
+        e.ctrlKey ||
+        e.metaKey ||
+        e.altKey ||
+        (e.target as HTMLElement).closest(
+          "textarea,input,select,[contenteditable]",
+        )
+      )
+        return;
       if (!e.repeat && /^[123]$/.test(e.key)) {
         e.preventDefault();
         rate(Number(e.key) as Entry["quality"]);
@@ -96,7 +104,15 @@ export function Recap() {
         </b>
       </div>
       <GoalTrack rows={summary.r} goal={summary.goal} previous={previousRows} />
-      <p>How was your focus?</p>
+      <div className="row between">
+        <p>How was your focus?</p>
+        <button
+          className="plain recap-replay"
+          onClick={() => open({ type: "weekReview", date: today, text: "Day" })}
+        >
+          Replay day
+        </button>
+      </div>
       <div className="tabs" aria-label="Focus quality" role="group">
         {ratings.map((name, i) => (
           <button

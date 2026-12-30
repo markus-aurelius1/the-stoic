@@ -1,3 +1,5 @@
+import pkg from "../package.json" with { type: "json" };
+import { applyPlan, dayPlan } from "./planning.ts";
 import { syncKnowledge } from "./revision.ts";
 import { openDB } from "idb";
 import { z } from "zod";
@@ -69,6 +71,9 @@ export type Snapshot = {
   media?: Media;
   layout?: string | null;
   missing?: string[];
+  createdAt?: number;
+  appVersion?: string;
+  sourceVersion?: number;
 };
 export type WriteOptions = {
   backup?: boolean;
@@ -143,6 +148,7 @@ function placement() {
 function mediaKeys(d: Data) {
   const keys = new Set(["scene"]);
   for (const x of [
+    ...d.presets,
     ...d.photos,
     ...d.playlists,
     ...d.wallpapers.saved,
@@ -230,6 +236,16 @@ export async function change(
     verify(data);
     validateExtras(data);
     syncKnowledge(data, opts.restore ? undefined : previous);
+    if (
+      data.revision.autoPlan &&
+      !data.timer &&
+      !direction &&
+      !opts.restore &&
+      !opts.reset &&
+      !opts.passive
+    ) {
+      applyPlan(data, dayPlan(data, now));
+    }
     const clear =
       opts.reset ||
       opts.restore ||
@@ -312,6 +328,7 @@ export async function change(
         while (keys.includes(key)) key++;
         await history.put(
           {
+            appVersion: pkg.version,
             data: previous,
             media: await readMedia(media, previous),
             layout: placement(),
@@ -324,18 +341,25 @@ export async function change(
       }
       if (opts.restore?.media) await media.clear();
       // An environment can share its attachment with an archived or deleted copy.
-      // Remove saved audio without overwriting the original artwork or Trash.
-      if (opts.reset === "sound") {
+      // Keep the unselected half of a ritual and leave shared Trash files intact.
+      if (opts.reset === "sound" || opts.reset === "photos") {
+        const sound = opts.reset === "sound";
         const stripped = new Map<string, string | undefined>();
-        for (const a of data.wallpapers.saved)
+        for (const a of [...data.wallpapers.saved, ...data.presets])
           if (a.files) {
             const file = a.files;
             if (!stripped.has(file)) {
               const files = (await media.get("environment:" + file)) as
                 EnvironmentFiles | undefined;
-              if (!files?.song) continue;
-              const id = files.art ? crypto.randomUUID() : undefined;
-              if (id) await media.put({ art: files.art }, "environment:" + id);
+              if (!files || !(sound ? files.song : files.art)) continue;
+              const id = (sound ? files.art : files.song)
+                ? crypto.randomUUID()
+                : undefined;
+              if (id)
+                await media.put(
+                  sound ? { art: files.art } : { song: files.song },
+                  "environment:" + id,
+                );
               stripped.set(file, id);
             }
             a.files = stripped.get(file);
@@ -415,8 +439,8 @@ export async function backups() {
 export async function snapshot(key: number): Promise<Snapshot> {
   const copy = await (await connect()).get("backups", key);
   return copy?.data
-    ? { ...copy, data: checked(copy.data) }
-    : { data: checked(copy) };
+    ? { ...copy, createdAt: key, data: checked(copy.data) }
+    : { createdAt: key, data: checked(copy) };
 }
 export async function backupData(key: number) {
   return (await snapshot(key)).data;
@@ -424,7 +448,9 @@ export async function backupData(key: number) {
 export async function recover(value: unknown) {
   return recoverSnapshot(await decodeBackup(value));
 }
-export async function recoverSnapshot(copy: Snapshot) {
+export async function recoverSnapshot(
+  copy: Snapshot & { expectedDamaged?: boolean },
+) {
   const data = checked(copy.data),
     base = await connect(),
     tx = base.transaction(["state", "media"], "readwrite", {
@@ -436,7 +462,22 @@ export async function recoverSnapshot(copy: Snapshot) {
       if (key === "edits" || String(key).startsWith("edit:"))
         await state.delete(key);
     const old = await state.get("main");
-    if (old) await state.put(old, "before-recovery");
+    if (old) {
+      let healthy: Data | undefined;
+      try {
+        healthy = checked(old);
+      } catch {
+        /* Damaged state is preserved verbatim. */
+      }
+      if (healthy) {
+        // A retry or another window may already have repaired the database.
+        if (healthy.timer)
+          throw Error("Finish or discard the current timer first.");
+        if (copy.expectedDamaged)
+          throw Error("Workspace changed. Reload before recovery.");
+      }
+      await state.put(old, "before-recovery");
+    }
     if (copy.media) {
       const store = tx.objectStore("media");
       await state.put(
@@ -504,6 +545,12 @@ const fileSchema = z.object({
 });
 const bundle = z.object({
   format: z.literal("the-stoic/1"),
+  createdAt: z.int().positive().max(8640000000000000).optional(),
+  appVersion: z
+    .string()
+    .regex(/^\d+\.\d+\.\d+$/)
+    .optional(),
+  manifestChecksum: z.string().length(64).optional(),
   stateChecksum: z.string().length(64).optional(),
   missing: z.array(z.string()).default([]),
   data: z.unknown(),
@@ -550,8 +597,10 @@ export async function exportBackup(d: Data) {
       song: await encodeFile(song),
     });
   }
-  return JSON.stringify({
+  const envelope = {
     format: "the-stoic/1",
+    createdAt: Date.now(),
+    appVersion: pkg.version,
     stateChecksum: await checksum(
       encoder.encode(JSON.stringify({ data: d, layout })),
     ),
@@ -559,6 +608,10 @@ export async function exportBackup(d: Data) {
     media,
     missing,
     layout,
+  };
+  return JSON.stringify({
+    ...envelope,
+    manifestChecksum: await checksum(encoder.encode(JSON.stringify(envelope))),
   });
 }
 export async function decodeBackup(value: unknown): Promise<Snapshot> {
@@ -567,7 +620,7 @@ export async function decodeBackup(value: unknown): Promise<Snapshot> {
     // Old exports contained device-local references without the attached files.
     if (data.photos.length || data.playlists.some((p) => p.local?.length))
       throw Error("Use a full backup with media.");
-    return { data };
+    return { data, sourceVersion: (value as Data).version };
   }
   const copy = bundle.parse(value),
     data = checked(copy.data),
@@ -582,6 +635,14 @@ export async function decodeBackup(value: unknown): Promise<Snapshot> {
       ))
   )
     throw Error("Workspace checksum mismatch.");
+  if (copy.manifestChecksum || copy.appVersion) {
+    const { manifestChecksum, ...original } = value as Record<string, unknown>;
+    if (
+      manifestChecksum !==
+      (await checksum(encoder.encode(JSON.stringify(original))))
+    )
+      throw Error("Backup checksum mismatch.");
+  }
   for (const f of copy.media) {
     const art = await unpack(f.art),
       song = await unpack(f.song);
@@ -594,7 +655,13 @@ export async function decodeBackup(value: unknown): Promise<Snapshot> {
 function validateManifest(
   data: Data,
   media: Media,
-  copy: { missing: string[]; layout?: string | null },
+  copy: {
+    missing: string[];
+    layout?: string | null;
+    createdAt?: number;
+    appVersion?: string;
+    data?: unknown;
+  },
 ): Snapshot {
   const keys = mediaKeys(data);
   for (const [key] of media)
@@ -605,7 +672,27 @@ function validateManifest(
     throw Error("Custom wallpaper is missing.");
   keys.delete("scene");
   if (keys.size) throw Error("Backup is missing environment files.");
-  return { data, media, layout: copy.layout, missing: copy.missing };
+  const map = new Map(media);
+  for (const p of data.photos) {
+    const record = map.get("environment:" + p.files);
+    if (record && (record instanceof File || !record.art))
+      throw Error("Missing photo attachment.");
+  }
+  for (const p of data.playlists)
+    for (const track of p.local ?? []) {
+      const record = map.get("environment:" + track.files);
+      if (record && (record instanceof File || !record.song))
+        throw Error("Missing track attachment.");
+    }
+  return {
+    data,
+    media,
+    layout: copy.layout,
+    missing: copy.missing,
+    createdAt: copy.createdAt,
+    appVersion: copy.appVersion,
+    sourceVersion: (copy.data as Data)?.version,
+  };
 }
 export let cleanupDeferred = false;
 export async function cleanup(clearWalls = false) {
@@ -706,6 +793,8 @@ export async function exportArchive(d: Data) {
   const manifest = encoder.encode(
     JSON.stringify({
       format: "the-stoic/archive-1",
+      createdAt: Date.now(),
+      appVersion: pkg.version,
       data: d,
       layout,
       missing,
@@ -764,6 +853,30 @@ export async function readBackup(file: Blob): Promise<Snapshot> {
   return validateManifest(data, media, manifest);
 }
 
+// Claim once across tabs and restarts without changing the workspace revision.
+export async function claimReminder(id: string, when: string) {
+  const key = "reminder:" + id;
+  const tx = (await connect()).transaction("state", "readwrite");
+  if ((await tx.store.get(key)) === when) return false;
+  await tx.store.put(when, key);
+  await tx.done;
+  return true;
+}
+
+// Device permissions and rotation receipts never travel in workspace exports.
+export async function folderSettings() {
+  return (await connect()).get("state", "backup-folder");
+}
+export async function saveFolderSettings(settings: unknown, expected?: string) {
+  const tx = (await connect()).transaction("state", "readwrite");
+  if (expected && (await tx.store.get("backup-folder"))?.id !== expected)
+    return false;
+  if (settings) await tx.store.put(settings, "backup-folder");
+  else await tx.store.delete("backup-folder");
+  await tx.done;
+  return true;
+}
+
 // Use an independent transaction so the hourly checkpoint never changes a revision or invalidates an editor.
 export async function checkpoint(now = Date.now()) {
   const db = await connect(),
@@ -784,6 +897,7 @@ export async function checkpoint(now = Date.now()) {
     while (keys.includes(key)) key++;
     await history.put(
       {
+        appVersion: pkg.version,
         data,
         media: await readMedia(tx.objectStore("media"), data),
         layout: placement(),

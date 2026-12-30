@@ -197,7 +197,7 @@ async function live() {
   await pop();
   await click(/^Focus \d+:\d{2}/);
   await click("Sound");
-  await click("Your music");
+  await click("Ambience");
   await click("Play album");
   await p.waitForFunction(() => !documentPictureInPicture.window);
   assert.equal(await p.locator(".yt-panel").count(), 0);

@@ -1,3 +1,4 @@
+import { indexFor } from "./revision.ts";
 import { awayOn, off } from "./model.ts";
 // Everything the Progress pages and the Focus screen show is worked out here
 // from saved sessions. Nothing on those screens is stored separately.
@@ -18,15 +19,14 @@ import {
   type Data,
   type Entry,
 } from "./model.ts";
-import { groups } from "./analysis.ts";
+import { focusWindow, studyRange, groups } from "./analysis.ts";
 import { since } from "./management.ts";
 
 const amount = (map: Record<string, Entry[]>, k: string) => total(map[k] || []);
 
 /** Today against the daily goal. A rest day has no goal. */
 export function todayData(d: Data, rows: Entry[], today: string) {
-  const r = focus(inRange(rows, today)),
-    n = total(r),
+  const { f: r, n, sessions } = focusWindow(rows, today),
     rest = off(d.settings, today),
     goal = rest ? 0 : d.settings.goal * HOUR;
   return {
@@ -36,11 +36,22 @@ export function todayData(d: Data, rows: Entry[], today: string) {
     goal,
     left: Math.max(0, goal - n),
     part: goal ? Math.min(1, n / goal) : 0,
-    sessions: count(r),
+    sessions,
     subjects: groups(r, (x) => x.subject),
   };
 }
 
+/** Run 3 may pair this projection with miniState. No titles, private text or instructions. */
+export function widgetSummary(d: Data, rows: Entry[], today: string) {
+  const { n, goal, sessions, rest } = todayData(d, rows, today);
+  return {
+    date: today,
+    activeMs: n,
+    sessions,
+    goalMs: rest ? null : goal,
+    dueReviews: indexFor(d, today).ready.length,
+  } as const;
+}
 export const streakSteps = [
   3, 7, 14, 30, 60, 100, 180, 365, 500, 730, 1000, 1500, 2000, 3000, 5000,
 ];
@@ -434,6 +445,21 @@ export function medals(d: Data, rows: Entry[], today: string): Medal[] {
 }
 export const earned = (m: Medal) => m.have >= m.need;
 
+export function studyRecords(d: Data, today: string) {
+  const first = day(
+    d.entries.reduce(
+      (n, x) => Math.min(n, x.start),
+      new Date(today + "T00:00").getTime(),
+    ),
+  );
+  return studyRange(
+    { ...d, analyticsSince: 0 },
+    d.entries,
+    today,
+    first,
+    today,
+  );
+}
 export function personalBests(rows: Entry[]) {
   const map = daily(focus(rows)),
     days = Object.keys(map).sort();

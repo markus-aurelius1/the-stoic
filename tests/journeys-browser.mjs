@@ -115,6 +115,8 @@ try {
   await intent.press("Enter");
   await wait("Pause");
   await p.keyboard.press("c");
+  // A quick capture defaults to a private journal note. Explicitly choose the inbox.
+  await p.getByLabel("Save as", { exact: true }).selectOption("Task");
   await p.getByPlaceholder("Capture a thought").fill("Check appendix");
   await p.keyboard.press("Enter");
   await p.getByPlaceholder("Capture a thought").waitFor({ state: "hidden" });

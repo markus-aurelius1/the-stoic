@@ -87,6 +87,8 @@ try {
   const years = page.locator(".ledger>[data-level=root]");
   assert.equal(await years.count(), 3);
   assert.equal(await page.locator(".ledger .entry").count(), 0);
+  await years.first().locator("h2 button").first().click();
+  await page.locator('.ledger [data-level="month"] h2 button').first().click();
   await page.locator(".logday button").first().click();
   await page.locator(".log .entry").first().waitFor();
   await click("Collapse all");

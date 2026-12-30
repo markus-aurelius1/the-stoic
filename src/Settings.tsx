@@ -113,6 +113,7 @@ export function Shortcuts() {
           B: "Backdrop in Focus",
           Q: "Next quote in Focus",
           C: "Capture a thought in Focus",
+          R: "Focus rituals",
         }).map(([key, text]) => (
           <div className="row between line" key={key}>
             {text}
@@ -395,6 +396,25 @@ export function Preferences() {
           ? undefined
           : "In a browser, the mini timer opens when a timer starts.",
       ),
+      ...(desktopBridge
+        ? [
+            row(
+              "Daily agenda desktop widget",
+              <div className="setting-link">
+                Daily agenda
+                <button
+                  onClick={() => {
+                    open(null);
+                    desktopBridge?.postMessage("agenda-show");
+                  }}
+                >
+                  Show agenda
+                </button>
+              </div>,
+              "Task names start hidden. Pinning yields to the mini timer and full screen.",
+            ),
+          ]
+        : []),
       row(
         "Mini timer show hide",
         <div className="setting-link">
@@ -504,12 +524,6 @@ export function Preferences() {
       link("Habits", "Manage habits", { type: "manage", collection: "habits" }),
     ],
     [
-      data(
-        "Backup",
-        "Download options",
-        "backup",
-        "Save a JSON backup or media archive.",
-      ),
       data("Restore", "Choose a backup", "restore"),
       data("Automatic snapshots", "View snapshots", "snapshots"),
       link(
@@ -522,7 +536,7 @@ export function Preferences() {
         "Storage",
         "Data and storage",
         "storage",
-        "Export sessions or daily statistics as CSV.",
+        "Schedule folder backups, download archives or export CSV.",
       ),
       data("Edit history", "Undo and redo", "edits"),
       link("Library", "Manage records", { type: "manage" }),

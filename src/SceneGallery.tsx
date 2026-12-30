@@ -5,7 +5,6 @@ import {
   ChevronRight,
   ImagePlus,
   Eye,
-  Headphones,
   Check,
   SlidersHorizontal,
   CloudRain,
@@ -30,8 +29,6 @@ import { useApp, Tabs } from "./ui";
 import { isScene } from "./snow";
 import { environmentFiles } from "./store";
 import { Vista } from "./Landscape";
-import { useEnvironmentAudio } from "./SoundStudio";
-import { scapes } from "./library";
 
 const icons = [Snowflake, Flower2, Sun, CloudRain, Leaf];
 
@@ -76,7 +73,6 @@ export function Gallery({
 }) {
   const { d, save, open } = useApp(),
     p = d.wallpapers;
-  const audio = useEnvironmentAudio();
   const [season, setSeason] = useState<Season | undefined>(initial);
   const [filter, pick] = useState("All"),
     [error, fail] = useState(""),
@@ -128,9 +124,6 @@ export function Gallery({
     point(id);
     show(id);
   }
-  const mix =
-    selected &&
-    scapes.find((x) => x.id === selected.season.toLowerCase() + "-air");
   function reset() {
     place("All settings");
     when("Any time");
@@ -213,22 +206,6 @@ export function Gallery({
               ) : (
                 <button onClick={adjust}>
                   <SlidersHorizontal /> Adjust scene
-                </button>
-              )}
-              {mix && (
-                <button
-                  title={Object.keys(mix.levels).join(", ")}
-                  aria-label={
-                    "Play " +
-                    mix.name.split(" · ")[1] +
-                    " (" +
-                    selected.season +
-                    ")"
-                  }
-                  onClick={() => audio.playSeason(mix.id)}
-                >
-                  <Headphones />
-                  Play {mix.name.split(" · ")[1]}
                 </button>
               )}
             </div>

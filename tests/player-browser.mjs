@@ -240,7 +240,7 @@ try {
   await choose();
   assert.deepEqual(await player.boundingBox(), last);
   await click("Stations");
-  await click("Your music");
+  await click("Ambience");
   await click("Play album");
   assert.equal(await frame.count(), 0);
   await click("Stop music");

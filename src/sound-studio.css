@@ -614,28 +614,39 @@ dialog:has(.sound-shell) #dialog-error:not(:empty) {
 }
 .movements {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
-  padding: 6px;
+}
+.movement {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  padding: 4px;
   border-radius: var(--round-control);
   background: var(--soft);
 }
-.movements button {
+.movement > button:first-child {
+  flex: 1;
+  min-width: 0;
   min-height: 40px;
-  padding: 4px;
-  text-align: center;
+  padding: 4px 12px;
+  text-align: left;
   background: none;
   color: var(--ink);
-  font-size: var(--text-small);
 }
-.movements button[aria-pressed="true"] {
+.movement > button:first-child[aria-pressed="true"] {
   background: var(--accent);
   color: var(--on-accent);
   font-weight: 650;
 }
-.movements button:hover:not([aria-pressed="true"]) {
+.movement > button:first-child:hover:not([aria-pressed="true"]) {
   color: var(--accent-text);
   text-decoration: underline;
+}
+.movement .icon {
+  min-width: 40px;
+  min-height: 40px;
 }
 .tick-section {
   max-width: 560px;
@@ -645,7 +656,7 @@ dialog:has(.sound-shell) #dialog-error:not(:empty) {
 }
 @media (max-width: 540px) {
   .movements {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: minmax(0, 1fr);
   }
   .sound-tabs {
     display: grid;
@@ -734,17 +745,11 @@ dialog:has(.sound-shell) #dialog-error:not(:empty) {
   margin: 0;
 }
 .records,
-.shelf,
-.takes,
 .soundscapes {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 18px;
 }
-.shelf {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-}
-.takes,
 .soundscapes {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 6px 24px;
@@ -859,8 +864,6 @@ dialog:has(.sound-shell) #dialog-error:not(:empty) {
 }
 @media (max-width: 680px) {
   .records,
-  .shelf,
-  .takes,
   .soundscapes {
     grid-template-columns: minmax(0, 1fr);
   }

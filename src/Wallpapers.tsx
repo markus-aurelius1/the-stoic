@@ -19,7 +19,6 @@ import { catalogue, nextBackdrop, sceneName, select } from "./wallpaper.ts";
 import { useMedia, Vista } from "./Landscape";
 import { Gallery } from "./SceneGallery";
 import { landscape, lights, seasons } from "./seasons";
-import { scapes } from "./library";
 import "./wallpapers.css";
 export { sceneName };
 type Prefs = Data["wallpapers"];
@@ -256,13 +255,11 @@ function Air({
   draft: Partial<Atmosphere>;
   preview: (value: Partial<Atmosphere>) => void;
 }) {
-  const { d, save, open } = useApp(),
+  const { d, save } = useApp(),
     p = d.wallpapers,
     a = { ...p.atmosphere, ...draft };
   const dragging = useRef(false);
-  const scene = landscape(d.settings.scene),
-    audio = useEnvironmentAudio();
-  const mix = scapes.find((x) => x.id === scene?.season.toLowerCase() + "-air");
+  const scene = landscape(d.settings.scene);
   function set(patch: Partial<Atmosphere>) {
     void save((v) => Object.assign(v.wallpapers.atmosphere, patch), undefined, {
       group: "air:" + Object.keys(patch)[0],
@@ -272,7 +269,11 @@ function Air({
     <div>
       <div className="row between">
         <h3>Atmosphere</h3>
-        <button onClick={() => set(atmosphereSchema.parse({}))}>
+        <button
+          onClick={() =>
+            set({ ...atmosphereSchema.parse({}), cycle: undefined })
+          }
+        >
           Reset effects
         </button>
       </div>
@@ -346,16 +347,67 @@ function Air({
           Lighting
           <select
             aria-label="Lighting"
-            value={a.light}
+            value={a.cycle ? "Local time" : a.light}
             onChange={(e) =>
-              set({ light: e.target.value as Atmosphere["light"] })
+              e.target.value === "Local time"
+                ? void save((v) => {
+                    v.wallpapers.rotation = "Off";
+                    v.wallpapers.atmosphere.cycle = [6, 9, 17, 20];
+                  }, "Local lighting enabled")
+                : set({
+                    light: e.target.value as Atmosphere["light"],
+                    cycle: undefined,
+                  })
             }
           >
-            {lights.map((l) => (
+            {[...lights, "Local time"].map((l) => (
               <option key={l}>{l}</option>
             ))}
           </select>
         </label>
+      )}
+      {scene && a.cycle && (
+        <div>
+          <p>
+            Local hours · keeps this backdrop.{" "}
+            {p.ground === "Black"
+              ? "Paused on black."
+              : a.paused
+                ? "Resume effects to follow the clock."
+                : "Choose a fixed light above to stop."}
+          </p>
+          <div className="two">
+            {["Dawn", "Daytime", "Dusk", "Night"].map((phase, i) => (
+              <label key={phase}>
+                {phase}
+                <select
+                  aria-label={phase + " hour"}
+                  value={a.cycle![i]}
+                  onChange={(e) => {
+                    const cycle = [...a.cycle!] as NonNullable<
+                      Atmosphere["cycle"]
+                    >;
+                    cycle[i] = Number(e.target.value);
+                    set({ cycle });
+                  }}
+                >
+                  {Array.from({ length: 24 }, (_, h) => (
+                    <option
+                      value={h}
+                      disabled={
+                        h <= (a.cycle![i - 1] ?? -1) ||
+                        h >= (a.cycle![i + 1] ?? 24)
+                      }
+                      key={h}
+                    >
+                      {String(h).padStart(2, "0")}:00
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ))}
+          </div>
+        </div>
       )}
       <label className="row between line">
         Quality
@@ -378,25 +430,7 @@ function Air({
             value={a.lightning}
             on={(lightning) => set({ lightning })}
           />
-          <Toggle
-            name="Distant thunder"
-            value={!!audio.snapshot.levels.Thunderstorm}
-            on={audio.toggleThunder}
-          />
         </div>
-      )}
-      {mix && (
-        <>
-          <h3>Sound Studio</h3>
-          <p>{Object.keys(mix.levels).join(" · ")}</p>
-          <div className="row wrap">
-            <button onClick={() => audio.playSeason(mix.id)}>
-              <Headphones />
-              Play {mix.name}
-            </button>
-            <button onClick={() => open({ type: "sounds" })}>Mix sounds</button>
-          </div>
-        </>
       )}
     </div>
   );
@@ -466,6 +500,9 @@ function Tune({ look, adjust }: { look: Look; adjust: (l: Look) => void }) {
             onChange={(e) =>
               change({
                 rotation: e.target.value as Prefs["rotation"],
+                ...(e.target.value !== "Off" && p.atmosphere.cycle
+                  ? { atmosphere: { ...p.atmosphere, cycle: undefined } }
+                  : {}),
                 ...(p.rotation === "Off" &&
                 landscape(s.scene) &&
                 p.pool === "All"

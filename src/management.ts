@@ -109,7 +109,7 @@ export function duplicate(d: Data, k: Collection, id: string) {
   if ("id" in copy) copy.id = uid();
   copy.archived = false;
   if ("days" in copy) copy.days = [];
-  if ("next" in copy)
+  if ("next" in copy) {
     Object.assign(copy, {
       starter: false,
       next: "",
@@ -118,6 +118,9 @@ export function duplicate(d: Data, k: Collection, id: string) {
       series: undefined,
       review: undefined,
     });
+    delete copy.flex;
+    delete copy.skipPlan;
+  }
   collectionRows(d, k).push(copy);
   return copy;
 }
@@ -623,6 +626,18 @@ export function resetData(d: Data, k: Reset, now = Date.now()) {
       });
       break;
     case "photos":
+      for (const p of d.presets)
+        if (p.ritual) {
+          const { look, ground, amount, atmosphere, snow } = base.wallpapers;
+          Object.assign(p.ritual, {
+            scene: base.settings.scene,
+            look,
+            ground,
+            amount,
+            atmosphere,
+            snow,
+          });
+        }
       d.photos = [];
       d.wallpapers = base.wallpapers;
       s.scene = base.settings.scene;
@@ -631,6 +646,13 @@ export function resetData(d: Data, k: Reset, now = Date.now()) {
       d.studio = base.studio;
       d.mixes = [];
       d.playlists = [];
+      for (const p of d.presets)
+        if (p.ritual) {
+          p.ritual.music = "";
+          p.ritual.levels = {};
+          delete p.ritual.tick;
+          delete p.ritual.listening;
+        }
       for (const a of d.wallpapers.saved) {
         a.music = "";
         a.levels = {};

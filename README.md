@@ -1,4 +1,4 @@
-# The Stoic 2.6.0
+# The Stoic 2.9.0
 
 A calm study timer, planner and time tracker that keeps your data on your own device. No account, no telemetry, no subscription.
 
@@ -15,7 +15,8 @@ A calm study timer, planner and time tracker that keeps your data on your own de
 - **Goals:** daily, weekly and monthly targets, streaks with rest days, habits and reflections.
 - **Study music** blends evolving instrumental pieces, field recordings, noise and mechanical clocks. Save mixes, play local playlists or choose an optional YouTube station. See [Sound Studio](SOUND.md).
 - **Windows mini timer** shows the current session, remaining time and next break. Use the headphones for sound controls. Drag anywhere on the clock to move it, or drag the right edge to resize.
-- **Your data:** stored in your browser's IndexedDB, with undo and redo, Trash, rolling snapshots and full backups.
+- **Daily agenda** opens in a separate Windows companion window. See your goal, study time, next task and due reviews. Open it under Settings → Timer.
+- **Your data** stays in IndexedDB, with undo and redo, Trash, rolling snapshots and optional [folder backups](docs/USER-GUIDE.md#scheduled-backups).
 
 ![Windows mini timer](docs/screenshots/mini-timer.png)
 

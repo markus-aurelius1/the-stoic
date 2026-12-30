@@ -1,169 +1,476 @@
-import { useState, useRef } from "react";
-import { DayRibbon } from "./DayRibbon.tsx";
-import { useApp, Dialog, Measure } from "./ui.tsx";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { DayRibbon } from "./DayRibbon";
+import { useApp, Dialog, Tabs } from "./ui";
 import {
   add,
   week,
   weekday,
-  dates,
-  daily,
-  focus,
-  inRange,
   total,
-  subjectName,
   format,
   duration,
+  day,
   midnight,
-  HOUR,
-  off,
-} from "./model.ts";
-import { groups, workTime } from "./analysis.ts";
-import { medals, earned } from "./progress.ts";
-import { quantile } from "./pace.ts";
-import { tone } from "./tones.ts";
-import { download } from "./export.ts";
+  clock,
+  subjectName,
+  share,
+} from "./model";
+import { studyRange, series, validDates } from "./analysis";
+import { tone } from "./tones";
+import { download } from "./export";
+import { useMedia } from "./Landscape";
+import { Observations } from "./StudyDecisions";
+import { Bars } from "./Charts";
+const chapters = [
+  "Study blocks",
+  "Subject balance",
+  "Milestones",
+  "Review progress",
+  "Next step",
+];
 export function WeekReview() {
-  const { d, today, rows, open, save } = useApp(),
-    [hide, set] = useState(false),
-    root = useRef<HTMLDivElement>(null),
-    note = useRef<HTMLTextAreaElement>(null);
-  const a = week(weekday(today) === 6 ? today : add(today, -7)),
-    b = add(a, 6),
-    days = dates(a, b),
-    f = focus(rows),
-    r = inRange(f, a, b),
-    map = daily(r),
-    top = groups(r, (x) => x.subject)[0],
-    best = days.reduce((p, k) =>
-      total(map[k] || []) > total(map[p] || []) ? k : p,
+  const { d, rows, today, now, modal, open, save, go } = useApp();
+  const [scale, setScale] = useState(
+      modal?.from ? "Range" : modal?.text || "Week",
+    ),
+    [date, pick] = useState(
+      modal?.date ?? (weekday(today) === 6 ? today : add(today, -7)),
+    ),
+    [step, seek] = useState(0),
+    [playing, play] = useState(false),
+    [hide, setHide] = useState(true),
+    root = useRef<HTMLDivElement>(null);
+  const reduced =
+    useMedia("(prefers-reduced-motion: reduce)") || !d.settings.motion;
+  const report = useMemo(() => {
+    const k = validDates(date, date) && date <= today ? date : today;
+    let a = k,
+      b = k;
+    if (scale === "Range") {
+      a = modal!.from!;
+      b = modal!.date!;
+    }
+    if (scale === "Week") {
+      a = week(k);
+      b = add(a, 6);
+    }
+    if (scale === "Month") {
+      a = k.slice(0, 7) + "-01";
+      b = add(add(a, 32).slice(0, 7) + "-01", -1);
+    }
+    if (scale === "Year") {
+      a = k.slice(0, 4) + "-01-01";
+      b = k.slice(0, 4) + "-12-31";
+      const first = day(
+        rows.reduce(
+          (n, e) => (e.kind === "Focus" ? Math.min(n, e.start) : n),
+          midnight(today),
+        ),
+      );
+      if (first > a && first <= b) a = first;
+    }
+    return studyRange(
+      d,
+      rows,
+      today,
+      a,
+      b > today ? today : b,
+      modal?.filters,
+      now,
+      scale === "Week",
     );
-  const previous = [1, 2, 3, 4]
-    .flatMap((n) => {
-      const start = add(a, -7 * n),
-        end = add(start, 6);
-      return dates(start, end).every((k) => off(d.settings, k))
-        ? []
-        : [total(inRange(f, start, end))];
-    })
-    .filter(Boolean);
-  const medal = d.settings.game
-    ? medals(d, f, today).find(
-        (x) => earned(x) && x.on && x.on >= a && x.on <= b,
-      )
-    : undefined;
-  const key = "Week" + a,
-    heading = format(a) + " – " + format(b),
-    comparison = previous.length
-      ? "Usual week " + workTime(quantile(previous))
-      : "Your first active week",
-    goal = workTime(d.settings.weekly * HOUR) + " next week",
-    summary = [
-      top && !hide ? subjectName(d, top.key) : "",
-      top ? "Best day " + format(best) : "",
-      medal?.name,
-    ]
-      .filter(Boolean)
-      .join("   ");
+  }, [d, today, date, scale, modal, Math.floor(now / 60000)]);
+  const { from: a, to: b, days, f, n, map, figures, detail: x } = report;
+  const short = days.length <= 7,
+    unit = days.length > 730 ? "Year" : days.length > 45 ? "Month" : "Day";
+  const heading = a === b ? a : a + " – " + b;
+  const key = "Week" + week(date || today);
+  function skip(i: number) {
+    play(false);
+    seek(i);
+  }
+  useEffect(() => {
+    if (!playing || reduced || !x || step === chapters.length - 1) {
+      play(false);
+      return;
+    }
+    const id = setTimeout(
+      () => seek((i) => Math.min(i + 1, chapters.length - 1)),
+      5500,
+    );
+    return () => clearTimeout(id);
+  }, [step, playing, reduced, !!x]);
   function image() {
+    if (!x) return;
     const canvas = document.createElement("canvas");
     canvas.width = 1600;
-    canvas.height = 1200;
+    canvas.height = 1080;
     const c = canvas.getContext("2d")!,
       css = getComputedStyle(root.current!),
       token = (k: string) => css.getPropertyValue("--" + k).trim();
     c.fillStyle = token("bg");
-    c.fillRect(0, 0, 1600, 1200);
+    c.fillRect(0, 0, 1600, 1080);
     function print(
       text: string,
-      x: number,
       y: number,
-      size = 30,
+      size = 36,
+      left = 100,
       width = 1400,
     ) {
       c.fillStyle = token("ink");
-      c.font = "550 " + size + "px Inter";
-      c.fillText(text, x, y, width);
+      c.font = "550 " + size + "px Inter, sans-serif";
+      c.fillText(text, left, y, width);
     }
-    print("The Stoic    " + heading, 100, 94);
-    print(workTime(total(r)), 100, 215, 88, 700);
-    print(comparison, 870, 205);
-    days.forEach((k, i) => {
-      const y = 305 + 82 * i,
-        list = map[k] || [],
-        start = Math.min(midnight(k) + 6 * HOUR, ...list.map((x) => x.start)),
-        end = Math.max(midnight(k) + 22 * HOUR, ...list.map((x) => x.end));
-      print(format(k, { weekday: "short" }), 100, y);
-      c.fillStyle = token("soft");
-      c.fillRect(230, y - 29, 1050, 30);
-      list.forEach((x) => {
-        c.fillStyle = x.subject ? tone(d, x.subject) : token("fill");
-        c.beginPath();
-        c.roundRect(
-          230 + (1050 * (x.start - start)) / (end - start),
-          y - 29,
-          (1050 * (x.end - x.start)) / (end - start),
-          30,
-          7,
-        );
-        c.fill();
+    print("The Stoic    " + heading, 94);
+    print(duration(n), 215, 88);
+    print(
+      figures.studied + " active days   ·   " + figures.sessions + " sessions",
+      205,
+      38,
+      755,
+      740,
+    );
+    if (short) {
+      print("Local time     00:00 – 24:00", 292, 28);
+      days.forEach((k, i) => {
+        const start = midnight(k),
+          span = midnight(add(k, 1)) - start,
+          y = 343 + 57 * i;
+        print(format(k), y, 28);
+        c.fillStyle = token("soft");
+        c.fillRect(250, y - 25, 1030, 25);
+        const items = map[k] ?? [];
+        for (const e of items) {
+          c.fillStyle = e.subject ? tone(d, e.subject) : token("ice");
+          c.fillRect(
+            250 + (1030 * (e.start - start)) / span,
+            y - 25,
+            (1030 * (e.end - e.start)) / span,
+            25,
+          );
+        }
+        print(duration(total(items)), y, 28, 1320, 180);
       });
-      print(duration(total(list)), 1320, y, 29, 185);
-    });
-    print(summary, 100, 907, 38);
-    if (!hide) print(note.current?.value || "", 100, 997);
-    print(goal, 100, 1100, 42);
+    } else {
+      const points = series(f, days, unit, "Bars"),
+        max = Math.max(1, ...points.map((p) => p.n)),
+        w = 1400 / points.length;
+      print(
+        "Focus by " + unit.toLowerCase() + "    ·    0 – " + duration(max),
+        320,
+      );
+      points.forEach((p, i) => {
+        const h = (330 * p.n) / max;
+        c.fillStyle = token("ice");
+        c.fillRect(100 + i * w, 705 - h, 0.85 * w, h);
+        if (i % Math.ceil(points.length / 10) === 0)
+          print(
+            unit === "Year" ? p.k.slice(0, 4) : format(p.k),
+            750,
+            24,
+            100 + i * w,
+            120,
+          );
+      });
+    }
+    print(
+      x.reviews.length +
+        " reviews completed    ·    " +
+        figures.bestStreak +
+        " day streak",
+      860,
+      42,
+    );
+    if (!hide && x.subjects[0])
+      print(
+        subjectName(d, x.subjects[0].key) + "    " + duration(x.subjects[0].n),
+        967,
+      );
     canvas.toBlob((blob) => {
-      if (blob) download("week-" + a + ".png", blob, "image/png");
+      if (blob) download("study-" + a + ".png", blob, "image/png");
     });
   }
   return (
-    <Dialog name="Week in review" wide>
+    <Dialog name="Study replay" wide>
       <div className="review" ref={root}>
-        <p>{heading}</p>
-        <strong className="heroic">
-          <Measure value={duration(total(r))} />
-        </strong>
-        <p>{comparison}</p>
-        {days.map((k) => (
-          <div key={k} className="row">
-            <small>{format(k, { weekday: "short" })}</small>
-            <DayRibbon date={k} rows={map[k] || []} />
-            <b>{duration(total(map[k] || []))}</b>
-          </div>
-        ))}
-        <p>{summary}</p>
-        <label>
-          Weekly reflection
-          <textarea
-            ref={note}
-            defaultValue={d.journal[key]}
-            onBlur={(e) => {
-              const text = e.target.value;
-              if (text !== (d.journal[key] || ""))
-                void save((v) => {
-                  if (text) v.journal[key] = text;
-                  else delete v.journal[key];
-                }, "Reflection saved");
+        <div className="row wrap between">
+          <Tabs
+            label="Replay period"
+            value={scale}
+            options={[
+              "Day",
+              "Week",
+              "Month",
+              "Year",
+              ...(modal?.from ? ["Range"] : []),
+            ]}
+            pick={(v) => {
+              setScale(v);
+              skip(0);
             }}
           />
-        </label>
-        <div className="row between wrap">
-          <strong>{goal}</strong>
-          <button onClick={() => open({ type: "targets" })}>Edit goals</button>
-        </div>
-        <div className="row between wrap">
-          <label>
+          {scale !== "Range" && (
             <input
-              type="checkbox"
-              checked={hide}
-              onChange={(e) => set(e.target.checked)}
-            />{" "}
-            Hide subject names and reflection
-          </label>
-          <button className="primary" onClick={image}>
-            Save as image
-          </button>
+              type="date"
+              aria-label="Date in replay"
+              max={today}
+              value={date}
+              onChange={(e) => {
+                if (e.target.value && e.target.value <= today) {
+                  pick(e.target.value);
+                  skip(0);
+                }
+              }}
+            />
+          )}
         </div>
+        <small>
+          {heading}
+          {modal?.filters && Object.values(modal.filters).some(Boolean)
+            ? " · Filtered"
+            : ""}
+        </small>
+        {!x ? (
+          <p>Choose dates after your reporting reset.</p>
+        ) : (
+          <>
+            <div className="row wrap transport">
+              {!reduced && (
+                <button
+                  className="primary"
+                  onClick={() => {
+                    if (step === 4) seek(0);
+                    play(!playing);
+                  }}
+                >
+                  {playing ? "Pause" : "Play"}
+                </button>
+              )}
+              <button disabled={!step} onClick={() => skip(step - 1)}>
+                Back
+              </button>
+              <input
+                aria-label="Replay chapter"
+                aria-valuetext={chapters[step]}
+                type="range"
+                min={0}
+                max={4}
+                value={step}
+                onChange={(e) => skip(+e.target.value)}
+              />
+              <button onClick={() => skip(step === 4 ? 0 : step + 1)}>
+                {step === 4 ? "Restart" : "Next"}
+              </button>
+            </div>
+            <div
+              key={step}
+              className="replay-stage"
+              onFocus={() => play(false)}
+            >
+              <h2 aria-live="polite">
+                {step + 1} / 5 · {chapters[step]}
+              </h2>
+              {step === 0 && (
+                <>
+                  <strong className="heroic">{duration(n)}</strong>
+                  {!n ? (
+                    <p>
+                      No focus in this period. Choose a different date to see
+                      your study blocks.
+                    </p>
+                  ) : short ? (
+                    <>
+                      <small>Local day · midnight to midnight</small>
+                      {days.map((k) => (
+                        <div key={k} className="row">
+                          <small>{format(k)}</small>
+                          <DayRibbon fullDay date={k} rows={map[k] ?? []} />
+                          <b>{duration(total(map[k] ?? []))}</b>
+                        </div>
+                      ))}
+                    </>
+                  ) : (
+                    <Bars
+                      rows={f}
+                      height={160}
+                      activity="Focus"
+                      days={days}
+                      unit={unit}
+                      style="Bars"
+                      color
+                    />
+                  )}
+                  {!!n && (
+                    <button
+                      onClick={() =>
+                        open({ type: "sessions", rows: f, text: heading })
+                      }
+                    >
+                      View sessions
+                    </button>
+                  )}
+                </>
+              )}
+              {step === 1 && (
+                <>
+                  {!n && <p>No subjects recorded in this period.</p>}
+                  {x.subjects.slice(0, 7).map((s) => (
+                    <button
+                      key={s.key}
+                      className="balance-row"
+                      onClick={() =>
+                        open({
+                          type: "sessions",
+                          rows: s.items,
+                          text: subjectName(d, s.key),
+                        })
+                      }
+                    >
+                      <span>{subjectName(d, s.key)}</span>
+                      <span className="bar">
+                        <span
+                          style={{
+                            background: tone(d, s.key),
+                            width: (s.n / n) * 100 + "%",
+                          }}
+                        />
+                      </span>
+                      <b>
+                        {clock(s.n)} · {share(s.n, n)}%
+                      </b>
+                    </button>
+                  ))}
+                  {x.subjects.length > 7 && (
+                    <button
+                      onClick={() =>
+                        open({ type: "sessions", rows: f, text: heading })
+                      }
+                    >
+                      All {x.subjects.length} subjects
+                    </button>
+                  )}
+                </>
+              )}
+              {step === 2 && (
+                <>
+                  <strong className="heroic">
+                    {figures.studied} active{" "}
+                    {figures.studied === 1 ? "day" : "days"}
+                  </strong>
+                  <p>
+                    {figures.bestStreak} day best streak in this period ·{" "}
+                    {x.attended} of {x.scheduled} scheduled days studied
+                  </p>
+                  <p>
+                    {x.longest
+                      ? "Longest uninterrupted block · " + duration(x.longest)
+                      : "Uninterrupted time unavailable"}
+                  </p>
+                  <p>
+                    {x.plan
+                      ? duration(x.plan) +
+                        " planned · " +
+                        duration(n) +
+                        " recorded"
+                      : "No timed plan in this period."}
+                  </p>
+                  {!!x.scheduled && (
+                    <span
+                      className="bar"
+                      role="img"
+                      aria-label={
+                        x.attended +
+                        " of " +
+                        x.scheduled +
+                        " scheduled days studied"
+                      }
+                    >
+                      <span
+                        style={{
+                          width: (100 * x.attended) / x.scheduled + "%",
+                          background: "var(--pine)",
+                        }}
+                      />
+                    </span>
+                  )}
+                  {report.comparison && !!figures.previous && (
+                    <small>
+                      Previous{" "}
+                      {days.length === 1 ? "day" : days.length + " days"} ·{" "}
+                      {report.comparison.from} – {report.comparison.to}
+                      {report.comparison.until
+                        ? " through " + report.comparison.until
+                        : ""}{" "}
+                      · {duration(figures.previous)}
+                    </small>
+                  )}
+                  <button onClick={() => open({ type: "targets" })}>
+                    Edit goals
+                  </button>
+                </>
+              )}
+              {step === 3 && (
+                <>
+                  <strong className="heroic">
+                    {x.reviews.length} completed
+                  </strong>
+                  <p>
+                    {x.ready.length} due now · {x.overdue.length} overdue
+                  </p>
+                  {x.reviews
+                    .slice()
+                    .sort((a, b) => b.e.end - a.e.end)
+                    .slice(0, 4)
+                    .map(({ k, e }) => (
+                      <button
+                        key={k.id + e.group}
+                        onClick={() => open({ type: "knowledge", id: k.id })}
+                      >
+                        {format(e.date)} · {k.name}
+                      </button>
+                    ))}
+                  <button onClick={() => go("Revision")}>
+                    Open review queue
+                  </button>
+                </>
+              )}
+              {step === 4 && <Observations report={report} one />}
+            </div>
+            <div className="row wrap between">
+              <label>
+                <input
+                  type="checkbox"
+                  checked={hide}
+                  onChange={(e) => setHide(e.target.checked)}
+                />{" "}
+                Hide subject names
+              </label>
+              <button onClick={image}>Save as image</button>
+            </div>
+            <small>Images stay local and omit notes and task names.</small>
+            {scale === "Week" && (
+              <details
+                key={key}
+                onToggle={(e) => {
+                  if (e.currentTarget.open) play(false);
+                }}
+              >
+                <summary>Weekly reflection</summary>
+                <textarea
+                  aria-label="Weekly reflection"
+                  defaultValue={d.journal[key]}
+                  onBlur={(e) => {
+                    const text = e.target.value;
+                    if (text !== (d.journal[key] || ""))
+                      void save((v) => {
+                        if (text) v.journal[key] = text;
+                        else delete v.journal[key];
+                      }, "Reflection saved");
+                  }}
+                />
+              </details>
+            )}
+          </>
+        )}
       </div>
     </Dialog>
   );

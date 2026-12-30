@@ -1,10 +1,12 @@
 import { useSelection } from "./motion";
 import { renderHidden } from "./renderVisibility.ts";
 import { Recap } from "./Recap.tsx";
-import { newTask } from "./model.ts";
+import { captureThought } from "./focusTools";
 import { flushSync } from "react-dom";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
+  Star,
+  MessageSquarePlus,
   Maximize,
   ChevronDown,
   SlidersHorizontal,
@@ -21,6 +23,7 @@ import { FocusToday } from "./FocusToday.tsx";
 
 import { BackdropButton } from "./Backdrop.tsx";
 import { FocusQuote } from "./FocusQuote.tsx";
+import { useLegible } from "./legible.ts";
 import { progress } from "./backdrop.ts";
 import { desktopBridge } from "./miniState.ts";
 import {
@@ -461,31 +464,55 @@ function Intention() {
   );
 }
 function Capture() {
-  const { d, save } = useApp(),
+  const { save, open } = useApp(),
+    previous = useRef<HTMLElement | null>(null),
+    busy = useRef(false),
     [show, set] = useState(false);
+  function close() {
+    set(false);
+    previous.current?.focus({ preventScroll: true });
+  }
   return (
     <>
-      <button hidden data-key="c" onClick={() => set(true)}>
+      <button hidden data-key="r" onClick={() => open({ type: "rituals" })}>
+        Focus rituals
+      </button>
+      <button
+        hidden
+        data-key="c"
+        onClick={() => {
+          previous.current = document.activeElement as HTMLElement;
+          set(true);
+        }}
+      >
         Capture a thought
       </button>
       {show && (
         <form
           className="capture"
+          onKeyDown={(e) => {
+            if (e.key === "Escape") {
+              e.preventDefault();
+              close();
+            }
+          }}
           onSubmit={async (e) => {
             e.preventDefault();
-            const name = String(
-              new FormData(e.currentTarget).get("thought"),
-            ).trim();
+            if (busy.current) return;
+            const form = new FormData(e.currentTarget),
+              text = String(form.get("thought")).trim();
+            if (!text) return;
+            const task = form.get("mode") === "Task",
+              at = Date.now();
+            busy.current = true;
             if (
-              name &&
-              (await save((v) => {
-                v.tasks.push({
-                  ...newTask("", (d.timer ?? d.draft).subject),
-                  name,
-                });
-              }, "Task added"))
+              await save(
+                (v) => captureThought(v, text, at, task),
+                task ? "Task added" : "Thought saved",
+              )
             )
-              set(false);
+              close();
+            busy.current = false;
           }}
         >
           <input
@@ -493,11 +520,12 @@ function Capture() {
             placeholder="Capture a thought"
             aria-label="Capture a thought"
             autoFocus
-            onKeyDown={(e) => {
-              if (e.key === "Escape") set(false);
-            }}
           />
-          <button>Add</button>
+          <select name="mode" aria-label="Save as">
+            <option>Note</option>
+            <option>Task</option>
+          </select>
+          <button>Save</button>
         </form>
       )}
     </>
@@ -539,6 +567,18 @@ function Actions({ time }: { time: number }) {
         {t?.from ? <Pause /> : <Play />}
         {t?.from ? "Pause" : t ? "Resume" : "Start"}
       </button>
+      <Icon
+        cls="focus-tool"
+        i={t ? MessageSquarePlus : Star}
+        label={t ? "Capture a thought" : "Focus rituals"}
+        act={() =>
+          t
+            ? document
+                .querySelector<HTMLButtonElement>('.studio [data-key="c"]')
+                ?.click()
+            : open({ type: "rituals" })
+        }
+      />
       {t?.from &&
       t.kind === "Focus" &&
       t.mode !== "Exam" &&
@@ -584,6 +624,7 @@ export function FocusScreen() {
     x = t ?? d.draft,
     { scene, flip } = d.settings,
     finished = modal?.finished;
+  useLegible();
   const [time, setTime] = useState(Date.now),
     [wall, show] = useState(false),
     [editing, edit] = useState(false),
@@ -622,6 +663,14 @@ export function FocusScreen() {
       show(false);
     }
   }, [t, finished]);
+  useEffect(() => {
+    function reveal() {
+      edit(false);
+      show(false);
+    }
+    window.addEventListener("ritual-applied", reveal);
+    return () => window.removeEventListener("ritual-applied", reveal);
+  }, []);
   const task =
     !clock && !finished && x.kind === "Focus" && x.task
       ? taskName(d, x.task)

@@ -1,3 +1,6 @@
+import { quantile } from "./pace.ts";
+import { calendarTasks, planInterval } from "./calendar.ts";
+import { indexFor, queueDate, type Knowledge } from "./revision.ts";
 import { clip, midnight, off } from "./model.ts";
 import { since, available } from "./management.ts";
 import {
@@ -103,10 +106,10 @@ export type Session = {
   n: number;
   pauses: number;
 };
-export function sessions(rows: Entry[]): Session[] {
+export function sessions(rows: Entry[], logical = false): Session[] {
   const map = new Map<string, Entry[]>();
   for (const x of rows) {
-    const k = x.group + "\u0000" + x.subject;
+    const k = logical ? x.group : x.group + "\u0000" + x.subject;
     if (!map.has(k)) map.set(k, []);
     map.get(k)!.push(x);
   }
@@ -261,6 +264,254 @@ export const workTime = (ms: number) =>
   duration(ms).replace("h", " h").replace("m", " min").replace("s", " s");
 
 export { total, count, daily, share, percent, duration };
+
+// Trace coverage is checked against original, unfiltered rows, never against date cuts.
+export function timerSessions(entries: Entry[]) {
+  const index = new Map<string, Session>();
+  for (const s of sessions(
+    entries.filter((e) => e.trace),
+    true,
+  )) {
+    if (
+      s.rows.every(
+        (e, i) =>
+          e.kind === "Focus" &&
+          e.id === e.group + "-" + i &&
+          e.trace?.parts === s.rows.length &&
+          e.trace.start === e.start &&
+          e.trace.end === e.end,
+      )
+    )
+      index.set(s.group, s);
+  }
+  return index;
+}
+export type StudyFilter = {
+  subject?: string;
+  project?: string;
+  tag?: string;
+  task?: string;
+};
+function studyDetails(
+  d: Data,
+  today: string,
+  days: string[],
+  f: Entry[],
+  r: Entry[],
+  filtered: Entry[],
+  map: Record<string, Entry[]>,
+  filters: StudyFilter,
+  plan: number,
+) {
+  const { subject, project, tag, task } = filters;
+  const from = days[0],
+    to = days.at(-1)!;
+  const lo = Math.max(midnight(from), d.analyticsSince),
+    hi = midnight(add(to, 1));
+  const known = timerSessions(d.entries);
+  const matched = new Set(filtered.map((e) => e.id));
+  const measured = f.filter((e) => known.has(e.group));
+  const active = total(measured);
+  const observed = sessions(measured, true);
+  const blocks: number[] = [];
+  let pauses = 0,
+    paused = 0,
+    targets = 0,
+    met = 0;
+  for (const s of observed) {
+    const original = known.get(s.group)!;
+    const target = original.first.trace!.limit;
+    if (
+      target &&
+      original.start >= lo &&
+      original.end <= hi &&
+      original.n === s.n
+    ) {
+      targets++;
+      if (s.n >= target) met++;
+    }
+    let start = s.start,
+      end = s.first.end;
+    for (const e of s.rows.slice(1)) {
+      if (e.start > end) {
+        blocks.push(end - start);
+        start = e.start;
+      }
+      end = e.end;
+    }
+    blocks.push(end - start);
+  }
+  for (const original of known.values()) {
+    for (const [i, e] of original.rows.entries()) {
+      const next = original.rows[i + 1];
+      if (!matched.has(e.id) && (!next || !matched.has(next.id))) continue;
+      const until = next?.start ?? e.trace!.stopped;
+      if (until <= e.end) continue;
+      if (e.end >= lo && e.end < hi) pauses++;
+      paused += Math.max(0, Math.min(hi, until) - Math.max(lo, e.end));
+    }
+  }
+  const matches = (k: Knowledge) =>
+    (!task || k.members.includes(task)) &&
+    (!subject || subject === k.subject) &&
+    (!project || project === k.project) &&
+    (!tag || tagsOf(k.tags).includes(tag));
+  const ready = indexFor(d, today).ready.filter(matches);
+  const overdue = ready.filter((k) => queueDate(k, today) < today);
+  const reviews = d.knowledge
+    .filter(matches)
+    .flatMap((k) =>
+      k.events
+        .filter(
+          (e) => e.date >= from && e.date <= to && e.end >= d.analyticsSince,
+        )
+        .map((e) => ({ k, e })),
+    );
+  const weekly = new Map<string, number>();
+  let mostReviews = 0,
+    reviewWeek = "";
+  for (const { e } of reviews) {
+    const key = week(e.date),
+      n = (weekly.get(key) ?? 0) + 1;
+    weekly.set(key, n);
+    if (n > mostReviews) {
+      mostReviews = n;
+      reviewWeek = key;
+    }
+  }
+  // Only complete Monday–Sunday weeks qualify. Entire weeks off are neutral.
+  let consecutive = 0,
+    consistent = 0,
+    through = "";
+  const eligible = days.filter((k) => !off(d.settings, k));
+  const done = (k: string) => total(map[k] ?? []) >= MIN;
+  const start = week(from);
+  for (
+    let k = start < from ? add(start, 7) : start;
+    k && add(k, 6) <= to && k.length === 10;
+    k = add(k, 7)
+  ) {
+    if (midnight(k) < d.streakSince) continue;
+    const scheduled = dates(k, add(k, 6)).filter(
+      (date) => !off(d.settings, date),
+    );
+    if (!scheduled.length) continue;
+    consecutive = scheduled.every(done) ? consecutive + 1 : 0;
+    if (consecutive > consistent) {
+      consistent = consecutive;
+      through = add(k, 6);
+    }
+  }
+  const interruptions = count(r.filter((e) => e.kind === "Distraction"));
+  return {
+    plan,
+    measured: observed.length,
+    active,
+    pauses,
+    paused,
+    rate: active ? (pauses * HOUR) / active : null,
+    median: blocks.length ? quantile(blocks) : null,
+    longest: blocks.length ? blocks.reduce((n, x) => Math.max(n, x), 0) : null,
+    targets,
+    met,
+    interruptions,
+    breakTime: total(r.filter((e) => e.kind === "Break")),
+    ready,
+    overdue,
+    reviews,
+    mostReviews,
+    reviewWeek,
+    consistent,
+    through,
+    scheduled: eligible.length,
+    attended: eligible.filter(done).length,
+    subjects: groups(f, (e) => e.subject),
+    patterns: patterns(f, d.entries, lo),
+  };
+}
+
+function patterns(rows: Entry[], entries: Entry[], lo: number) {
+  const matrix = hours(rows);
+  // A midnight cut must not turn yesterday's late session into a 00:00 rating.
+  const earlier = new Set(
+    entries.filter((e) => e.start < lo && e.quality).map((e) => e.group),
+  );
+  const rated = sessions(
+    rows.filter((e) => e.quality),
+    true,
+  ).filter((s) => !earlier.has(s.group));
+  function rank(bins: Entry[][], key: (s: Session) => number) {
+    const ratings = bins.map(() => [] as Session[]);
+    for (const s of rated) ratings[key(s)].push(s);
+    const stats = bins.map((items, i) => {
+      const sample = ratings[i];
+      return {
+        i,
+        n: total(items),
+        sessions: count(items),
+        days: new Set(items.map((x) => day(x.start))).size,
+        rated: sample.length,
+        ratingDays: new Set(sample.map((s) => day(s.start))).size,
+        score:
+          sample.reduce((n, s) => n + s.first.quality!, 0) /
+          (sample.length || 1),
+      };
+    });
+    const [peak, second] = stats.slice().sort((a, b) => b.n - a.n);
+    const [best, other] = stats
+      .filter((x) => x.rated >= 5 && x.ratingDays >= 3)
+      .sort((a, b) => b.score - a.score);
+    return {
+      peak: peak.days >= 3 && peak.n >= 1.1 * second.n ? peak : null,
+      quality:
+        other && best.score - other.score >= 0.4 ? { best, other } : null,
+    };
+  }
+  return {
+    rated: rated.length,
+    hour: rank(
+      Array.from({ length: 24 }, (_, h) => matrix.flatMap((a) => a[h])),
+      (s) => new Date(s.start).getHours(),
+    ),
+    weekday: rank(
+      matrix.map((a) => a.flat()),
+      (s) => weekday(day(s.start)),
+    ),
+  };
+}
+
+export type StudyReport = ReturnType<typeof reportData>;
+export function focusWindow(rows: Entry[], from: string, to = from) {
+  const r = inRange(rows, from, to),
+    f = focus(r);
+  return { r, f, n: total(f), sessions: count(f) };
+}
+export function studyRange(
+  d: Data,
+  rows: Entry[],
+  today: string,
+  from: string,
+  to: string,
+  filters: StudyFilter = {},
+  now?: number,
+  calendarWeek = false,
+) {
+  return reportData(d, rows, today, {
+    subject: "",
+    task: "",
+    tag: "",
+    project: "",
+    ...filters,
+    range:
+      calendarWeek && from === week(today) && to === today ? "Week" : "Custom",
+    a: from,
+    b: to,
+    unit: "Day",
+    year: to.slice(0, 4),
+    now,
+  });
+}
+
 export function reportData(
   d: Data,
   rows: Entry[],
@@ -291,14 +542,19 @@ export function reportData(
     now,
   } = filters;
   const projectMap = new Map(d.subjects.map((s) => [s.id, s.project]));
-  const filtered = since(rows, d.analyticsSince).filter(
+  const assignments = new Map(d.tasks.map((t) => [t.id, t.project]));
+  const activity = since(rows, d.analyticsSince).filter(
       (x) =>
-        (!kind || x.kind === kind) &&
         (!subject || x.subject === subject) &&
-        (!project || project === (x.project ?? projectMap.get(x.subject))) &&
+        (!project ||
+          project ===
+            (x.project ??
+              assignments.get(x.task) ??
+              projectMap.get(x.subject))) &&
         (!task || x.task === task) &&
         (!tag || tagsOf(x.tags).includes(tag)),
     ),
+    filtered = kind ? activity.filter((e) => e.kind === kind) : activity,
     first = day(
       filtered.reduce(
         (n, e) => Math.min(n, e.start),
@@ -314,9 +570,9 @@ export function reportData(
   );
   const valid = validDates(from, to) && to <= today;
   const days = valid ? dates(from, to) : [],
-    r = valid ? inRange(filtered, from, to) : [],
-    f = focus(r),
-    n = total(f),
+    { r, f, n } = valid
+      ? focusWindow(filtered, from, to)
+      : { r: [], f: [], n: 0 },
     sessions = groups(f, (e) => e.group),
     breaks = total(r.filter((e) => e.kind === "Break")),
     comparison =
@@ -350,19 +606,48 @@ export function reportData(
     d.settings.rest,
     d.settings.away,
   ).best;
-  const plan = d.tasks
-    .filter(
-      (t) =>
-        available(d, t) &&
-        (!d.analyticsSince || t.due >= day(d.analyticsSince)) &&
-        t.due >= from &&
-        t.due <= to &&
-        (!project || projectMap.get(t.subject) === project) &&
-        (!task || task === t.id) &&
-        (!subject || subject === t.subject),
-    )
-    .reduce((sum, t) => sum + t.estimate * MIN, 0);
+  const archivedProjects = new Set(
+    d.projects.filter((p) => p.archived).map((p) => p.id),
+  );
+  const plan = valid
+    ? calendarTasks(d, today).reduce((sum, t) => {
+        if (
+          t.event ||
+          !available(d, t) ||
+          (project && (t.project ?? projectMap.get(t.subject)) !== project) ||
+          (task && task !== t.id) ||
+          (subject && subject !== t.subject) ||
+          (tag && !tagsOf(t.tags).includes(tag))
+        )
+          return sum;
+        const block = planInterval(t);
+        if (!block || (t.project && archivedProjects.has(t.project)))
+          return sum;
+        return (
+          sum +
+          Math.max(
+            0,
+            Math.min(block.end, midnight(add(to, 1))) -
+              Math.max(block.start, midnight(from), d.analyticsSince),
+          )
+        );
+      }, 0)
+    : 0;
   const other = kind && kind !== "Focus";
+  const detail =
+    valid && !other
+      ? studyDetails(
+          d,
+          today,
+          days,
+          f,
+          kind ? inRange(activity, from, to) : r,
+          activity,
+          map,
+          filters,
+          plan,
+        )
+      : undefined;
   const byType = other ? groups(r, (x) => x.group) : sessions;
   const metrics = other
     ? [
@@ -386,9 +671,41 @@ export function reportData(
           scheduled.length ? share(goals.length, scheduled.length) + "%" : "—",
         ],
         ["Best streak", bestStreak + (bestStreak === 1 ? " day" : " days")],
-        ["Planned", tag ? "—" : duration(plan)],
-        ["Actual vs plan", !tag && plan ? percent(n, plan) + "%" : "—"],
+        ["Planned", plan ? duration(plan) : "—"],
+        ["Actual vs plan", plan ? percent(n, plan) + "%" : "—"],
       ];
+  if (detail && !other)
+    metrics.push(
+      [
+        "Typical uninterrupted block",
+        detail.median === null ? "—" : duration(detail.median),
+      ],
+      [
+        "Longest uninterrupted block",
+        detail.longest === null ? "—" : duration(detail.longest),
+      ],
+      ["Pauses per active hour", detail.rate?.toFixed(2) ?? "—"],
+      [
+        "Time paused",
+        detail.measured || detail.paused ? duration(detail.paused) : "—",
+      ],
+      ["Sessions with timer detail", String(detail.measured)],
+      [
+        "Timed targets reached",
+        detail.targets
+          ? detail.met +
+            " / " +
+            detail.targets +
+            " · " +
+            percent(detail.met, detail.targets) +
+            "%"
+          : "—",
+      ],
+      ["Interruptions logged", String(detail.interruptions)],
+      ["Scheduled days studied", detail.attended + " / " + detail.scheduled],
+      ["Completed reviews", String(detail.reviews.length)],
+      ["Due now", String(detail.ready.length)],
+    );
   if (comparison)
     metrics.push([
       (kind || "Focus") +
@@ -421,6 +738,7 @@ export function reportData(
     n,
     metrics,
     selectedYear,
+    detail,
     granularity,
     map,
     filtered,
@@ -428,7 +746,7 @@ export function reportData(
     figures: {
       previous,
       breaks,
-      plan: tag ? 0 : plan,
+      plan,
       sessions: sessions.length,
       longest: sessions[0]?.n || 0,
       scheduled,
@@ -665,10 +983,11 @@ export function distribution(
   before: Entry[],
   by: string,
 ) {
+  const assignments = new Map(d.tasks.map((t) => [t.id, t.project]));
   const projects = new Map(d.subjects.map((x) => [x.id, x.project]));
   const key = (x: Entry) =>
     by === "Project"
-      ? (x.project ?? projects.get(x.subject) ?? "")
+      ? (x.project ?? assignments.get(x.task) ?? projects.get(x.subject) ?? "")
       : by === "Task"
         ? x.task
         : x.subject;
@@ -699,6 +1018,7 @@ export type Branch = {
 };
 export function historyTree(d: Data, rows: Entry[], by: string, sort: string) {
   const projectMap = new Map(d.subjects.map((s) => [s.id, s.project]));
+  const assignments = new Map(d.tasks.map((t) => [t.id, t.project]));
   const labels = new Map(
     (by === "Project" ? d.projects : d.tasks).map((x) => [x.id, x.name]),
   );
@@ -735,7 +1055,10 @@ export function historyTree(d: Data, rows: Entry[], by: string, sort: string) {
         ? e.subject
         : by === "Task"
           ? e.task
-          : (e.project ?? projectMap.get(e.subject) ?? ""),
+          : (e.project ??
+            assignments.get(e.task) ??
+            projectMap.get(e.subject) ??
+            ""),
     );
     return sorted(
       parts.map(({ key, items }) =>

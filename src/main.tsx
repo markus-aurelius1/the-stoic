@@ -45,6 +45,8 @@ import {
 } from "lucide-react";
 
 import "./style.css";
+import { Rituals, useRituals, ThoughtJournal } from "./FocusTools.tsx";
+import "./studyTools.css";
 import { WeekReview } from "./WeekReview.tsx";
 import { Recap } from "./Recap.tsx";
 import { TimerFace } from "./TimerFace.tsx";
@@ -67,12 +69,15 @@ import {
   recoverSnapshot,
   readBackup,
   checkpoint,
+  claimReminder,
   cleanupDeferred,
   cleanup,
   type Snapshot,
   type WriteOptions,
 } from "./store";
-import { Storage, Trash } from "./Storage";
+import { useAgenda } from "./useAgenda";
+import { runBackup } from "./folderBackup";
+import { Storage, Trash, BackupPreview } from "./Storage";
 import { Manager, RecordActions, RecordEditor, DeleteDialog } from "./Manager";
 import { discard, labels, collections } from "./management";
 import "./management.css";
@@ -348,7 +353,8 @@ function WorkspaceMenu() {
 let recent: string[] = [];
 function Palette() {
   const [index, move] = useState(0);
-  const { d, open, go, start, undo, save, mini, setMini } = useApp(),
+  const rituals = useRituals();
+  const { d, today, open, go, start, undo, save, mini, setMini } = useApp(),
     [q, query] = useState("");
   type Command = [string, () => void, boolean?];
 
@@ -366,6 +372,18 @@ function Palette() {
         ),
     ],
     Actions: [
+      ["Focus rituals", () => open({ type: "rituals" })],
+      ["Distraction journal", () => open({ type: "journal" })],
+      [
+        "Capture a thought",
+        () => {
+          flushSync(() => go("Focus Studio"));
+          document
+            .querySelector<HTMLButtonElement>('.studio [data-key="c"]')
+            ?.click();
+        },
+      ],
+      ["Study replay", () => open({ type: "weekReview", date: today })],
       ["Reminders", () => open({ type: "alerts" })],
       ["New task (N)", () => open({ type: "task" })],
       ["Manual time entry (M)", () => open({ type: "entry" })],
@@ -420,55 +438,88 @@ function Palette() {
           ] as [string, () => void],
       ),
     ],
+    Rituals: rituals.list.map((p) => [
+      "Apply ritual · " + p.name,
+      () => void rituals.apply(p),
+    ]),
+    Subjects: activeSubjects(d).map((s) => [
+      "Subject · " + s.name,
+      async () => {
+        if (d.timer) {
+          open({ type: "subject", subject: s });
+          return;
+        }
+        if (
+          await save((v) => {
+            if (v.timer) throw Error("Timer already changed.");
+            v.draft.subject = s.id;
+            v.draft.task = "";
+            delete v.draft.project;
+          }, "Subject selected")
+        )
+          go("Focus Studio");
+      },
+    ]),
+    "Due reviews": indexFor(d, today).ready.map((k) => [
+      "Review · " + k.name,
+      () => open({ type: "knowledge", id: k.id }),
+    ]),
     Tasks: [
       ...d.tasks
-        .filter((t) => !t.done && available(d, t))
+        .filter((t) => !t.event && available(d, t))
         .map(
           (t) =>
             [
-              "Start " + t.name,
+              (d.timer || t.done ? "Task · " : "Start ") + t.name,
               () => {
+                if (d.timer || t.done) {
+                  open({ type: "task", task: t });
+                  return;
+                }
                 open(null);
-                start({ ...blank, task: t.id, subject: t.subject });
+                start({
+                  ...blank,
+                  task: t.id,
+                  subject: t.subject,
+                  tags: t.tags,
+                });
               },
             ] as [string, () => void],
         ),
     ],
   };
-  const results = Object.entries(groups)
-    .map(([group, items]) => ({
-      group,
-      items: items
+  const term = q.trim().toLowerCase();
+  function score([name]: Command) {
+    const key = name.toLowerCase(),
+      short = key
+        .replace(/^(?:start |(?:review|subject|task|apply ritual) · )/, "")
+        .replace(/ \([^)]*\)$/, "");
+    const last = recent.indexOf(name);
+    return (
+      (term && (key === term || short === term) ? -30 : 0) +
+      (last >= 0 ? last - 10 : 0) +
+      (term && (short.startsWith(term) || key.startsWith(term)) ? -1 : 0)
+    );
+  }
+  const actions = Object.values(groups)
+    .flatMap((items) =>
+      items
         .filter(([name]) =>
           (name === "Ticking" ? "Ticking on or off" : name)
             .toLowerCase()
-            .includes(q.trim().toLowerCase()),
+            .includes(term),
         )
+        .sort((a, b) => score(a) - score(b))
         .slice(0, 65),
-    }))
-    .filter((g) => g.items.length);
+    )
+    .sort((a, b) => score(a) - score(b));
   const typed = /^(\d{1,4})\s+(.+)$/i.exec(q.trim());
   const match =
     typed &&
     activeSubjects(d).find((x) =>
       x.name.toLowerCase().startsWith(typed[2].toLowerCase()),
     );
-  const actions = results
-    .flatMap((g) => g.items)
-    .sort(([a], [b]) => {
-      const score = (name: string) =>
-        q.trim()
-          ? name.toLowerCase() === q.trim().toLowerCase()
-            ? -2
-            : name.toLowerCase().startsWith(q.trim().toLowerCase())
-              ? -1
-              : 0
-          : recent.includes(name)
-            ? recent.indexOf(name) - 10
-            : 0;
-      return score(a) - score(b);
-    });
-  if (typed && match && +typed[1] >= 1 && +typed[1] <= 1440)
+  if (!d.timer && typed && match && +typed[1] >= 1 && +typed[1] <= 1440)
     actions.unshift([
       "Start " + typed[1] + " min of " + match.name,
       () =>
@@ -581,6 +632,37 @@ function Modals({ m }: { m: Modal }) {
     s = d.settings,
     x = m.subject;
   switch (m.type) {
+    case "unseen": {
+      const task = m.task!;
+      return (
+        <Dialog name={task.name}>
+          <p>
+            No qualifying study session yet. Finish at least one minute of focus
+            to start this topic’s schedule.
+          </p>
+          <div className="row wrap">
+            <button onClick={() => open({ type: "task", task })}>
+              Edit task
+            </button>
+            <button
+              className="primary"
+              disabled={!!d.timer}
+              onClick={() => {
+                start({
+                  ...blank,
+                  subject: task.subject,
+                  task: task.id,
+                  tags: task.tags,
+                });
+                go("Focus Studio");
+              }}
+            >
+              Start study
+            </button>
+          </div>
+        </Dialog>
+      );
+    }
     case "knowledge":
       return <TopicDialog key={m.id} id={m.id!} />;
     case "revision-settings":
@@ -647,7 +729,15 @@ function Modals({ m }: { m: Modal }) {
         </Dialog>
       );
     case "task":
-      return <TaskEditor task={m.task || newTask(m.date || today)} />;
+      return (
+        <TaskEditor
+          task={
+            m.task?.flex
+              ? (d.tasks.find((t) => t.id === m.task!.id) ?? m.task)
+              : m.task || newTask(m.date || today)
+          }
+        />
+      );
     case "project":
       return (
         <LibraryEditor
@@ -789,6 +879,10 @@ function Modals({ m }: { m: Modal }) {
           )}
         </Dialog>
       );
+    case "journal":
+      return <ThoughtJournal />;
+    case "rituals":
+      return <Rituals />;
     case "timer":
       return <TimerForm />;
     case "notes":
@@ -1082,6 +1176,23 @@ function App({ initial, created }: { initial: Data; created: boolean }) {
       () => (t ? [...d.entries, ...live(d, now)] : d.entries),
       [d, t ? now : 0],
     );
+  const [queueVisit, resetQueue] = useState(0);
+  useAgenda(d, rows, today, now, (action, task) => {
+    if (modal && modal.type !== "complete") {
+      toast("Close the open dialog to continue.");
+      return;
+    }
+    if (modal?.type === "complete") open(null);
+    if (action === "reviews") resetQueue((n) => n + 1);
+    go(
+      action === "reviews"
+        ? "Revision"
+        : action === "session"
+          ? "Focus Studio"
+          : "Today",
+    );
+    if (action === "task" && task) open({ type: "task", task });
+  });
   const accentStyle = useMemo(
     () =>
       customColors(
@@ -1206,6 +1317,26 @@ function App({ initial, created }: { initial: Data; created: boolean }) {
     return result;
   }
   const save: Context["save"] = (fn, msg, opts) => commit(fn, msg, opts);
+  // Reflow missed flexible blocks once per minute at most. Never touch the live timer.
+  const planMinute = Math.floor(now / MIN);
+  useEffect(() => {
+    if (!d.revision.autoPlan || t || modal) return;
+    if (
+      d.revision.planDate !== today ||
+      d.tasks.some(
+        (x) =>
+          x.flex &&
+          !x.flex.locked &&
+          x.flex.start + x.flex.minutes * MIN <= now &&
+          !x.at &&
+          !x.event &&
+          !x.series &&
+          !x.next &&
+          x.repeat === "Never",
+      )
+    )
+      void save(() => {}, "Missed blocks replanned");
+  }, [planMinute, today]);
   function undo(redo = false) {
     open(null);
     void commit(
@@ -1221,8 +1352,6 @@ function App({ initial, created }: { initial: Data; created: boolean }) {
     });
   };
   function go(p: Page) {
-    if (p !== "Focus Studio" && document.fullscreenElement)
-      void document.exitFullscreen();
     message("");
     const sequence = ++visit.current;
     if (
@@ -1522,7 +1651,8 @@ function App({ initial, created }: { initial: Data; created: boolean }) {
     ) {
       const n = indexFor(d, today).ready.length;
       if (n)
-        once("revision-" + today, () => {
+        once("revision-" + today, async () => {
+          if (!(await claimReminder("", today).catch(() => true))) return;
           try {
             if (localStorage.getItem("stoic-revision-summary") === today)
               return;
@@ -1609,12 +1739,26 @@ function App({ initial, created }: { initial: Data; created: boolean }) {
         task.remind &&
         Date.parse(task.remind) <= now
       )
-        once(task.id + task.remind, () => toast("Reminder, " + task.name));
+        once(task.id + task.remind, () => {
+          void claimReminder(task.id, task.remind!)
+            .then((show) => {
+              if (show) toast("Reminder, " + task.name);
+            })
+            .catch(() => toast("Reminder, " + task.name));
+        });
   }, [Math.floor(now / 1000), t, page]);
   useEffect(() => {
     if (cleanupDeferred)
       toast("Download or layout cleanup is pending. Reopen the app to retry.");
+    const scheduled = () =>
+      void runBackup(() => current.current)
+        .then((warning) => {
+          if (warning) toast("Check scheduled backups in Data and storage.");
+        })
+        .catch(() => toast("Backup unavailable. Check Data and storage."));
+    scheduled();
     const check = () => {
+      scheduled();
       void checkpoint().catch(() =>
         toast(
           "Automatic snapshot failed. Check free space and export a backup.",
@@ -1642,7 +1786,7 @@ function App({ initial, created }: { initial: Data; created: boolean }) {
   }, []);
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
-      if (first) return;
+      if (first || e.defaultPrevented || e.isComposing || e.altKey) return;
       const completionShuffle =
         modal?.finished &&
         page === "Focus Studio" &&
@@ -1666,14 +1810,18 @@ function App({ initial, created }: { initial: Data; created: boolean }) {
         if (!e.repeat) undo(e.shiftKey || e.key.toLowerCase() === "y");
         return;
       }
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+      if (
+        !e.shiftKey &&
+        e.ctrlKey !== e.metaKey &&
+        e.key.toLowerCase() === "k"
+      ) {
         e.preventDefault();
         open({ type: "command" });
         return;
       }
       if (page === "Focus Studio" && !e.altKey && !e.ctrlKey && !e.metaKey) {
         const shortcut = e.key.toLowerCase();
-        if (["f", "s", "b", "q", "c"].includes(shortcut)) {
+        if (["f", "s", "b", "q", "c", "r"].includes(shortcut)) {
           e.preventDefault();
           if (!e.repeat)
             document
@@ -1854,7 +2002,7 @@ function App({ initial, created }: { initial: Data; created: boolean }) {
                     <Calendar />
                   ) : page === "Revision" ? (
                     <Suspense fallback={<p role="status">Opening revision…</p>}>
-                      <Revision />
+                      <Revision key={queueVisit} />
                     </Suspense>
                   ) : (
                     <ProgressPage />
@@ -1957,7 +2105,7 @@ function Recovery() {
   async function replace(value: Snapshot) {
     ask(undefined);
     try {
-      await recoverSnapshot(value);
+      await recoverSnapshot({ ...value, expectedDamaged: true });
       channel?.postMessage("reload");
       location.reload();
     } catch {
@@ -1972,6 +2120,7 @@ function Recovery() {
             “{pending.name}” will replace the entire workspace, including
             settings and Trash.
           </p>
+          <BackupPreview copy={pending.value} />
           <footer className="row">
             <button onClick={() => ask(undefined)}>Cancel</button>
             <button className="primary" onClick={() => replace(pending.value)}>

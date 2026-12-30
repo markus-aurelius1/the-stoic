@@ -485,7 +485,7 @@ export function Youtube({
               <GripVertical />
             )}
             {hold ? (
-              <span role="status">Paused for break</span>
+              <span role="status">Paused</span>
             ) : error ? (
               <span role="alert" title={error}>
                 {error}
