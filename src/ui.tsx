@@ -71,6 +71,8 @@ export type Page =
   | "Goals"
   | "Achievements";
 export type Modal = {
+  from?: string;
+  filters?: import("./analysis").StudyFilter;
   finished?: { timer: import("./model.ts").Timer; used: number; auto: boolean };
   type: string;
   collection?: import("./model").Collection;

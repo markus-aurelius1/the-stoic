@@ -125,10 +125,29 @@ const task = z.object({
   event: bool.optional(),
   project: str.optional(),
   series: id.optional(),
+  skipPlan: date.optional(),
+  flex: z
+    .object({
+      start: z.int().positive().max(253402214400000),
+      minutes: z.int().min(1).max(1440),
+      review: bool,
+      locked: bool,
+    })
+    .optional(),
   review: z
     .object({
       archived: bool.optional(),
       dismissed: str.optional(),
+      actions: z
+        .array(
+          z.object({
+            id,
+            at: z.int().positive().max(253402214400000),
+            date: z.iso.date(),
+            kind: z.enum(["Reviewed", "Again", "Restart"]),
+          }),
+        )
+        .optional(),
       anchor: str.optional(),
       planned: date.optional(),
       defer: date.optional(),
@@ -182,7 +201,12 @@ const meta = z.object({
 });
 const times = z.object({ start: num, end: num });
 const entry = meta.extend({
-  study: z.enum(["auto", "revision"]).optional(),
+  // Original bounds distinguish a captured interval from manual time and later edits.
+  trace: times
+    .extend({ parts: z.int().positive(), limit: num, stopped: num })
+    .optional(),
+  study: z.enum(["auto", "revision", "study"]).optional(),
+  again: bool.optional(),
   correction: z.enum(["learning", "revision", "auto"]).optional(),
   quality: z.union([z.literal(1), z.literal(2), z.literal(3)]).optional(),
   ...optionalArchive,
@@ -267,12 +291,17 @@ export const lookSchema = z.object({
   accent: bool.default(true),
 });
 export type Look = z.infer<typeof lookSchema>;
+const hour = z.int().min(0).max(23);
 export const atmosphereSchema = z.object({
   haze: num.max(100).default(100),
   paused: bool.default(false),
   speed: num.min(25).max(175).default(100),
   brightness: num.max(150).default(100),
   dim: num.max(90).default(0),
+  cycle: z
+    .tuple([hour, hour, hour, hour])
+    .refine((xs) => xs.every((x, i) => !i || x > xs[i - 1]))
+    .optional(),
   light: z.enum(lights).default("Original"),
   quality: z.enum(["Adaptive", "Battery saver", "High"]).default("Adaptive"),
   lightning: bool.default(false),
@@ -348,7 +377,21 @@ const settings = z.object({
 const named = z.object({ name: id, ...optionalArchive });
 const identity = named.extend({ id });
 const habit = identity.extend({ days: z.array(z.iso.date()) });
-const preset = config.extend(named.shape);
+const preset = config.extend({
+  ...named.shape,
+  favourite: bool.optional(),
+  files: id.optional(),
+  ritual: wallpapers.shape.saved
+    .unwrap()
+    .element.omit({ name: true, archived: true, files: true, motion: true })
+    .extend({
+      subject: str.optional(),
+      kind: z.enum(kinds),
+      ground: wallpapers.shape.ground,
+      snow: bool,
+    })
+    .optional(),
+});
 const savedMix = named.extend({
   levels: mix,
   listening: listening.optional(),
@@ -468,6 +511,8 @@ const intervals = z
   .refine((xs) => xs.every((x, i) => !i || x > xs[i - 1]));
 export const defaults = [1, 3, 7, 15, 30];
 const revision = z.object({
+  autoPlan: bool.default(false),
+  planDate: date.optional(),
   days: intervals.default(() => [...defaults]),
   changes: z.array(z.object({ at: num, before: intervals })).default([]),
   reminder: str.regex(/^$|^(?:[01]\d|2[0-3]):[0-5]\d$/).default(""),
@@ -507,6 +552,12 @@ export const schema = z.object({
   wallpapers: wallpapers.prefault({}),
   studio: studio.default(() => structuredClone(studioDefaults)),
   views: z.array(view),
+  thoughts: z
+    .record(
+      id,
+      z.object({ at: z.int().positive(), text: id, group: str, subject: str }),
+    )
+    .default({}),
   journal: z.record(str, str),
 });
 export type Data = z.infer<typeof schema>;
@@ -592,6 +643,7 @@ export function initial(): Data {
     wallpapers: wallpapers.parse({}),
     studio: structuredClone(studioDefaults),
     views: [],
+    thoughts: {},
     journal: {},
     tasks: [
       "Practice integration problems",
@@ -696,8 +748,21 @@ export function finish(d: Data, now: number) {
         }
       }
     }
-    const study = d.timer.revising ? "revision" : "auto";
-    for (const part of live(d, now)) d.entries.push({ ...part, study });
+    const study = d.timer.revising ? "revision" : "study";
+    const saved = live(d, now);
+    const stopped = d.timer.from ? saved.at(-1)?.end : now;
+    for (const part of saved)
+      d.entries.push({
+        ...part,
+        study,
+        trace: {
+          start: part.start,
+          end: part.end,
+          parts: saved.length,
+          limit: d.timer.limit,
+          stopped: stopped ?? part.end,
+        },
+      });
     d.timer = null;
   }
 }
@@ -776,6 +841,8 @@ export function complete(d: Data, id: string, now: number) {
       done: 0,
       due: origin,
     };
+    delete next.flex;
+    delete next.skipPlan;
     reschedule(next, due);
     if (t.repeat === "Monthly") next.monthDay = anchor;
     d.tasks.push(next);
@@ -901,8 +968,12 @@ export function syncLabels(d: Data) {
         for (const tag of tagsOf(e.tags)) add(tag);
   }
 }
+// A recorded assignment wins. Older rows inherit the task's exam, then the subject's.
 export const projectOf = (d: Data, e: Meta) =>
-  e.project ?? (d.subjects.find((s) => s.id === e.subject)?.project || "");
+  e.project ??
+  (e.task ? d.tasks.find((t) => t.id === e.task)?.project : undefined) ??
+  d.subjects.find((s) => s.id === e.subject)?.project ??
+  "";
 export function verify(d: Data, now = Date.now()) {
   for (const k of Object.keys(records) as Collection[]) {
     const items = collectionRows(d, k);

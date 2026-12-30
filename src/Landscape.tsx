@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { artURL, type Landscape } from "./seasons";
+import { renderHidden } from "./renderVisibility";
+import { lighting, artURL, type Landscape } from "./seasons";
 import { useApp } from "./ui";
 import { amount } from "./backdrop";
 import type { Atmosphere } from "./model";
@@ -30,9 +31,26 @@ export function Vista({
   ready?: () => void;
   paused?: boolean;
 }) {
-  const { d } = useApp();
+  const { d, now } = useApp();
   const reduced = useMedia("(prefers-reduced-motion: reduce)");
   const still = reduced || !d.settings.motion || air.paused || paused;
+  const cycle =
+    d.wallpapers.ground === "Black" || air.paused ? undefined : air.cycle;
+  const economy = still || air.quality === "Battery saver";
+  const [wake, sync] = useState(0);
+  useEffect(() => {
+    if (!cycle) return;
+    const resume = () => {
+      if (!renderHidden()) sync(Date.now());
+    };
+    document.addEventListener("visibilitychange", resume);
+    document.addEventListener("stoic-visibility", resume);
+    return () => {
+      document.removeEventListener("visibilitychange", resume);
+      document.removeEventListener("stoic-visibility", resume);
+    };
+  }, [!!cycle]);
+  const grade = lighting(air.light, cycle, Math.max(wake, now), economy);
   const canvas = useRef<HTMLCanvasElement>(null),
     picture = useRef<HTMLImageElement>(null);
   const engine = useRef<ReturnType<typeof createWeather>>(undefined);
@@ -46,7 +64,7 @@ export function Vista({
       canvas.current!,
       picture.current!,
       scene,
-      { air, intensity, still },
+      { air, intensity, still, grade },
       show,
     );
     engine.current = renderer;
@@ -57,12 +75,12 @@ export function Vista({
     };
   }, [loaded, scene]);
   useLayoutEffect(() => {
-    engine.current?.update({ air, intensity, still });
+    engine.current?.update({ air, intensity, still, grade });
   }, [
     air.brightness,
     air.quality,
     air.lightning,
-    air.light,
+    grade.join(","),
     air.speed,
     intensity,
     still,
@@ -87,7 +105,17 @@ export function Vista({
         }
         style={{
           visibility: fallback ? "visible" : "hidden",
-          filter: "brightness(" + air.brightness + "%)",
+          filter:
+            "brightness(" +
+            air.brightness *
+              (1 +
+                0.04 * grade[0] +
+                0.09 * grade[1] -
+                0.1 * grade[2] -
+                0.54 * grade[3]) +
+            "%) sepia(" +
+            grade[2] * 0.35 +
+            ")",
         }}
         onLoad={() => load(true)}
         onError={() => {

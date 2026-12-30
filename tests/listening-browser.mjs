@@ -89,9 +89,12 @@ try {
   await click("Stop preview Pendulum");
   await click("Close");
   await click("Start focus");
+  // The audio pauses with the timer and returns with it.
   await click("Pause");
-  await p.waitForTimeout(600);
-  assert(await p.evaluate(() => level() > 0.001));
+  await p.waitForTimeout(1500);
+  assert.equal(await p.evaluate(() => level()), 0);
+  await click("Resume");
+  await p.waitForFunction(() => window.level?.() > 0.001);
   await click("Pause audio");
   await p.waitForTimeout(1500);
   assert.equal(await p.evaluate(() => level()), 0);

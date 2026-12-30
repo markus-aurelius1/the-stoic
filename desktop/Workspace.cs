@@ -100,7 +100,7 @@ sealed partial class Workspace : Form {
                 main.CoreWebView2.PostWebMessageAsString(minimized?"app:minimized":"app:restored");
             }
         };
-        FormClosing+=(s,e)=>{exiting=true;delay.Dispose();if(foregroundHook!=IntPtr.Zero)UnhookWinEvent(foregroundHook);HideMini();if(player!=null)player.Close();};
+        FormClosing+=(s,e)=>{exiting=true;if(agenda!=null)agenda.Close();CancelBackup();delay.Dispose();if(foregroundHook!=IntPtr.Zero)UnhookWinEvent(foregroundHook);HideMini();if(player!=null)player.Close();};
     }
     protected override async void OnShown(EventArgs args){
         base.OnShown(args);
@@ -109,12 +109,25 @@ sealed partial class Workspace : Form {
             env=await CoreWebView2Environment.CreateAsync(null,Path.Combine(Launcher.Root,"Profile"));
             await Init(main);
             var core=main.CoreWebView2;
+#if VERIFY
+            if(Array.IndexOf(Environment.GetCommandLineArgs(),"--seed-280")>=0){
+                var old=Path.Combine(Launcher.Root,"previous-web");
+                System.IO.Compression.ZipFile.ExtractToDirectory("release/the-stoic-2.8.0-web.zip",old);
+                core.SetVirtualHostNameToFolderMapping(Host,Path.Combine(old,"the-stoic-2.8.0","dist"),CoreWebView2HostResourceAccessKind.DenyCors);
+            }
+#endif
+            core.ProcessFailed+=(s,e)=>{if(!exiting && e.ProcessFailedKind==CoreWebView2ProcessFailedKind.RenderProcessExited)DisconnectAgenda();};
             core.ContainsFullScreenElementChanged+=(s,e)=>SetFullscreen(core.ContainsFullScreenElement);
             core.WebMessageReceived+=(s,e)=>{
-                if(e.Source.StartsWith(Origin,StringComparison.Ordinal))Message(e.TryGetWebMessageAsString());
+                if(e.Source!=Origin+"index.html")return;
+                string msg;
+                try{msg=e.TryGetWebMessageAsString();}catch(ArgumentException){return;}
+                if(msg!=null)Message(msg);
             };
             core.NavigationStarting+=(s,e)=>{
                 if(e.Cancel)return;
+                DisconnectAgenda();
+                CancelBackup();
                 SetFullscreen(false);
                 HideMini();
                 if(player!=null)player.Close();
@@ -130,6 +143,7 @@ sealed partial class Workspace : Form {
     void SetFullscreen(bool enabled){
         if(exiting || enabled==fullscreen)return;
         fullscreen=enabled;
+        UpdatePin();
         SuspendLayout();
         try {
             if(enabled){
@@ -177,7 +191,7 @@ sealed partial class Workspace : Form {
                         var v=View();
                         radio=v;
                         f.Controls.Add(v);
-                        f.FormClosed+=(a,b)=>{if(player==f){player=null;radio=null;}};
+                        f.FormClosed+=(a,b)=>{if(player==f){player=null;radio=null;UpdatePin();}};
                         f.FormClosing+=(a,b)=>{
                             if(!exiting && b.CloseReason==CloseReason.UserClosing && v.CoreWebView2!=null)
                                 v.CoreWebView2.ExecuteScriptAsync("window.dispatchEvent(new Event('pagehide'))");
@@ -200,6 +214,8 @@ sealed partial class Workspace : Form {
     [DllImport("user32.dll")] static extern bool ReleaseCapture();
     [DllImport("user32.dll")] static extern IntPtr SendMessage(IntPtr w,int msg,IntPtr a,IntPtr b);
     void Message(string msg){
+        if(msg.StartsWith("agenda-",StringComparison.Ordinal)){AgendaMessage(msg);return;}
+        if(msg.StartsWith("backup ",StringComparison.Ordinal)){FolderMessage(msg);return;}
         if(msg=="app:ready"){WatchForeground();return;}
         if(msg.StartsWith("mini-show ",StringComparison.Ordinal)){ShowMini(msg.Substring(10));return;}
         if(msg=="mini-hide"){HideMini();return;}
@@ -216,6 +232,7 @@ sealed partial class Workspace : Form {
                 player.TopMost=false;
                 player.Owner=this;
                 pinned=false;
+                UpdatePin();
                 Activate();
             }
             AlignRadio();
@@ -231,6 +248,7 @@ sealed partial class Workspace : Form {
                 player.TopMost=true;
                 player.MinimumSize=new Size((int)(280*scale),(int)Math.Ceiling(278*scale));
                 pinned=true;
+                UpdatePin();
                 player.Activate();
             }
         }else if(pinned && pieces.Length==3 && (pieces[0]=="move" || pieces[0]=="size")){

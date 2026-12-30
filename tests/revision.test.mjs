@@ -18,6 +18,7 @@ import {
   uid,
   blank,
 } from "../src/model.ts";
+import { dayPlan } from "../src/planning.ts";
 import { activity, outlook, recency } from "../src/learning.ts";
 import {
   indexFor,
@@ -61,7 +62,7 @@ function read(d) {
 }
 test("calendar gaps, late anchor, missed stages and extension without rewritten history", () => {
   const d = initial();
-  for (const i of [0, 1, 3, 10]) visit(d, i);
+  for (const i of [0, 1, 3, 10]) visit(d, i, 20, d.tasks[0], i !== 0);
   let k = read(d);
   assert.equal(k.next, date(18));
   assert.deepEqual(
@@ -70,10 +71,10 @@ test("calendar gaps, late anchor, missed stages and extension without rewritten 
   );
   assert.equal(k.events[2].kind, "Overdue revision");
   assert.equal(indexFor(d, date(90)).ready.length, 1);
-  visit(d, 90);
+  visit(d, 90, 20, d.tasks[0], true);
   k = read(d);
   assert.equal(k.next, date(105));
-  visit(d, 105);
+  visit(d, 105, 20, d.tasks[0], true);
   assert.equal(read(d).next, "");
   schedule(d, [1, 3, 7, 15, 30, 60, 90, 180], at(106));
   assert.equal(read(d).next, date(135));
@@ -113,7 +114,8 @@ test("one qualifying timer, paused segments, duplicate finish, correction and hi
   assert.equal(read(restarted).stage, 0);
   correct(restarted, k.events[0], "revision");
   restarted.entries[1].end -= MIN + 1;
-  assert.equal(read(restarted).stage, 0);
+  assert.equal(read(restarted).stage, 1);
+  assert.equal(read(restarted).revision, 3 * MIN - 1);
   restarted.entries.splice(0);
   assert.equal(read(restarted), undefined);
 });
@@ -130,7 +132,7 @@ test("late evening, DST transitions, pauses over midnight and daily analytics", 
       assert.equal(read(d).next, date);
       assert.equal(gap(date, add(date, 1)), 1);
       const t = midnight(add(date, 1));
-      visit(d, 0, 20, d.tasks[0], false, t - 10 * MIN);
+      visit(d, 0, 20, d.tasks[0], true, t - 10 * MIN);
       assert.equal(read(d).stage, 1);
       assert.equal(read(d).next, add(date, 3));
       const summary = activity(d, d.knowledge, date, date);
@@ -154,11 +156,11 @@ test("abandoned, early, partial, explicit, non-focus and accidental activity", (
   visit(d, 0, 0.1);
   assert.equal(read(d), undefined);
   visit(d, 1);
-  visit(d, 2, 2, d.tasks[0], true);
+  visit(d, 2, 2, d.tasks[0], false);
   begin(d, at(3), { task: d.tasks[0].id }, true);
   discard(d, at(3) + 30 * MIN);
   assert.equal(read(d).stage, 0);
-  visit(d, 4);
+  visit(d, 4, 20, d.tasks[0], true);
   visit(d, 5, 8);
   visit(d, 6, 3, d.tasks[0], true);
   visit(d, 7, 3, d.tasks[0], true);
@@ -191,7 +193,7 @@ test("distinct IDs, parent and recurring members, changing metadata, trash and r
   const k = read(d);
   assert.equal(k.total, 80 * MIN);
   assert.equal(d.knowledge.length, 2);
-  assert.equal(activity(d, d.knowledge, date(0), date(4)).learned, 100 * MIN);
+  assert.equal(activity(d, d.knowledge, date(0), date(4)).learned, 120 * MIN);
   assert.equal(k.id, indexFor(d, date(8)).byTask.get(next.id).id);
   assert.equal(indexFor(d, date(8)).ready.length, 2);
   d.subjects[0].inactive = true;
@@ -255,7 +257,7 @@ test("recommendations and voluntary dates never change planner fields or goals",
 test("IndexedDB change, undo, reload, archive and JSON round trip", async () => {
   let d = await change(await load(), (v) => {
     visit(v, 0);
-    visit(v, 1);
+    visit(v, 1, 20, v.tasks[0], true);
   });
   d = await change(d, (v) => {
     v.revision.reminder = "08:30";
@@ -302,6 +304,11 @@ test("5000 topics and 30000 sessions reuse unchanged histories", () => {
   assert.equal(index.active.length, 5000);
   assert.equal(index, indexFor(first, "2027-01-01"));
   const elapsed = performance.now() - time;
+  const plan = dayPlan(first, midnight("2027-01-01") + 8 * HOUR);
+  assert.equal(plan.ready.length, 5000);
+  assert.equal(plan.picks.length, 5000);
+  assert.ok(plan.planned <= plan.capacity);
+  assert.ok(plan.shortfall > 0);
   const next = structuredClone(first);
   next.entries.pop();
   syncKnowledge(next, first);

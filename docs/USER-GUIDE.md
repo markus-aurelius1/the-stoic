@@ -1,4 +1,4 @@
-# The Stoic 2.1.0 user guide
+# The Stoic 2.9.0 user guide
 
 ## Before upgrading on Windows
 
@@ -10,6 +10,20 @@ From 2.0.0, save a full backup under **Settings → Your data → Data and stora
 2. Close the old app before opening 2.1.0. The first launch upgrades your workspace. Older illustrated scenes switch to drawn backdrops. Your own images, videos and saved setups carry over.
 3. To go back, export any new work separately in **Settings → Your data → Data and storage**, then close 2.1.0. Open the saved 1.4.0 executable. In **Settings → Data & Storage**, use **Restore JSON backup or .stoic archive**, choose your pre-upgrade file, check the preview and click **Restore backup**. If recovery opens instead, choose **Restore a JSON backup or .stoic archive** and confirm. Restoring replaces your workspace with the saved copy. Work done since then will be missing. Keep both backups.
 
+## Daily agenda on Windows
+
+Open **Settings → Timer → Show agenda**. The frameless companion opens on demand. Drag the grip at the top to move it or the corner to resize. You can also tab to either grip and use arrow keys. Hide and close both leave your workspace running. Reopen it in Settings. Pinning yields to the mini timer, pinned radio and Focus fullscreen.
+
+Select your time for Today, the next task to edit it, or reviews to open the queue. **Return to session** brings Focus forward. Task names start hidden. Use the eye to reveal or hide them. Your journal and timer controls stay in the workspace.
+
+## Scheduled backups
+
+Go to **Settings → Your data → Data and storage → Scheduled backups**. Choosing a local folder enables the first backup. The default is daily with seven copies. You can choose another interval or retention count and use **Back up now**. The app checks for missed backups on launch and while open. It retries failures after an hour. If a browser needs permission again, choose **Back up now**. Where folder access is unavailable, download a media archive manually.
+
+A .stoic archive contains workspace records, reviews, calendars, rituals, settings, Trash, private notes and saved imported media. **The files are unencrypted.** If you choose a folder that another app syncs, that app can copy these files elsewhere. The Stoic writes locally. Undo history, device permissions, window placements, rolling snapshots and offline sound packs stay separate. Stop backups to leave existing files in place. A new destination starts its own retention history. After interruption you may find a .partial file. Choose a verified .stoic archive for recovery.
+
+Finish or discard your current timer before restoring. Select the JSON or .stoic file, check the date, version, counts, saved timer and media, then choose **Restore backup**. Older exports may lack dates, checksums or media. To return to your previous workspace, open **Automatic snapshots** and choose the copy from just before restoration. A factory reset clears the local snapshots and backup schedule.
+
 ## Set up Focus
 
 Write what you plan to finish and press Enter. Press **C** to capture a task without pausing. During the final two minutes of a focus countdown outside Exam mode, choose **Add 5 min** to extend it. On Windows, timer progress stays inside the app and mini timer.
@@ -18,7 +32,7 @@ After finishing, press **1**, **2** or **3** for Scattered, Steady or Deep. You 
 
 Choose **Timer**, **Pomodoro** or **Stopwatch**. For a countdown, click the digits and type from the right. For example, `2500` sets 25 minutes. Press Enter to keep the time or Escape to cancel. **More options** opens advanced timer settings. **Clock** simply shows the local time and date without recording a session.
 
-Press **F** for full screen. The tools fade after four seconds while timing. Move the pointer or press Tab to bring them back, or turn off **Settings → Focus screen → Fade controls while running**.
+Press **F** for full screen. It stays on while you move between tabs; press **Esc**, or return to Focus and select **Exit**, to leave it. The tools fade after four seconds while timing. Move the pointer or press Tab to bring them back, or turn off **Settings → Focus screen → Fade controls while running**.
 
 ### Backdrops
 
@@ -36,7 +50,7 @@ Choose **Your image** to add a picture or video. **Backdrop → Wallpapers** ope
 
 ### Ticking
 
-Press **S** or choose **Sound**, then select **Ticking**. Ticking starts off. Try **Wristwatch** for a fast beat, **Pocket watch** for a slightly slower one or **Mantel clock** for one tick a second. Adjust **Ticking volume**. Pausing stops the beat. Select **Also tick during breaks** to hear it then, or choose **Off** for silence. Ticking works offline. Choose tracks and soundscapes in **Ambience**. Use **Mixer** for individual layer volumes, solo, mute, warmth and note density. The master volume stays at the bottom of Sound Studio.
+Press **S** or choose **Sound**, then select **Ticking**. Ticking starts off. Try **Wristwatch** for a fast beat, **Pocket watch** for a slightly slower one or **Mantel clock** for one tick a second. Press the play button beside a clock to preview it. Adjust **Ticking volume**. Pausing the timer pauses the ticking, music and ambience, and resuming the timer brings them back; press play in the meantime to keep listening. Piano recordings are in **Ambience → Deep Focus** and lo-fi stations are in **Radio**. Select **Also tick during breaks** to hear it then, or choose **Off** for silence. Ticking works offline. Choose tracks and soundscapes in **Ambience**. Use **Mixer** for individual layer volumes, solo, mute, warmth and note density. The master volume stays at the bottom of Sound Studio.
 
 ### Quotes and their sources
 
@@ -102,7 +116,7 @@ The browser needs your click to open a floating window. With **Show the mini tim
 - **Sound Studio → Your music → New playlist** lets you create playlists from local audio, built-in piano and supported radio or YouTube stations. Drag tracks into order and choose Play once or Repeat. Play advances on track end and skips failed sources. The live station limit defaults to 1,500 seconds of playback per station. Set zero to wait until the station ends. Resume starts at the most recently played track. The app starts quietly after a restart. Embedded players may require a separate Play click. Use **Settings → Your data → Manage records** to rename, duplicate, edit or archive playlists, mixes, preferences and custom wallpapers. Built-in media is read-only. Use the download controls for offline packs.
 - **Ctrl/Cmd K** opens commands. **M** adds manual time. **Ctrl/Cmd Z** undoes changes and **Ctrl/Cmd Shift Z** redoes them outside editors. **Ctrl/Cmd Y** also redoes a change. The last 100 edits persist across launches on this device. Timer transitions and automatic music or wallpaper updates do not add edits. The next manual edit replaces the redo branch. Use **Settings → Your data → Data and storage → Edit history** to review recent changes or clear the history. Reset, workspace replacement, permanent deletion and Trash expiry clear the history. Exported workspaces exclude undo history and local snapshots.
 - **Trash** holds related records as a group. Review items can recover single entries from a larger deletion. Restoring linked records in either order reconnects unchanged relationships. Shared tag, topic, station and mix changes restore as groups. Resolve overlapping times or reused unique names before retrying a restore. Cleanup defaults to Never. Permanent removal cannot be undone, but an existing backup can still contain deleted records.
-- **Settings → Your data → Download options** opens the backup section. **Data and storage** offers full JSON and binary .stoic archives, restore, session and daily statistics CSVs, rolling local snapshots and individual resets. An analytics reset starts a new reporting period without deleting recorded time. A goal reset restarts streaks. Reset The Stoic removes local snapshots, Trash, downloaded assets and records after typed confirmation. It reinstates the four starter subjects and tasks. The installed application and independently exported files remain.
+- **Settings → Your data → Data and storage** offers full JSON and binary .stoic archives, restore, session and daily statistics CSVs, rolling local snapshots and individual resets. An analytics reset starts a new reporting period without deleting recorded time. A goal reset restarts streaks. Reset The Stoic removes local snapshots, Trash, downloaded assets and records after typed confirmation. It reinstates the four starter subjects and tasks. The installed application and independently exported files remain.
 
 ## Storage, recovery and privacy
 

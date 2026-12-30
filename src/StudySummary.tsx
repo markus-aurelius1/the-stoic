@@ -1,28 +1,9 @@
 import { useApp, Tabs } from "./ui.tsx";
 import { useState } from "react";
 import { subjectName, taskName, type Entry } from "./model.ts";
-import { insights, groups, total, workTime, share } from "./analysis.ts";
+import { groups, total, workTime, share } from "./analysis.ts";
 import { segments, subjectColor } from "./Charts.tsx";
-export function Insights({
-  from,
-  to,
-  rows,
-}: {
-  from: string;
-  to: string;
-  rows: Entry[];
-}) {
-  const { d, now } = useApp();
-  return (
-    <section className="insights">
-      <h2>Study insights</h2>
-      {insights(d, rows, from, to, now).map((text) => (
-        <p key={text}>{text}</p>
-      ))}
-    </section>
-  );
-}
-
+export { Insights } from "./StudyDecisions";
 /** Each subject or task as one bar. Bars share a scale, so lengths compare. */
 export function Allocation({ rows }: { rows: Entry[] }) {
   const { d, open } = useApp(),

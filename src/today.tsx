@@ -1,7 +1,9 @@
+import { applyPlan, dayPlan, type DayPlan } from "./planning";
+import { calendarTasks } from "./calendar";
 import { DayRibbon } from "./DayRibbon.tsx";
 import { off, format, day, type Entry } from "./model.ts";
 import { runway } from "./pace.ts";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import {
   Plus,
   ChevronLeft,
@@ -17,6 +19,7 @@ import {
 } from "lucide-react";
 import { useApp, Bar, Dialog, Field, Footer, Check, Tabs } from "./ui";
 import {
+  blank,
   title,
   time,
   week,
@@ -110,7 +113,10 @@ function WeekDial() {
   const { d, rows, today, open } = useApp(),
     start = week(today),
     end = add(start, 6),
-    byDay = daily(focus(inRange(rows, start, end)));
+    byDay = useMemo(
+      () => daily(focus(inRange(rows, start, end))),
+      [rows, start, end],
+    );
   return (
     <div className="week-dial" role="group" aria-label="Daily focus this week">
       {dates(start, end).map((date) => {
@@ -153,15 +159,22 @@ function WeekDial() {
   );
 }
 export function Today() {
-  const { d, rows, today, now, save, open, go, start, toggle, stop } = useApp(),
+  const { d, today, now, save, open, go, start, toggle, stop } = useApp(),
     s = d.settings,
     goal = off(s, today) ? 0 : s.goal * HOUR,
-    tasks = dueToday(
-      d.tasks.filter((t) => available(d, t)),
-      today,
-    ).sort((a, b) => Number(!!a.done) - Number(!!b.done)),
-    next = tasks.find((t) => !t.done && !t.event),
-    r = inRange(rows, today),
+    tasks = useMemo(
+      () =>
+        dueToday(
+          d.tasks.filter((t) => available(d, t)),
+          today,
+        ).sort((a, b) => Number(!!a.done) - Number(!!b.done)),
+      [d, today],
+    ),
+    plan = useMemo(() => dayPlan(d, now), [d, Math.floor(now / MIN)]),
+    next = plan.next,
+    savedToday = useMemo(() => inRange(d.entries, today), [d.entries, today]),
+    savedFocus = useMemo(() => total(focus(savedToday)), [savedToday]),
+    r = d.timer ? [...savedToday, ...inRange(live(d, now), today)] : savedToday,
     f = focus(r),
     show = (i: number) => !s.hidden.includes(widgets[i]),
     [stamp, tick] = useState(Date.now);
@@ -171,8 +184,7 @@ export function Today() {
     return () => clearInterval(id);
   }, [d.timer?.from]);
   const n =
-      total(focus(inRange(d.entries, today))) +
-      total(focus(inRange(live(d, Math.max(now, stamp)), today))),
+      savedFocus + total(focus(inRange(live(d, Math.max(now, stamp)), today))),
     events = [
       ...r.map((x) => ({
         id: x.id,
@@ -185,8 +197,8 @@ export function Today() {
           open(entry ? { type: "entry", entry } : { type: "notes" });
         },
       })),
-      ...tasks
-        .filter((t) => t.at && t.due === today)
+      ...calendarTasks(d, today)
+        .filter((t) => available(d, t) && t.at && t.due === today)
         .map((task) => ({
           id: task.id,
           at: Date.parse(today + "T" + task.at),
@@ -289,30 +301,7 @@ export function Today() {
           </section>
         )}
         <section>
-          {next && !d.timer && show(1) && (
-            <>
-              <h2>Up next</h2>
-              <div className="row between line">
-                <b>{next.name}</b>
-                <button
-                  className="primary"
-                  onClick={() =>
-                    start({
-                      subject: next.subject,
-                      task: next.id,
-                      title: next.name,
-                      kind: "Focus",
-                      tags: next.tags,
-                      description: "",
-                      notes: "",
-                    })
-                  }
-                >
-                  Start
-                </button>
-              </div>
-            </>
-          )}
+          <DailyPlan plan={plan} />
           {show(3) && (
             <>
               <h2>
@@ -382,6 +371,166 @@ export function Today() {
       value.trim() ? "Reflection saved" : "Reflection cleared",
     );
   }
+}
+function DailyPlan({ plan }: { plan: DayPlan }) {
+  const { d, go, open, save, start } = useApp();
+  const {
+    next,
+    picks,
+    ready,
+    capacity,
+    planned,
+    reserved,
+    shortfall,
+    unplaced,
+  } = plan;
+  const [limit, more] = useState(12);
+  const apply = (auto: boolean) =>
+    save(
+      (v) => {
+        if (v.rev !== d.rev || v.timer)
+          throw Error("Plan changed. Check the preview again.");
+        v.revision.autoPlan = auto;
+        applyPlan(v, plan);
+      },
+      auto ? "Daily plan enabled" : "Plan applied",
+    );
+  return (
+    <div className="daily-plan">
+      <div className="row between wrap">
+        <h2>Up next</h2>
+        <button className="plain" onClick={() => go("Revision")}>
+          {ready.length} {ready.length === 1 ? "review" : "reviews"} due
+        </button>
+      </div>
+      {next && !d.timer ? (
+        <div className="row between wrap">
+          <div className="plan-title">
+            <b>{next.task.name}</b>
+            <small>{next.reason}</small>
+            <small>
+              {time(next.start!)} · {next.minutes} min · {next.basis}
+            </small>
+          </div>
+          <button
+            className="primary"
+            onClick={() =>
+              start(
+                {
+                  ...blank,
+                  subject: next.task.subject,
+                  project: next.exam?.id,
+                  task: next.task.id,
+                  tags: next.task.tags,
+                  round: 1,
+                },
+                next.review,
+              )
+            }
+          >
+            <Play />
+            {next.review ? "Revise" : "Start"}
+          </button>
+        </div>
+      ) : (
+        <p>
+          {d.timer
+            ? "Session in progress"
+            : plan.rest
+              ? "Rest day"
+              : picks.length
+                ? "No work fits the remaining time."
+                : "Nothing pending today."}
+        </p>
+      )}
+      <div>
+        <small>
+          {planned} min planned / {capacity} min available
+          {reserved > 0 && " · " + reserved + " min reserved"}
+        </small>
+        <Bar n={planned} max={capacity || 1} />
+      </div>
+      {plan.conflict > 0 && (
+        <strong className="plan-alert">
+          Calendar blocks overlap by {plan.conflict} min.
+        </strong>
+      )}
+      {shortfall > 0 && (
+        <strong className="plan-alert">Short by {shortfall} min today</strong>
+      )}
+      {unplaced > shortfall && (
+        <small>
+          {unplaced} min of due work cannot fit in the available gaps.
+        </small>
+      )}
+      <details>
+        <summary>Preview daily plan</summary>
+        <p>
+          Time left to your goal, limited by free time until midnight. Only
+          flexible blocks can move. Drag a block or edit its time to lock it.
+        </p>
+        {picks.slice(0, limit).map((p) => (
+          <button
+            key={p.task.id}
+            className="plan-item"
+            onClick={() =>
+              open(
+                p.review
+                  ? { type: "knowledge", id: p.k!.id }
+                  : { type: "task", task: p.task },
+              )
+            }
+          >
+            <span>{p.start ? time(p.start) : "No fit"}</span>
+            <span>
+              <b>
+                {p.review ? "Review · " : ""}
+                {p.task.name}
+              </b>
+              <small>{p.reason}</small>
+              <small>
+                {p.minutes} min · {p.basis} ·{" "}
+                {p.fixed
+                  ? "Fixed"
+                  : plan.slots.has(p.task.id)
+                    ? "Flexible"
+                    : "Suggestion only"}
+              </small>
+            </span>
+          </button>
+        ))}
+        {picks.length > limit && (
+          <button onClick={() => more(limit + 20)}>More tasks</button>
+        )}
+        <div className="row wrap">
+          <button
+            disabled={!!d.timer}
+            onClick={() => apply(d.revision.autoPlan)}
+          >
+            Apply to calendar
+          </button>
+          <button
+            role="switch"
+            aria-checked={d.revision.autoPlan}
+            disabled={!!d.timer}
+            onClick={() =>
+              d.revision.autoPlan
+                ? save((v) => {
+                    v.revision.autoPlan = false;
+                  }, "Automatic planning off")
+                : apply(true)
+            }
+          >
+            Auto replan · {d.revision.autoPlan ? "On" : "Off"}
+          </button>
+        </div>
+        <small>
+          Auto replan applies this plan and updates flexible blocks after missed
+          work or new activity. Undo with Ctrl Z.
+        </small>
+      </details>
+    </div>
+  );
 }
 export function Targets() {
   const { d, save, open } = useApp(),

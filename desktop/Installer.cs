@@ -6,7 +6,7 @@ using System.Threading;
 using System.Diagnostics;
 [assembly:AssemblyTitle("The Stoic Setup")]
 [assembly:AssemblyProduct("The Stoic")]
-[assembly:AssemblyVersion("2.8.0.0")]
+[assembly:AssemblyVersion("2.9.0.0")]
 static class Installer {
     [STAThread] static void Main(string[] args) {
         Application.EnableVisualStyles();
@@ -30,15 +30,14 @@ static class Installer {
                 if(app.GetName().Name!="The Stoic" || app.GetName().Version!=Assembly.GetExecutingAssembly().GetName().Version)throw new IOException("Application payload is invalid.");
                 if(File.Exists(backup))File.Delete(backup);
                 if(File.Exists(target))File.Replace(next,target,backup);else File.Move(next,target);
-                if(!verify){
+                {
                     dynamic shell=Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell"));
-                    foreach(string folder in new[]{Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory),Environment.GetFolderPath(Environment.SpecialFolder.Programs)}){
+                    foreach(string folder in verify?new[]{Path.Combine(root,"Desktop"),Path.Combine(root,"Programs")}:new[]{Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory),Environment.GetFolderPath(Environment.SpecialFolder.Programs)}){
+                        if(verify)Directory.CreateDirectory(folder);
                         dynamic shortcut=shell.CreateShortcut(Path.Combine(folder,"The Stoic.lnk"));
                         shortcut.TargetPath=target;shortcut.WorkingDirectory=root;shortcut.IconLocation=target+",0";shortcut.Description="Focus, time management and personal progress";shortcut.Save();
                     }
                 }
-                // Only versioned Stoic executables in our own install directory are superseded.
-                foreach(string old in Directory.GetFiles(root,"TheStoic-*-win-x64.exe"))File.Delete(old);
                 if(File.Exists(backup))File.Delete(backup);
                 File.WriteAllText(Path.Combine(root,"installed-version.txt"),app.GetName().Version.ToString(3));
             }

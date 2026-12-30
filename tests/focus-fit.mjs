@@ -11,7 +11,7 @@ if (!server.listening) await once(server, "listening");
 const url = "http://127.0.0.1:" + server.address().port;
 const log = [],
   errors = [];
-const output = "tmp/fit-280";
+const output = "tmp/fit-290";
 await mkdir(output, { recursive: true });
 const browser = await chromium.launch({
   channel: process.env.STOIC_BROWSER || "msedge",
@@ -125,6 +125,11 @@ try {
             }
             boxes[name] = b.toJSON();
           }
+          if (root.scrollWidth > innerWidth)
+            for (const el of document.querySelectorAll(".studio *")) {
+              if (el.getBoundingClientRect().right > innerWidth + 1)
+                issues.push("spill " + el.tagName + "." + el.className);
+            }
           const dx = root.scrollWidth - innerWidth,
             dy = root.scrollHeight - innerHeight;
           if (dx || dy || scrollY || scrollX)
@@ -156,9 +161,15 @@ try {
     const d = initial();
     d.settings.scene = "plain";
     d.settings.follow = false;
+    // Keep hit targets exposed while sweeping many sizes. The native suite checks fading.
+    d.settings.fade = false;
     d.draft.task = d.tasks[0].id;
     d.draft.subject = d.tasks[0].subject;
-    d.draft.title = "Review yesterday’s notes";
+    d.draft.title =
+      "Review yesterday’s notes on algebra and differential equations ".repeat(
+        2,
+      );
+    d.tasks[0].name = "Integration exercises for the final exam ".repeat(3);
     const matrix = async (state, stress = false) => {
       for (const [w, h] of displays) {
         for (const [mode, width, height] of [
@@ -177,6 +188,11 @@ try {
     };
     await install(d);
     await matrix("idle");
+    await p.locator(".edit-clock").click();
+    await p.locator(".digits.editor").waitFor();
+    await matrix("editing");
+    await p.keyboard.press("Escape");
+    await p.locator(".digits.editor").waitFor({ state: "hidden" });
     await click("Start focus");
     await p.locator("[data-state=running]").waitFor();
     await matrix("running");

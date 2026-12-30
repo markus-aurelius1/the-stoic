@@ -55,12 +55,6 @@ try {
       await click("Favourites");
       await page.locator(".scene-choice").first().waitFor();
     }
-    if (i === 1) {
-      await page.context().setOffline(false);
-      await page.getByRole("button", { name: /^Play .*Renewal/ }).click();
-      await page.waitForTimeout(1000);
-      await page.context().setOffline(true);
-    }
     if (i === 3) await shot("studio");
     await click(s.name);
     await page

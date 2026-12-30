@@ -811,3 +811,21 @@
     background: var(--raise);
   }
 }
+
+/* Breathing room where a heading or figure meets the control under it. */
+.pagehead p + button {
+  margin-top: 10px;
+}
+.goalSection > h2 + button,
+.goalSection > .row + .row,
+.activity > .row + .figure,
+.figure + :not(p) {
+  margin-top: 14px;
+}
+.progresspage .bests + * {
+  margin-top: 32px;
+}
+/* Side-by-side sections share one title line. */
+.spread:not(.heroGrid) {
+  align-items: start;
+}

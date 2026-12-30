@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.9.0 — Daily agenda and recovery
+
+- Pause music and ambience with the timer, and bring them back when it resumes.
+- List each sound once in Sound Studio: one card per clock, piano and generated music together under Deep Focus, and stations under Radio.
+- Open a private daily agenda on Windows with goal progress, planned work and the review queue.
+- Schedule verified folder backups with retention and preview workspace contents before restoring.
+- Plan reviews and exam preparation, save Focus rituals, capture thoughts privately and replay study days.
+- Full screen now stays on when you move from Focus to Today, Tasks or another tab. Press Esc to leave it from any tab.
+- Line up the contents of opened sections under their labels, use one chevron for them everywhere, and give crowded Progress, Settings and Revision rows more room.
+- Keep Focus lettering readable over bright or busy backdrops: each block switches between light and dark ink, with soft shade only where needed.
+
 ## 2.3.0 — Study music and floating timer
 
 - Add five evolving offline pieces with sampled piano, harp and cello, seven recorded clocks, and an illustrated music library.

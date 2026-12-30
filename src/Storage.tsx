@@ -1,3 +1,4 @@
+import { FolderSchedule } from "./FolderSchedule";
 import { useEffect, useState } from "react";
 import {
   ArchiveRestore,
@@ -54,6 +55,49 @@ export function statistics(d: Data) {
         ].join(","),
       ),
   ].join("\r\n");
+}
+export function BackupPreview({ copy }: { copy: Snapshot }) {
+  const d = copy.data;
+  const files = copy.media?.reduce(
+    (n, [, value]) =>
+      n +
+      (value instanceof File ? 1 : Number(!!value.song) + Number(!!value.art)),
+    0,
+  );
+  return (
+    <div className="stack">
+      <small>
+        {copy.createdAt
+          ? new Date(copy.createdAt).toLocaleString()
+          : "Date unavailable"}{" "}
+        · {copy.appVersion ? "The Stoic " + copy.appVersion : "Earlier backup"}{" "}
+        · Schema {copy.sourceVersion ?? d.version}
+      </small>
+      <b>
+        {d.entries.length} time entries, {count(d.entries)} sessions,{" "}
+        {d.tasks.length} tasks, {d.subjects.length} subjects, {d.trash.length}{" "}
+        in Trash
+      </b>
+      <span>
+        {d.knowledge.reduce((n, k) => n + k.events.length, 0)} reviews ·{" "}
+        {d.tasks.filter((t) => t.event).length} events ·{" "}
+        {Object.keys(d.journal).length} journal entries ·{" "}
+        {Object.keys(d.thoughts).length} thoughts ·{" "}
+        {d.presets.filter((p) => p.ritual).length} rituals
+      </span>
+      <span>
+        {files === undefined
+          ? "Legacy copy. Imported files are not included."
+          : files + " media attachments included."}{" "}
+        {d.timer ? "The saved timer will also be restored." : ""}
+      </span>
+      {!!copy.missing?.length && (
+        <strong>
+          {copy.missing.length} missing media records cannot be recovered.
+        </strong>
+      )}
+    </div>
+  );
 }
 export function Storage() {
   const { d, radio, modal, open, save, toast, undo } = useApp();
@@ -138,26 +182,8 @@ export function Storage() {
               </h3>
               {copy ? (
                 <>
-                  <b>
-                    {copy.data.entries.length} time entries,{" "}
-                    {copy.data.tasks.length} tasks, {copy.data.subjects.length}{" "}
-                    subjects, {copy.data.trash.length} in Trash
-                  </b>
-                  {!!copy.missing?.length && (
-                    <strong>
-                      {copy.missing.length} previously missing media files
-                      cannot be recovered with this backup.
-                    </strong>
-                  )}
-                  <p>
-                    This replaces your entire workspace.{" "}
-                    {copy.media
-                      ? copy.media.length + " media records included."
-                      : "Legacy copy. Imported files are not included."}{" "}
-                    {copy.data.timer
-                      ? "The saved timer will also be restored."
-                      : ""}
-                  </p>
+                  <BackupPreview copy={copy} />
+                  <p>This replaces your entire workspace.</p>
                 </>
               ) : (
                 <p>{resetLabels[reset!][1]}</p>
@@ -244,11 +270,11 @@ export function Storage() {
               </h3>
               <small>
                 Saved in {radio.pin ? "the Windows app" : "this browser"} on
-                this device. Full JSON includes imported media, settings and
-                Trash. Keep this private file somewhere safe. Offline sound
-                packs can be downloaded again. For large libraries, choose the
-                .stoic archive. It contains the full workspace and checks media
-                in small chunks.
+                this device. Backups are unencrypted. Full JSON includes
+                imported media, settings and Trash. Keep this private file
+                somewhere safe. Offline sound packs can be downloaded again. For
+                large libraries, choose the .stoic archive. It contains the full
+                workspace and checks media in small chunks.
               </small>
               <div className="row wrap">
                 <button
@@ -266,6 +292,7 @@ export function Storage() {
                   </button>
                 )}
               </div>
+              <FolderSchedule />
               <label>
                 Restore JSON backup or .stoic archive
                 <input

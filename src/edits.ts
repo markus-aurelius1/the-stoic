@@ -19,6 +19,7 @@ type Section =
   | "wallpapers"
   | "studio"
   | "draft"
+  | "thoughts"
   | "journal"
   | "timer";
 type Fields = Record<string, unknown>;
@@ -71,6 +72,7 @@ const sections: Section[] = [
   "wallpapers",
   "studio",
   "draft",
+  "thoughts",
   "journal",
   "timer",
 ];

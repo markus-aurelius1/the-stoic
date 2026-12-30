@@ -292,6 +292,35 @@ summary {
 summary:hover {
   color: var(--accent-text);
 }
+
+/* Everything a toggle opens lines up with its label, not with its arrow. The
+   arrow has a fixed width and hangs in the space before the label. */
+details:not(.sessionGroup, .rev-trail details) {
+  --toggle-inset: 18px;
+  padding-inline-start: var(--toggle-inset);
+}
+details:not(.sessionGroup, .rev-trail details) > summary {
+  list-style: none;
+  margin-inline-start: calc(-1 * var(--toggle-inset));
+}
+details:not(.sessionGroup, .rev-trail details)
+  > summary::-webkit-details-marker {
+  display: none;
+}
+details:not(.sessionGroup, .rev-trail details) > summary::before {
+  content: "";
+  display: inline-block;
+  box-sizing: border-box;
+  width: 7px;
+  height: 7px;
+  margin: 0 8px 1px 3px;
+  border: solid currentColor;
+  border-width: 1.5px 1.5px 0 0;
+  rotate: 45deg;
+}
+details:not(.sessionGroup, .rev-trail details)[open] > summary::before {
+  rotate: 135deg;
+}
 b,
 strong {
   font-weight: 600;

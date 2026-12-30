@@ -13,6 +13,30 @@ export const lights = [
   "Sunset",
   "Night",
 ] as const;
+// The four components are the existing Morning, Afternoon, Sunset and Night grades.
+export function lighting(
+  light: (typeof lights)[number],
+  cycle: readonly number[] | undefined,
+  stamp: number,
+  still = false,
+) {
+  const weights = [0, 0, 0, 0];
+  if (!cycle) {
+    if (light !== "Original") weights[lights.indexOf(light) - 1] = 1;
+    return weights;
+  }
+  const date = new Date(stamp),
+    hour = date.getHours() + date.getMinutes() / 60;
+  const i = cycle.findLastIndex((h) => h <= hour);
+  const phase = i < 0 ? 3 : i;
+  const progress = still
+    ? 1
+    : Math.min(1, hour + (i < 0 ? 24 : 0) - cycle[phase]);
+  const blend = progress * progress * (3 - 2 * progress);
+  weights[phase] = blend;
+  weights[(phase + 3) % 4] = 1 - blend;
+  return weights;
+}
 type Rect = [number, number, number, number];
 export type Landscape = {
   id: string;

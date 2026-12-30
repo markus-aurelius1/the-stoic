@@ -21,5 +21,7 @@ export default defineConfig({
       ],
     },
   ],
-  build: { rollupOptions: { input: ["index.html", "mini.html"] } },
+  build: {
+    rollupOptions: { input: ["index.html", "mini.html", "agenda.html"] },
+  },
 });

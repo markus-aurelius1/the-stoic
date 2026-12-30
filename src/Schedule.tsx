@@ -246,6 +246,15 @@ export function Schedule({
             if (!moved.current) return;
             void save((v) => {
               const x = v.tasks.find((t) => t.id === task.id);
+              if (x?.flex && !x.at && task.flex?.start === x.flex.start) {
+                x.flex = {
+                  ...x.flex,
+                  start,
+                  minutes: Math.round(estimate),
+                  locked: true,
+                };
+                return;
+              }
               if (
                 !x ||
                 x.due !== task.due ||

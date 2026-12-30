@@ -1,4 +1,15 @@
-import { add, midnight, MIN, HOUR, type Entry, type Task } from "./model.ts";
+import { indexFor } from "./revision.ts";
+import {
+  day,
+  time,
+  type Data,
+  add,
+  midnight,
+  MIN,
+  HOUR,
+  type Entry,
+  type Task,
+} from "./model.ts";
 
 /** All calendar cuts are projections. Saved IDs, groups and timestamps stay intact. */
 export function dayScale(date: string) {
@@ -8,9 +19,39 @@ export function dayScale(date: string) {
 }
 export function planInterval(task: Task) {
   if (!task.due || !task.at || !(task.estimate > 0)) return;
-  const start = Date.parse(task.due + "T" + task.at);
+  const start =
+    task.flex &&
+    day(task.flex.start) === task.due &&
+    time(task.flex.start) === task.at
+      ? task.flex.start
+      : Date.parse(task.due + "T" + task.at);
   if (!Number.isFinite(start)) return;
   return { start, end: start + task.estimate * MIN };
+}
+// Calendar projections may carry a different date than their source task.
+// Editors always resolve the original by ID before saving.
+export function calendarTasks(d: Data, today: string) {
+  const index = indexFor(d, today);
+  return d.tasks.map((t) => {
+    const f = t.flex;
+    if (!f || t.at || t.event || t.repeat !== "Never" || t.series || t.next)
+      return t;
+    const k = index.byTask.get(t.id);
+    if (
+      !f.locked &&
+      (f.review
+        ? !k?.active || !k.next || k.next > day(f.start)
+        : t.done || (k && k.lastDate === day(f.start)))
+    )
+      return t;
+    return {
+      ...t,
+      due: day(f.start),
+      at: time(f.start),
+      estimate: f.minutes,
+      name: (f.review ? "Review · " : "") + t.name,
+    };
+  });
 }
 export type CalendarBlock = {
   start: number;

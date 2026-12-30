@@ -1,4 +1,4 @@
-import { calendarBlocks, planInterval } from "./calendar.ts";
+import { calendarBlocks, calendarTasks, planInterval } from "./calendar.ts";
 import { Schedule } from "./Schedule.tsx";
 import { DayRibbon } from "./DayRibbon.tsx";
 
@@ -136,13 +136,21 @@ export function EntryEditor({ entry }: { entry: Entry }) {
                 v.entries = v.entries.filter((a) => a.id !== x.id);
                 v.entries.push({
                   ...x,
-                  study: edit ? x.study : "auto",
+                  trace:
+                    edit &&
+                    !split &&
+                    x.start === entry.start &&
+                    x.end === entry.end
+                      ? x.trace
+                      : undefined,
+                  study: edit ? x.study : "study",
                   end: split ? point : x.end,
                 });
                 if (split)
                   v.entries.push({
                     ...x,
                     start: point,
+                    trace: undefined,
                     id: uid(),
                     group: uid(),
                   });
@@ -401,7 +409,7 @@ export function EntryList({
     [prefs, setPrefs, temporary] = usePreference(
       grouped ? "history" : "list",
       historySettings,
-      { by: "Calendar", sort: "Newest", base: "Recent", exceptions: {} },
+      { by: "Calendar", sort: "Newest", base: "Closed", exceptions: {} },
     ),
     { by, sort } = prefs,
     byDay = ["Calendar", "Day", "Week"].includes(by),
@@ -412,8 +420,12 @@ export function EntryList({
     [task, assign] = useState("*"),
     [project, group] = useState("*");
   const list = useMemo(
-      () => order(sessions(grouped ? rows : completed(rows, d)), sort),
-      [d, rows, grouped, sort],
+      () =>
+        order(
+          sessions(grouped ? rows : completed(rows, d), grouped && byDay),
+          sort,
+        ),
+      [d, rows, grouped, sort, byDay],
     ),
     full = useMemo(() => new Map(list.map((s) => [s.key, s.ids])), [list]),
     originals = useMemo(
@@ -506,7 +518,7 @@ export function EntryList({
               : ""}
             {time(s.end)},{" "}
             {d.projects.find((p) => p.id === projectOf(d, x))?.name} {x.kind}
-            {s.pauses
+            {s.pauses && s.rows.every((e) => e.trace?.parts === s.rows.length)
               ? `, ${s.pauses} ${s.pauses === 1 ? "pause" : "pauses"}`
               : ""}
             {grouped &&
@@ -556,7 +568,7 @@ export function EntryList({
       if (on) {
         if (g.children.length) content = renderTree(g.children);
         else {
-          const items = order(sessions(g.rows), sort);
+          const items = order(sessions(g.rows, byDay), sort);
           if (items.length > budget) moreRows = true;
           const page = items.slice(0, budget).map((s) => ({
             ...s,
@@ -971,7 +983,10 @@ export function SessionDetails({ ids }: { ids: string[] }) {
           </div>
           <small>
             {format(day(s.start))}, {time(s.start)} – {time(s.end)},{" "}
-            {first.kind}, {s.pauses} {s.pauses === 1 ? "pause" : "pauses"}
+            {first.kind},{" "}
+            {r.every((e) => e.trace && e.trace.parts === r.length)
+              ? s.pauses + (s.pauses === 1 ? " pause" : " pauses")
+              : "pause detail unavailable"}
           </small>
           <b>{duration(s.n)} active</b>
           <div className="entries">
@@ -1348,7 +1363,7 @@ export function Timeline({
     b = midnight(add(date, 1)),
     span = b - a;
   const blocks = planned
-    ? d.tasks.filter(
+    ? calendarTasks(d, day(now)).filter(
         (t) =>
           available(d, t) &&
           (!subject || t.subject === subject) &&
@@ -1611,6 +1626,14 @@ export function Calendar() {
       (v) => {
         const plan = v.tasks.find((t) => t.id === task);
         if (!plan) throw Error("Plan already changed.");
+        if (plan.flex && !plan.at) {
+          plan.flex = {
+            ...plan.flex,
+            start: Date.parse(date + "T" + time(plan.flex.start)),
+            locked: true,
+          };
+          return;
+        }
         reschedule(plan, date);
         plan.starter = false;
       },
@@ -1640,7 +1663,7 @@ export function Calendar() {
   const plans = useMemo(
     () =>
       plan
-        ? d.tasks.filter(
+        ? calendarTasks(d, today).filter(
             (t) =>
               available(d, t) &&
               (!subject || t.subject === subject) &&
@@ -1650,7 +1673,7 @@ export function Calendar() {
                   planInterval(t)!.end > midnight(a))),
           )
         : [],
-    [d.tasks, plan, subject, a, b],
+    [d, today, plan, subject, a, b],
   );
   function clear() {
     filter("");
@@ -1943,7 +1966,7 @@ export function Calendar() {
                 <EntryList rows={selected} />
                 <div className="row wrap line">
                   {plan &&
-                    d.tasks
+                    plans
                       .filter(
                         (t) =>
                           available(d, t) &&

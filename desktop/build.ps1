@@ -35,5 +35,5 @@ try{
 } finally {$zip.Dispose();$stream.Dispose()}
 $opts=@('/nologo','/target:winexe','/platform:x64','/optimize+',"/reference:$core","/reference:$forms","/reference:System.IO.Compression.dll","/reference:System.IO.Compression.FileSystem.dll","/resource:tmp\package.zip,package","/win32icon:tmp\stoic.ico","desktop\Launcher.cs","desktop\Workspace.cs")
 if ($Verify){$opts=@('/define:VERIFY','/out:tmp\Verify.exe')+$opts+@('desktop\Verify.cs','desktop\VerifyMini.cs')}else{$opts=@('/out:The Stoic.exe')+$opts}
-& $compiler @opts 'desktop\Backup.cs' 'desktop\MiniWindow.cs'
+& $compiler @opts 'desktop\Backup.cs' 'desktop\MiniWindow.cs' 'desktop\Agenda.cs' 'desktop\FolderBackup.cs'
 if ($LASTEXITCODE -ne 0){throw 'Compilation failed'}

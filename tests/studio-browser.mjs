@@ -202,7 +202,7 @@ try {
     );
     await click("Favourites");
     assert(await button("Play Rainy café").isVisible());
-    await click("Your music");
+    await click("Ambience");
     await click("Play album");
     await wait(() => window.music === 1);
     await click("Close");

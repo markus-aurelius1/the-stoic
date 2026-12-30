@@ -14,6 +14,7 @@ sealed partial class Workspace {
     void HideMini(){
         var f = miniWindow;
         miniWindow = null;
+        UpdatePin();
         if(f != null) f.Close();
     }
 
@@ -32,9 +33,11 @@ sealed partial class Workspace {
         }
         var f = new MiniWindow(Screen.FromControl(this).WorkingArea, ScaleFactor());
         miniWindow = f;
+        UpdatePin();
         f.FormClosed += (s,e) => {
             if(miniWindow != f) return;
             miniWindow = null;
+            UpdatePin();
             MiniMessage("closed");
         };
         try {
@@ -105,6 +108,7 @@ sealed partial class Workspace {
         // normal clock reconciliation even when its document is hidden.
         if(m.Msg == 0x218 && (m.WParam.ToInt32() == 18 || m.WParam.ToInt32() == 7)){
             MiniMessage("wake");
+            RequestAgenda();
             if(miniWindow != null) miniWindow.Post("wake");
         }
     }

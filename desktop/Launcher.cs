@@ -10,7 +10,7 @@ using System.Threading;
 [assembly:AssemblyTitle("The Stoic")]
 [assembly:AssemblyProduct("The Stoic")]
 [assembly:AssemblyDescription("Focus, time management and personal progress")]
-[assembly:AssemblyVersion("2.8.0.0")]
+[assembly:AssemblyVersion("2.9.0.0")]
 
 static class Launcher {
     internal static string Root, Files;
@@ -23,10 +23,13 @@ static class Launcher {
         Application.SetCompatibleTextRenderingDefault(false);
         Root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"The Stoic");
 #if VERIFY
-        Root = Path.GetFullPath(Array.IndexOf(Environment.GetCommandLineArgs(),"--mini")>=0?"tmp/native-mini":
+        Root = Path.GetFullPath(Array.IndexOf(Environment.GetCommandLineArgs(),"--agenda")>=0?"tmp/native-agenda":
+            Array.IndexOf(Environment.GetCommandLineArgs(),"--mini")>=0?"tmp/native-mini":
             Array.IndexOf(Environment.GetCommandLineArgs(),"--seasons")>=0?"tmp/native-seasons":
             Array.IndexOf(Environment.GetCommandLineArgs(),"--fullscreen")>=0?"tmp/native-fullscreen":
             Array.IndexOf(Environment.GetCommandLineArgs(),"--management")>=0?"tmp/native-management":"tmp/native-test");
+        Guid testRun;
+        if(Guid.TryParse(Environment.GetEnvironmentVariable("STOIC_VERIFY_RUN"),out testRun))Root+="-"+testRun.ToString("N");
 #endif
         Files = Path.Combine(Root,"app");
         bool first;

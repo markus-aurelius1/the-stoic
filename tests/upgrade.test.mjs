@@ -39,6 +39,7 @@ test("revision migration reconstructs legacy v1 and v2 segments without trusting
   for (const version of [1, 2]) {
     const d = initial();
     d.version = version;
+    delete d.thoughts;
     delete d.revision;
     delete d.knowledge;
     const task = d.tasks[0];
@@ -57,9 +58,13 @@ test("revision migration reconstructs legacy v1 and v2 segments without trusting
       });
     }
     const migrated = restoreData(d);
+    assert.deepEqual(migrated.thoughts, {});
     assert.deepEqual(migrated.entries, d.entries);
-    assert.equal(migrated.knowledge[0].events.length, 1);
-    assert.equal(migrated.knowledge[0].events[0].source, "Inferred");
+    assert.equal(migrated.knowledge[0].events.length, 0);
+    assert.equal(migrated.knowledge[0].history[0].source, "Inferred");
+    assert.equal(migrated.knowledge[0].estimated, true);
+    assert.equal(migrated.knowledge[0].next, "2024-06-02");
+    assert.equal(migrated.revision.autoPlan, false);
     assert.equal(migrated.knowledge[0].total, 41 * MIN);
     assert.deepEqual(
       restoreData({ ...migrated, knowledge: [{ total: 9000 }] }),

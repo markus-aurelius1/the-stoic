@@ -1,0 +1,58 @@
+/* legible.ts marks each block of lettering with the ink its backdrop calls
+   for. The tokens are reset on the block, so what sits inside follows. */
+.app.immersive[data-drawn] [data-tone] {
+  --raise: color-mix(in srgb, var(--ink) 12%, transparent);
+  --well: color-mix(in srgb, var(--ink) 6%, transparent);
+  --hair: color-mix(in srgb, var(--ink) 10%, transparent);
+  --muted: color-mix(in srgb, var(--ink) 92%, var(--ground));
+  --plate: color-mix(in srgb, var(--ground) var(--shade), transparent);
+  color: var(--ink);
+  text-shadow:
+    0 0 3px var(--ground),
+    0 1px 8px var(--ground);
+  background-color: var(--plate);
+  box-shadow: 0 0 26px 14px var(--plate);
+  border-radius: 24px;
+}
+.app.immersive[data-drawn] [data-tone="light"] {
+  --ink: #ffffff;
+  --digit: #ffffff;
+  --ground: #05080c;
+  --card: #161b22;
+  --soft: #232b35;
+  --fill: #c3ccd6;
+  color-scheme: dark;
+}
+.app.immersive[data-drawn] [data-tone="dark"] {
+  --ink: #0b1118;
+  --digit: #0b1118;
+  --ground: #ffffff;
+  --card: #ffffff;
+  --soft: #eef1f5;
+  --fill: #34404d;
+  color-scheme: light;
+}
+.app.immersive[data-drawn] .studio .digits[data-tone] {
+  color: var(--digit);
+}
+.app.immersive[data-drawn] .studio [data-tone] :is(.about, .intent, .intention),
+.app.immersive[data-drawn]
+  [data-tone]
+  :is(button, small, figcaption, blockquote) {
+  text-shadow: inherit;
+}
+.app.immersive[data-drawn] .studio [data-tone] :is(.intent, .intention),
+.app.immersive[data-drawn] .studio [data-tone] .intention::placeholder {
+  color: var(--ink);
+}
+.app.immersive[data-drawn] .studio [data-tone] .intention::placeholder {
+  opacity: 1;
+}
+/* The filled button carries its own ground, so it needs no halo. */
+.app.immersive[data-drawn] .studio [data-tone] .primary {
+  text-shadow: none;
+}
+/* A lone icon needs a chip of its own to stay legible. */
+.app.immersive[data-drawn] .studio .controls[data-tone] button:not(.primary) {
+  background: color-mix(in srgb, var(--card) 75%, transparent);
+}

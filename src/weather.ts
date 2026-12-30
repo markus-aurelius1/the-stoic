@@ -3,7 +3,7 @@ import { renderHidden } from "./renderVisibility.ts";
 // are in the source photograph's space, including when cropped on a phone.
 import { program } from "./snow.ts";
 import { random } from "./seed.ts";
-import { lights, seasons, type Landscape } from "./seasons.ts";
+import { seasons, type Landscape } from "./seasons.ts";
 import type { Atmosphere } from "./model.ts";
 
 const common = `
@@ -40,7 +40,7 @@ uniform sampler2D photo, field;
 uniform vec4 water, trees;
 uniform vec2 sun;
 uniform float exposure, flash;
-uniform int light;
+uniform vec4 light;
 out vec4 color;
 void main(){
  vec2 p=source(uv), q=p;
@@ -90,10 +90,11 @@ void main(){
    float pool=max(0.,1.-length((p-sun)*vec2(3.9,4.)));
    c+=vec3(1.,.56,.19)*pool*pool*(.045+.008*sin(t*1.15)+.006*sin(t*2.34))*strength;
  }
- if(light==1)c=c*vec3(1.03,.99,.94)+vec3(.075,.066,.055)*(1.-p.y);
- if(light==2)c=c*vec3(1.09,1.06,1.01)+.019;
- if(light==3)c=c*vec3(1.04,.81,.69)+vec3(.21,.088,.032)*beam;
- if(light==4)c=c*vec3(.34,.45,.64)+vec3(.008,.016,.048);
+ vec3 base=c;
+ c+=light.x*(base*vec3(.03,-.01,-.06)+vec3(.075,.066,.055)*(1.-p.y));
+ c+=light.y*(base*vec3(.09,.06,.01)+.019);
+ c+=light.z*(base*vec3(.04,-.19,-.31)+vec3(.21,.088,.032)*beam);
+ c+=light.w*(base*vec3(-.66,-.55,-.36)+vec3(.008,.016,.048));
  color=vec4(c*exposure,1.);
 }`;
 
@@ -216,7 +217,12 @@ void main(){
  color=vec4(c,a);
 }`;
 
-type Settings = { air: Atmosphere; intensity: number; still: boolean };
+type Settings = {
+  grade: number[];
+  air: Atmosphere;
+  intensity: number;
+  still: boolean;
+};
 function setup(
   gl: WebGL2RenderingContext,
   image: HTMLImageElement,
@@ -293,7 +299,12 @@ function setup(
   let count = 0,
     area = 0;
   return {
-    resize(w: number, h: number, ratio: number, { air, intensity }: Settings) {
+    resize(
+      w: number,
+      h: number,
+      ratio: number,
+      { air, intensity, grade }: Settings,
+    ) {
       const W = Math.round(w * ratio),
         H = Math.round(h * ratio);
       if (gl.canvas.width !== W || gl.canvas.height !== H) {
@@ -314,7 +325,7 @@ function setup(
         gl.uniform1f(p.at("exposure"), air.brightness / 100);
       }
       sky.use();
-      gl.uniform1i(sky.at("light"), lights.indexOf(air.light));
+      gl.uniform4fv(sky.at("light"), grade);
       area = Math.max(0.35, (w * h) / 1e6) * intensity;
       count = Math.min(
         max,

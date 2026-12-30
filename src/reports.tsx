@@ -43,6 +43,7 @@ import {
 } from "./Charts.tsx";
 import { BestDays, Stat } from "./Progress.tsx";
 import { dots, weeks } from "./progress.ts";
+import { Decisions } from "./StudyDecisions";
 import { Legend } from "./StudySummary.tsx";
 /** One dot is ten minutes. A day is a row, a colour is a subject. */
 function Week({
@@ -342,7 +343,7 @@ export default function Reports({ state }: { state: ReportState }) {
   }, []);
   const sample = useMemo(
     () => reportData(d, rows, today, { ...v, now }),
-    [d, rows, today, v, Math.floor(now / MIN)],
+    [d, today, v, Math.floor(now / MIN)],
   );
   const {
     from,
@@ -630,7 +631,7 @@ export default function Reports({ state }: { state: ReportState }) {
             value={project}
             onChange={(e) => patch({ project: e.target.value })}
           >
-            <option value="">All projects</option>
+            <option value="">All exams &amp; projects</option>
             {d.projects.map((p) => (
               <option key={p.id} value={p.id}>
                 {p.name}
@@ -671,7 +672,7 @@ export default function Reports({ state }: { state: ReportState }) {
           </select>
           <button onClick={clear}>Clear</button>
           {tag && (
-            <small>Plans are unavailable when filtering by session tag.</small>
+            <small>Plans use task tags. Recorded time uses session tags.</small>
           )}
         </div>
       )}
@@ -802,10 +803,16 @@ export default function Reports({ state }: { state: ReportState }) {
               {duration(total(r))} tracked · {duration(n)} active focus ·{" "}
               {duration(x.breaks)} breaks
               {d.timer && r.some((x) => x.group === d.timer!.id)
-                ? " · Includes the current timer. Lists show finished sessions."
+                ? " · Includes the current timer as of the latest minute. Lists show finished sessions."
                 : ""}
             </small>
           </div>
+          {isFocus && (
+            <Decisions
+              report={sample}
+              filters={{ subject, project, tag, task }}
+            />
+          )}
           {v.order
             .filter((m) => !v.hidden.includes(m))
             .map((m) => (
@@ -1075,7 +1082,7 @@ function MoreChapters({
             name="When"
             text={
               enough
-                ? "Most time was recorded in the hour starting at " + peak.k
+                ? "Recorded time by local hour and weekday"
                 : "When you make time for study"
             }
           />

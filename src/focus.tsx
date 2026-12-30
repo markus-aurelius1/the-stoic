@@ -7,7 +7,6 @@ import {
   SlidersHorizontal,
   Plus,
   NotebookPen,
-  X,
 } from "lucide-react";
 import {
   useApp,
@@ -77,8 +76,10 @@ export function Controls() {
     </div>
   );
 }
-import { removeRows } from "./management";
+import { configuration } from "./focusTools";
+import { useRituals } from "./FocusTools.tsx";
 export function TimerForm() {
+  const rituals = useRituals();
   const { d, save, open, modal, toast } = useApp(),
     [x, update] = useState<Draft>({
       ...d.draft,
@@ -96,19 +97,13 @@ export function TimerForm() {
           if (
             await save(
               (v) => {
+                if (v.timer) throw Error("Finish the current timer first.");
                 v.draft = { ...x, round: 1 };
                 if (name.trim()) {
-                  v.presets = v.presets.filter((p) => p.name !== name.trim());
-                  const { mode, minutes, short, long, rounds } = x;
-                  v.presets.push({
-                    name: name.trim(),
-                    mode,
-                    minutes,
-                    short,
-                    long,
-                    rounds,
-                    round: 1,
-                  });
+                  const old = v.presets.find((p) => p.name === name.trim());
+                  if (old) Object.assign(old, configuration(x));
+                  else
+                    v.presets.push({ name: name.trim(), ...configuration(x) });
                 }
               },
               "Timer ready",
@@ -125,26 +120,21 @@ export function TimerForm() {
           >
             Manage presets
           </button>
-          {d.presets
-            .filter((p) => !p.archived)
-            .map((p) => (
-              <div className="row" key={p.name}>
-                <button type="button" onClick={() => field(p)}>
-                  {p.name}
-                </button>
-                <Icon
-                  i={X}
-                  label={"Remove " + p.name}
-                  act={() =>
-                    void save(
-                      (v) => removeRows(v, "presets", [p.name]),
-                      "Moved to Trash",
-                      true,
-                    )
-                  }
-                />
-              </div>
-            ))}
+          <button type="button" onClick={() => open({ type: "rituals" })}>
+            Focus rituals
+          </button>
+          {rituals.list.map((p) => (
+            <div className="row" key={p.name}>
+              <button
+                type="button"
+                onClick={() =>
+                  p.ritual ? void rituals.apply(p) : field(configuration(p))
+                }
+              >
+                {p.name}
+              </button>
+            </div>
+          ))}
         </div>
         <div className="two">
           <Choice
@@ -223,8 +213,7 @@ export function TimerForm() {
         <Field name="Save as a preset (optional)" value={name} on={setName} />
         {d.presets.some((p) => p.name === name.trim()) && (
           <small>
-            Applying replaces the existing preset of this name. Undo is
-            available.
+            Applying updates the timer in this preset. Undo is available.
           </small>
         )}
         <Footer label="Apply timer" />
@@ -319,6 +308,12 @@ export function Notes() {
     [x, update] = useState(metadata(d.timer || d.draft));
   return (
     <Dialog name="Session details">
+      <div className="row wrap">
+        <button onClick={() => open({ type: "journal" })}>
+          Distraction journal
+        </button>
+        <button onClick={() => open({ type: "rituals" })}>Focus rituals</button>
+      </div>
       <form
         onSubmit={async (e) => {
           e.preventDefault();

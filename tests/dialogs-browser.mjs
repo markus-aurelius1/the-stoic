@@ -6,7 +6,8 @@ import assert from "node:assert/strict";
 import { themes } from "../src/model.ts";
 import { seed, backup, cases } from "./dialog-fixtures.mjs";
 const server = await createServer({
-  server: { host: "127.0.0.1", port: 0, hmr: false },
+  optimizeDeps: { entries: ["index.html"] },
+  server: { host: "127.0.0.1", port: 0, hmr: false, watch: null },
   plugins: [
     {
       name: "dialog-fixtures",

@@ -55,6 +55,17 @@ try {
   await page.waitForTimeout(4900);
   await check(false);
   await click("Close");
+  // Full screen belongs to the whole app, so changing tabs keeps it.
+  const nav = page.getByRole("navigation").first();
+  for (const tab of ["Today", "Tasks", "Focus"]) {
+    await nav.getByRole("button", { name: tab }).click();
+    await page.waitForTimeout(300);
+    assert.equal(
+      await page.evaluate(() => !!document.fullscreenElement),
+      true,
+      tab + " left full screen",
+    );
+  }
   await click("Exit fullscreen");
   await page.locator(".studio .controls button").first().focus();
   await check(true);
