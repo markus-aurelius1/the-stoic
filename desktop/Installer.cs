@@ -6,7 +6,7 @@ using System.Threading;
 using System.Diagnostics;
 [assembly:AssemblyTitle("The Stoic Setup")]
 [assembly:AssemblyProduct("The Stoic")]
-[assembly:AssemblyVersion("2.9.0.0")]
+[assembly:AssemblyVersion("2.10.0.0")]
 static class Installer {
     [STAThread] static void Main(string[] args) {
         Application.EnableVisualStyles();

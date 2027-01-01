@@ -1,4 +1,4 @@
-# The Stoic 2.9.0
+# The Stoic 2.10.0
 
 A calm study timer, planner and time tracker that keeps your data on your own device. No account, no telemetry, no subscription.
 
@@ -6,6 +6,7 @@ A calm study timer, planner and time tracker that keeps your data on your own de
 
 ## What it does
 
+- **[Answer writing](docs/PROGRESS.md#answer-writing)** tracks UPSC Mains practice. Open Progress → Analytics → Answer writing and press **+1** beside the paper you finished.
 - **Backdrop Studio** brings 30 seasonal landscapes, studies and minimal prints to Focus alongside the original live backdrops. Press B and choose any season. [Explore the controls](docs/USER-GUIDE.md#backdrops).
 
 - **Focus timers:** Pomodoro, stopwatch, countdown, deep work, Flowtime and exam practice. Timers survive reloads and sleep.

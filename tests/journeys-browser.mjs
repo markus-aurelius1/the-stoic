@@ -110,9 +110,10 @@ try {
   await p.reload();
   await wait("Start focus");
   await click("Pomodoro");
-  const intent = p.getByPlaceholder("What will you finish?");
-  await intent.fill("Prove the result");
-  await intent.press("Enter");
+  await click("Notes");
+  await p.getByLabel("Title", { exact: true }).fill("Prove the result");
+  await click("Save details");
+  await click("Start focus");
   await wait("Pause");
   await p.keyboard.press("c");
   // A quick capture defaults to a private journal note. Explicitly choose the inbox.

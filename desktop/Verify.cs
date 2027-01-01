@@ -221,6 +221,28 @@ sealed partial class Workspace {
         }
         await Ready();
         var switches=Environment.GetCommandLineArgs();
+        if(Array.IndexOf(switches,"--writing")>=0){
+            await ClickText("nav button","Progress");
+            await ClickText(".sections button","Analytics");
+            await ClickText(".report .pagehead button","Answer writing");
+            await Wait(main,"document.querySelectorAll('.aw-plus').length===7");
+            await Button(main,"[aria-label=\"Add one GS-1\"]");
+            await Wait(main,"document.querySelector('.aw-dial strong').textContent==='0.2%'");
+            await Button(main,"[aria-label=\"Add one Essay\"]");
+            await Wait(main,"document.querySelector('.aw-row:last-child b').textContent==='1'");
+            await main.ExecuteScriptAsync("window.oldDocument=true");
+            main.CoreWebView2.Reload();
+            await Ready();
+            await ClickText("nav button","Progress");
+            await ClickText(".sections button","Analytics");
+            await Wait(main,"document.querySelector('.aw-dial strong')?.textContent==='0.2%' && document.querySelector('.aw-row:last-child b').textContent==='1'");
+            await ClickText(".aw-charts button","Essays");
+            await Wait(main,"document.querySelector('.aw-essays')");
+            await ClickText(".aw button","Study time");
+            await Wait(main,"document.querySelector('.report select')");
+            Log("PASS writing, independent essays, persisted counters and return to study reports");
+            Close();return;
+        }
         if(Array.IndexOf(switches,"--seed-280")>=0 || Array.IndexOf(switches,"--check-upgrade")>=0){
             bool seed=Array.IndexOf(switches,"--seed-280")>=0;
             string file=Path.Combine(Launcher.Root,"previous-timer.txt");

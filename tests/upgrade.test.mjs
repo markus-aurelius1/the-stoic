@@ -1,4 +1,5 @@
 import { inverse, replay } from "../src/edits.ts";
+import { logAnswers, correct } from "../src/writing.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import "fake-indexeddb/auto";
@@ -75,6 +76,50 @@ test("revision migration reconstructs legacy v1 and v2 segments without trusting
 const at = Date.parse("2025-01-31T12:00Z");
 const fresh = async () =>
   change(await load(), (v) => resetData(v, "factory"), { reset: "factory" });
+test("writing survives legacy upgrades, reload, undo, archive and JSON restore", async () => {
+  const old = initial();
+  delete old.writingGoal;
+  delete old.answers;
+  for (const version of [1, 2]) {
+    const d = restoreData({ ...old, version });
+    assert.deepEqual(d.answers, []);
+    assert.equal(d.writingGoal.target, 500);
+    assert.equal(d.writingGoal.essays, false);
+  }
+  const base = await fresh();
+  const a = await change(base, (d) => {
+    logAnswers(d, "GS-1", at, "2025-01-30", 4, true);
+    d.writingGoal = {
+      essays: true,
+      target: 350,
+      deadline: "2025-12-31",
+      started: "2025-01-30",
+    };
+  });
+  const b = await change(await load(), (d) =>
+    correct(d, a.answers[1], { date: "2025-01-29", paper: "Essay" }),
+  );
+  assert.equal(b.answers[1].paper, "Essay");
+  const c = await change(b, (d) => correct(d, b.answers[1]));
+  assert.equal(c.answers.length, 3);
+  const undo = await change(await load(), () => {}, { direction: "past" });
+  assert.deepEqual(undo.answers, b.answers);
+  const redo = await change(undo, () => {}, { direction: "future" });
+  assert.deepEqual(redo.answers, c.answers);
+  for (const file of [
+    new Blob([await exportBackup(redo)]),
+    await exportArchive(redo),
+  ]) {
+    const restore = await readBackup(file);
+    const restored = await change(await load(), () => {}, { restore });
+    assert.deepEqual(restored.answers, redo.answers);
+    assert.deepEqual(restored.writingGoal, a.writingGoal);
+  }
+  assert.throws(
+    () => restoreData({ ...a, answers: [...a.answers, a.answers[0]] }),
+    /Duplicate/,
+  );
+});
 const row = (n = 0) => ({
   ...blank,
   id: uid(),
@@ -715,4 +760,53 @@ test("pre-season settings default safely and custom favourites and seasonal edit
   upgraded.wallpapers.liked = ["import:kept", "downpour", "lamp"];
   upgraded.wallpapers.pool = "Current season";
   assert.deepEqual(restoreData(structuredClone(upgraded)), upgraded);
+});
+
+test("legacy workspaces default mocks, then preserve results and the GS goal through history and both backups", async () => {
+  const old = initial();
+  delete old.mocks;
+  delete old.mockGoal;
+  for (const version of [1, 2]) {
+    const restored = restoreData({ ...old, version });
+    assert.deepEqual(restored.mocks, []);
+    assert.deepEqual(restored.mockGoal, { gs: 0 });
+  }
+  const mock = {
+    id: uid(),
+    at,
+    date: "2025-01-28",
+    paper: "GS",
+    type: "Sectional",
+    name: "Topic 1",
+    subjects: ["Polity"],
+    total: 50,
+    attempted: 35,
+    correct: 24,
+  };
+  const saved = await change(await fresh(), (d) => {
+    d.mocks.push(mock);
+    d.mockGoal.gs = 105.5;
+  });
+  assert.deepEqual(saved.mocks, [mock]);
+  assert.deepEqual(await load(), saved);
+  const undo = await change(await load(), () => {}, { direction: "past" });
+  assert.deepEqual(undo.mocks, []);
+  assert.equal(undo.mockGoal.gs, 0);
+  const redo = await change(await load(), () => {}, { direction: "future" });
+  assert.deepEqual(redo.mocks, [mock]);
+  assert.equal(redo.mockGoal.gs, 105.5);
+  for (const file of [
+    new Blob([await exportBackup(redo)]),
+    await exportArchive(redo),
+  ]) {
+    const restore = await readBackup(file);
+    const restored = await change(await fresh(), () => {}, { restore });
+    assert.deepEqual(restored.mocks, [mock]);
+    assert.equal(restored.mockGoal.gs, 105.5);
+  }
+  assert.throws(
+    () => restoreData({ ...saved, mocks: [mock, mock] }),
+    /Duplicate/,
+  );
+  assert.throws(() => restoreData({ ...saved, mockGoal: { gs: 201 } }));
 });

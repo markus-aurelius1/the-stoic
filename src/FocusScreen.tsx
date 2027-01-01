@@ -27,6 +27,7 @@ import { useLegible } from "./legible.ts";
 import { progress } from "./backdrop.ts";
 import { desktopBridge } from "./miniState.ts";
 import {
+  clock as formatClock,
   display,
   intoSecond,
   endAt,
@@ -439,30 +440,6 @@ function About() {
     </div>
   );
 }
-function Intention() {
-  const { d, save, toggle } = useApp();
-  return (
-    <input
-      className="intention"
-      aria-label="What will you finish?"
-      placeholder="What will you finish?"
-      defaultValue={d.draft.title || ""}
-      onBlur={(e) => {
-        const title = e.currentTarget.value.trim();
-        if (title !== (d.draft.title || ""))
-          void save((v) => {
-            if (!v.timer) v.draft.title = title;
-          }, "Intention saved");
-      }}
-      onKeyDown={(e) => {
-        if (e.key === "Enter" && !e.nativeEvent.isComposing) {
-          e.currentTarget.blur();
-          toggle();
-        }
-      }}
-    />
-  );
-}
 function Capture() {
   const { save, open } = useApp(),
     previous = useRef<HTMLElement | null>(null),
@@ -680,7 +657,7 @@ export function FocusScreen() {
   const selection = useSelection<HTMLDivElement>(mode);
   const parts = clock ? formatter.formatToParts(time) : [];
   const value = finished
-    ? "00:00"
+    ? numerals(formatClock(finished.used))
     : clock
       ? parts
           .filter((p) => p.type === "hour" || p.type === "minute")
@@ -849,13 +826,19 @@ export function FocusScreen() {
                     <About />
                     {x.kind === "Focus" && !finished && (
                       <div className="focus-line">
-                        {caption && (
+                        {!ready && caption && (
                           <span className="intent" title={caption}>
                             {caption}
                           </span>
                         )}
                         {ready ? (
-                          <Intention />
+                          <button
+                            type="button"
+                            className="intention"
+                            onClick={() => open({ type: "chooseTask" })}
+                          >
+                            {task || "Select task"} <ChevronDown size={15} />
+                          </button>
                         ) : task && t?.title && t.title !== task ? (
                           <span className="intention" title={t.title}>
                             {t.title}

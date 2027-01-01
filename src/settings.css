@@ -328,3 +328,26 @@ dialog .actionGrid button:hover {
     min-height: 78px;
   }
 }
+
+dialog .actionGrid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 175px), 1fr));
+  gap: 8px;
+}
+dialog .actionGrid button {
+  background: color-mix(in srgb, var(--ink) 5%, transparent);
+  border: 1px solid color-mix(in srgb, var(--ink) 8%, transparent);
+  padding: 12px 14px;
+  min-height: 46px;
+  gap: 12px;
+  justify-content: flex-start;
+}
+dialog .actionGrid button:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--ink) 11%, transparent);
+}
+dialog .actionGrid button.danger {
+  border-color: color-mix(in srgb, var(--warm) 24%, transparent);
+  background: color-mix(in srgb, var(--warm) 10%, var(--card));
+}
+dialog .actionGrid button.danger:hover {
+  background: color-mix(in srgb, var(--warm) 18%, var(--card));
+}

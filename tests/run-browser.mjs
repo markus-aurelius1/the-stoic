@@ -10,6 +10,8 @@ const suites = [
   "black-browser.mjs",
   "workspace-browser.mjs",
   "progress-browser.mjs",
+  "writing-browser.mjs",
+  "mocks-browser.mjs",
   "management-browser.mjs",
   "recovery-browser.mjs",
   "playlist-browser.mjs",

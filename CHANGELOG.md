@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+
+- Record GS and CSAT results in Progress → Analytics → Prelims mocks or use **Ctrl K → Add mock**. Enter either the correct or incorrect count to see your marks immediately.
+- Explore the Score map, compare subjects, check the CSAT margin and try different routes to a GS goal. The app remembers the last Analytics view on this device.
+- Edit or delete a mock from the list and undo a change. Existing workspaces and backups open with no mocks and no GS goal.
+
+## 2.10.0 — UPSC Mains answer writing
+
+- Record a Sociology, GS or Essay entry with one click in Analytics. Correct, delete, undo or add earlier entries from the same view.
+- Set a cumulative target and optional date. See the pace needed, projected finish, trajectory and milestones.
+- Review volume by paper, rolling averages, consistency, coverage, personal records and an independent essay journal.
+- Include writing events and target settings in existing workspace snapshots and backups. Older backups open with an empty writing history and a 500-answer target.
+
 ## 2.9.0 — Daily agenda and recovery
 
 - Pause music and ambience with the timer, and bring them back when it resumes.

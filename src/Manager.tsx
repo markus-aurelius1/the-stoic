@@ -2,6 +2,13 @@ import { colorsFor } from "./appearance.ts";
 import { useState, useRef, type MouseEvent } from "react";
 import {
   Ellipsis,
+  ListChecks,
+  Merge,
+  ListPlus,
+  LayoutGrid,
+  Check as DoneIcon,
+  RotateCcw,
+  X,
   GripVertical,
   Archive,
   ArchiveRestore,
@@ -173,7 +180,7 @@ export function RecordActions({
                 })
               }
             >
-              Tasks &amp; time
+              <ListChecks /> Tasks &amp; time
             </button>
             <button
               onClick={() =>
@@ -185,7 +192,7 @@ export function RecordActions({
                 })
               }
             >
-              Merge into…
+              <Merge /> Merge into…
             </button>
           </>
         )}
@@ -198,8 +205,20 @@ export function RecordActions({
         {k === "tasks" && (
           <>
             {" "}
-            <button onClick={() => moveTask(-1)}>Move up</button>
-            <button onClick={() => moveTask(1)}>Move down</button>
+            <button
+              onClick={() => moveTask(-1)}
+              disabled={d.tasks[0]?.id === id}
+            >
+              <ArrowUp />
+              Move up
+            </button>
+            <button
+              onClick={() => moveTask(1)}
+              disabled={d.tasks.at(-1)?.id === id}
+            >
+              <ArrowDown />
+              Move down
+            </button>
             <button
               onClick={() =>
                 open({
@@ -219,6 +238,7 @@ export function RecordActions({
                 })
               }
             >
+              <ListPlus />
               Add subtask
             </button>
           </>
@@ -232,7 +252,7 @@ export function RecordActions({
               })
             }
           >
-            Tasks &amp; time
+            <ListChecks /> Tasks &amp; time
           </button>
         )}
         <button
@@ -261,6 +281,7 @@ export function RecordActions({
           )}
         </button>
         <button onClick={() => open({ type: "manage", collection: k })}>
+          <LayoutGrid />
           Manage all
         </button>
         <button
@@ -534,22 +555,39 @@ export function Bulk({
       )}
       {k === "tasks" && (
         <>
-          <button onClick={() => act("complete")}>Complete</button>
-          <button onClick={() => act("reopen")}>Reopen</button>
+          <button onClick={() => act("complete")}>
+            <DoneIcon />
+            Complete
+          </button>
+          <button onClick={() => act("reopen")}>
+            <RotateCcw />
+            Reopen
+          </button>
         </>
       )}
       {k !== "entries" && k !== "stations" && (
-        <button onClick={() => act("duplicate")}>Duplicate</button>
+        <button onClick={() => act("duplicate")}>
+          <Copy />
+          Duplicate
+        </button>
       )}
-      <button onClick={() => act("archive")}>Archive</button>
-      <button onClick={() => act("restore")}>Restore</button>
+      <button onClick={() => act("archive")}>
+        <Archive />
+        Archive
+      </button>
+      <button onClick={() => act("restore")}>
+        <ArchiveRestore />
+        Restore
+      </button>
       <button
         className="danger"
         onClick={() => open({ type: "delete", collection: k, ids })}
       >
+        <Trash2 />
         Delete
       </button>
       <button className="plain" onClick={clear}>
+        <X />
         Clear
       </button>
     </div>

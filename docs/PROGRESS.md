@@ -1,4 +1,45 @@
-# Progress in The Stoic 2.5
+# Progress in The Stoic
+
+## Prelims mocks
+
+Open **Progress → Analytics → Prelims mocks** or press **Ctrl K** and choose **Add mock**. Enter a name, date, paper and type. For a sectional test, select one or more subjects. **Other** adds a custom subject. These names stay separate from your study subjects.
+
+Check the total, enter **Attempted**, then fill either **Correct** or **Incorrect**. Changing Attempted keeps the count you last entered. **Save mock** adds the result. To edit or delete it, open **Mocks**, search by name, date or subject and select the row. The confirmation offers **Undo**. JSON and archive backups include your results and GS goal.
+
+### Reading the result
+
+The large figure is the actual mark. A correct answer earns 2 for GS or 2.5 for CSAT. A wrong answer costs one third of that value. Blanks cost nothing. Accuracy pools all correct answers over all attempts. A dash means there were no attempts.
+
+The **Score map** places more attempts to the right and higher accuracy further up. Each curve joins equal scores. The ring marks the latest test and the faint path follows the last five. Tap or point at a test, or focus the chart and use the arrow keys. Home and End jump to the first and last points. The buttons below the chart also reach overlapping results.
+
+Comparisons scale marks to 200 and attempts to 100 GS or 80 CSAT questions. The change compares the previous result of the same paper and type by test date. It shares the effect of changing both attempts and accuracy equally between them. The app shows only the total change when either test had no attempts.
+
+While the attempt range is uncertain, an early prompt can suggest skipping doubtful answers if you attempted at least 80% of the paper, tried more questions and lost accuracy. For GS, another prompt can suggest revisiting blanks if you got at least 75% right and left at least a quarter of the paper blank. Treat these as experiments.
+
+- **Trend** separates full and sectional papers. The dashed line averages three consecutive tests. Median and low use up to five recent tests. CSAT shows how often you cleared 66 and your margin. These figures describe practice results only.
+- **Subjects** shows raw accuracy, attempts, time since the last test and the change against earlier pooled accuracy. Ranking requires 30 attempts per subject. To reduce the influence of small samples, the ranking adds the equivalent of 20 attempts at the paper's single-subject average. Strongest and weakest need a five-point gap after adjustment. Combined results stay separate. Matching study names, ignoring case and punctuation, show recorded Focus hours over the last 30 days.
+- **Attempts** compares full papers in bands of ten attempts per 100 questions. Two bands need at least three tests apiece. The shaded range needs eight full papers with at least 12 percentage points between the lowest and highest attempt rates. It uses the latest 20 and checks how much the result moves when each test is left out. An unstable result gets no target. Harder papers can also lower attempts.
+- **Extra attempts** shows scenarios for the latest test, limited to the blanks available. Usual accuracy pools up to five recent tests of the same type. **Set GS goal** compares two routes on a 100-question paper using up to five recent full tests, or sectionals when there are no full tests. Clear the goal to see the reference band again.
+
+The GS band spans UPSC's published General category Prelims cut-offs of [88.22 in 2022](https://www.upsc.gov.in/uploads/2026/05/civil-services-examination-2022.pdf#page=1), [75.41 in 2023](https://upsc.gov.in/uploads/2026/07/civil-services-examination-2023-1.pdf#page=1), [87.98 in 2024](https://www.upsc.gov.in/uploads/2026/07/CutOff-CSE-2024-Engl-220425.pdf#page=1) and [92.66 in 2025](https://cms.upsc.gov.in/uploads/2026/07/civil-services-examination-2025-1.pdf#page=1). Paper II requires 33%, or 66 of 200.
+
+## Answer writing
+
+Go to **Progress → Analytics → Answer writing**. Click **+1** beside the paper you just finished. The two columns show today's count and your lifetime total. Use **Undo** on the confirmation to reverse a click. In **History**, filter by date or paper and select an entry to change or delete it. **Add entries** records up to 1,000 individual answers for a chosen date in one undoable action.
+
+![Answer writing with invented demo data](screenshots/answer-writing.png)
+
+**Edit target** changes the default of 500 and lets you set a finish date. Each essay can count once toward that target if you opt in. The essay journal always stays separate from the six-paper mix. **Study time** returns to the usual reports. Analytics remembers which view you used last on this device.
+
+- **Volume** counts answers within the inclusive dates and compares the preceding equally long period. Weeks start on Monday. The first and last bars include only dates in the selection.
+- **Trajectory** always uses lifetime totals. The expected line begins with the earlier of the first eligible entry and the date you set a deadline. The required pace includes today and the deadline. The forecast uses the last 30 calendar days or the shorter history since your first eligible answer, including days off. It starts projecting tomorrow after at least two days of history. A zero recent pace gives no forecast.
+- **Consistency** includes essay days in streaks. A streak through yesterday stays current until today ends. Rolling averages count conventional answers and can use days before the selected period. The calendar uses an independent year selector. Diamonds mark essay days.
+- **Coverage** reports recency at the end of the selected period. The low-frequency note compares days practised to half the median for the six papers. Choose **All time** for lifetime records. The Focus ratio uses live clicks inside saved Focus intervals for a matching paper divided by the paper's total recorded Focus hours. Manual additions never contribute to that ratio. It cannot measure writing duration or quality.
+- **Essays** lists dates, counts and the mean interval between distinct essay days. Choose **All time** to see the entire journal.
+
+The workspace stores the local writing date and timestamp of each recording. A backdated entry keeps the selected date without assigning a fictional time of day to the work. Use a full backup in **Settings → Your data** for transfer or recovery.
+
+The target dial, colour-coded log, annual calendar and filtered charts draw on patterns described by [Apple Fitness](https://support.apple.com/en-mide/guide/watch/apd3bf6d85a6/watchos), [Strava](https://support.strava.com/en-us/articles/15402077-training-log), [GitHub](https://docs.github.com/en/enterprise-cloud%40latest/account-and-profile/concepts/contributions-on-your-profile) and [Linear](https://linear.app/docs/insights).
 
 ## Reading the charts
 

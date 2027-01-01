@@ -517,7 +517,69 @@ const revision = z.object({
   changes: z.array(z.object({ at: num, before: intervals })).default([]),
   reminder: str.regex(/^$|^(?:[01]\d|2[0-3]):[0-5]\d$/).default(""),
 });
+export const papers = [
+  "Sociology Paper-1",
+  "Sociology Paper-2",
+  "GS-1",
+  "GS-2",
+  "GS-3",
+  "GS-4",
+  "Essay",
+] as const;
+export type Paper = (typeof papers)[number];
+const writingGoal = z.object({
+  target: z.int().positive().max(999999).default(500),
+  essays: bool.default(false),
+  deadline: date.default(""),
+  started: date.default(""),
+});
+// The local study date stays stable across travel. For corrections, at is
+// the time of recording, never a guessed time of writing.
+const answer = z.object({
+  id,
+  paper: z.enum(papers),
+  at: z.int().positive().max(8640000000000000),
+  date: z.iso
+    .date()
+    .min(10)
+    .refine((d) => d >= "1900-01-01"),
+  retrospective: bool,
+});
+export function uniqueSubjects(values: string[]) {
+  const seen = new Set<string>();
+  return values
+    .map((s) => s.trim())
+    .filter((s) => {
+      const key = s.toLowerCase();
+      if (!key || seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+}
+export const mockSchema = z
+  .object({
+    id,
+    at: answer.shape.at,
+    name: str.trim().min(1),
+    date: answer.shape.date,
+    paper: z.enum(["GS", "CSAT"]),
+    type: z.enum(["Sectional", "FLT/PYQ"]),
+    subjects: z.array(str).transform(uniqueSubjects),
+    total: z.int().min(1).max(300),
+    attempted: position,
+    correct: position,
+  })
+  .refine(
+    (m) =>
+      m.correct <= m.attempted &&
+      m.attempted <= m.total &&
+      (m.type === "Sectional" ? m.subjects.length > 0 : !m.subjects.length),
+  );
 export const schema = z.object({
+  mocks: z.array(mockSchema).default([]),
+  mockGoal: z.object({ gs: num.max(200).default(0) }).prefault({}),
+  writingGoal: writingGoal.prefault({}),
+  answers: z.array(answer).default([]),
   revision: revision.prefault({}),
   // Discard untrusted materialized views. Rebuild from validated source rows.
   knowledge: z
@@ -609,6 +671,10 @@ export function initial(): Data {
     }),
   );
   return {
+    mocks: [],
+    mockGoal: { gs: 0 },
+    writingGoal: writingGoal.parse({}),
+    answers: [],
     knowledge: [],
     revision: revision.parse({}),
     trash: [],
@@ -975,6 +1041,10 @@ export const projectOf = (d: Data, e: Meta) =>
   d.subjects.find((s) => s.id === e.subject)?.project ??
   "";
 export function verify(d: Data, now = Date.now()) {
+  if (new Set(d.mocks.map((x) => x.id)).size !== d.mocks.length)
+    throw Error("Duplicate mock ID.");
+  if (new Set(d.answers.map((x) => x.id)).size !== d.answers.length)
+    throw Error("Duplicate writing event.");
   for (const k of Object.keys(records) as Collection[]) {
     const items = collectionRows(d, k);
     if (new Set(items.map(keyOf)).size !== items.length)
@@ -1130,6 +1200,7 @@ export function restoreData(value: unknown) {
     value.version === 1
   )
     value = { ...value, version: 2, journal: {}, views: [] };
+  // Schema defaults migrate missing mock history and goal for both versions.
   const d = schema.parse(value);
 
   if (

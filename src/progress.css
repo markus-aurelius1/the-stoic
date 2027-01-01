@@ -1442,3 +1442,109 @@ button.stat:hover strong {
 .goalSection {
   min-width: 0;
 }
+.goalSection .row button:last-child {
+  background: var(--ice);
+  color: var(--bg);
+}
+.goalSection .runway {
+  margin: 16px 0;
+  padding: 32px 26px 42px;
+  gap: 32px;
+  align-items: center;
+  border: 1px solid color-mix(in srgb, var(--ice) 20%, transparent);
+  border-radius: 20px;
+  background: linear-gradient(
+    110deg,
+    color-mix(in srgb, var(--ice) 9%, transparent),
+    transparent
+  );
+}
+.goalSection .runway:hover {
+  border-color: var(--ice);
+}
+.goalInfo {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  flex-wrap: wrap;
+}
+.goalInfo b {
+  font-size: 21px;
+}
+.goalInfo p {
+  margin: 8px 0;
+}
+.hours {
+  font-size: 24px;
+  color: var(--ice);
+  font-weight: 700;
+  margin-top: 6px;
+}
+.hours small {
+  font-size: 15px;
+}
+.goalDial,
+.goalDial strong {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  width: 94px;
+  height: 94px;
+}
+.goalDial strong {
+  width: 78px;
+  height: 78px;
+  background: var(--bg);
+  font-size: 19px;
+}
+.goalChart {
+  position: relative;
+  display: block;
+  margin: 10px 5px;
+  background:
+    linear-gradient(transparent 99%, currentColor 99%) 0 0/100% 25%,
+    linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--ice) 12%, transparent),
+      transparent
+    );
+  color: color-mix(in srgb, var(--ice) 15%, transparent);
+}
+.goalChart svg {
+  margin: 0;
+  overflow: visible;
+}
+.goalNow {
+  position: absolute;
+  height: 100%;
+  border-left: 1px solid var(--ember);
+}
+.goalFlag,
+.goalKey {
+  position: absolute;
+  right: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+.goalFlag {
+  transform: translateY(-120%);
+  color: var(--ink);
+}
+.goalKey {
+  top: calc(100% + 10px);
+  color: var(--ice);
+}
+@media (max-width: 850px) {
+  .goalSection .runway {
+    grid-template-columns: 1fr;
+    padding-inline: 16px;
+  }
+  .goalInfo {
+    gap: 12px;
+  }
+}
+@media (forced-colors: active) {
+  .goalDial {
+    border: 2px solid;
+  }
+}

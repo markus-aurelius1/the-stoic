@@ -75,7 +75,10 @@ try {
   });
   await Promise.all([page.waitForEvent("load"), click("Restore backup")]);
   assert.equal(await page.locator("nav button").first().innerText(), "Focus");
-  assert.equal(await page.locator(".intent").textContent(), d.tasks[0].name);
+  assert.equal(
+    await page.locator("button.intention").innerText(),
+    d.tasks[0].name,
+  );
   await click("Progress");
   await page.locator(".heroGrid").waitFor();
   await page.locator(".streakdays button.today.on").waitFor();

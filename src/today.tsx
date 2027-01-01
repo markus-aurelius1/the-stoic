@@ -1058,7 +1058,7 @@ function Runway({
     now = points.length * step;
   return (
     <button
-      className="runway line"
+      className="runway"
       onClick={() =>
         open({
           type: "sessions",
@@ -1067,50 +1067,71 @@ function Runway({
         })
       }
     >
-      <span>
-        <b>{name}</b>
-        <p>
-          {sum >= goal
-            ? "Target reached"
-            : due < today
-              ? "Ended"
-              : workTime(weekly) + " a week reaches " + target + " h"}{" "}
-          by {format(due, { day: "numeric", month: "long" })}
-        </p>
-        <small>
-          {workTime(sum)} recorded
-          {due >= today
-            ? " · " +
-              workTime(projected) +
-              " projected at your last 14 days’ pace"
-            : ""}
-        </small>
+      <span className="goalInfo">
+        <span
+          className="goalDial"
+          style={{
+            background:
+              "conic-gradient(currentColor " +
+              Math.min(100, (100 * sum) / goal) +
+              "%, var(--raise) 0)",
+            color: sum >= goal ? "var(--pine)" : "var(--ice)",
+          }}
+        >
+          <strong>{Math.min(100, Math.floor((100 * sum) / goal))}%</strong>
+        </span>
+        <span>
+          <b>{name}</b>
+          <div className="hours">
+            {workTime(sum)} <small>of {target} h</small>
+          </div>
+          <p>
+            {sum >= goal
+              ? "Target reached"
+              : due < today
+                ? "Ended"
+                : workTime(weekly) + " per week"}{" "}
+            by {format(due, { day: "numeric", month: "long" })}
+          </p>
+          <small>
+            {due >= today
+              ? workTime(projected) + " projected at your last 14 days’ pace"
+              : ""}
+          </small>
+        </span>
       </span>
-      <svg
-        viewBox="0 0 100 100"
-        preserveAspectRatio="none"
-        aria-label="Solid line recorded, dotted line target, dashed line projection"
-      >
-        <path
-          d={"M0 98L100 " + scale(goal)}
-          stroke="var(--muted)"
-          strokeDasharray="2 4"
-        />
-        <polyline
-          points={
-            "0,98 " +
-            points.map((p, i) => (i + 1) * step + "," + scale(p.n)).join(" ")
-          }
-          stroke={sum >= goal ? "var(--pine)" : "var(--ice)"}
-        />
-        {due >= today && (
+      <span className="goalChart">
+        <span className="goalFlag" style={{ top: scale(goal) + "%" }}>
+          ⚑ {target} h
+        </span>
+        <span className="goalNow" style={{ left: now + "%" }} />
+        <svg
+          viewBox="0 0 100 100"
+          preserveAspectRatio="none"
+          aria-label="Solid line recorded, dotted line target, dashed line projection"
+        >
           <path
-            d={"M" + now + " " + scale(sum) + "L100 " + scale(projected)}
-            stroke="var(--ice)"
-            strokeDasharray="6 4"
+            d={"M0 98L100 " + scale(goal)}
+            stroke="var(--muted)"
+            strokeDasharray="2 4"
           />
-        )}
-      </svg>
+          <polyline
+            points={
+              "0,98 " +
+              points.map((p, i) => (i + 1) * step + "," + scale(p.n)).join(" ")
+            }
+            stroke={sum >= goal ? "var(--pine)" : "var(--ice)"}
+          />
+          {due >= today && (
+            <path
+              d={"M" + now + " " + scale(sum) + "L100 " + scale(projected)}
+              stroke="var(--ice)"
+              strokeDasharray="6 4"
+            />
+          )}
+        </svg>
+        <span className="goalKey">━ Recorded　┄ Projected　··· Target</span>
+      </span>
     </button>
   );
 }

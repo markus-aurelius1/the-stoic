@@ -81,6 +81,7 @@ export type Modal = {
   transfer?: boolean;
   reset?: import("./management.ts").Reset;
   task?: Task;
+  selectOnSave?: boolean;
   subject?: Subject;
   project?: Project;
   entry?: Entry;
@@ -318,8 +319,17 @@ export function Tabs<T extends string>({
     </div>
   );
 }
+export const emojis = Array.from(
+  "📚📖📝📒📐📏🎓🎒🧠🔬🔭🧪🧬🧮💻💡🎨🎭🎬🎧🎹🎸📸✍🏆🎯🚀🛸🌍🌎🌏🌙⭐🌈🔥🌊🌱🌿🌻🌵🍀🍎🍊🍉🍇🍓🥑🍕🐱🐶🐼🦊🦉🐳🐬🦋🐝🐢🐘🦁🏀⚽🎾🚲🏠🏛💼📅📌🔑💎💜💙💚🧡🤍",
+);
 export function SubjectIcon({ s, size = 17 }: { s?: Subject; size?: number }) {
   const useAppTheme = useApp().d.settings.theme;
+  if (s && emojis.includes(s.icon))
+    return (
+      <span data-subject={s.id} style={{ fontSize: size }}>
+        {s.icon}
+      </span>
+    );
   const I = s && Object.hasOwn(icons, s.icon) ? icons[s.icon] : BookOpen;
   return (
     <I

@@ -1,0 +1,576 @@
+.aw {
+  display: grid;
+  container-type: inline-size;
+  gap: 22px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.aw-main,
+.aw-spread {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+  gap: clamp(22px, 4cqw, 58px);
+  align-items: start;
+}
+.aw-main {
+  background: var(--paper);
+  border-radius: var(--round-panel);
+  padding: 18px clamp(16px, 3cqw, 36px) 22px;
+  align-items: stretch;
+}
+.aw-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 15% 16% clamp(62px, 7cqw, 84px);
+  text-align: center;
+  align-items: center;
+  min-height: 50px;
+  gap: 6px;
+  font-size: 15px;
+}
+.aw-row:first-child {
+  min-height: 40px;
+}
+.aw-row > :first-child {
+  text-align: left;
+}
+.aw-row + .aw-row {
+  border-top: 1px solid var(--hair);
+}
+.aw-row > span:first-child {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  font-weight: 550;
+}
+.aw-row i,
+.aw-key i {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--tone);
+  flex: none;
+}
+.aw-row svg {
+  color: var(--tone);
+}
+.aw-row:last-child {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-color: var(--line);
+}
+.aw-row b {
+  font:
+    700 19px Manrope,
+    Inter,
+    sans-serif;
+}
+.aw-row > span:nth-child(3) {
+  color: var(--muted);
+}
+.aw .aw-plus {
+  font-size: 16px;
+  font-weight: 700;
+  padding: 6px 10px;
+  min-height: 36px;
+  background: color-mix(in srgb, var(--tone) 16%, var(--card));
+  color: color-mix(in srgb, var(--tone) 32%, var(--ink));
+}
+.aw .aw-plus:hover {
+  background: color-mix(in srgb, var(--tone) 30%, var(--card));
+}
+.aw .aw-plus:active {
+  background: color-mix(in srgb, var(--tone) 45%, var(--card));
+}
+.aw-target {
+  border-left: 1px solid var(--line);
+  padding-left: clamp(20px, 3.6cqw, 50px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.aw-goal {
+  display: flex;
+  align-items: center;
+  gap: clamp(14px, 2.5cqw, 36px);
+  padding: 0 0 15px;
+}
+.aw-dial {
+  position: relative;
+  width: 56%;
+  max-width: 258px;
+  flex-shrink: 0;
+}
+.aw-dial > svg {
+  display: block;
+  width: 100%;
+}
+.aw-dial > div {
+  position: absolute;
+  inset: 16% 0 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 3px;
+}
+.aw-dial > div {
+  flex-direction: column;
+}
+.aw-dial strong {
+  font:
+    760 clamp(26px, 3.3cqw, 43px)/1.24 Manrope,
+    Inter,
+    sans-serif;
+  letter-spacing: -0.055em;
+  color: var(--ink);
+}
+.aw-dial span {
+  font-size: var(--text-small);
+  color: var(--muted);
+}
+.aw-arc {
+  transition: stroke-dashoffset 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+  filter: drop-shadow(
+    0 0 5px color-mix(in srgb, currentColor 28%, transparent)
+  );
+}
+.aw-plan {
+  display: flex;
+  align-items: flex-start;
+  flex-direction: column;
+  min-width: 0;
+}
+.aw-plan b,
+.aw-rates b,
+.aw-mix strong {
+  font:
+    720 clamp(19px, 2cqw, 26px)/1.4 Manrope,
+    Inter,
+    sans-serif;
+  letter-spacing: -0.04em;
+}
+.aw-plan span {
+  font-size: var(--text-small);
+  color: var(--muted);
+  margin-top: 15px;
+}
+.aw-plan strong {
+  color: var(--ink);
+  display: block;
+  font-size: 15px;
+}
+.aw-plan button.plain {
+  margin: 5px 0 0;
+  padding-inline: 0;
+}
+.aw-rates {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+}
+.aw-rates > * {
+  display: grid;
+  align-content: start;
+  gap: 1px;
+}
+.aw-history {
+  display: grid;
+  gap: 6px;
+}
+.aw-history button {
+  justify-content: space-between;
+  text-align: left;
+}
+.aw-history small {
+  display: block;
+}
+.aw-charts,
+.aw-graphs {
+  display: grid;
+  gap: 20px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.aw-charts .tabs {
+  max-width: 100%;
+}
+.aw-charts select,
+.aw-charts input {
+  font-size: var(--text-small);
+}
+.aw-spread h2 {
+  margin-bottom: 6px;
+}
+.aw-scroll {
+  overflow-x: auto;
+  padding: 5px 3px;
+}
+.aw-empty {
+  display: grid;
+  place-items: center;
+  min-height: 155px;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0 49px,
+    var(--hair) 49px 50px
+  );
+}
+.aw-bars {
+  height: 155px;
+  display: flex;
+  align-items: stretch;
+  margin: 10px 0 5px;
+  border-bottom: 1px solid var(--line);
+  border-top: 1px solid var(--hair);
+  background: linear-gradient(
+    to bottom,
+    transparent calc(50% - 0.5px),
+    var(--hair) calc(50% - 0.5px) calc(50% + 0.5px),
+    transparent calc(50% + 0.5px)
+  );
+}
+.aw-volume {
+  position: relative;
+  padding-left: 30px;
+}
+.aw-scale {
+  position: absolute;
+  left: 0;
+  top: 7px;
+  font-size: 12px;
+}
+.aw-calendar .aw-year div,
+.aw-matrix i {
+  transition: background-color var(--normal);
+}
+@media (prefers-reduced-motion: reduce) {
+  .aw * {
+    transition: none !important;
+  }
+}
+.still .aw * {
+  transition: none !important;
+}
+.aw-bars > div {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: flex-start;
+  flex-direction: column-reverse;
+}
+.aw-bars i {
+  display: block;
+  width: min(68%, 38px);
+  transition: height 0.35s ease;
+}
+.aw-bars > div:hover,
+.aw-key:hover,
+.aw-track > div:hover {
+  background: var(--well);
+}
+.aw-mix {
+  display: grid;
+  grid-template-columns: minmax(115px, 0.85fr) minmax(221px, 1.2fr);
+  align-items: center;
+  gap: 4%;
+  margin-top: 10px;
+}
+.aw-mix > div:first-child {
+  position: relative;
+  max-width: 185px;
+  justify-self: center;
+  width: 100%;
+}
+.aw-mix svg {
+  width: 100%;
+  display: block;
+}
+.aw-mix circle {
+  transition:
+    opacity 0.2s,
+    stroke-dasharray 0.5s,
+    stroke-dashoffset 0.5s;
+}
+.aw-mix strong {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.aw-key {
+  display: grid;
+  grid-template-columns: 10px minmax(0, 1fr) auto 43px;
+  gap: 8px;
+  align-items: center;
+  padding: 6px 0;
+  font-size: var(--text-small);
+}
+.aw-key small {
+  text-align: right;
+}
+.aw-plot {
+  margin: 12px 0;
+}
+.aw-plot small i {
+  display: inline-block;
+  border-width: 2px 0 0;
+  vertical-align: middle;
+  width: 16px;
+  margin-right: 6px;
+}
+.aw-lines {
+  position: relative;
+  margin: 12px 0 4px;
+  cursor: crosshair;
+}
+.aw-lines svg {
+  width: 100%;
+  height: 174px;
+  display: block;
+}
+.aw-top {
+  position: absolute;
+  left: 0;
+  top: 8px;
+  background: var(--bg);
+  padding-right: 5px;
+}
+.aw-lines span {
+  position: absolute;
+  left: 50%;
+  top: 6px;
+  transform: translateX(-50%);
+  padding: 5px 10px;
+  min-width: 64%;
+  text-align: center;
+  background: var(--ink);
+  color: var(--card);
+  font-size: var(--text-small);
+  pointer-events: none;
+  border-radius: 9px;
+}
+.aw-track,
+.aw-stats {
+  margin: 10px 0;
+}
+.aw-track > div,
+.aw-stats span {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 0;
+  position: relative;
+  font-size: 14px;
+}
+.aw-stats span,
+.aw-track small {
+  justify-content: space-between;
+}
+.aw-stats span {
+  border-bottom: 1px solid var(--hair);
+  color: var(--muted);
+}
+.aw-stats b {
+  color: var(--ink);
+}
+.aw-track small {
+  margin-left: auto;
+}
+.aw-track i {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--line);
+  background: var(--bg);
+  border-radius: 50%;
+  z-index: 1;
+}
+.aw-track .earned i {
+  background: var(--pine);
+  color: var(--bg);
+  border: 0;
+}
+.aw-track > div:not(:last-child)::after {
+  content: "";
+  width: 2px;
+  position: absolute;
+  left: 8px;
+  top: 50%;
+  height: 100%;
+  background: var(--line);
+}
+.aw-essays i {
+  border-color: var(--aw6);
+  box-shadow: inset 0 0 0 3px var(--bg);
+  background: var(--aw6);
+}
+.aw-calendar small i {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  border-radius: 2px;
+  margin-inline: 1px;
+}
+.aw-year {
+  display: grid;
+  min-width: 740px;
+  gap: 3px;
+  padding: 12px 0;
+}
+.aw-year small {
+  white-space: nowrap;
+  min-width: 0;
+  overflow-wrap: normal;
+}
+.aw-year div {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border-radius: 3px;
+}
+.aw-year i {
+  width: 44%;
+  height: 44%;
+  background: var(--aw6);
+  outline: 1px solid var(--bg);
+  transform: rotate(45deg);
+}
+.aw-year div:hover,
+.aw-matrix i:hover {
+  outline: 2px solid var(--ink);
+}
+.aw-matrix > div {
+  display: grid;
+  grid-template-columns: 145px 1fr 44px 66px 94px;
+  gap: 10px;
+  align-items: center;
+  padding: 6px 0;
+  text-align: right;
+  font-size: 14px;
+}
+.aw-matrix > div > :first-child {
+  text-align: left;
+}
+.aw-matrix > div > div {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+.aw-matrix i {
+  flex: 1;
+  height: 17px;
+  border-radius: 3px;
+}
+@container (max-width:900px) {
+  .aw-main,
+  .aw-spread {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .aw-target {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+    padding: 14px 0 0;
+  }
+  .aw-goal {
+    justify-content: space-evenly;
+  }
+  .aw-main {
+    gap: 16px;
+  }
+}
+@container (max-width:520px) {
+  .aw-main {
+    padding: 10px 12px 15px;
+  }
+  .aw-row {
+    grid-template-columns: minmax(0, 1fr) 42px 50px 50px;
+    font-size: 13px;
+    gap: 3px;
+    min-height: 48px;
+  }
+  .aw-row > span:first-child {
+    gap: 6px;
+  }
+  .aw-row small,
+  .aw-rates small {
+    font-size: 12px;
+  }
+  .aw-row b {
+    font-size: 16px;
+  }
+  .aw-goal {
+    gap: 10px;
+    padding-top: 12px;
+  }
+  .aw-dial {
+    width: 51%;
+  }
+  .aw-dial > div > svg {
+    display: none;
+  }
+  .aw-dial strong {
+    font-size: clamp(19px, 7cqw, 28px);
+  }
+  .aw-dial span {
+    font-size: 12px;
+  }
+  .aw-mix {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .aw-mix > div:first-child {
+    max-width: 150px;
+  }
+  .aw-charts .tabs button {
+    padding: 7px 8px;
+    font-size: 12px;
+  }
+  .aw-plan strong {
+    font-size: 13px;
+  }
+  .aw-rates {
+    gap: 4px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .app:not(.still) .aw-arc {
+    animation: aw-sweep 1s cubic-bezier(0.16, 0.65, 0.25, 1);
+  }
+  .app:not(.still) .aw-row b {
+    animation: aw-tap 0.38s ease-out;
+  }
+  .app:not(.still) .aw-graphs {
+    animation: aw-show 0.28s ease-out;
+  }
+}
+@keyframes aw-show {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+@keyframes aw-sweep {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes aw-tap {
+  30% {
+    color: var(--tone);
+    transform: translateY(-2px) scale(1.15);
+  }
+}
+@media (forced-colors: active) {
+  .aw button,
+  .aw-year div,
+  .aw-matrix i,
+  .aw-bars i {
+    outline: 1px solid CanvasText;
+  }
+  .aw svg path,
+  .aw-mix circle {
+    stroke: CanvasText;
+  }
+}

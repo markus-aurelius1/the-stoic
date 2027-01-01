@@ -1,3 +1,4 @@
+import { newTask } from "./model.ts";
 import { useState, useEffect } from "react";
 import {
   Play,
@@ -245,11 +246,6 @@ export function Picker({ tasks }: { tasks: boolean }) {
   return (
     <Dialog name={tasks ? "Select task" : "Select subject"}>
       <div className="choices focus-picker">
-        {!tasks && (
-          <button onClick={() => open({ type: "chooseTask" })}>
-            Select task
-          </button>
-        )}
         <button onClick={() => choose(tasks ? x.subject : "")}>
           {tasks ? "No task" : "General focus"}
         </button>
@@ -273,24 +269,66 @@ export function Picker({ tasks }: { tasks: boolean }) {
                   <small>{subjectName(d, t.subject)}</small>
                 </button>
               ))
-          : activeSubjects(d)
-              .sort(
-                (a, b) =>
-                  Number(b.fav) - Number(a.fav) || recent(b.id) - recent(a.id),
-              )
-              .map((s) => (
-                <button
-                  aria-pressed={x.subject === s.id}
-                  key={s.id}
-                  onClick={() => choose(s.id)}
-                >
-                  <SubjectIcon s={s} />
-                  {s.name}
-                </button>
-              ))}
+          : [...d.projects, null].map((project) => {
+              const members = activeSubjects(d)
+                .filter((item) => (item.project || "") === (project?.id || ""))
+                .sort(
+                  (a, b) =>
+                    Number(b.fav) - Number(a.fav) ||
+                    recent(b.id) - recent(a.id),
+                );
+              if (!members.length) return null;
+              return (
+                <div key={project?.id || "general"}>
+                  <div
+                    style={{
+                      textAlign: "left",
+                      padding: "10px 12px",
+                      fontWeight: 700,
+                      background:
+                        "color-mix(in srgb, currentColor 8%, transparent)",
+                      width: "100%",
+                      borderRadius: 10,
+                    }}
+                  >
+                    {project?.name || "Independent subjects"}{" "}
+                    <small> · {members.length}</small>
+                  </div>
+                  <div
+                    className="choices"
+                    style={{
+                      marginInlineStart: 28,
+                      borderInlineStart: "2px solid var(--line)",
+                    }}
+                  >
+                    {members.map((s) => (
+                      <button
+                        type="button"
+                        aria-pressed={x.subject === s.id}
+                        key={s.id}
+                        onClick={() => choose(s.id)}
+                      >
+                        <SubjectIcon s={s} />
+                        {s.name}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
         <button
           className="plain"
-          onClick={() => open({ type: tasks ? "task" : "subject" })}
+          onClick={() =>
+            open(
+              tasks
+                ? {
+                    type: "task",
+                    task: newTask(undefined, x.subject),
+                    selectOnSave: !d.timer,
+                  }
+                : { type: "subject" },
+            )
+          }
         >
           <Plus />
           New {tasks ? "task" : "subject"}

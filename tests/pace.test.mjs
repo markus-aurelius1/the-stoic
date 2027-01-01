@@ -11,7 +11,7 @@ import {
   newTask,
 } from "../src/model.ts";
 import { quantile, usual, runway, estimates, quickAdd } from "../src/pace.ts";
-import { palette, subjectTone, unused } from "../src/tones.ts";
+import { availableColors, palette, subjectTone } from "../src/tones.ts";
 const today = "2026-02-23",
   d = initial();
 const rows = Array.from({ length: 8 }, (_, i) => {
@@ -23,7 +23,7 @@ test("display colours map both ways without changing old values", () => {
     d.subjects.map((x) => x.color),
     palette.slice(0, 4),
   );
-  assert.equal(unused(d), palette[4]);
+  assert.equal(availableColors(d)[0], palette[4]);
   assert.equal(subjectTone("#9071C8", false), "#aa6be2");
   assert.equal(subjectTone("#005b9e", true), palette[0]);
   const grey = subjectTone("#ffffff", false).split(" ");

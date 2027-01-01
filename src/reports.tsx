@@ -325,7 +325,44 @@ import {
 } from "./ReportFigures.tsx";
 import { comparisonText } from "./analysis.ts";
 import { kinds } from "./model.ts";
+import { PenLine, ScatterChart } from "lucide-react";
+import { usePreference } from "./usePreference";
+import { z } from "zod";
+import Writing from "./AnswerWriting";
+import PrelimsMocks from "./PrelimsMocks.tsx";
+
+const analyticsView = z.union([
+  z.enum(["study", "writing", "mocks"]),
+  z.boolean().transform((v) => (v ? ("writing" as const) : ("study" as const))),
+]);
+
 export default function Reports({ state }: { state: ReportState }) {
+  const [view, choose] = usePreference("writing", analyticsView, "study");
+  const { modal } = useApp();
+  useEffect(() => {
+    if (modal?.type === "mock") choose("mocks");
+  }, [modal, choose]);
+  const back = () => choose("study"),
+    writing = () => choose("writing"),
+    mocks = () => choose("mocks");
+  if (view === "mocks" || modal?.type === "mock")
+    return <PrelimsMocks back={back} writing={writing} />;
+  return view === "writing" ? (
+    <Writing back={back} mocks={mocks} />
+  ) : (
+    <StudyReports state={state} writing={writing} mocks={mocks} />
+  );
+}
+
+function StudyReports({
+  state,
+  writing,
+  mocks,
+}: {
+  state: ReportState;
+  writing: () => void;
+  mocks: () => void;
+}) {
   const { d, rows, today, open, now } = useApp(),
     { panel, trigger } = usePanels(),
     { view: v, patch } = state,
@@ -538,8 +575,16 @@ export default function Reports({ state }: { state: ReportState }) {
   return (
     <div className="stack report">
       <header className="pagehead">
-        <div>
+        <div className="row wrap">
           <h1>Analytics</h1>
+          <button onClick={writing}>
+            <PenLine />
+            Answer writing
+          </button>
+          <button onClick={mocks}>
+            <ScatterChart />
+            Prelims mocks
+          </button>
         </div>
         <div className="row wrap screen">
           <select

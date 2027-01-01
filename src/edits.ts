@@ -10,9 +10,11 @@ import {
 import { collections } from "./management.ts";
 import type { EnvironmentFiles } from "./store.ts";
 
-type Table = Collection | "trash";
-type Row = RecordRow | Data["trash"][number];
+type Table = Collection | "trash" | "answers" | "mocks";
+type Row = RecordRow | Data["trash" | "answers" | "mocks"][number];
 type Section =
+  | "mockGoal"
+  | "writingGoal"
   | "revision"
   | "quotes"
   | "settings"
@@ -64,8 +66,10 @@ export const cursor = (label: string, group?: string): Cursor => ({
   group,
 });
 export const depth = 100;
-const tables: Table[] = [...collections, "trash"];
+const tables: Table[] = [...collections, "trash", "answers", "mocks"];
 const sections: Section[] = [
+  "mockGoal",
+  "writingGoal",
   "revision",
   "settings",
   "quotes",
@@ -77,7 +81,9 @@ const sections: Section[] = [
   "timer",
 ];
 const rows = (d: Data, k: Table): Row[] =>
-  k === "trash" ? d.trash : collectionRows(d, k);
+  k === "trash" || k === "answers" || k === "mocks"
+    ? d[k]
+    : collectionRows(d, k);
 const id = (r: Row) => ("id" in r ? r.id : keyOf(r));
 function same(a: unknown, b: unknown): boolean {
   if (a === b) return true;

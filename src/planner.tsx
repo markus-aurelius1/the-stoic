@@ -3,7 +3,8 @@ import { SubjectSwitch } from "./RevisionControls";
 import { quickAdd } from "./pace.ts";
 import { tone } from "./tones.ts";
 import { activeSubjects } from "./model.ts";
-import { palette, subjectTone, darkTheme, unused } from "./tones.ts";
+import { ChevronRight, ChevronDown } from "lucide-react";
+import { availableColors, subjectTone, darkTheme } from "./tones.ts";
 import { useState } from "react";
 import {
   Plus,
@@ -54,6 +55,7 @@ import {
   Tag,
   Empty,
   icons,
+  emojis,
   SubjectIcon,
   Pager,
   Check as Toggle,
@@ -287,7 +289,13 @@ export function Starter() {
     </div>
   ) : null;
 }
-export function TaskEditor({ task }: { task: Task }) {
+export function TaskEditor({
+  task,
+  selectOnSave,
+}: {
+  task: Task;
+  selectOnSave?: boolean;
+}) {
   const { d, save, open, toast } = useApp(),
     [t, update] = useState(task),
     knowledge = indexFor(d, day()).byTask.get(task.id),
@@ -361,6 +369,11 @@ export function TaskEditor({ task }: { task: Task }) {
                       }
                   }
                 } else v.tasks.push(item);
+                if (selectOnSave && !v.timer) {
+                  v.draft.task = t.id;
+                  v.draft.title = "";
+                  v.draft.description = "";
+                }
                 if (v.draft.task === t.id) {
                   v.draft.subject = t.subject;
                   v.draft.project = t.project;
@@ -631,9 +644,11 @@ export function TaskEditor({ task }: { task: Task }) {
 }
 export function LibraryEditor({ s, p }: { s?: Subject; p?: Project }) {
   const { d, open, save, toast } = useApp();
-  const [a, setA] = useState(
+  const [showIcons, setShowIcons] = useState(false);
+  const colors = availableColors(d);
+  const [a, setA] = useState<Subject | Project>(
     s ||
-      p || {
+      (p ? { ...p, color: p.color || colors[0] } : null) || {
         id: uid(),
         name: "",
         target: 0,
@@ -641,7 +656,7 @@ export function LibraryEditor({ s, p }: { s?: Subject; p?: Project }) {
         exam: "",
         project: "",
         icon: "Book",
-        color: unused(d),
+        color: colors[0],
         description: "",
         fav: false,
       },
@@ -706,19 +721,64 @@ export function LibraryEditor({ s, p }: { s?: Subject; p?: Project }) {
           </>
         )}
         <div className="row wrap">
-          {Object.entries(icons).map(([k, I]) => (
-            <Icon
-              key={k}
-              i={I}
-              label={k}
-              act={() => put({ icon: k })}
-              cls={a.icon === k ? "selected" : ""}
-            />
-          ))}
+          <button
+            type="button"
+            aria-expanded={showIcons}
+            onClick={() => setShowIcons(!showIcons)}
+          >
+            {a.icon && emojis.includes(a.icon)
+              ? a.icon
+              : (() => {
+                  const Preview =
+                    a.icon && Object.hasOwn(icons, a.icon)
+                      ? icons[a.icon]
+                      : Folder;
+                  return <Preview size={18} />;
+                })()}{" "}
+            Choose icon {showIcons ? "▴" : "▾"}
+          </button>
+          {showIcons && (
+            <div
+              className="row wrap"
+              style={{
+                width: "100%",
+                maxHeight: 160,
+                overflowY: "auto",
+                gap: 4,
+              }}
+            >
+              {Object.entries(icons).map(([k, I]) => (
+                <Icon
+                  key={k}
+                  i={I}
+                  label={k}
+                  act={() => {
+                    put({ icon: k });
+                    setShowIcons(false);
+                  }}
+                  cls={a.icon === k ? "selected" : ""}
+                />
+              ))}
+              {emojis.map((symbol) => (
+                <button
+                  type="button"
+                  key={symbol}
+                  aria-pressed={a.icon === symbol}
+                  onClick={() => {
+                    put({ icon: symbol });
+                    setShowIcons(false);
+                  }}
+                  style={{ fontSize: 20, padding: 6 }}
+                >
+                  {symbol}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
         <div className="row wrap">
-          {sub &&
-            palette.map((v, i) => (
+          {(edit && a.color ? [a.color, ...colors.slice(0, 7)] : colors).map(
+            (v) => (
               <button
                 type="button"
                 className="swatch"
@@ -727,23 +787,13 @@ export function LibraryEditor({ s, p }: { s?: Subject; p?: Project }) {
                     "--tone": subjectTone(v, darkTheme(d.settings.theme)),
                   } as React.CSSProperties
                 }
-                aria-label={
-                  [
-                    "Sky",
-                    "Amber",
-                    "Violet",
-                    "Green",
-                    "Rose",
-                    "Gold",
-                    "Teal",
-                    "Magenta",
-                  ][i]
-                }
+                aria-label={"Color " + v}
                 key={v}
                 aria-pressed={subjectTone(a.color || "#527c65", true) === v}
                 onClick={() => put({ color: v })}
               />
-            ))}
+            ),
+          )}
           <label>
             Custom
             <input
@@ -826,6 +876,7 @@ export function LibraryEditor({ s, p }: { s?: Subject; p?: Project }) {
 }
 export function Library() {
   const { d, open, save, today, rows, start } = useApp();
+  const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
   function drag(k: "projects" | "subjects", id: string) {
     return {
       draggable: !!id,
@@ -873,126 +924,161 @@ export function Library() {
           </button>
         </div>
       </div>
-      {[...d.projects, null].map((p) => (
-        <section key={p?.id || "general"}>
-          <div className="row line wrap" {...drag("projects", p?.id || "")}>
-            {p ? (
-              <>
-                {p.icon && Object.hasOwn(icons, p.icon) ? (
-                  (() => {
-                    const I = icons[p.icon];
-                    return <I color={p.color} />;
-                  })()
-                ) : (
-                  <Folder color={p.color} />
-                )}
-                <More k="projects" id={p.id} />
-                <button
-                  className="plain"
-                  onClick={() => open({ type: "project", project: p })}
-                >
-                  {p.name} {p.archived && "(archived)"}
-                </button>
-                <button
-                  className="plain"
-                  onClick={() => open({ type: "projectDetail", project: p })}
-                >
-                  {duration(
-                    total(focus(rows).filter((e) => projectOf(d, e) === p.id)),
-                  )}{" "}
-                  focus
-                </button>
-                {p.exam && (
-                  <small>
-                    {format(p.exam)},{" "}
-                    {Math.abs(
-                      Math.round(
-                        (Date.parse(p.exam) - Date.parse(today)) / 86400000,
+      {[...d.projects, null].map((p) => {
+        const id = p?.id || "general";
+        const Disclosure = collapsed[id] ? ChevronRight : ChevronDown;
+        return (
+          <section key={p?.id || "general"}>
+            <div className="row line wrap" {...drag("projects", p?.id || "")}>
+              <button
+                type="button"
+                className="plain"
+                aria-expanded={!collapsed[id]}
+                aria-label={
+                  (collapsed[id] ? "Expand " : "Collapse ") +
+                  (p?.name || "Independent subjects")
+                }
+                onClick={() =>
+                  setCollapsed((prev) => ({ ...prev, [id]: !prev[id] }))
+                }
+              >
+                <Disclosure size={18} />
+              </button>
+              {p ? (
+                <>
+                  {p.icon && emojis.includes(p.icon) ? (
+                    <span style={{ fontSize: 22 }}>{p.icon}</span>
+                  ) : p.icon && Object.hasOwn(icons, p.icon) ? (
+                    (() => {
+                      const I = icons[p.icon];
+                      return <I color={p.color} />;
+                    })()
+                  ) : (
+                    <Folder color={p.color} />
+                  )}
+                  <More k="projects" id={p.id} />
+                  <button
+                    className="plain"
+                    onClick={() => open({ type: "project", project: p })}
+                  >
+                    {p.name} {p.archived && "(archived)"}
+                  </button>
+                  <button
+                    className="plain"
+                    onClick={() => open({ type: "projectDetail", project: p })}
+                  >
+                    {duration(
+                      total(
+                        focus(rows).filter((e) => projectOf(d, e) === p.id),
                       ),
                     )}{" "}
-                    days {p.exam < today ? "ago" : "left"}
-                  </small>
-                )}
-              </>
-            ) : (
-              <b>
-                <BookOpen size={17} /> Independent subjects
-              </b>
-            )}
-          </div>
-          {d.subjects
-            .filter((x) => x.project === (p?.id || ""))
-            .map((s) => (
-              <div
-                className="row line wrap"
-                key={s.id}
-                {...drag("subjects", s.id)}
-              >
-                <SubjectIcon s={s} size={22} />
-                <button
-                  className="plain truncate"
-                  title={s.name}
-                  onClick={() => open({ type: "subject", subject: s })}
-                >
-                  {s.name} {s.archived && "(archived)"}
-                </button>
-                <span className="spacer" />
-                <button
-                  className="plain"
-                  onClick={() => open({ type: "subjectDetail", subject: s })}
-                >
-                  {d.tasks.filter((t) => t.subject === s.id && !t.done).length}{" "}
-                  open,{" "}
-                  {duration(
-                    total(focus(rows).filter((e) => e.subject === s.id)),
+                    focus
+                  </button>
+                  {p.exam && (
+                    <small>
+                      {format(p.exam)},{" "}
+                      {Math.abs(
+                        Math.round(
+                          (Date.parse(p.exam) - Date.parse(today)) / 86400000,
+                        ),
+                      )}{" "}
+                      days {p.exam < today ? "ago" : "left"}
+                    </small>
                   )}
-                </button>
-                {!s.archived && !p?.archived && (
-                  <Icon
-                    i={Play}
-                    label={"Start focus on " + s.name}
-                    act={() =>
-                      start({
-                        kind: "Focus",
-                        subject: s.id,
-                        task: "",
-                        title: "",
-                        description: "",
-                        notes: "",
-                        tags: "",
-                        round: 1,
-                      })
-                    }
-                  />
-                )}
-                {!s.archived && !p?.archived && <SubjectSwitch subject={s} />}
-                <More k="subjects" id={s.id} />
-                <Icon
-                  i={Star}
-                  cls={s.fav ? "selected" : ""}
-                  label="Favorite"
-                  act={() =>
-                    save(
-                      (v) =>
-                        (v.subjects.find((x) => x.id === s.id)!.fav = !s.fav),
-                    )
-                  }
-                />
-                <Icon
-                  i={s.archived ? ArchiveRestore : Archive}
-                  label={s.archived ? "Restore" : "Archive"}
-                  act={() =>
-                    save(
-                      (v) =>
-                        (v.subjects.find((x) => x.id === s.id)!.archived =
-                          !s.archived),
-                    )
-                  }
-                />
-              </div>
-            ))}
-        </section>
-      ))}
+                </>
+              ) : (
+                <b>
+                  <BookOpen size={17} /> Independent subjects
+                </b>
+              )}
+            </div>
+            {!collapsed[id] &&
+              d.subjects
+                .filter((x) => x.project === (p?.id || ""))
+                .map((s) => (
+                  <div
+                    className="row line wrap"
+                    style={{
+                      marginInlineStart: "clamp(16px, 4vw, 44px)",
+                      borderInlineStart: "2px solid var(--line)",
+                    }}
+                    key={s.id}
+                    {...drag("subjects", s.id)}
+                  >
+                    <SubjectIcon s={s} size={22} />
+                    <button
+                      className="plain truncate"
+                      title={s.name}
+                      onClick={() => open({ type: "subject", subject: s })}
+                    >
+                      {s.name} {s.archived && "(archived)"}
+                    </button>
+                    <span className="spacer" />
+                    <button
+                      className="plain"
+                      onClick={() =>
+                        open({ type: "subjectDetail", subject: s })
+                      }
+                    >
+                      {
+                        d.tasks.filter((t) => t.subject === s.id && !t.done)
+                          .length
+                      }{" "}
+                      open,{" "}
+                      {duration(
+                        total(focus(rows).filter((e) => e.subject === s.id)),
+                      )}
+                    </button>
+                    {!s.archived && !p?.archived && (
+                      <Icon
+                        i={Play}
+                        label={"Start focus on " + s.name}
+                        act={() =>
+                          start({
+                            kind: "Focus",
+                            subject: s.id,
+                            task: "",
+                            title: "",
+                            description: "",
+                            notes: "",
+                            tags: "",
+                            round: 1,
+                          })
+                        }
+                      />
+                    )}
+                    {!s.archived && !p?.archived && (
+                      <SubjectSwitch subject={s} />
+                    )}
+                    <More k="subjects" id={s.id} />
+                    <Icon
+                      i={Star}
+                      cls={s.fav ? "selected" : ""}
+                      label="Favorite"
+                      act={() =>
+                        save(
+                          (v) =>
+                            (v.subjects.find((x) => x.id === s.id)!.fav =
+                              !s.fav),
+                        )
+                      }
+                    />
+                    <Icon
+                      i={s.archived ? ArchiveRestore : Archive}
+                      label={s.archived ? "Restore" : "Archive"}
+                      act={() =>
+                        save(
+                          (v) =>
+                            (v.subjects.find((x) => x.id === s.id)!.archived =
+                              !s.archived),
+                        )
+                      }
+                    />
+                  </div>
+                ))}
+          </section>
+        );
+      })}
     </div>
   );
 }

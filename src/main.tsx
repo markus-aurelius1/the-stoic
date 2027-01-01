@@ -372,6 +372,13 @@ function Palette() {
         ),
     ],
     Actions: [
+      [
+        "Add mock",
+        () => {
+          go("Reports");
+          open({ type: "mock" });
+        },
+      ],
       ["Focus rituals", () => open({ type: "rituals" })],
       ["Distraction journal", () => open({ type: "journal" })],
       [
@@ -731,6 +738,7 @@ function Modals({ m }: { m: Modal }) {
     case "task":
       return (
         <TaskEditor
+          selectOnSave={m.selectOnSave}
           task={
             m.task?.flex
               ? (d.tasks.find((t) => t.id === m.task!.id) ?? m.task)

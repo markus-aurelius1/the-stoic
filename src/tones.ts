@@ -59,7 +59,52 @@ export function tone(d: Data, id: string) {
   const s = d.subjects.find((x) => x.id === id);
   return s ? subjectTone(s.color, darkTheme(d.settings.theme)) : "var(--fill)";
 }
-export function unused(d: Data) {
-  const used = new Set(d.subjects.map((x) => subjectTone(x.color, true)));
-  return palette.find((x) => !used.has(x)) || palette[d.subjects.length % 8];
+
+export function availableColors(d: Data) {
+  const used = new Set(
+    [...d.projects, ...d.subjects].flatMap((x) =>
+      x.color ? [subjectTone(x.color, true), subjectTone(x.color, false)] : [],
+    ),
+  );
+  const choices: string[] = [];
+  const assigned = [...d.projects, ...d.subjects].flatMap((item) =>
+    item.color ? [item.color] : [],
+  );
+  function similar(a: string, b: string) {
+    return (
+      [1, 3, 5].reduce(
+        (sum, i) =>
+          sum +
+          (parseInt(a.slice(i, i + 2), 16) - parseInt(b.slice(i, i + 2), 16)) **
+            2,
+        0,
+      ) <
+      65 ** 2
+    );
+  }
+  function add(hex: string, compare = true) {
+    if (compare && assigned.some((color) => similar(color, hex))) return;
+    const dark = subjectTone(hex, true),
+      day = subjectTone(hex, false);
+    if (used.has(dark) || used.has(day)) return;
+    choices.push(hex);
+    assigned.push(hex);
+    used.add(dark);
+    used.add(day);
+  }
+  palette.forEach((color) => add(color));
+  // Space additional hues by the golden angle.
+  for (let i = 0; choices.length < 8; i++) {
+    const hue = (14 + i * 137.508) % 360;
+    function channel(offset: number) {
+      const k = (offset + hue / 30) % 12;
+      const value =
+        (i % 2 ? 0.48 : 0.64) - 0.32 * Math.max(-1, Math.min(k - 3, 9 - k, 1));
+      return Math.round(value * 255)
+        .toString(16)
+        .padStart(2, "0");
+    }
+    add("#" + channel(0) + channel(8) + channel(4), i < 120);
+  }
+  return choices;
 }
