@@ -230,6 +230,7 @@ sealed partial class Workspace {
             var earlier=await v.ExecuteScriptAsync(read);
             await Task.Delay(1600);
             Require(earlier!=await v.ExecuteScriptAsync(read),"Timer froze");
+            await Wait(main,"readPeak()>.001 && audioCount===1");
             cover.Activate();
             await Task.Delay(150);
             f.Activate();
@@ -242,10 +243,12 @@ sealed partial class Workspace {
             var paused=await v.ExecuteScriptAsync(read);
             await Task.Delay(1200);
             Require(paused==await v.ExecuteScriptAsync(read),"Paused time drift");
-            await Wait(main,"readPeak()>.001 && audioCount===1");
-            Log("Background audio survived closing and minimising the widget, minimising the app, and pausing the session");
+            // Match SoundStudio and the browser listening check. Pause holds the mix.
+            await Wait(main,"readPeak()<.00001 && audioCount===1");
             await Button(main,".studio .controls .primary");
             await Wait(v,"document.querySelector('[aria-label=\"Pause\"]')");
+            await Wait(main,"readPeak()>.001 && audioCount===1");
+            Log("Background audio survived minimising, paused with the timer and resumed in one context");
             await Task.Delay(600);
             await Button(v,"[aria-label=\"Finish\"]");
             await Wait(v,"document.querySelector('.prompt')?.textContent==='Start break'");

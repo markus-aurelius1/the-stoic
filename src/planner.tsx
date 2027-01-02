@@ -642,10 +642,12 @@ export function TaskEditor({
     </Dialog>
   );
 }
+import { papers } from "./model.ts";
 export function LibraryEditor({ s, p }: { s?: Subject; p?: Project }) {
   const { d, open, save, toast } = useApp();
   const [showIcons, setShowIcons] = useState(false);
   const colors = availableColors(d);
+  const savedColor = s?.color ?? p?.color;
   const [a, setA] = useState<Subject | Project>(
     s ||
       (p ? { ...p, color: p.color || colors[0] } : null) || {
@@ -675,7 +677,11 @@ export function LibraryEditor({ s, p }: { s?: Subject; p?: Project }) {
             await save((v) => {
               if (sub) {
                 const i = v.subjects.findIndex((x) => x.id === a.id);
-                v.subjects[i < 0 ? v.subjects.length : i] = a as Subject;
+                const subject = a as Subject;
+                v.subjects[i < 0 ? v.subjects.length : i] = {
+                  ...subject,
+                  paper: subject.paper?.trim() || undefined,
+                };
               } else {
                 const i = v.projects.findIndex((x) => x.id === a.id);
                 v.projects[i < 0 ? v.projects.length : i] = a as Project;
@@ -712,6 +718,28 @@ export function LibraryEditor({ s, p }: { s?: Subject; p?: Project }) {
                   </option>
                 ))}
               </select>
+            </label>
+            <label>
+              Paper
+              <input
+                list="subject-papers"
+                placeholder="Optional"
+                maxLength={100}
+                value={a.paper || ""}
+                onChange={(e) => put({ paper: e.target.value })}
+              />
+              <datalist id="subject-papers">
+                {[
+                  ...new Set([
+                    ...d.subjects
+                      .filter((x) => x.project === a.project)
+                      .map((x) => x.paper),
+                    ...papers,
+                    "GS",
+                    "CSAT",
+                  ]),
+                ].map((v) => v && <option key={v} value={v} />)}
+              </datalist>
             </label>
             <Toggle
               name="Favorite subject"
@@ -777,23 +805,26 @@ export function LibraryEditor({ s, p }: { s?: Subject; p?: Project }) {
           )}
         </div>
         <div className="row wrap">
-          {(edit && a.color ? [a.color, ...colors.slice(0, 7)] : colors).map(
-            (v) => (
-              <button
-                type="button"
-                className="swatch"
-                style={
-                  {
-                    "--tone": subjectTone(v, darkTheme(d.settings.theme)),
-                  } as React.CSSProperties
-                }
-                aria-label={"Color " + v}
-                key={v}
-                aria-pressed={subjectTone(a.color || "#527c65", true) === v}
-                onClick={() => put({ color: v })}
-              />
-            ),
-          )}
+          {(edit && savedColor
+            ? [savedColor, ...colors.slice(0, 7)]
+            : colors
+          ).map((v) => (
+            <button
+              type="button"
+              className="swatch"
+              style={
+                {
+                  "--tone": subjectTone(v, darkTheme(d.settings.theme)),
+                } as React.CSSProperties
+              }
+              aria-label={"Color " + v}
+              key={v}
+              aria-pressed={
+                subjectTone(a.color || "#527c65", true) === subjectTone(v, true)
+              }
+              onClick={() => put({ color: v })}
+            />
+          ))}
           <label>
             Custom
             <input

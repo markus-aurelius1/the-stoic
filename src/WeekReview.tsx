@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { DayRibbon } from "./DayRibbon";
+
 import { useApp, Dialog, Tabs } from "./ui";
 import {
   add,
@@ -11,15 +11,17 @@ import {
   day,
   midnight,
   clock,
+  time,
   subjectName,
   share,
 } from "./model";
-import { studyRange, series, validDates } from "./analysis";
+import { navigate } from "./Charts";
+import { groups, studyRange, series, validDates } from "./analysis";
 import { tone } from "./tones";
 import { download } from "./export";
 import { useMedia } from "./Landscape";
 import { Observations } from "./StudyDecisions";
-import { Bars } from "./Charts";
+
 const chapters = [
   "Study blocks",
   "Subject balance",
@@ -278,26 +280,64 @@ export function WeekReview() {
                       your study blocks.
                     </p>
                   ) : short ? (
-                    <>
-                      <small>Local day · midnight to midnight</small>
-                      {days.map((k) => (
-                        <div key={k} className="row">
-                          <small>{format(k)}</small>
-                          <DayRibbon fullDay date={k} rows={map[k] ?? []} />
-                          <b>{duration(total(map[k] ?? []))}</b>
-                        </div>
-                      ))}
-                    </>
+                    <div className="replayBook" onKeyDown={navigate}>
+                      {days.flatMap((k) =>
+                        (map[k] || []).map((e) => (
+                          <button
+                            className="hit"
+                            key={k + e.id}
+                            onClick={() =>
+                              open({
+                                type: "sessions",
+                                rows: [e],
+                                date: k,
+                                text: format(k),
+                              })
+                            }
+                          >
+                            <span>{format(k)}</span>
+                            <small>
+                              {time(e.start)} – {time(e.end)} ·{" "}
+                              {subjectName(d, e.subject)}
+                            </small>
+                            <b>{duration(e.end - e.start)}</b>
+                          </button>
+                        )),
+                      )}
+                    </div>
                   ) : (
-                    <Bars
-                      rows={f}
-                      height={160}
-                      activity="Focus"
-                      days={days}
-                      unit={unit}
-                      style="Bars"
-                      color
-                    />
+                    <div className="replayBook">
+                      {series(f, days, short ? "Day" : unit, "Bars").map(
+                        ({ k, n, r }) => (
+                          <button
+                            key={k}
+                            onClick={() =>
+                              open({ type: "sessions", rows: r, text: k })
+                            }
+                          >
+                            <span>
+                              {unit === "Year"
+                                ? k.slice(0, 4)
+                                : unit === "Month"
+                                  ? format(k, {
+                                      month: "short",
+                                      year: "numeric",
+                                    })
+                                  : format(k)}
+                            </span>
+                            <small>
+                              {groups(r, (e) => e.subject)
+                                .map(
+                                  (x) =>
+                                    subjectName(d, x.key) + " " + duration(x.n),
+                                )
+                                .join(" · ")}
+                            </small>
+                            <b>{duration(n)}</b>
+                          </button>
+                        ),
+                      )}
+                    </div>
                   )}
                   {!!n && (
                     <button
@@ -326,14 +366,9 @@ export function WeekReview() {
                       }
                     >
                       <span>{subjectName(d, s.key)}</span>
-                      <span className="bar">
-                        <span
-                          style={{
-                            background: tone(d, s.key),
-                            width: (s.n / n) * 100 + "%",
-                          }}
-                        />
-                      </span>
+                      <small>
+                        {new Set(s.items.map((e) => e.group)).size} sessions
+                      </small>
                       <b>
                         {clock(s.n)} · {share(s.n, n)}%
                       </b>

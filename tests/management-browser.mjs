@@ -67,9 +67,11 @@ try {
   await click("Mathematics");
   await field("Subject name").fill("Calculus");
   await field("Description").fill("Series");
+  await field("Paper").fill("Methods II");
   await click("Save changes", dialog);
   await gone();
   assert.equal((await state()).subjects[0].name, "Calculus");
+  assert.equal((await state()).subjects[0].paper, "Methods II");
   await click("Progress");
   await click("Sessions");
   await click("Add time");

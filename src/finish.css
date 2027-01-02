@@ -1,0 +1,511 @@
+/* The original appearance palette is also used by custom accents, the
+   native mini window, and the scene's local contrast measurements. */
+.app {
+  --glaze: color-mix(in srgb, var(--ice) 6%, var(--card));
+  --inlay: color-mix(in srgb, var(--accent-text) 9%, transparent);
+  --key: color-mix(in srgb, var(--ice) 55%, var(--ink));
+}
+.app:not(.immersive, [data-theme="OLED"], [data-theme="Minimal"]) {
+  background-image: radial-gradient(
+    ellipse 78% 510px at 64% -175px,
+    color-mix(in srgb, var(--ice) 9%, transparent),
+    transparent
+  );
+}
+.app
+  :is(
+    h1,
+    h2,
+    h3,
+    .heroic,
+    .rev-ledger b,
+    .daytotal strong,
+    .dialoghead,
+    .measure
+  ) {
+  font-family: var(--display-font);
+  text-wrap: balance;
+}
+.app :is(h1, .dialoghead h2) {
+  letter-spacing: -0.043em;
+  line-height: 1.17;
+}
+.app h2 {
+  letter-spacing: -0.021em;
+  font-weight: 710;
+}
+.app :is(.measure, time, .pm-score, .aw-dial strong, .stat, .rev-ledger b) {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.025em;
+}
+.app :is(.measure, time) {
+  text-wrap: nowrap;
+}
+.app
+  :is(
+    input:not(
+      [type="range"],
+      [type="color"],
+      [type="checkbox"],
+      [type="radio"]
+    ),
+    textarea,
+    select
+  ):focus-visible {
+  box-shadow: 0 0 0 5px var(--inlay);
+  outline-offset: 1px;
+}
+.app button.primary {
+  box-shadow:
+    var(--surface-light),
+    0 2px 4px #0001;
+}
+.app button.primary:enabled:hover {
+  box-shadow:
+    0 4px 14px var(--inlay),
+    var(--surface-light);
+}
+.app :is(.tabs, .rev-tabs, .task-views) {
+  border-radius: 14px;
+}
+.app :is(.workpanel, .viewEditor, .preferences, .cards, .settings-results) {
+  min-width: 0;
+}
+.app .topbar .brand img {
+  border-radius: 8px;
+  box-shadow: 0 2px 4px #0002;
+}
+.app:not(.immersive) .topbar {
+  background: color-mix(in srgb, var(--bg) 94%, var(--card));
+  box-shadow: 0 1px var(--hair);
+}
+.app .topbar nav[data-slider]::before {
+  background: var(--card);
+  box-shadow:
+    0 1px 3px #0001,
+    0 0 0 1px var(--hair);
+}
+.app .topbar nav button[aria-current] {
+  color: var(--accent-text);
+  font-weight: 680;
+}
+.app .topbar button:not(.brand):hover {
+  background-color: var(--well);
+}
+@media (min-width: 1120px) {
+  .app .topbar nav button:not(.more) svg {
+    display: block;
+    order: -1;
+    width: 16px;
+    height: 16px;
+  }
+  .app .topbar nav button {
+    padding-inline: clamp(9px, 0.88vw, 16px);
+  }
+  .app .topbar {
+    padding-inline: clamp(24px, 2.6vw, 54px);
+  }
+}
+.app dialog {
+  border-radius: var(--round-sheet);
+  box-shadow:
+    0 28px 86px #06121e38,
+    0 0 0 1px var(--hair),
+    var(--surface-light);
+}
+.app dialog::backdrop {
+  background: #06132563;
+  backdrop-filter: blur(6px);
+}
+.app dialog .dialoghead {
+  border-bottom: 1px solid var(--hair);
+}
+.app .settings-menu button[aria-current="true"],
+.app .rev-tabs [aria-pressed="true"],
+.app .commands button.selected {
+  background: var(--inlay);
+  color: var(--accent-text);
+}
+.app .settings-results section > h3 {
+  font-size: 1.13rem;
+  letter-spacing: -0.03em;
+}
+.app .settings-results section .setting-row {
+  border-color: var(--hair);
+}
+.app
+  :is(
+    .first-run form,
+    .rev-empty,
+    .rev-overview,
+    .daily-plan,
+    .rank,
+    .aw-hero,
+    .pm-hero,
+    .logsummary,
+    .heroGrid,
+    .reportLead,
+    .atlas
+  ) {
+  background: linear-gradient(128deg, var(--glaze), var(--card) 54%);
+  box-shadow: var(--surface-light), var(--sheet-shadow);
+  border-radius: var(--round-sheet);
+}
+.app :is(.rank, .streakcard) {
+  background:
+    radial-gradient(
+      ellipse at 5% 100%,
+      color-mix(in srgb, var(--ember) 11%, transparent),
+      transparent 62%
+    ),
+    var(--card);
+}
+.app .rank {
+  padding: var(--space-5);
+}
+.app .medals button {
+  transition:
+    background var(--normal),
+    translate var(--normal) var(--spring);
+}
+.app .medals button:hover {
+  translate: 0 -2px;
+}
+.app :is(.calendarSurface .month, .planner .board, .sound-shell, .rev-book) {
+  border-radius: var(--round-panel);
+}
+.app .monthDay[aria-current],
+.app .monthDay.today {
+  background: var(--inlay);
+}
+.app
+  :is(.task, .entry, .plan-item, .rev-row, .recordRow, .layer, .station):hover {
+  background-color: var(--inlay);
+}
+.app :is(.task, .entry, .rev-row, .recordRow) {
+  border-color: var(--hair);
+}
+.app .day-overview {
+  padding: 14px clamp(10px, 1.8vw, 26px) 18px;
+  background: var(--card);
+  border-radius: var(--round-panel);
+  box-shadow: var(--sheet-shadow);
+}
+.weekMark {
+  position: absolute;
+  inset: 4px;
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 1px var(--hair);
+}
+.weekMark[data-on] {
+  background: var(--inlay);
+}
+.weekMark[data-met] {
+  background: color-mix(in srgb, var(--pine) 19%, transparent);
+  box-shadow: inset 0 -3px var(--pine);
+}
+.weekMark[data-rest] {
+  outline: 1px dashed var(--fill);
+  outline-offset: -2px;
+}
+.week-dial [aria-current] .weekMark {
+  outline: 1.5px solid var(--ember);
+}
+.app .daily-plan {
+  padding: clamp(12px, 1.6vw, 22px);
+}
+.app .streakLink {
+  justify-content: flex-start;
+  background: none;
+  width: 100%;
+  padding: 13px;
+  flex-wrap: wrap;
+}
+.streakLink small {
+  margin-right: auto;
+}
+.app
+  :is(.board .taskcard, .calendarSurface .planBlock, .sound-shell .playlist) {
+  box-shadow:
+    var(--surface-light),
+    0 1px 3px #0001;
+}
+.app .rev-empty {
+  padding: clamp(22px, 4vw, 58px);
+}
+.app .rev-empty svg {
+  color: var(--key);
+}
+.app .reportLoading {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  min-height: 120px;
+}
+.app .reportLoading::before {
+  content: "";
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--line);
+  border-top-color: var(--ice);
+  border-radius: 50%;
+  animation: waiting 0.85s linear infinite;
+}
+@keyframes waiting {
+  to {
+    rotate: 360deg;
+  }
+}
+/* Focus. Keep the clock face independent of backdrop choice and snow masks. */
+.app.immersive:not(
+    [data-drawn],
+    [data-ground="black"],
+    [data-theme="OLED"],
+    [data-theme="Minimal"]
+  )
+  .studio::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  background:
+    radial-gradient(
+      ellipse 75% 52% at 50% 31%,
+      color-mix(in srgb, var(--card) 46%, transparent),
+      transparent
+    ),
+    radial-gradient(
+      ellipse at 12% 115%,
+      color-mix(in srgb, var(--ice) 13%, transparent),
+      transparent 58%
+    );
+}
+.app .studio .digits:not(.flip, .editor) {
+  font-weight: 480;
+  font-variation-settings: "opsz" 32;
+}
+.app .studio .digits .colon {
+  opacity: 0.47;
+}
+.app .studio :is(.modes, .dock) {
+  border-radius: 18px;
+  background-color: color-mix(in srgb, var(--card) 86%, transparent);
+  box-shadow:
+    var(--surface-light),
+    0 0 0 1px var(--hair),
+    0 4px 18px #06152608;
+}
+.app .studio .modes[data-slider]::before {
+  background: var(--inlay);
+  box-shadow: inset 0 0 0 1px var(--hair);
+  border-radius: 14px;
+}
+.app .studio .modes button[aria-pressed="true"] {
+  font-weight: 690;
+}
+.app .studio .subject-pick {
+  font-weight: 640;
+}
+.app .studio .subject-pick:hover,
+.app .studio .intention:hover {
+  background: var(--well);
+}
+.app .studio .transport .primary {
+  border-radius: var(--round-full);
+  font-weight: 680;
+  letter-spacing: -0.01em;
+}
+.app .studio .transport .primary svg {
+  fill: currentColor;
+  stroke-width: 1.4;
+}
+.app .studio .transport .focus-tool {
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px var(--hair);
+}
+.app .studio .session-scale span {
+  transition: transform var(--plot-time) linear;
+}
+.app .studio .focustoday .goal {
+  padding-inline: 10px;
+}
+.dayHorizon {
+  position: relative;
+  isolation: isolate;
+  --marker: var(--ember);
+  margin-top: 2px;
+}
+.dayHorizon svg {
+  position: absolute;
+  inset: auto 0 100%;
+  width: 100%;
+  height: 13px;
+  z-index: -1;
+  pointer-events: none;
+  color: var(--key);
+}
+.dayHorizon > i {
+  position: absolute;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--marker);
+  box-shadow: 0 0 0 2px var(--ground);
+  z-index: 1;
+  translate: -50% -50%;
+  transition: left var(--plot-time) var(--settle);
+}
+.dayHorizon[data-reached] {
+  --marker: var(--pine);
+}
+.dayHorizon[data-reached] > i {
+  animation: crest var(--reveal) var(--spring);
+}
+.app .dayHorizon .goaltrack {
+  height: 6px;
+}
+.app .studio .focus-quote blockquote {
+  font-family: Georgia, serif;
+  font-style: italic;
+  letter-spacing: 0;
+}
+.app .studio .focus-quote figcaption {
+  font-weight: 550;
+}
+.app .recap .saved strong,
+.app .recap .earned {
+  color: color-mix(in srgb, var(--pine) 50%, var(--ink));
+}
+.app .recap .saved strong::before {
+  content: "✓ ";
+  display: inline-block;
+  animation: crest var(--reveal) var(--spring);
+}
+@keyframes crest {
+  from {
+    scale: 0.25;
+    opacity: 0;
+  }
+  65% {
+    scale: 1.2;
+  }
+}
+@media (min-width: 760px) and (min-height: 800px) {
+  .app .studio .focustoday {
+    width: min(710px, 95%);
+    padding: 4px 16px;
+    border-radius: 20px;
+    background-color: color-mix(in srgb, var(--card) 48%, transparent);
+  }
+  .app .studio .focustoday .goal {
+    gap: 7px;
+  }
+  .app .studio .dayHorizon svg {
+    height: 17px;
+  }
+  .app .studio .dial-window .digits:not(.flip, .editor)[data-size="5"] {
+    --clock: min(20vw, 84cqh, 32cqw, 20rem);
+  }
+}
+@media (max-width: 550px) {
+  .app .studio .focustoday .goal {
+    padding-inline: 3px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .app:not(.still)
+    :is(
+      .atlasDetail,
+      .rev-insights,
+      .analysisFold[open] > .breakdown,
+      .dateIndex[open] > div,
+      .reportModule .patterns,
+      .aw-graphs
+    ) {
+    animation: surface-in var(--normal) var(--arrive);
+  }
+  .app:not(.still)
+    :is(
+      .settings-results section,
+      .progresspage > .pagehead,
+      .progresspage > .report,
+      .progresspage > .goals,
+      .progresspage > .ledger
+    ) {
+    animation: console-in var(--normal) var(--arrive);
+  }
+  .app:not(.still) :is(.workpanel, .reportLoading) {
+    animation: dim-in var(--release) var(--arrive);
+  }
+  .app:not(.still) .topbar nav button svg {
+    transition: translate var(--travel) var(--spring);
+  }
+  .app:not(.still) .topbar nav button:hover svg {
+    translate: 0 -2px;
+  }
+}
+
+.app .rank {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.rank > .summit {
+  pointer-events: none;
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  height: 100%;
+  width: 74%;
+  z-index: -1;
+  mask-image: linear-gradient(90deg, transparent, #000 40%);
+}
+.app .progresspage .recordsLink {
+  align-self: start;
+  text-align: left;
+}
+.app .digits.flip > .card-flip {
+  box-shadow:
+    inset 0 1px 1px #fff2,
+    inset 0 -3px 4px #0001,
+    0 3px 2px #0001,
+    0 12px 34px #060c1414;
+}
+.app .digits.flip > .card-flip::after {
+  box-shadow: 0 1px #ffffff18;
+}
+@media (max-width: 640px) {
+  .rank > .summit {
+    opacity: 0.45;
+    width: 54%;
+  }
+}
+
+.cycle {
+  display: none;
+}
+@media (min-width: 900px) {
+  .cycle {
+    display: inline-flex;
+    gap: 4px;
+    align-items: center;
+    vertical-align: middle;
+    margin-left: 12px;
+  }
+  .cycle i {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--fill);
+  }
+  .cycle i[data-current] {
+    background: var(--ember);
+    outline: 1px solid var(--ember);
+    outline-offset: 2px;
+  }
+  .cycle i[data-past] {
+    background: var(--pine);
+  }
+}

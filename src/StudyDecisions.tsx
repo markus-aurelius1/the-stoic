@@ -88,13 +88,13 @@ export function Observations({
     const rated = x.patterns.rated;
     if (!report.n)
       lines.push({
-        text: "No focus recorded in this period.",
+        text: "No focus recorded.",
         action: "Open Focus",
         run: () => go("Focus Studio"),
       });
     else if (!rated)
       lines.push({
-        text: "No ratings yet. Rate a session to compare study times.",
+        text: "No ratings yet.",
         action: "Review sessions",
         run: () =>
           open({ type: "sessions", rows: report.f, text: "Study sessions" }),
@@ -195,17 +195,11 @@ export function Decisions({
             </div>
           ))}
         </dl>
-        <p>
-          {x.measured} of {report.figures.sessions} sessions with timer detail.
-          Manual and older entries add study time without pause or target
-          estimates. A dash means unavailable. Targets use complete,
-          fixed-length timers. Interruptions are logged distractions.
-        </p>
-        <p>
-          Plans use current timed calendar blocks. Consistency excludes rest and
-          away days. Quality compares start times with at least five ratings
-          across three days each.
-        </p>
+        <small>
+          {x.measured}/{report.figures.sessions} sessions with timer detail.
+          Targets use complete timers. Rest days excluded. Ratings need five
+          sessions across three days per group.
+        </small>
       </details>
     </section>
   );

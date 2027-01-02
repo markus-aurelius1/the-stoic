@@ -11,6 +11,9 @@ import {
 import { useApp } from "./ui.tsx";
 import {
   total,
+  midnight,
+  add,
+  time,
   subjectName,
   pad,
   HOUR,
@@ -20,15 +23,7 @@ import {
   type Data,
   type Entry,
 } from "./model.ts";
-import {
-  groups,
-  series,
-  hourly,
-  workTime,
-  season,
-  seasonHeights,
-  ridgePath,
-} from "./analysis.ts";
+import { groups, series, hourly, workTime, season } from "./analysis.ts";
 
 export function navigate(e: KeyboardEvent<Element>) {
   const targets = Array.from(
@@ -103,6 +98,7 @@ export type Column = {
   /** Printed above the column. Keep to the one or two that matter. */
   value?: string;
   tone?: "now" | "best";
+  windows?: { start: number; end: number; color: string; key?: string }[];
   parts?: { key: string; n: number; color: string }[];
   /** Break time, drawn under the baseline. */
   below?: number;
@@ -159,9 +155,11 @@ export function Columns({
     >
       <div className="plotScale" aria-hidden>
         <small>
-          {label === "Session counts by length"
-            ? Math.max(0, ...points.map((p) => p.n)) + " sessions"
-            : duration(max === 1 ? 0 : max)}
+          {points[0]?.windows
+            ? "00:00 – 24:00"
+            : label === "Session counts by length"
+              ? Math.max(0, ...points.map((p) => p.n)) + " sessions"
+              : duration(max === 1 ? 0 : max)}
         </small>
         <strong className="truncate">
           {inspecting && points[active]?.tip}
@@ -334,7 +332,25 @@ export function Columns({
                 {p.value && (
                   <b style={{ bottom: `calc(${up(p.n)}% + 6px)` }}>{p.value}</b>
                 )}
-                {bars ? (
+                {p.windows ? (
+                  <span className="windows">
+                    {p.windows.length ? (
+                      p.windows.map((x, j) => (
+                        <span
+                          key={j}
+                          data-subject={x.key}
+                          style={{
+                            top: x.start + "%",
+                            height: x.end - x.start + "%",
+                            background: x.color,
+                          }}
+                        />
+                      ))
+                    ) : (
+                      <i className="zero" />
+                    )}
+                  </span>
+                ) : bars ? (
                   <i
                     className={p.n ? undefined : "zero"}
                     style={{ height: up(p.n) + "%" }}
@@ -395,6 +411,7 @@ export function Bars({
   average = false,
   breaks,
   height,
+  windows = false,
   activity = "Focus",
 }: {
   rows: Entry[];
@@ -405,6 +422,7 @@ export function Bars({
   average?: boolean;
   breaks?: Entry[];
   height?: number;
+  windows?: boolean;
   activity?: string;
 }) {
   const { d, today, open } = useApp(),
@@ -444,9 +462,10 @@ export function Bars({
       key={[activity, days[0], days.at(-1), unit].join("-")}
       label={activity + " history"}
       height={height}
-      average={average}
+      average={!windows && average}
       style={style}
       goal={
+        !windows &&
         activity === "Focus" &&
         unit === "Day" &&
         style !== "Growth" &&
@@ -458,10 +477,37 @@ export function Bars({
         ...p,
         label: label(p.k, i),
 
+        windows: windows
+          ? p.r.map((e) => {
+              const lo = midnight(p.k),
+                span = midnight(add(p.k, 1)) - lo;
+              const part = scope.includes(e.subject) ? e.subject : "Other";
+              return {
+                start: (100 * (e.start - lo)) / span,
+                end: (100 * (e.end - lo)) / span,
+                color: color ? subjectColor(d, part) : "var(--ice)",
+                key: color ? part : undefined,
+              };
+            })
+          : undefined,
         parts: color && style === "Bars" ? parts[i] : undefined,
         below: rest ? rest[i].n : undefined,
         tip:
           name(p.k) +
+          (windows && p.r.length
+            ? ", " +
+              time(Math.min(...p.r.map((e) => e.start))) +
+              " – " +
+              time(Math.max(...p.r.map((e) => e.end)))
+            : "") +
+          (windows && average
+            ? ", rolling average " +
+              workTime(
+                points
+                  .slice(Math.max(i - 6, 0), i + 1)
+                  .reduce((n, a) => n + a.n, 0) / Math.min(i + 1, 7),
+              )
+            : "") +
           (color
             ? parts[i]
                 .map(
@@ -501,20 +547,22 @@ export function Season({ rows, end }: { rows: Entry[]; end?: string }) {
       const a = points.slice(Math.max(0, i - 6), i + 1);
       return a.reduce((s, x) => s + x.n, 0) / a.length;
     }),
-    max = Math.max(1, ...points.map((p) => p.n)),
-    path = ridgePath(values.map((n) => (100 * n) / max)),
+    difference = points.map((p, i) => p.n - values[i]),
+    max = Math.max(1, ...difference.map(Math.abs)),
     [active, set] = useState(89),
     [ref, seen] = useSeen<HTMLElement>();
-  const label = ({ k, n }: { k: string; n: number }) =>
+  const label = ({ k, n }: { k: string; n: number }, i: number) =>
     format(k, { month: "short", day: "numeric", year: "numeric" }) +
     ", " +
-    workTime(n);
+    workTime(n) +
+    " · Mean " +
+    workTime(values[i]);
   return (
     <section ref={ref} className={"season" + (seen ? " seen" : "")}>
       <div className="row between wrap">
         <h2>90 days through {format(end || today)}</h2>
-        <small>Daily focus and seven-day average</small>
-        <small>{label(points[active])}</small>
+        <small>Above / below trailing 7-day mean</small>
+        <small>{label(points[active], active)}</small>
       </div>
       <svg
         width="100%"
@@ -525,18 +573,25 @@ export function Season({ rows, end }: { rows: Entry[]; end?: string }) {
         aria-label="Focus over the last 90 days"
         onKeyDown={navigate}
       >
-        {points.map((p, i) => (
-          <rect
+        <path d="M-.5 50H90" stroke="var(--fill)" strokeWidth=".5" />
+        {difference.map((delta, i) => (
+          <path
             key={i}
-            x={i - 0.35}
-            width=".7"
-            y={100 - (100 * p.n) / max}
-            height={(100 * p.n) / max}
-            fill="var(--ice)"
-            opacity=".28"
+            d={
+              "M" +
+              (i - 0.45) +
+              " 50 L" +
+              i +
+              " " +
+              (50 - (48 * delta) / max) +
+              " L" +
+              (i + 0.45) +
+              " 50 Z"
+            }
+            fill={delta < 0 ? "var(--ember)" : "var(--ice)"}
+            opacity={i === active ? 1 : 0.72}
           />
         ))}
-        <path className="ridge" d={path} />
         {points.map((p, i) => (
           <rect
             className="hit"
@@ -547,8 +602,8 @@ export function Season({ rows, end }: { rows: Entry[]; end?: string }) {
             height="104"
             role="button"
             tabIndex={i === active ? 0 : -1}
-            aria-label={label(p)}
-            data-tip={label(p)}
+            aria-label={label(p, i)}
+            data-tip={label(p, i)}
             onPointerEnter={() => set(i)}
             onFocus={() => set(i)}
             onClick={() =>

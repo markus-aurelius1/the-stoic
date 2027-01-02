@@ -214,9 +214,10 @@ try {
     await page.close();
   }
   await click("Progress");
-  // The streak card, two column charts, dial, daily curve and year use saved sessions.
+  // The streak card, session windows, dial, daily curve and year use saved sessions.
   assert.equal(await page.locator(".streakdays button").count(), 7);
-  assert.equal(await page.locator(".plot").count(), 2);
+  assert.equal(await page.locator(".activity .windows").count(), 14);
+  assert.equal(await page.locator(".monthBook button").count(), 6);
   assert.equal(await page.locator(".hourDial .hit").count(), 24);
   assert.equal(await page.locator(".curve .hit").count(), 97);
   await click("90D, last 90 days");
@@ -229,6 +230,7 @@ try {
     ),
   );
   await click("Achievements");
+  await page.locator(".medals > li").first().waitFor();
   assert.equal(await page.locator(".medals > li").count(), 32);
   await click("Analytics");
   const ridge = page.locator(".season .hit");

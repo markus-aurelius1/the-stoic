@@ -73,6 +73,8 @@ try {
     [4, [3, 2]],
   ]) {
     const task = d.tasks[i];
+    // Only completed tasks enter the queue since 2.10.1.
+    task.done = midnight(add(today, -days[0])) + 18 * HOUR;
     for (const ago of days) {
       const start = midnight(add(today, -ago)) + (6 + i * 2) * HOUR;
       d.entries.push({

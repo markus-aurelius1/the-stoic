@@ -220,9 +220,9 @@ export default function Revision() {
       ) : !d.knowledge.length ? (
         <section className="rev-empty">
           <LibraryBig size={36} />
-          <h2>Your library starts with a focus session</h2>
+          <h2>No topics yet</h2>
           <p>
-            Focus on a task for at least a minute. Its first revision is due in{" "}
+            Complete a task with at least a minute of focus. First review in{" "}
             {d.revision.days[0]} {d.revision.days[0] === 1 ? "day" : "days"}.
           </p>
           <button className="primary" onClick={() => go("Tasks")}>

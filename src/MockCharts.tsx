@@ -123,7 +123,7 @@ export function MockChart({
           {map
             ? "Curves show marks"
             : trend && n >= 3
-              ? "Dashed line shows the 3-mock average"
+              ? "Gap to 3-mock average"
               : !trend && fitted.length
                 ? "Dashed line shows the fitted curve"
                 : "Marks out of 200"}
@@ -258,13 +258,23 @@ export function MockChart({
                 strokeWidth="2"
               />
             ) : trend ? (
-              <polyline
-                points={path(points)}
-                fill="none"
-                stroke="var(--ice)"
-                strokeWidth="2"
-                strokeLinejoin="round"
-              />
+              points.map(
+                (p) =>
+                  p.average !== null && (
+                    <line
+                      key={p.m.id}
+                      x1={X(p.u)}
+                      x2={X(p.u)}
+                      y1={Y(y(p.average))}
+                      y2={Y(p.v)}
+                      stroke={
+                        p.v <= y(p.average) ? "var(--pine)" : "var(--ember)"
+                      }
+                      strokeWidth={Math.min(9, ((right - left) / n) * 0.6)}
+                      opacity=".62"
+                    />
+                  ),
+              )
             ) : null}
             {!map && (
               <polyline

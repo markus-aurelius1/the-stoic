@@ -274,8 +274,12 @@
   --space-6: 32px;
   --space-7: 48px;
   --space-8: 72px;
-  --round-control: 9px;
-  --round-panel: 16px;
+  --round-control: 11px;
+  --round-sheet: 24px;
+  --surface-light: inset 0 1px 0 #ffffff12;
+  --sheet-shadow: 0 1px 2px #0c23340a, 0 10px 28px #0c233406;
+  --plot-time: 460ms;
+  --round-panel: 19px;
   --round-full: 999px;
   --quick: 140ms;
   --normal: 240ms;

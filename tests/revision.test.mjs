@@ -55,6 +55,7 @@ function visit(d, i, m = 20, task = d.tasks[0], review = false, start = at(i)) {
     review,
   );
   finish(d, start + m * MIN);
+  task.done ||= start + m * MIN;
 }
 function read(d) {
   syncKnowledge(d);
@@ -187,6 +188,7 @@ test("distinct IDs, parent and recurring members, changing metadata, trash and r
   b.subject = a.subject;
   visit(d, 0, 60, a);
   visit(d, 1, 40, b);
+  a.done = 0;
   complete(d, a.id, at(2));
   const next = d.tasks.at(-1);
   visit(d, 2, 20, next);
@@ -284,7 +286,7 @@ test("5000 topics and 30000 sessions reuse unchanged histories", () => {
   d.tasks = [];
   const start = midnight("2020-01-01");
   for (let i = 0; i < 5000; i++) {
-    const t = { ...newTask(""), name: "Topic " + i };
+    const t = { ...newTask(""), name: "Topic " + i, done: start };
     d.tasks.push(t);
     for (let j = 0; j < 6; j++) {
       const at = start + (i + j * 5000) * 15 * MIN;
@@ -315,4 +317,19 @@ test("5000 topics and 30000 sessions reuse unchanged histories", () => {
   assert.equal(next.knowledge[0].history, first.knowledge[0].history);
   assert.equal(next.knowledge.at(-1).count, 5);
   console.log("Migration and index in ms", Math.round(elapsed));
+});
+test("only finished tasks enter the queue and reopening removes them", () => {
+  const d = initial();
+  const task = d.tasks[0];
+  visit(d, 0);
+  task.done = 0;
+  syncKnowledge(d);
+  assert.equal(indexFor(d, date(2)).queue.length, 0);
+  const previous = structuredClone(d);
+  complete(d, task.id, at(1));
+  syncKnowledge(d, previous);
+  assert.equal(indexFor(d, date(2)).queue.length, 1);
+  complete(d, task.id, at(2));
+  syncKnowledge(d);
+  assert.equal(indexFor(d, date(2)).queue.length, 0);
 });

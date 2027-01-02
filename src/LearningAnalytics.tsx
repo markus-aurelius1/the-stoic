@@ -177,9 +177,8 @@ export default function Insights({ list }: { list: Knowledge[] }) {
             </select>
           </div>
           <small>
-            {overall.covered} of {overall.eligible} active topics reviewed by
-            the latest deadline. Includes topics with a reached date or a
-            completed milestone.
+            {overall.covered} of {overall.eligible} eligible topics reviewed on
+            time
           </small>
           {rows.slice(0, limit).map(({ id, items }) => {
             const c = coverage(items, today);
@@ -280,7 +279,7 @@ function ActivityChart({ data }: { data: ReturnType<typeof activity> }) {
     a: growth ? x.newTopics : x.learn,
     b: growth ? x.returning.size : x.review,
   }));
-  const max = Math.max(1, ...series.map((x) => x.a + x.b));
+  const max = Math.max(1, ...series.map((x) => Math.max(x.a, x.b)));
   const x = series[index];
   const label = (item: typeof x) =>
     format(item.from) +
@@ -307,18 +306,19 @@ function ActivityChart({ data }: { data: ReturnType<typeof activity> }) {
           {growth ? "Show time" : "Show growth"}
         </button>
       </div>
-      <div className="rev-bars">
+      <div className="rev-bars mirror">
         {series.map((item, i) => (
           <button
             key={item.from}
+            data-tip={label(item)}
             aria-label={label(item)}
             onFocus={() => show(i)}
             onMouseEnter={() => show(i)}
             onClick={() => show(i)}
             aria-pressed={i === index}
           >
-            <i style={{ height: (100 * item.b) / max + "%" }} />
             <i style={{ height: (100 * item.a) / max + "%" }} />
+            <i style={{ height: (100 * item.b) / max + "%" }} />
           </button>
         ))}
       </div>
@@ -383,7 +383,14 @@ function Forecast({ list }: { list: Knowledge[] }) {
             onClick={() => pick(i)}
             onFocus={() => pick(i)}
           >
-            <i style={{ height: (100 * x.items.length) / max + "%" }} />
+            <b
+              data-tip={
+                format(x.date) + " · " + x.items.length + " suggestions"
+              }
+              style={{ "--load": x.items.length / max } as React.CSSProperties}
+            >
+              {x.items.length}
+            </b>
           </button>
         ))}
       </div>

@@ -47,6 +47,16 @@ try {
   await page.goto("http://127.0.0.1:" + server.address().port);
   await click("Start");
   const d = initial();
+  d.projects.push({
+    id: "exam",
+    name: "Finals",
+    exam: "",
+    target: 0,
+    archived: false,
+  });
+  d.subjects[0].project = "exam";
+  d.subjects[0].paper = "Paper 1";
+  d.subjects[1].project = "exam";
   d.draft.task = d.tasks[0].id;
   d.draft.subject = d.tasks[0].subject;
   for (let i = 0; i < 780; i++) {
@@ -65,6 +75,28 @@ try {
         kind: j === 1 ? "Break" : "Focus",
       });
     }
+  }
+  // A large allocation with several shares below one tenth of a percent.
+  for (let i = 0; i < 36; i++) {
+    const id = uid(),
+      start = midnight(add(today, -775)) + i * MIN;
+    d.subjects.push({
+      ...d.subjects[2],
+      id,
+      name: "Extended subject title " + i,
+      color:
+        "#" +
+        ((0x57ac23 + 4785329 * i) % 0xffffff).toString(16).padStart(6, "0"),
+    });
+    d.entries.push({
+      ...blank,
+      id: uid(),
+      group: uid(),
+      subject: id,
+      kind: "Focus",
+      start,
+      end: start + MIN,
+    });
   }
   for (const name of ["Settings", "Your data", "Data and storage"])
     await click(name);
@@ -103,6 +135,44 @@ try {
   for (const key of ["Task", "Week", "Project", "Subject", "Day"])
     await select("Group sessions", key);
   await click("Analytics");
+  await page.locator(".wheelIndex button").first().waitFor();
+  // Hit the outside of a real SVG arc, away from the readout.
+  const wheel = page.locator(".wheel svg");
+  await wheel.scrollIntoViewIfNeeded();
+  const rect = await wheel.boundingBox();
+  await page.mouse.click(
+    rect.x + rect.width * 0.55,
+    rect.y + rect.height * 0.14,
+  );
+  await page.locator(".atlasDetail").waitFor();
+  assert.equal(
+    await page.locator(".sector").first().getAttribute("aria-pressed"),
+    "true",
+  );
+  await click("Close subject statistics");
+  for (const range of ["Week", "Month", "Year", "Custom"]) {
+    await select("Report period", range);
+    assert.ok((await page.locator(".sector").count()) > 0);
+  }
+  await select("Report period", "Today");
+  await select("Subject", d.subjects[2].id);
+  await page.getByText("No matching time").waitFor();
+  await select("Report project", "exam");
+  await select("Paper", "Paper 1");
+  assert.equal(await page.locator(".sector").count(), 1);
+  const slice = page.locator(".sector").first();
+  await slice.press("Enter");
+  assert.match(await page.locator(".atlasDetail").innerText(), /Paper 1/);
+  await page
+    .locator(".atlasDetail")
+    .getByRole("button", { name: "View sessions" })
+    .click();
+  await page.locator("dialog").waitFor();
+  await page.keyboard.press("Escape");
+  await select("Subject", d.subjects[0].id);
+  await select("Report period", "Today");
+  assert.match(await page.locator(".wheelIndex").innerText(), /100%/);
+  await select("Report project", "");
   await select("Report period", "Last week");
   await click("Compare");
   await select("Comparison period", "Custom");
@@ -116,7 +186,11 @@ try {
   await click("Views");
   await page.getByLabel("Chart height").selectOption("Tall");
   await page.getByRole("checkbox", { name: "Study patterns" }).uncheck();
-  await click("Move Allocation up");
+  await click("Move Allocation down");
+  assert.equal(
+    await page.locator(".reportModule h2").first().innerText(),
+    "Focus by day",
+  );
   await page.getByLabel("View name").fill("April review");
   await click("Save view");
   await click("Reset layout and filters");
@@ -154,14 +228,27 @@ try {
   await click("Views");
   await select("Report period", "All time");
   await page.locator(".patterns").waitFor();
-  for (const width of [1440, 720, 390, 320]) {
-    await page.setViewportSize({ width, height: 900 });
+  assert.equal(await page.locator(".sector").count(), d.subjects.length);
+  const tiny = page.locator(".wheelIndex button").last();
+  assert.match(await tiny.innerText(), /<0.1%/);
+  await tiny.click();
+  assert.match(
+    await page.locator(".atlasDetail").innerText(),
+    /Extended subject title/,
+  );
+  await click("Close subject statistics");
+  for (const width of [1920, 1440, 1366, 720, 390, 320]) {
+    await page.setViewportSize({
+      width,
+      height: width === 1920 ? 1080 : width === 1366 ? 768 : 900,
+    });
     assert.ok(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth + 1,
       ),
       "overflow at " + width,
     );
+    if (width >= 1366) await shot("report-" + width);
     if (width === 390) await shot("report-verified-phone");
   }
   assert.deepEqual(errors, []);

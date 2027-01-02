@@ -6,10 +6,11 @@ using System.Threading;
 using System.Diagnostics;
 [assembly:AssemblyTitle("The Stoic Setup")]
 [assembly:AssemblyProduct("The Stoic")]
-[assembly:AssemblyVersion("2.10.0.0")]
+[assembly:AssemblyVersion("2.11.0.0")]
 static class Installer {
     [STAThread] static void Main(string[] args) {
         Application.EnableVisualStyles();
+        bool quiet=args.Length==1 && args[0]=="--quiet";
         bool verify=args.Length==2 && args[0]=="--verify-install";
         string root=verify?Path.GetFullPath(args[1]):Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"The Stoic");
         try {
@@ -41,9 +42,9 @@ static class Installer {
                 if(File.Exists(backup))File.Delete(backup);
                 File.WriteAllText(Path.Combine(root,"installed-version.txt"),app.GetName().Version.ToString(3));
             }
-            if(!verify)Process.Start(new ProcessStartInfo(Path.Combine(root,"The Stoic.exe")){UseShellExecute=true,WorkingDirectory=root});
+            if(!verify && !quiet)Process.Start(new ProcessStartInfo(Path.Combine(root,"The Stoic.exe")){UseShellExecute=true,WorkingDirectory=root});
         } catch(Exception error){
-            if(verify){Console.Error.WriteLine(error);Environment.ExitCode=1;}
+            if(verify || quiet){Console.Error.WriteLine(error);Environment.ExitCode=1;}
             else MessageBox.Show(error.Message,"The Stoic update",MessageBoxButtons.OK,MessageBoxIcon.Information);
         }
     }

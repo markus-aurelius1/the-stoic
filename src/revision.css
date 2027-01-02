@@ -786,3 +786,60 @@
 .rev-method > summary::before {
   margin-right: 0;
 }
+
+.rev-bars.mirror {
+  background: linear-gradient(
+    transparent 49.5%,
+    var(--line) 49.5% 50.5%,
+    transparent 50.5%
+  );
+}
+.rev-bars.mirror button {
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  grid-template-columns: 1fr;
+  align-items: end;
+  justify-items: center;
+  background: transparent;
+  min-width: 0;
+}
+.rev-bars.mirror i {
+  border-radius: 6px 6px 0 0;
+}
+.rev-bars.mirror i:last-child {
+  border-radius: 0 0 6px 6px;
+  align-self: start;
+}
+.rev-bars.mirror button i:first-child {
+  background: var(--ice);
+  grid-row: 1;
+}
+.rev-bars.mirror button i:last-child {
+  background: var(--pine);
+  grid-row: 2;
+}
+.rev-bars.forecast {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(38px, 1fr));
+  gap: 6px;
+  height: auto;
+  border-bottom: 0;
+}
+.rev-bars.forecast button {
+  height: 40px;
+  min-width: 0;
+  align-items: stretch;
+  border-radius: 9px;
+}
+.forecast b {
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  height: 100%;
+  background: color-mix(
+    in srgb,
+    var(--ice) calc(24% * var(--load)),
+    transparent
+  );
+  font-size: 13px;
+}

@@ -113,3 +113,24 @@ small {
     border: 1px solid ButtonText;
   }
 }
+
+header strong {
+  letter-spacing: -0.035em;
+}
+main {
+  font-variant-numeric: tabular-nums;
+}
+button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  button {
+    transition:
+      background-color var(--quick),
+      scale var(--travel) var(--spring);
+  }
+  button:active {
+    scale: 0.98;
+  }
+}

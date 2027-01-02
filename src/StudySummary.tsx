@@ -4,23 +4,13 @@ import { subjectName, taskName, type Entry } from "./model.ts";
 import { groups, total, workTime, share } from "./analysis.ts";
 import { segments, subjectColor } from "./Charts.tsx";
 export { Insights } from "./StudyDecisions";
-/** Each subject or task as one bar. Bars share a scale, so lengths compare. */
+/** Today keeps the drill-down without repeating the allocation chart. */
 export function Allocation({ rows }: { rows: Entry[] }) {
   const { d, open } = useApp(),
     [by, pick] = useState("Subject"),
     task = by === "Task",
     [all, more] = useState(false),
-    parts = segments(d, rows),
-    slices = task
-      ? groups(rows, (x) => x.task)
-      : parts.map((s) => ({
-          ...s,
-          items: rows.filter((x) =>
-            s.key === "Other"
-              ? !parts.some((p) => p.key === x.subject)
-              : x.subject === s.key,
-          ),
-        })),
+    slices = groups(rows, (x) => (task ? x.task : x.subject)),
     n = total(rows);
   return (
     <section className="allocation slices">
@@ -38,9 +28,7 @@ export function Allocation({ rows }: { rows: Entry[] }) {
       {(all ? slices : slices.slice(0, 7)).map((x) => {
         const name = task
           ? taskName(d, x.key) || "Unassigned"
-          : x.key === "Other"
-            ? "Other"
-            : subjectName(d, x.key);
+          : subjectName(d, x.key);
         return (
           <button
             key={x.key}
@@ -62,17 +50,6 @@ export function Allocation({ rows }: { rows: Entry[] }) {
             <span className="truncate">{name}</span>
             <b>{workTime(x.n)}</b>
             <small>{share(x.n, n)}%</small>
-            <span className="bar">
-              <span
-                style={{
-                  width:
-                    (x.n / Math.max(...slices.map((a) => a.n))) * 100 + "%",
-                  background: task
-                    ? subjectColor(d, x.items[0].subject)
-                    : subjectColor(d, x.key),
-                }}
-              />
-            </span>
           </button>
         );
       })}

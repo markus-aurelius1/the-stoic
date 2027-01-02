@@ -274,28 +274,54 @@
   text-align: center;
   font-size: 12px;
 }
+.duets > div {
+  position: relative;
+  gap: 0;
+}
+.duets svg {
+  position: absolute;
+  inset: 0 0 24px;
+  width: 100%;
+  height: calc(100% - 24px);
+  overflow: visible;
+  pointer-events: none;
+}
+.duets svg line {
+  stroke: var(--fill);
+  stroke-width: 1.8;
+  vector-effect: non-scaling-stroke;
+  transition:
+    y1 var(--travel) var(--settle),
+    y2 var(--travel) var(--settle);
+}
 .duets button {
-  background: transparent;
-  align-items: flex-end;
+  position: relative;
   padding: 0;
-  border-radius: 6px;
+  min-width: 0;
+  background: transparent;
 }
-.duets button:first-child {
-  justify-content: end;
-}
-.duets button:nth-child(2) {
-  justify-content: start;
-}
-.duets button i,
-.duetKey small::before {
-  width: min(15px, 100%);
+.duets button i {
+  position: absolute;
+  left: 50%;
+  translate: -50% 50%;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
   background: var(--muted);
-  border-radius: 5px 5px 0 0;
-  transition: height var(--slow) var(--ease-out);
+  box-shadow: 0 0 0 2px var(--card);
+  transition:
+    bottom var(--travel) var(--settle),
+    scale var(--quick);
 }
-.duets button:nth-child(2) i,
+.duets button:nth-of-type(2) i,
 .duetKey small:nth-child(2)::before {
   background: var(--ice);
+}
+.duets button:is(:hover, :focus-visible) i {
+  scale: 1.35;
+}
+.duetKey small:first-child::before {
+  background: var(--muted);
 }
 .duetKey {
   display: flex;
@@ -675,7 +701,7 @@
   .progresspage .stem > i > i {
     background: ButtonText !important;
   }
-  .duets button:first-child i,
+  .duets button:first-of-type i,
   .allocationLine .oldBar i {
     background: Highlight !important;
   }

@@ -154,6 +154,8 @@ import { landscape } from "./seasons.ts";
 import { useStudyWindow } from "./useStudyWindow";
 import { desktopBridge, miniState } from "./miniState";
 
+import "./finish.css";
+import "./analysis.css";
 const Revision = lazy(() => import("./RevisionPage"));
 const navigation = {
   "Focus Studio": Timer,
@@ -1965,6 +1967,7 @@ function App({ initial, created }: { initial: Data; created: boolean }) {
     >
       <div
         data-page={sectionFor(page)}
+        data-view={page}
         className={
           "app " +
           (!s.motion ? "still " : "") +

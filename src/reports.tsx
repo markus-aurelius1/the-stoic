@@ -1,10 +1,12 @@
+import { StudyScope, SubjectDistribution } from "./SubjectDistribution";
+import { noPaper } from "./analysis";
 import { estimates, quantile } from "./pace.ts";
 import { off, MIN, focus, daily, count } from "./model.ts";
 import { Measure } from "./ui.tsx";
 import { ratings } from "./Recap.tsx";
 import { flushSync } from "react-dom";
 import { useMemo, useState, useEffect } from "react";
-import { useApp, Tabs, Subjects, Field, WorkLinks, usePanels } from "./ui.tsx";
+import { useApp, Tabs, Field, WorkLinks, usePanels } from "./ui.tsx";
 import {
   add,
   dates,
@@ -31,30 +33,15 @@ import {
   share,
   duration,
 } from "./analysis.ts";
-import { YearGrid, heatColor } from "./history.tsx";
+import { DateIndex } from "./DateIndex";
 import { download, csv } from "./export.ts";
-import {
-  Bars,
-  Columns,
-  Dial,
-  Season,
-  segments,
-  subjectColor,
-} from "./Charts.tsx";
+import { Bars, Columns, Season, subjectColor } from "./Charts.tsx";
 import { BestDays, Stat } from "./Progress.tsx";
 import { dots, weeks } from "./progress.ts";
 import { Decisions } from "./StudyDecisions";
 import { Legend } from "./StudySummary.tsx";
 /** One dot is ten minutes. A day is a row, a colour is a subject. */
-function Week({
-  rows,
-  recorded,
-  endDate,
-}: {
-  rows: Entry[];
-  recorded: Entry[];
-  endDate: string;
-}) {
+function Week({ rows, endDate }: { rows: Entry[]; endDate: string }) {
   const { d, today, open } = useApp(),
     [when, pick] = useState("Last 7 days"),
     end = when === "Before" ? add(endDate, -7) : endDate,
@@ -70,16 +57,8 @@ function Week({
         <h2>Where the week went</h2>
         <Tabs options={["Last 7 days", "Before"]} value={when} pick={pick} />
       </div>
-      <small>
-        {spanLabel(days[0].k, end)} · Dots approximate ten minutes each.
-      </small>
-      <p className="lead">
-        {total(r)
-          ? workTime(total(r)) + " in seven days."
-          : recorded.length
-            ? "No focus in these seven days."
-            : "Each ten minutes of focus becomes a dot."}
-      </p>
+      <small>{spanLabel(days[0].k, end)} · ≈10 min per dot ·</small>
+      <strong>{workTime(total(r))}</strong>
       <div className="dotgrid" style={{ "--n": widest } as React.CSSProperties}>
         {days.map((x) => (
           <button
@@ -131,41 +110,62 @@ function Weekly({ rows, end }: { rows: Entry[]; end: string }) {
   return (
     <section>
       <div className="row between">
-        <h2>Weekly goal</h2>
+        <h2>Weekly goal variance</h2>
         <button className="plain" onClick={() => open({ type: "targets" })}>
           Edit goals
         </button>
       </div>
-      <p className="lead">
-        {percent(now.n, goal)}% of {workTime(goal)} in the week through{" "}
-        {format(end)}. Reached in {met} of the last {list.length} weeks.
-      </p>
-      <Columns
-        label="Weekly focus against the goal"
-        height={150}
-        goal={goal}
-        points={list.map((x, i) => ({
-          ...x,
-          label:
-            i === list.length - 1
-              ? "Latest"
-              : i % 3 === 0 && i < list.length - 2
-                ? format(x.k)
-                : undefined,
-          tone: x === now ? "now" : undefined,
-          tip:
+      <small>
+        {percent(now.n, goal)}% of {workTime(goal)} through {format(end)} ·{" "}
+        {met}/{list.length} weeks met
+      </small>
+      <div className="goalVariance">
+        {list.map((x) => {
+          const tip =
             "Week of " +
             format(x.k) +
-            ", " +
+            " · " +
             workTime(x.n) +
-            ", " +
+            " · " +
             percent(x.n, goal) +
-            "% of the goal",
-        }))}
-        pick={(p) =>
-          open({ type: "sessions", text: "Week of " + format(p.k), rows: p.r })
-        }
-      />
+            "%";
+          const difference = x.n - goal;
+          return (
+            <button
+              key={x.k}
+              aria-description={tip}
+              data-tip={tip}
+              onClick={() =>
+                open({
+                  type: "sessions",
+                  text: "Week of " + format(x.k),
+                  rows: x.r,
+                })
+              }
+            >
+              <small>{format(x.k)}</small>
+              <span>
+                <i
+                  style={{
+                    left:
+                      50 +
+                      (48 * difference) /
+                        Math.max(goal, ...list.map((x) => x.n - goal), 1) +
+                      "%",
+                    background: difference >= 0 ? "var(--pine)" : "var(--ice)",
+                  }}
+                />
+              </span>
+              <b>
+                {difference === 0
+                  ? "Met"
+                  : (difference > 0 ? "+" : "−") +
+                    duration(Math.abs(difference))}
+              </b>
+            </button>
+          );
+        })}
+      </div>
     </section>
   );
 }
@@ -212,7 +212,10 @@ function Consistency({
               }
             >
               <i
-                style={{ height: Math.min(100, (n / (goal || 1)) * 100) + "%" }}
+                style={{
+                  height: 20,
+                  transform: "scaleY(" + Math.min(1, n / (goal || 1)) + ")",
+                }}
               />
               <span>{+k.slice(-2)}</span>
             </button>
@@ -223,7 +226,7 @@ function Consistency({
   );
 }
 function Heat({ rows }: { rows: Entry[] }) {
-  const { open } = useApp(),
+  const { d, open } = useApp(),
     { matrix: m, points } = useMemo(() => hourly(rows), [rows]),
     max = Math.max(1, ...m.flat().map(total)),
     days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
@@ -240,8 +243,8 @@ function Heat({ rows }: { rows: Entry[] }) {
       <div className="row between wrap">
         <h2>Weekday and hour</h2>
         <small>
-          Local time · Cell peak {duration(max === 1 ? 0 : max)} · All hours
-          peak {duration(peak === 1 ? 0 : peak)}
+          Local time · Largest circle {duration(max === 1 ? 0 : max)} · All
+          hours peak {duration(peak === 1 ? 0 : peak)}
         </small>
         <button aria-pressed={full} onClick={() => expand(!full)}>
           {full ? "Active hours" : "Show 24 hours"}
@@ -278,13 +281,24 @@ function Heat({ rows }: { rows: Entry[] }) {
                         ":00–" +
                         (h + 1) +
                         ":00 · " +
-                        workTime(total(r))
+                        workTime(total(r)) +
+                        groups(r, (x) => x.subject)
+                          .map(
+                            (s) =>
+                              " · " +
+                              subjectName(d, s.key) +
+                              " " +
+                              workTime(s.n),
+                          )
+                          .join("")
                       }
-                      style={{
-                        backgroundColor: heatColor(
-                          total(r) / (i === 7 ? peak : max),
-                        ),
-                      }}
+                      style={
+                        {
+                          "--diameter": Math.sqrt(
+                            total(r) / (i === 7 ? peak : max),
+                          ),
+                        } as React.CSSProperties
+                      }
                       aria-label={
                         (days[i] || "All") +
                         ", " +
@@ -366,7 +380,21 @@ function StudyReports({
   const { d, rows, today, open, now } = useApp(),
     { panel, trigger } = usePanels(),
     { view: v, patch } = state,
-    { range, a, b, subject, project, task, tag, style, unit, year, kind } = v;
+    {
+      range,
+      a,
+      b,
+      subject,
+      project,
+      paper,
+      task,
+      tag,
+      style,
+      unit,
+      year,
+      kind,
+    } = v;
+  const [seriesSubject, setSeriesSubject] = useState("");
   const [printing, setPrinting] = useState(false);
   useEffect(() => {
     const start = () => flushSync(() => setPrinting(true)),
@@ -399,11 +427,14 @@ function StudyReports({
     figures: x,
     comparison,
   } = sample;
-  const filters = [subject, project, task, tag, kind].filter(Boolean).length;
+  const filters = [subject, project, paper, task, tag, kind].filter(
+    Boolean,
+  ).length;
   function clear() {
-    patch({ subject: "", project: "", task: "", tag: "", kind: "" });
+    patch({ subject: "", project: "", paper: "", task: "", tag: "", kind: "" });
   }
   const description = [
+    paper === noPaper ? "No paper" : paper,
     subject ? subjectName(d, subject) : "",
     d.projects.find((p) => p.id === project)?.name,
     taskName(d, task),
@@ -459,13 +490,20 @@ function StudyReports({
   const visible = v.metrics.filter(
     (m) => isFocus || !["Days studied", "Daily goals"].includes(m),
   );
-  const top = useMemo(() => groups(study, (e) => e.subject)[0], [study]);
+
   const compareLabel = comparison
     ? spanLabel(comparison.from, comparison.to) +
       (comparison.until ? " through " + comparison.until : "")
     : "";
+  const leadAllocation =
+    v.order.find((m) => !v.hidden.includes(m)) === "Allocation";
   const groupsPanel = (chapter: string) => {
-    if (chapter === "Study history")
+    if (chapter === "Study history") {
+      const subjects = groups(study, (x) => x.subject);
+      const single = subjects.find(
+        (x) => x.key === seriesSubject && seriesSubject,
+      );
+      const history = single?.items ?? study;
       return (
         <section className="overview">
           <div className="row between wrap">
@@ -473,6 +511,21 @@ function StudyReports({
               {label} by {granularity.toLowerCase()}
             </h2>
             <div className="row wrap screen">
+              <select
+                aria-label="Subject trend"
+                value={single?.key ?? ""}
+                onChange={(e) => setSeriesSubject(e.target.value)}
+              >
+                <option value="">All selected subjects</option>
+                {subjects.map(
+                  (s) =>
+                    s.key && (
+                      <option key={s.key} value={s.key}>
+                        {subjectName(d, s.key)}
+                      </option>
+                    ),
+                )}
+              </select>
               <Tabs
                 options={["Bars", "Line", "Area", "Growth"]}
                 value={style}
@@ -498,7 +551,7 @@ function StudyReports({
             </div>
           </div>
           <Bars
-            rows={study}
+            rows={history}
             height={{ Compact: 126, Standard: 200, Tall: 310 }[v.height]}
             activity={label}
             days={days}
@@ -506,15 +559,15 @@ function StudyReports({
             unit={granularity}
             color
             breaks={
-              isFocus && x.breaks && style === "Bars"
+              !single && isFocus && x.breaks && style === "Bars"
                 ? r.filter((e) => e.kind === "Break")
                 : undefined
             }
           />
           {style === "Bars" ? (
             <div className="row between wrap">
-              <Legend rows={study} />
-              {isFocus && x.breaks > 0 && (
+              <Legend rows={history} />
+              {!single && isFocus && x.breaks > 0 && (
                 <small>Below the line: {workTime(x.breaks)} of breaks</small>
               )}
             </div>
@@ -525,6 +578,7 @@ function StudyReports({
           )}
         </section>
       );
+    }
     if (chapter === "Goals & calendar")
       return (
         <>
@@ -539,9 +593,9 @@ function StudyReports({
           )}
           <section>
             <div className="row between">
-              <h2>Calendar intensity</h2>
+              <h2>Days by time</h2>
               <select
-                aria-label="Heatmap year"
+                aria-label="Analysis year"
                 value={selectedYear}
                 onChange={(e) => patch({ year: e.target.value })}
               >
@@ -554,13 +608,20 @@ function StudyReports({
                   ))}
               </select>
             </div>
-            <YearGrid year={selectedYear} rows={study} from={from} to={to} />
+            <DateIndex
+              year={selectedYear}
+              rows={study}
+              from={from}
+              to={to}
+              ranked
+            />
           </section>
         </>
       );
     return (
       <MoreChapters
         chapter={chapter}
+        leadAllocation={leadAllocation}
         state={state}
         previous={previous}
         previousDays={comparison?.days.length || 0}
@@ -621,6 +682,14 @@ function StudyReports({
           {trigger("More")}
         </div>
       </header>
+      <div className="scopeRow screen">
+        <StudyScope state={state} />
+        {!!filters && (
+          <button className="plain" onClick={clear}>
+            Clear filters
+          </button>
+        )}
+      </div>
       {state.temporary && (
         <p>Display preferences are temporary in this window.</p>
       )}
@@ -665,24 +734,6 @@ function StudyReports({
       )}
       {panel === "Filter" && (
         <div className="workpanel screen">
-          <Subjects
-            all
-            value={subject}
-            pick={(subject) => patch({ subject })}
-            label="All subjects"
-          />{" "}
-          <select
-            aria-label="Report project"
-            value={project}
-            onChange={(e) => patch({ project: e.target.value })}
-          >
-            <option value="">All exams &amp; projects</option>
-            {d.projects.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.name}
-              </option>
-            ))}
-          </select>
           <select
             aria-label="Report task"
             value={task}
@@ -715,7 +766,7 @@ function StudyReports({
               <option key={k}>{k}</option>
             ))}
           </select>
-          <button onClick={clear}>Clear</button>
+
           {tag && (
             <small>Plans use task tags. Recorded time uses session tags.</small>
           )}
@@ -757,6 +808,42 @@ function StudyReports({
 
       {valid && (
         <>
+          <nav aria-label="Jump to analysis" className="reportJump screen">
+            {v.order
+              .filter((m) => !v.hidden.includes(m))
+              .map((m) => (
+                <button
+                  key={m}
+                  onClick={() => {
+                    const node = document.getElementById(
+                      m === "Allocation" && leadAllocation
+                        ? "distribution"
+                        : "chapter-" + v.order.indexOf(m),
+                    );
+                    node?.focus({ preventScroll: true });
+                    node?.scrollIntoView({
+                      block: "start",
+                      behavior:
+                        d.settings.motion &&
+                        !matchMedia("(prefers-reduced-motion:reduce)").matches
+                          ? "smooth"
+                          : "instant",
+                    });
+                  }}
+                >
+                  {m}
+                </button>
+              ))}
+          </nav>
+          {leadAllocation && (
+            <div id="distribution" tabIndex={-1}>
+              <SubjectDistribution
+                rows={study}
+                activity={label}
+                state={state}
+              />
+            </div>
+          )}
           <div className="reportLead">
             <section className="total reportRange">
               <p>
@@ -776,7 +863,7 @@ function StudyReports({
                       </button>
                     </>
                   ) : (
-                    "No sessions in this period. Start focus or choose another period."
+                    "No sessions in this period."
                   )
                 ) : !study.length ? (
                   "No focus in the selected activities."
@@ -813,12 +900,6 @@ function StudyReports({
                   </small>
                 )
               )}
-              {top && (
-                <p className="subjectBrief">
-                  {subjectName(d, top.key)} accounted for {share(top.n, amount)}
-                  % of {label.toLowerCase()} time.
-                </p>
-              )}
             </section>
             {comparison && (
               <Comparison
@@ -852,19 +933,24 @@ function StudyReports({
                 : ""}
             </small>
           </div>
-          {isFocus && (
-            <Decisions
-              report={sample}
-              filters={{ subject, project, tag, task }}
-            />
-          )}
           {v.order
             .filter((m) => !v.hidden.includes(m))
             .map((m) => (
-              <div className="reportModule stack" key={m}>
+              <div
+                tabIndex={-1}
+                id={"chapter-" + v.order.indexOf(m)}
+                className="reportModule stack"
+                key={m}
+              >
                 {groupsPanel(m)}
               </div>
             ))}
+          {isFocus && (
+            <Decisions
+              report={sample}
+              filters={{ subject, project, paper, tag, task }}
+            />
+          )}
           <div>
             <details className="figures">
               <summary>All figures</summary>
@@ -896,16 +982,9 @@ function StudyReports({
   );
 }
 
-function Chapter({ name, text }: { name: string; text: string }) {
-  return (
-    <header className="chapter">
-      <small>{name}</small>
-      <h2>{text}</h2>
-    </header>
-  );
-}
 function MoreChapters({
   chapter,
+  leadAllocation,
   previous,
   previousDays,
   state,
@@ -920,6 +999,7 @@ function MoreChapters({
   days: string[];
   breaks: number;
   chapter: string;
+  leadAllocation: boolean;
   previous: Entry[];
   previousDays: number;
   state: ReportState;
@@ -937,18 +1017,7 @@ function MoreChapters({
       [chapter, rows],
     ),
     rated = list.filter((s) => s.first.quality),
-    top = useMemo(
-      () =>
-        chapter === "Allocation"
-          ? groups(rows, (x) => x.subject)[0]
-          : undefined,
-      [chapter, rows],
-    ),
-    hours = useMemo(
-      () => hourly(chapter === "Study patterns" ? rows : []).points,
-      [chapter, rows],
-    ),
-    peak = hours.reduce((a, x) => (x.n > a.n ? x : a));
+    isFocus = !state.view.kind || state.view.kind === "Focus";
   const labels = [
     "Under 15 min",
     "15–29 min",
@@ -966,53 +1035,19 @@ function MoreChapters({
     () => estimates(d.tasks, chapter === "Allocation" ? rows : []),
     [d, rows, chapter],
   );
-  const trendsData = useMemo(() => {
-    const parts = chapter === "Allocation" ? segments(d, rows) : [],
-      segmentsFor = new Set(parts.map((x) => x.key)),
-      trends = parts.map((s) => {
-        const points = daily(
-          rows.filter(
-            (x) =>
-              x.subject === s.key ||
-              (s.key === "Other" && !segmentsFor.has(x.subject)),
-          ),
-        );
-        const step = Math.ceil(days.length / 180);
-        const sums: number[] = [];
-        for (let i = 0; i < days.length; i++) {
-          const bucket = Math.floor(i / step);
-          sums[bucket] = (sums[bucket] || 0) + total(points[days[i]] || []);
-        }
-        return { ...s, points: sums };
-      });
-    return { trends, segmentsFor };
-  }, [chapter, d, rows, days]);
-  const { trends, segmentsFor } = trendsData;
-  const max = trends.reduce((m, s) => Math.max(m, ...s.points), 1);
-  const enough =
-      chapter === "Allocation"
-        ? !!top
-        : chapter === "Study patterns"
-          ? !!peak.n
-          : list.length >= 5,
-    isFocus = !state.view.kind || state.view.kind === "Focus";
   return (
     <>
       {chapter === "Allocation" && (
         <>
-          {" "}
-          <Chapter
-            name="On what"
-            text={
-              enough && top
-                ? subjectName(d, top.key) +
-                  " accounted for " +
-                  percent(top.n, total(rows)) +
-                  "% of recorded time"
-                : "Time by subject and task"
-            }
-          />
-          <div className="spread reverse">
+          {!leadAllocation && (
+            <SubjectDistribution
+              rows={rows}
+              activity={state.view.kind || "Focus"}
+              state={state}
+            />
+          )}
+          <details className="analysisFold" open>
+            <summary>Compare subjects, projects &amp; tasks</summary>
             <Breakdown
               rows={rows}
               before={previous}
@@ -1020,79 +1055,16 @@ function MoreChapters({
               previousDays={previousDays}
               state={state}
             />
-            <section>
-              <h2>Trends by subject</h2>
-              <small>
-                {days.length > 180
-                  ? Math.ceil(days.length / 180) + "-day totals"
-                  : "Daily totals"}{" "}
-                · Same scale up to {workTime(max)}
-              </small>
-              {trends.map((s) => (
-                <button
-                  key={s.key}
-                  className="trend"
-                  onClick={() =>
-                    open({
-                      type: "sessions",
-                      text: "Daily trend",
-                      rows: rows.filter(
-                        (x) =>
-                          s.key === x.subject ||
-                          (s.key === "Other" && !segmentsFor.has(x.subject)),
-                      ),
-                    })
-                  }
-                  data-tip={
-                    (s.key === "Other" ? "Other" : subjectName(d, s.key)) +
-                    " · " +
-                    workTime(s.n)
-                  }
-                  data-subject={s.key}
-                  aria-label={
-                    (s.key === "Other" ? "Other" : subjectName(d, s.key)) +
-                    ", " +
-                    workTime(s.n)
-                  }
-                >
-                  <span>
-                    {s.key === "Other" ? "Other" : subjectName(d, s.key)}
-                  </span>
-                  <svg viewBox="0 0 100 32" preserveAspectRatio="none">
-                    <polyline
-                      points={(s.points.length === 1
-                        ? [s.points[0], s.points[0]]
-                        : s.points
-                      )
-                        .map(
-                          (n, i) =>
-                            (i * 100) / Math.max(1, s.points.length - 1) +
-                            "," +
-                            (31 - (n * 30) / max),
-                        )
-                        .join(" ")}
-                      stroke={s.color}
-                    />
-                  </svg>
-                </button>
-              ))}
-            </section>
-          </div>
+          </details>
           {isFocus && (
             <>
-              <Week
-                rows={recorded}
-                recorded={recorded}
-                endDate={days.at(-1)!}
-              />
+              <Week rows={recorded} endDate={days.at(-1)!} />
               <section>
                 <h2>Estimates</h2>
                 <p>
                   {ratio
-                    ? "Recorded time in this range is a median of " +
-                      ratio.toFixed(1) +
-                      " times the full task estimate."
-                    : "Complete five timed tasks with estimates to see your usual pace."}
+                    ? "Median time " + ratio.toFixed(1) + "× estimate"
+                    : "Needs five completed tasks with estimates."}
                 </p>
                 {items.map(({ task, actual, planned }) => (
                   <button
@@ -1123,18 +1095,7 @@ function MoreChapters({
       {chapter === "Study patterns" && (
         <>
           {" "}
-          <Chapter
-            name="When"
-            text={
-              enough
-                ? "Recorded time by local hour and weekday"
-                : "When you make time for study"
-            }
-          />
-          <div className="spread reverse">
-            <Dial rows={rows} activity={state.view.kind || "Focus"} />
-            <Heat rows={rows} />
-          </div>
+          <Heat rows={rows} />
           {isFocus && (
             <BestDays rows={rows} end={days.at(-1)} span={days.length} />
           )}
@@ -1142,18 +1103,12 @@ function MoreChapters({
       )}
       {chapter === "Session length" && (
         <>
-          <Chapter
-            name="Duration"
-            text={
-              enough
-                ? "Your median session lasts " +
-                  workTime(quantile(list.map((x) => x.n)))
-                : "Session length and breaks"
-            }
-          />
           <div className="spread">
             <section>
               <h2>Session length</h2>
+              {list.length > 0 && (
+                <small>Median {workTime(quantile(list.map((x) => x.n)))}</small>
+              )}
               <Columns
                 label="Session counts by length"
                 points={bins.map(({ k, r }, i) => ({

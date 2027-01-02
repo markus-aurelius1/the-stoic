@@ -391,3 +391,17 @@ main.mini-face {
     transform: translateY(-0.08em);
   }
 }
+
+.mini-face .mini-actions .mini-primary {
+  box-shadow:
+    var(--surface-light),
+    0 3px 10px #0002;
+}
+.mini-face time {
+  font-weight: 510;
+  letter-spacing: -0.03em;
+}
+.mini-face .mini-tools b {
+  font-family: var(--display-font);
+  font-weight: 700;
+}

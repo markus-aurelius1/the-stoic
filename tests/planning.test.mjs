@@ -47,6 +47,7 @@ function study(d, n, review = false, t = d.tasks[0]) {
   );
   finish(d, at(n) + 15 * MIN);
   finish(d, at(n) + 15 * MIN);
+  t.done ||= at(n) + 15 * MIN;
   return read(d);
 }
 function read(d) {
@@ -56,7 +57,7 @@ function read(d) {
 test("January milestones, same-day guards, continuation, retry, late shift and restart", () => {
   const d = setup();
   assert.equal(study(d, 1).next, date(2));
-  complete(d, d.tasks[0].id, at(1) + 16 * MIN);
+
   for (const [n, next] of [
     [2, 4],
     [4, 8],
@@ -254,9 +255,10 @@ test("opted-in replanning moves missed work and clears saved focus, preserving m
   now += 10 * MIN;
   d = await change(next, (v) => finish(v, now));
   assert.equal(d.tasks[0].flex, undefined);
-  assert.equal(d.knowledge[0].next, date(2));
+  assert.equal(d.knowledge[0].next, "");
   assert.deepEqual(d.tasks[1], locked);
   assert.deepEqual(d.tasks[2], event);
+  d = await change(d, (v) => complete(v, t.id, now));
   now = at(2);
   d = await change(d, () => {});
   assert.equal(d.tasks[0].flex.review, true);

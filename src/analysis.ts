@@ -286,7 +286,51 @@ export function timerSessions(entries: Entry[]) {
   }
   return index;
 }
+// Paper names are trimmed. A space represents an explicit "No paper" filter.
+export const noPaper = " ";
+const matchesPaper = (name: string | undefined, selection: string) =>
+  !selection || (name || noPaper) === selection;
+const paperSubjects = (d: Data, paper?: string) =>
+  paper
+    ? new Set([
+        ...d.subjects
+          .filter((x) => matchesPaper(x.paper, paper))
+          .map((x) => x.id),
+        ...(paper === noPaper ? [""] : []),
+      ])
+    : undefined;
+// Use recorded exam assignments too, even after a subject moves.
+export function studyHierarchy(
+  d: Data,
+  rows: Entry[],
+  project: string,
+  paper: string,
+) {
+  const projects = new Map(d.subjects.map((x) => [x.id, x.project]));
+  const tasks = new Map(d.tasks.map((x) => [x.id, x.project]));
+  const ids = new Set<string>();
+  if (project)
+    for (const e of rows) {
+      if (
+        (e.project ?? tasks.get(e.task) ?? projects.get(e.subject)) === project
+      )
+        ids.add(e.subject);
+    }
+  const available = d.subjects.filter(
+    (x) => !project || x.project === project || ids.has(x.id),
+  );
+  return {
+    papers: [
+      ...new Set([
+        ...available.map((x) => x.paper || ""),
+        ...((project ? ids.has("") : rows.some((e) => !e.subject)) ? [""] : []),
+      ]),
+    ].sort((a, b) => a.localeCompare(b, undefined, { numeric: true })),
+    subjects: available.filter((x) => matchesPaper(x.paper, paper)),
+  };
+}
 export type StudyFilter = {
+  paper?: string;
   subject?: string;
   project?: string;
   tag?: string;
@@ -351,7 +395,9 @@ function studyDetails(
       paused += Math.max(0, Math.min(hi, until) - Math.max(lo, e.end));
     }
   }
+  const matchingSubjects = paperSubjects(d, filters.paper);
   const matches = (k: Knowledge) =>
+    (!matchingSubjects || matchingSubjects.has(k.subject)) &&
     (!task || k.members.includes(task)) &&
     (!subject || subject === k.subject) &&
     (!project || project === k.project) &&
@@ -526,6 +572,7 @@ export function reportData(
     b: string;
     unit: string;
     year: string;
+    paper?: string;
     kind?: string;
     compare?: string;
     priorFrom?: string;
@@ -543,8 +590,10 @@ export function reportData(
   } = filters;
   const projectMap = new Map(d.subjects.map((s) => [s.id, s.project]));
   const assignments = new Map(d.tasks.map((t) => [t.id, t.project]));
+  const paperIds = paperSubjects(d, filters.paper);
   const activity = since(rows, d.analyticsSince).filter(
       (x) =>
+        (!paperIds || paperIds.has(x.subject)) &&
         (!subject || x.subject === subject) &&
         (!project ||
           project ===
@@ -616,6 +665,7 @@ export function reportData(
           !available(d, t) ||
           (project && (t.project ?? projectMap.get(t.subject)) !== project) ||
           (task && task !== t.id) ||
+          (paperIds && !paperIds.has(t.subject)) ||
           (subject && subject !== t.subject) ||
           (tag && !tagsOf(t.tags).includes(tag))
         )

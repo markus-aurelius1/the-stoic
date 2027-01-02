@@ -6,9 +6,9 @@ import { add, week, kinds } from "./model.ts";
 import { usePreference } from "./usePreference.ts";
 
 export const modules = [
+  "Allocation",
   "Study history",
   "Goals & calendar",
-  "Allocation",
   "Study patterns",
   "Session length",
 ] as const;
@@ -41,6 +41,7 @@ const setting = z.object({
   b: z.string(),
   subject: z.string(),
   project: z.string(),
+  paper: z.string().default(""),
   task: z.string(),
   tag: z.string(),
   kind: z.enum(["", ...kinds]),
@@ -71,6 +72,7 @@ export function useReport() {
     b: today,
     subject: "",
     project: "",
+    paper: "",
     task: "",
     tag: "",
     kind: "",
@@ -166,10 +168,7 @@ export function Views({ state }: { state: ReportState }) {
         <button onClick={() => patch(defaults)}>
           Reset layout and filters
         </button>
-        <p>
-          Views and display preferences stay on this device. Relative dates roll
-          forward.
-        </p>
+        <p>Saved locally · Relative dates update daily.</p>
       </div>
       <div>
         <h2>Overview figures</h2>

@@ -299,6 +299,7 @@ export function syncKnowledge(d: Data, previous?: Data) {
         t.event === p.event &&
         t.series === p.series &&
         t.next === p.next &&
+        t.done === p.done &&
         t.archived === p.archived &&
         JSON.stringify(t.review) === JSON.stringify(p.review)
       );
@@ -378,7 +379,7 @@ export function syncKnowledge(d: Data, previous?: Data) {
       !hidden.has(project) &&
       !hidden.has(subject?.project || "");
     const next =
-      dismissed || !info.suggested
+      !t.done || dismissed || !info.suggested
         ? ""
         : planned ||
           (current?.defer && current.defer > info.suggested

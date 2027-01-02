@@ -93,6 +93,7 @@ async function demo() {
       .waitFor();
     await page.getByRole("button", { name: "Start", exact: true }).click();
     const data = initial();
+    data.tasks.forEach((t) => (t.due = "2026-01-15"));
     const lengths = [50, 25, 45, 30, 75, 25];
     for (let ago = 0; ago < 28; ago++) {
       const sessions = ago % 7 === 5 ? 0 : 2 + (ago % 3);
@@ -153,6 +154,14 @@ async function demo() {
       await shot(name.toLowerCase() + "-phone");
       await page.setViewportSize({ width: 1440, height: 900 });
     }
+    await click("Analytics");
+    await page.locator(".atlas").scrollIntoViewIfNeeded();
+    await page.locator(".wheelIndex button").first().click();
+    await page
+      .locator(".atlas")
+      .evaluate((el) => el.scrollIntoView({ block: "center" }));
+    await page.mouse.move(1, 1);
+    await shot("subject-distribution");
     await click("Focus");
     await click("Sound");
     await shot("sound-studio");

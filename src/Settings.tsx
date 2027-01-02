@@ -688,7 +688,7 @@ export function Preferences() {
           )}
           {!matches.some((rows) => rows.length) && (
             <Empty act={() => search("")} label="Clear search">
-              No settings match. Try a shorter search.
+              No matching settings.
             </Empty>
           )}
         </div>

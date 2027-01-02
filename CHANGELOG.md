@@ -1,6 +1,11 @@
 # Changelog
 
-## Unreleased
+## 2.11.0 — Focus and analytics
+
+- Follow daily progress on the Focus landscape. Updated navigation, typography, controls and reduced-motion transitions extend through the planner, reports and companion views.
+- Explore study time by exam, paper and subject. Paper is optional in subject settings. Older backups keep their history and open with no paper assigned.
+- See session windows, changes against your usual pace, study patterns by weekday and hour, and comparisons across periods. Saved report layouts still work.
+- Only finished tasks enter the revision queue.
 
 - Record GS and CSAT results in Progress → Analytics → Prelims mocks or use **Ctrl K → Add mock**. Enter either the correct or incorrect count to see your marks immediately.
 - Explore the Score map, compare subjects, check the CSAT margin and try different routes to a GS goal. The app remembers the last Analytics view on this device.

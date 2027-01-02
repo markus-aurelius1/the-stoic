@@ -23,24 +23,24 @@ export function DurationFigure({ value }: { value: number }) {
   useLayoutEffect(() => {
     const node = out.current!,
       from = last.current;
-    last.current = value;
     if (
       !d.settings.motion ||
       matchMedia("(prefers-reduced-motion: reduce)").matches ||
       Math.abs(from - value) < 60000
-    )
+    ) {
+      last.current = value;
       return;
+    }
     let frame = 0;
     const start = performance.now(),
       step = (t: number) => {
         const progress = Math.max(0, Math.min(1, (t - start) / 420));
+        last.current = from + (value - from) * (1 - (1 - progress) ** 3);
         if (progress === 1) {
           delete node.dataset.count;
           return;
         }
-        node.dataset.count = duration(
-          from + (value - from) * (1 - (1 - progress) ** 3),
-        );
+        node.dataset.count = duration(last.current);
         frame = requestAnimationFrame(step);
       };
     step(start);
@@ -107,6 +107,16 @@ export function Comparison({
             onBlur={() => highlight(undefined)}
             data-current={dayIndex === i || undefined}
           >
+            <svg aria-hidden viewBox="0 0 100 100" preserveAspectRatio="none">
+              {samples.every((s) => s[i].days > 0) && (
+                <line
+                  x1="25"
+                  x2="75"
+                  y1={100 - (100 * value(samples[0][i])) / peak}
+                  y2={100 - (100 * value(samples[1][i])) / peak}
+                />
+              )}
+            </svg>
             {samples.map((s, j) => {
               const bin = s[i],
                 n = value(bin),
@@ -132,7 +142,9 @@ export function Comparison({
                     open({ type: "sessions", rows: bin.rows, text: label })
                   }
                 >
-                  <i style={{ height: (100 * n) / peak + "%" }} />
+                  {bin.days > 0 && (
+                    <i style={{ bottom: (100 * n) / peak + "%" }} />
+                  )}
                 </button>
               );
             })}
@@ -197,11 +209,6 @@ export function Breakdown({
         ? "—"
         : share(time, previous ? prior : n) + "%"
       : workTime(measure(time, previous));
-  const max =
-    list.reduce(
-      (m, x) => Math.max(m, measure(x.n), measure(x.previous?.n || 0, true)),
-      0,
-    ) || 1;
   const goals = useMemo(() => {
     if ((kind && kind !== "Focus") || by === "Task")
       return new Map<string, number>();
@@ -218,11 +225,11 @@ export function Breakdown({
       : by === "Project"
         ? d.projects.find((p) => p.id === key)?.name || "Unassigned"
         : subjectName(d, key);
-  const active = list.filter((x) => x.n);
+
   return (
     <section className="breakdown">
       <div className="row wrap between">
-        <h2>Time allocation</h2>
+        <small>Active days ≥ 1 min</small>
         <div className="row wrap">
           <select
             aria-label="Allocate by"
@@ -247,28 +254,6 @@ export function Breakdown({
           </select>
         </div>
       </div>
-      <p>
-        {!n
-          ? "No matching time in the selected range."
-          : active.length > 1 && active[0].n !== active.at(-1)!.n
-            ? name(active[0].key) +
-              " led with " +
-              share(active[0].n, n) +
-              "%. " +
-              name(active.at(-1)!.key) +
-              " had the least recorded time (" +
-              duration(active.at(-1)!.n) +
-              ")."
-            : active.length +
-              " " +
-              by.toLowerCase() +
-              (active.length === 1 ? "" : "s") +
-              " with recorded time."}
-      </p>
-      <small>
-        Active days contain at least one minute.{" "}
-        {previousDays > 0 ? "The lower bar shows the comparison period." : ""}
-      </small>
       {list.slice(0, limit).map((x) => {
         const row = x.items[0] ?? x.previous!.items[0],
           title = name(x.key),
@@ -293,20 +278,17 @@ export function Breakdown({
                 open({ type: "sessions", text: title, rows: x.items })
               }
             >
-              <span className="truncate">{title}</span>
+              <span className="truncate">
+                <em style={{ background: color }} />
+                {title}
+              </span>
               <b>{label(x.n)}</b>
-              <i
-                style={{
-                  width: (100 * measure(x.n)) / max + "%",
-                  background: color,
-                }}
-              />
             </button>
             {previousDays > 0 && (
               <button
                 className="oldBar"
                 disabled={!old}
-                aria-label={title + " comparison " + label(old, true)}
+                aria-label={"Previous " + label(old, true) + " · " + title}
                 data-tip={title + " · " + workTime(old) + " previously"}
                 onClick={() =>
                   open({
@@ -316,12 +298,21 @@ export function Breakdown({
                   })
                 }
               >
-                <i style={{ width: (100 * measure(old, true)) / max + "%" }} />
+                <span>Previous</span>
+                <b>{label(old, true)}</b>
               </button>
             )}
             <small>
               {x.active} of {days} days · {share(x.n, n)}%
-              {previousDays > 0 ? " · Previously " + label(old, true) : ""}
+              {previousDays > 0 && old > 0
+                ? " · " +
+                  (measure(x.n) > measure(old, true) ? "+" : "") +
+                  (scale === "Share"
+                    ? ((measure(x.n) - measure(old, true)) * 100).toFixed(1) +
+                      " pp"
+                    : (measure(x.n) < measure(old, true) ? "−" : "") +
+                      duration(Math.abs(measure(x.n) - measure(old, true))))
+                : ""}
               {!!target && goals.has(x.key)
                 ? " · Lifetime " +
                   duration(goals.get(x.key)!) +

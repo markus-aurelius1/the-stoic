@@ -428,7 +428,22 @@ function About() {
             : t.limit
               ? " until " + localTime(endAt(t))
               : " since " + localTime(t.parts[0]?.start ?? t.from)}
-        {x.mode === "Pomodoro" && " · round " + x.round + " of " + x.rounds}
+        {x.mode === "Pomodoro" && (
+          <span className="roundNumber">
+            {" · round " + x.round + " of " + x.rounds}
+            {x.rounds <= 8 && (
+              <span className="cycle" aria-hidden>
+                {Array.from({ length: x.rounds }, (_, i) => (
+                  <i
+                    key={i}
+                    data-current={i + 1 === x.round || undefined}
+                    data-past={i + 1 < x.round || undefined}
+                  />
+                ))}
+              </span>
+            )}
+          </span>
+        )}
       </span>
       {!t && !rest && (
         <Icon

@@ -127,15 +127,13 @@ function Bars({ s }: { s: Stats }) {
                   tabIndex={j === 0 ? 0 : -1}
                   {...info(label)}
                 >
-                  {regular.map((p, i) => (
-                    <i
-                      key={p}
-                      style={{
-                        background: tone(i),
-                        height: (counts[i] / max) * 100 + "%",
-                      }}
-                    />
-                  ))}
+                  <i
+                    style={{
+                      height: (100 * conventional(counts)) / max + "%",
+                      opacity: conventional(counts) ? 1 : 0,
+                      background: "var(--ice)",
+                    }}
+                  />
                 </div>
               );
             })}
@@ -152,8 +150,45 @@ function Bars({ s }: { s: Stats }) {
   );
 }
 
+// Recursively split the longer side near half the remaining answer count.
+function paperTiles(counts: number[]) {
+  const tiles: { i: number; x: number; y: number; w: number; h: number }[] = [];
+  function split(
+    items: { i: number; n: number }[],
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+  ) {
+    if (!items.length) return;
+    if (items.length === 1) {
+      tiles.push({ i: items[0].i, x, y, w, h });
+      return;
+    }
+    const sum = items.reduce((a, b) => a + b.n, 0);
+    let n = items[0].n,
+      j = 1;
+    while (j < items.length - 1 && n + items[j].n / 2 < sum / 2)
+      n += items[j++].n;
+    const a = w >= h ? (w * n) / sum : w,
+      b = w >= h ? h : (h * n) / sum;
+    split(items.slice(0, j), x, y, a, b);
+    if (w >= h) split(items.slice(j), x + a, y, w - a, h);
+    else split(items.slice(j), x, y + b, w, h - b);
+  }
+  split(
+    counts
+      .map((n, i) => ({ n, i }))
+      .filter((x) => x.n)
+      .sort((a, b) => b.n - a.n),
+    0,
+    0,
+    100,
+    100,
+  );
+  return tiles;
+}
 function Distribution({ s }: { s: Stats }) {
-  let offset = 0;
   const [hover, set] = useState(-1);
   const label = (i: number) =>
     papers[i] +
@@ -170,38 +205,31 @@ function Distribution({ s }: { s: Stats }) {
         onBlur={() => set(-1)}
       >
         <div>
-          <svg
-            viewBox="0 0 120 120"
-            fill="none"
-            strokeWidth="15"
-            aria-label="Share of conventional answers"
-          >
-            <circle cx="60" cy="60" r="50" stroke="var(--line)" />
-            {regular.map((p, i) => {
-              const size = s.answers ? (s.counts[i] / s.answers) * 100 : 0;
-              const start = offset;
-              offset += size;
-              return (
-                size > 0 && (
-                  <circle
-                    key={p}
-                    cx="60"
-                    cy="60"
-                    r="50"
-                    pathLength="100"
-                    transform="rotate(-90 60 60)"
-                    stroke={tone(i)}
-                    strokeDasharray={size + " " + (100 - size)}
-                    strokeDashoffset={-start}
-                    opacity={hover < 0 || hover === i ? 1 : 0.24}
+          <div className="paperMap" aria-label="Share of conventional answers">
+            {s.answers ? (
+              paperTiles(s.counts.slice(0, regular.length)).map(
+                ({ i, x, y, w, h }) => (
+                  <span
+                    key={i}
                     {...info(label(i))}
+                    style={{
+                      left: x + "%",
+                      top: y + "%",
+                      width: w + "%",
+                      height: h + "%",
+                      background: tone(i),
+                      opacity: hover < 0 || hover === i ? 1 : 0.26,
+                    }}
                     onPointerEnter={() => set(i)}
-                  />
-                )
-              );
-            })}
-          </svg>
-          <strong>{hover < 0 ? s.answers : s.counts[hover]}</strong>
+                  >
+                    {w > 25 && h > 22 && <b>{s.counts[i]}</b>}
+                  </span>
+                ),
+              )
+            ) : (
+              <small>No answers yet</small>
+            )}
+          </div>
         </div>
         <div>
           {regular.map((p, i) => (
@@ -329,6 +357,30 @@ function Plot({
           {[10, 84, 158].map((v) => (
             <path key={v} d={"M0 " + v + "H1000"} stroke="var(--line)" />
           ))}
+          {!step &&
+            series.length === 2 &&
+            labels.map((date, i) => {
+              const a = series[0].values[i],
+                b = series[1].values[i];
+              if (a === null || b === null || i === 0) return null;
+              const prevA = series[0].values[i - 1] ?? a,
+                prevB = series[1].values[i - 1] ?? b;
+              const start = x(labels[i - 1]),
+                end = x(date);
+              return (
+                <polygon
+                  key={date}
+                  points={[
+                    start + "," + y(prevA),
+                    end + "," + y(a),
+                    end + "," + y(b),
+                    start + "," + y(prevB),
+                  ].join(" ")}
+                  fill={a >= b ? "var(--ice)" : "var(--ember)"}
+                  opacity=".32"
+                />
+              );
+            })}
           {series.map((c) => {
             let start = true;
             const d = c.values
@@ -351,7 +403,7 @@ function Plot({
                 key={c.label}
                 d={d}
                 stroke={c.color}
-                strokeWidth="3"
+                strokeWidth={step ? 3 : 1.6}
                 strokeLinejoin="round"
                 strokeLinecap="round"
                 strokeDasharray={c.dash}
@@ -486,22 +538,12 @@ function Calendar({ days, today }: { days: WritingDay[]; today: string }) {
     .sort()
     .reverse();
   const all = dates(year + "-01-01", year + "-12-31");
-  const offset = weekday(all[0]);
   const index = new Map(days.map((d) => [d.date, d]));
   return (
     <div className="aw-calendar">
       <div className="row between wrap">
         <h2>Writing calendar</h2>
-        <small>
-          Less{" "}
-          {[0, 1, 2, 3, 4].map((i) => (
-            <i
-              key={i}
-              style={{ background: i ? "var(--ice" + i + ")" : "var(--line)" }}
-            />
-          ))}{" "}
-          More　·　◆ Essay
-        </small>
+        <small>Answers per date · ◆ Essay</small>
         <select
           aria-label="Writing calendar year"
           value={year}
@@ -513,18 +555,10 @@ function Calendar({ days, today }: { days: WritingDay[]; today: string }) {
         </select>
       </div>
       <div className="aw-scroll">
-        <div
-          className="aw-year"
-          onKeyDown={arrows}
-          style={{
-            gridTemplateColumns:
-              "repeat(" + Math.ceil((all.length + offset) / 7) + ",1fr)",
-          }}
-        >
+        <div className="writingBook" onKeyDown={arrows}>
           {all.map((date, i) => {
             const row = index.get(date),
-              n = row?.answers || 0;
-            const c = n >= 8 ? 4 : n >= 4 ? 3 : n >= 2 ? 2 : n ? 1 : 0;
+              n = row?.answers ?? 0;
             return (
               <div
                 key={date}
@@ -536,31 +570,16 @@ function Calendar({ days, today }: { days: WritingDay[]; today: string }) {
                       ? " · Upcoming"
                       : " · " + amount(n) + " · " + essays(row?.essays || 0)),
                 )}
-                style={{
-                  gridColumn: Math.floor((i + offset) / 7) + 1,
-                  gridRow: 2 + ((i + offset) % 7),
-                  opacity: date > today ? 0.2 : 1,
-                  background: c ? "var(--ice" + c + ")" : "var(--line)",
-                }}
+                data-written={!!(n || row?.essays) || undefined}
               >
-                {row?.essays ? <i /> : null}
+                <small>{format(date)}</small>
+                <b>
+                  {date > today ? "—" : n}
+                  {row?.essays ? " ◆" : ""}
+                </b>
               </div>
             );
           })}
-          {all.map(
-            (date, i) =>
-              date.endsWith("-01") && (
-                <small
-                  key={date}
-                  style={{
-                    gridRow: 1,
-                    gridColumn: Math.floor((i + offset) / 7) + 1,
-                  }}
-                >
-                  {format(date, { month: "short" })}
-                </small>
-              ),
-          )}
         </div>
       </div>
     </div>
@@ -602,9 +621,7 @@ function Rhythm({
               ]}
             />
           )}
-          <small>
-            Rolling averages use available calendar days since the first answer.
-          </small>
+          <small>Ice when the 7-day rate leads · Ember when it trails</small>
         </div>
         <div>
           <h2>Consistency</h2>

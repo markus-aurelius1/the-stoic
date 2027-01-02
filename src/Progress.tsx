@@ -45,9 +45,9 @@ import {
   weekdays,
   type Medal,
 } from "./progress.ts";
-import { Columns, segments, Bars } from "./Charts.tsx";
+import { segments, Bars } from "./Charts.tsx";
 import { Flame, Medallion } from "./Marks.tsx";
-import { YearGrid } from "./history.tsx";
+import { DateIndex } from "./DateIndex";
 import "./progress.css";
 
 const sections = [
@@ -283,7 +283,7 @@ function Activity({ rows }: { rows: Entry[] }) {
   return (
     <section className="activity">
       <div className="row between wrap">
-        <h2>Study activity</h2>
+        <h2>Study windows</h2>
         <Tabs options={["Subjects", "Total"]} value={mode} pick={switchTo} />
         <div className="tabs small" role="group" aria-label="Study activity">
           {spans.map((x) => (
@@ -307,11 +307,15 @@ function Activity({ rows }: { rows: Entry[] }) {
         rows={r}
         days={days}
         color={mode === "Subjects"}
+        windows
         average={n >= 30}
       />
       <div className="row wrap between">
         {mode === "Subjects" && <Legend rows={r} />}
-        {n >= 30 && <small>Line shows the seven-day average</small>}
+        <small>
+          Session windows · Local day
+          {n >= 30 ? " · Hover for 7-day average" : ""}
+        </small>
         <button className="plain" onClick={() => go("Reports")}>
           Explore analytics
         </button>
@@ -354,19 +358,20 @@ export function BestDays({
             " dates"
           : "Averages include days without study."}
       </p>
-      <Columns
-        label="Average focus by weekday"
-        height={150}
-        points={names.map((name, i) => ({
-          k: name,
-          n: list[i]?.n || 0,
-          r: list[i]?.r || [],
-          label: name.slice(0, 3),
-          tone: best?.n && i === best.i ? "best" : undefined,
-          tip: name + ", " + workTime(list[i]?.n || 0) + " on average",
-        }))}
-        pick={(p) => open({ type: "sessions", text: p.k, rows: p.r })}
-      />
+      <div className="dayValues">
+        {names.map((name, i) => (
+          <button
+            key={name}
+            data-tip={name + " · " + (list[i]?.days ?? 0) + " dates"}
+            onClick={() =>
+              open({ type: "sessions", text: name, rows: list[i]?.r || [] })
+            }
+          >
+            <small>{name.slice(0, 3)}</small>
+            <b>{duration(list[i]?.n || 0)}</b>
+          </button>
+        ))}
+      </div>
     </section>
   );
 }
@@ -388,26 +393,29 @@ function Months({ rows }: { rows: Entry[] }) {
           ? workTime(last.n) + " so far in " + format(last.k, { month: "long" })
           : "Your last six months."}
       </p>
-      <Columns
-        label="Focus by month"
-        height={150}
-        points={list.map((x) => ({
-          ...x,
-          label: format(x.k, { month: "short" }),
-          tone: x === last ? "now" : undefined,
-          tip:
-            format(x.k, { month: "long", year: "numeric" }) +
-            ", " +
-            workTime(x.n),
-        }))}
-        pick={(p) =>
-          open({
-            type: "sessions",
-            text: format(p.k, { month: "long", year: "numeric" }),
-            rows: p.r,
-          })
-        }
-      />
+      <small>Change from previous month</small>
+      <div className="monthBook">
+        {list.map((x, i) => {
+          const diff = x.n - (list[i - 1]?.n ?? x.n),
+            text = format(x.k, { month: "long", year: "numeric" });
+          return (
+            <button
+              key={x.k}
+              data-tip={text + " · " + count(x.r) + " sessions"}
+              onClick={() => open({ type: "sessions", text, rows: x.r })}
+            >
+              <span>{format(x.k, { month: "short", year: "numeric" })}</span>
+              <b>{duration(x.n)}</b>
+              <small>
+                {i
+                  ? (diff > 0 ? "+" : diff < 0 ? "−" : "") +
+                    duration(Math.abs(diff))
+                  : "—"}
+              </small>
+            </button>
+          );
+        })}
+      </div>
     </section>
   );
 }
@@ -666,19 +674,21 @@ export function Dashboard() {
           <p>
             {format(today, { weekday: "long", month: "long", day: "numeric" })}
           </p>
+        </div>
+        <div className="row wrap">
           <button onClick={() => open({ type: "weekReview", date: today })}>
             Study replay
           </button>
+          <button
+            className="primary"
+            onClick={() =>
+              d.timer ? go("Focus Studio") : start({ kind: "Focus" })
+            }
+          >
+            {!d.timer && <Play fill="currentColor" />}
+            {d.timer ? "Open timer" : "Start focus"}
+          </button>
         </div>
-        <button
-          className="primary"
-          onClick={() =>
-            d.timer ? go("Focus Studio") : start({ kind: "Focus" })
-          }
-        >
-          {!d.timer && <Play fill="currentColor" />}
-          {d.timer ? "Open timer" : "Start focus"}
-        </button>
       </header>
       <div className="spread heroGrid">
         <div>
@@ -696,7 +706,7 @@ export function Dashboard() {
                       " · " +
                       workTime(t.n / t.sessions) +
                       " on average"
-                    : "Start focus and your day fills in here."
+                    : "No sessions yet"
                   : t.n > band[2]
                     ? workTime(t.n - band[1]) + " ahead of your usual by now"
                     : t.n >= band[0]
@@ -785,7 +795,16 @@ export function Dashboard() {
       </div>
       <StreakCard />
       <Activity rows={all} />
-      <Records />
+      {d.settings.game ? (
+        <button
+          className="plain recordsLink"
+          onClick={() => go("Achievements")}
+        >
+          Personal bests &amp; achievements <Award />
+        </button>
+      ) : (
+        <Records />
+      )}
       <div className="spread">
         <Months rows={all} />
         <Dial rows={inRange(all, add(today, -27), today)} />
@@ -795,7 +814,7 @@ export function Dashboard() {
           <h2>Your year</h2>
           {years.length > 1 && (
             <select
-              aria-label="Heatmap year"
+              aria-label="Summary year"
               value={year}
               onChange={(e) => setYear(e.target.value)}
             >
@@ -808,7 +827,7 @@ export function Dashboard() {
         <p className="figure">
           <strong>{duration(total(inYear))}</strong> of focus in {year}
         </p>
-        <YearGrid year={year} rows={inYear} />
+        <DateIndex year={year} rows={inYear} />
       </section>
     </>
   );
@@ -827,7 +846,7 @@ export function Records() {
   return (
     <section className="bests">
       <h2>Personal bests</h2>
-      <p>Finished focus sessions across your full history</p>
+      <small>All finished sessions</small>
       {x && (
         <dl className="study-ledger">
           <div>
@@ -928,6 +947,58 @@ export function Achievements() {
         </div>
       </header>
       <section className="rank">
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 620 170"
+          className="summit"
+          preserveAspectRatio="xMaxYMax meet"
+        >
+          <circle cx="414" cy="67" r="40" fill="var(--ember)" opacity=".55" />
+          <path
+            fill="var(--ice)"
+            opacity=".19"
+            d="M0 170L84 133 135 144 194 102 244 127 316 80 336 85 378 67 396 82 424 90 470 50 498 80 530 64 601 92 620 78V170Z"
+          />
+          <path
+            fill="var(--soft)"
+            d="M0 170L144 126 180 134 228 109 264 119 320 77 335 82 367 33 383 58 404 80 412 77 437 98 454 88 481 107 526 93 547 99 582 82 620 78V170Z"
+          />
+          <path
+            fill="var(--ice)"
+            opacity=".24"
+            d="M170 170L259 135 320 77 335 82 367 33 344 98 321 108 296 137 355 109 407 125 466 103 547 127 620 83V170Z"
+          />
+          <path
+            fill="var(--ink)"
+            opacity=".58"
+            d="M296 95L320 77 335 82 367 33 383 58 404 80 378 63 367 52 358 77 352 70 344 89 327 94 321 84Z"
+          />
+          <path
+            fill="var(--card)"
+            d="M0 170L190 149 246 155 356 121 412 140 481 116 524 120 620 95V170Z"
+          />
+          {Array.from({ length: 23 }, (_, i) => (
+            <path
+              key={i}
+              d={
+                "M0 " +
+                (160 + i * 2) +
+                " Q90 " +
+                (129 + i * 3) +
+                " 173 " +
+                (154 + i * 2) +
+                " T364 " +
+                (152 + i * 1.4) +
+                " T620 " +
+                (104 + i * 3)
+              }
+              fill="none"
+              stroke="var(--ice)"
+              strokeWidth=".9"
+              opacity=".27"
+            />
+          ))}
+        </svg>
         <Medallion group="Rank" />
         <div>
           <p>Level</p>

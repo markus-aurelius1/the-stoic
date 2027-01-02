@@ -1,0 +1,564 @@
+/* Report navigation and shared data scale */
+.report .scopeRow,
+.studyScope,
+.reportJump {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.report .scopeRow {
+  justify-content: space-between;
+  min-width: 0;
+}
+.studyScope {
+  flex: 1;
+  min-width: 0;
+}
+.studyScope select {
+  font-size: 14px;
+  min-width: 0;
+  width: min(21%, 220px);
+  flex: 1 1 140px;
+}
+.studyScope > svg {
+  width: 15px;
+  color: var(--muted);
+}
+.reportJump {
+  border-block: 1px solid var(--hair);
+  padding-block: 6px;
+}
+.reportJump button {
+  background: none;
+  color: var(--muted);
+  padding: 8px 12px;
+}
+.reportJump button:first-child {
+  color: var(--accent-text);
+  font-weight: 660;
+}
+.app .progresspage .report {
+  gap: 16px;
+}
+.app .reportModule {
+  scroll-margin-top: 8px;
+}
+.app .reportModule:focus {
+  outline: none;
+}
+.app .report .trackedNote {
+  margin: 0;
+}
+.app :is(.reportLead, .heroGrid) .stats {
+  border-top: 1px solid var(--hair);
+  padding-top: 16px;
+}
+.app :is(.heroGrid, .reportLead) .stat {
+  background: none;
+}
+.app .progresspage :is(.heroGrid, .reportLead) {
+  gap: 18px var(--gutter);
+}
+.app .progresspage .stat strong {
+  letter-spacing: -0.036em;
+}
+.app .progresspage .heroic {
+  margin-block: 6px 10px;
+}
+.app .progresspage .report .heroic {
+  font-size: clamp(40px, 4.9vw, 68px);
+}
+.app .progresspage .report .reportRange p {
+  margin: 0;
+}
+.app .progresspage .report .reportRange p:first-child {
+  font-size: 14px;
+  color: var(--muted);
+}
+.app .progresspage .report :is(.analysisFold, .dateIndex) summary {
+  font-weight: 640;
+  padding-block: 12px;
+}
+.app .analysisFold {
+  border-block: 1px solid var(--hair);
+}
+.app .analysisFold[open] {
+  padding-bottom: 16px;
+}
+.app .allocationLine {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1.2fr);
+  align-items: center;
+  gap: 12px;
+  margin: 4px 0;
+  border-top: 1px solid var(--hair);
+  padding-top: 4px;
+}
+.app .allocationLine button {
+  padding: 8px;
+  align-items: center;
+}
+.app .allocationLine .oldBar {
+  color: var(--muted);
+  font-size: 13px;
+}
+.allocationLine em,
+.wheelIndex i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  flex: none;
+  border-radius: 50%;
+}
+.allocationLine em {
+  margin-right: 8px;
+}
+.app .allocationLine button:hover {
+  background: var(--well);
+}
+/* A calibrated rim, direct segment inspection, and a keyboard-accessible index.
+   Do not clamp sector angles. Even a single second contributes its exact share. */
+.atlas {
+  padding: var(--gutter);
+  container-type: inline-size;
+}
+.app .atlas h2 {
+  font-size: clamp(19px, 1.7vw, 24px);
+  letter-spacing: -0.035em;
+}
+.atlasBody {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+  align-items: center;
+  gap: clamp(18px, 4cqw, 64px);
+  margin-top: 16px;
+}
+.wheel {
+  position: relative;
+  width: min(100%, 340px);
+  margin: auto;
+  aspect-ratio: 1;
+}
+.wheel svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.wheel circle.sector {
+  cursor: pointer;
+  stroke-width: 33;
+  pointer-events: visibleStroke;
+  transition:
+    stroke-dasharray var(--plot-time) var(--settle),
+    stroke-dashoffset var(--plot-time) var(--settle),
+    stroke-width var(--travel) var(--spring),
+    opacity var(--release);
+}
+.wheel:has([data-active]) circle.sector:not([data-active]) {
+  opacity: 0.48;
+}
+.wheel circle.sector[data-active] {
+  stroke-width: 41;
+}
+.wheel circle:focus-visible {
+  outline: none;
+  filter: drop-shadow(0 0 2px var(--ink));
+}
+.wheelReadout {
+  position: absolute;
+  inset: 29% 25%;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+.wheelReadout > small {
+  max-width: 100%;
+  font-size: clamp(12px, 1.75cqw, 15px);
+  line-height: 1.25;
+}
+.wheelReadout > strong {
+  font: 700 clamp(20px, 3.5cqw, 36px)/1.25 var(--display-font);
+  letter-spacing: -0.045em;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.wheelReadout .countTime {
+  white-space: normal;
+}
+.wheelIndex {
+  max-height: 324px;
+  overflow: auto;
+  scrollbar-gutter: stable;
+  padding: 4px;
+}
+.app .wheelIndex button {
+  display: grid;
+  grid-template-columns: 11px minmax(0, 1fr) auto 58px 16px;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  background: transparent;
+  min-height: 46px;
+  text-align: left;
+  padding: 10px 12px;
+  font-weight: 540;
+  font-size: 14px;
+  border-radius: 10px;
+  color: var(--ink);
+}
+.wheelIndex button small,
+.wheelIndex button b {
+  text-align: right;
+}
+.wheelIndex button b {
+  font-weight: 670;
+}
+.wheelIndex svg {
+  color: var(--muted);
+  width: 14px;
+  transition: translate var(--normal) var(--spring);
+}
+.app .wheelIndex button:is([data-active], [aria-pressed="true"]) {
+  background: var(--inlay);
+}
+.app .wheelIndex button[data-active] svg {
+  translate: 2px 0;
+}
+.wheelIndex button[aria-pressed="true"] svg {
+  rotate: 90deg;
+}
+.atlasDetail {
+  margin-top: 16px;
+  border-top: 1px solid var(--hair);
+  padding-top: 16px;
+}
+.atlasDetail h3 {
+  overflow-wrap: anywhere;
+}
+.atlasDetail dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(125px, 100%), 1fr));
+  gap: 12px;
+}
+.atlasDetail dt {
+  font-size: 13px;
+  color: var(--muted);
+}
+.atlasDetail dd {
+  font-weight: 680;
+  margin: 0;
+  letter-spacing: -0.025em;
+}
+.atlasDetail details[open] {
+  width: 100%;
+}
+.atlasDetail details button {
+  margin: 3px;
+}
+@container (max-width:615px) {
+  .atlasBody {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .wheel {
+    width: min(88%, 270px);
+  }
+  .app .wheelIndex button {
+    gap: 7px;
+    padding-inline: 5px;
+    font-size: 13px;
+    grid-template-columns: 10px minmax(0, 1fr) auto 48px;
+  }
+  .wheelIndex button svg {
+    display: none;
+  }
+  .wheelReadout > strong {
+    font-size: clamp(17px, 7cqw, 27px);
+  }
+}
+@media (max-width: 660px) {
+  .studyScope {
+    display: grid;
+    grid-template-columns: 1fr 1fr 40px;
+    flex-basis: 100%;
+  }
+  .studyScope select {
+    width: 100%;
+    font-size: 13px;
+  }
+  .studyScope select:first-child {
+    grid-column: 1/-1;
+  }
+  .studyScope > svg {
+    display: none;
+  }
+  .reportJump {
+    gap: 1px;
+  }
+  .reportJump button {
+    padding: 6px 8px;
+  }
+  .app .progresspage .report .pagehead > .row:first-child {
+    display: flex;
+    gap: 6px;
+  }
+  .app .progresspage .report .pagehead > .row:first-child button {
+    padding-inline: 8px;
+  }
+  .app .allocationLine {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .app .allocationLine small {
+    padding-left: 8px;
+  }
+}
+.windows {
+  position: relative;
+  width: min(74%, 38px);
+  height: 100%;
+  background:
+    linear-gradient(
+      transparent 49.6%,
+      var(--hair) 49.6% 50.4%,
+      transparent 50.4%
+    ),
+    var(--well);
+  border-radius: 6px;
+}
+.windows > span,
+.windows .zero {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  min-height: 2px;
+  border-radius: 5px;
+  transition:
+    height var(--travel) var(--settle),
+    top var(--travel) var(--settle),
+    opacity var(--quick);
+}
+.windows .zero {
+  bottom: 0;
+  background: var(--raise);
+}
+.hit[data-inspecting] .windows {
+  box-shadow: 0 0 0 1px var(--fill);
+}
+.app .heat.hours button:not(.plain) {
+  background: none;
+  min-width: 0;
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 0;
+}
+.heat.hours button:not(.plain)::after {
+  content: "";
+  width: clamp(4px, 2vw, 30px);
+  aspect-ratio: 1;
+  background: var(--ice);
+  border-radius: 50%;
+  transform: scale(var(--diameter));
+  transition: transform var(--travel) var(--settle);
+}
+.heat.hours button:not(.plain)::before {
+  content: "";
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  background: var(--hair);
+  border-radius: 50%;
+}
+.heat.hours > div:nth-child(8) button::after {
+  background: var(--key);
+}
+.hourDial .hit rect {
+  transition:
+    height var(--plot-time) var(--settle),
+    y var(--plot-time) var(--settle);
+}
+.goalVariance,
+.monthBook,
+.dateIndex,
+.dayValues,
+.replayBook {
+  margin-top: 14px;
+}
+.app
+  :is(.goalVariance, .monthBook, .dateIndex > div:not(.tabs), .replayBook)
+  button {
+  display: grid;
+  width: 100%;
+  grid-template-columns: 1fr 1fr 1fr;
+  padding: 7px 10px;
+  text-align: left;
+  gap: 10px;
+  background: transparent;
+}
+.app :is(.goalVariance, .monthBook, .dateIndex, .replayBook) button:hover {
+  background-color: var(--well);
+}
+.app .goalVariance button {
+  grid-template-columns: 66px 1fr 90px;
+}
+.goalVariance button span {
+  position: relative;
+  height: 1px;
+  background: var(--hair);
+}
+.goalVariance button span::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -8px;
+  height: 17px;
+  border-left: 1px dashed var(--fill);
+}
+.goalVariance i {
+  position: absolute;
+  height: 9px;
+  width: 9px;
+  border-radius: 50%;
+  translate: -50% -50%;
+  z-index: 1;
+  transition: left var(--plot-time) var(--settle);
+}
+.goalVariance b,
+.monthBook :is(b, small),
+.replayBook b,
+.dateIndex b {
+  text-align: right;
+}
+.dateIndex > div:last-child,
+.recentDates,
+.replayBook {
+  max-height: 265px;
+  overflow: auto;
+  padding: 4px;
+}
+.app :is(.dateIndex > div:last-child, .replayBook) button {
+  grid-template-columns: auto 1fr auto;
+}
+.dateIndex small,
+.replayBook small {
+  overflow-wrap: anywhere;
+}
+.dayValues,
+.recentDates {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(85px, 100%), 1fr));
+  gap: 5px;
+}
+.dayValues button,
+.recentDates button {
+  flex-direction: column;
+  padding: 8px 4px;
+  gap: 3px;
+  background: var(--well);
+}
+.recentDates {
+  flex: 1;
+  min-width: min(260px, 100%);
+  grid-template-columns: repeat(7, 1fr);
+}
+.app .recentDates :is(button, small) {
+  font-size: 12px;
+}
+@media (max-width: 750px) {
+  .recentDates {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+.app .goaldays button i {
+  max-height: 20px;
+  transform-origin: bottom;
+  transition: transform var(--travel) var(--settle);
+}
+.app .goaldays button::after {
+  z-index: -1;
+}
+.app .goaldays button {
+  isolation: isolate;
+}
+.app .season svg path {
+  transition: d var(--plot-time) var(--settle);
+}
+@media print {
+  .atlas,
+  .atlasBody,
+  .wheelIndex {
+    break-inside: avoid;
+  }
+  .wheelIndex,
+  .dateIndex > div:last-child {
+    overflow: visible;
+    max-height: none;
+  }
+  .wheel circle,
+  .windows span,
+  .heat button,
+  .paperMap span {
+    print-color-adjust: exact;
+  }
+}
+@media (forced-colors: active) {
+  .wheel circle.sector,
+  .paperMap span,
+  .windows span,
+  .heat.hours button::after {
+    forced-color-adjust: none;
+  }
+  .wheel circle.sector[data-active] {
+    stroke: Highlight;
+  }
+  .app .wheelIndex button[aria-pressed="true"] {
+    outline: 2px solid Highlight;
+  }
+  .goalVariance i,
+  .weekMark[data-on] {
+    background: Highlight !important;
+  }
+}
+
+#distribution:focus {
+  outline: none;
+}
+.app .progresspage .atlas {
+  background:
+    radial-gradient(
+      ellipse at 22% 52%,
+      color-mix(in srgb, var(--ice) 7%, transparent),
+      transparent 54%
+    ),
+    var(--card);
+}
+.wheel:has([data-active]) circle.sector:not([data-active]) {
+  opacity: 0.62;
+}
+.wheelReadout .measure {
+  white-space: normal;
+}
+.app .wheelIndex button[aria-pressed="true"] {
+  box-shadow: inset 2px 0 var(--ice);
+}
+@media (min-width: 980px) {
+  .app .atlas {
+    padding-inline: clamp(32px, 4vw, 68px);
+  }
+  .wheelIndex {
+    padding-right: 12px;
+  }
+  .app .wheelIndex button {
+    min-height: 51px;
+    font-size: 15px;
+  }
+  .wheelIndex button small {
+    font-size: 14px;
+  }
+}

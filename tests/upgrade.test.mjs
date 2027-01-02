@@ -64,7 +64,7 @@ test("revision migration reconstructs legacy v1 and v2 segments without trusting
     assert.equal(migrated.knowledge[0].events.length, 0);
     assert.equal(migrated.knowledge[0].history[0].source, "Inferred");
     assert.equal(migrated.knowledge[0].estimated, true);
-    assert.equal(migrated.knowledge[0].next, "2024-06-02");
+    assert.equal(migrated.knowledge[0].next, "");
     assert.equal(migrated.revision.autoPlan, false);
     assert.equal(migrated.knowledge[0].total, 41 * MIN);
     assert.deepEqual(
@@ -809,4 +809,57 @@ test("legacy workspaces default mocks, then preserve results and the GS goal thr
     /Duplicate/,
   );
   assert.throws(() => restoreData({ ...saved, mockGoal: { gs: 201 } }));
+});
+
+import { noPaper, studyHierarchy, studyRange } from "../src/analysis.ts";
+test("Subject papers survive backup, cross midnight, and honor historical exam IDs", () => {
+  const old = restoreData(initial());
+  const [a, b] = old.subjects;
+  assert.equal(a.paper, undefined);
+  old.projects.push({
+    id: "exam",
+    name: "Final",
+    exam: "",
+    target: 0,
+    archived: false,
+  });
+  a.paper = "Paper 1";
+  a.archived = true;
+  b.project = "exam";
+  const start = midnight("2026-04-01");
+  const make = (subject, start, n) => ({
+    ...blank,
+    subject,
+    project: "exam",
+    id: uid(),
+    group: "split",
+    kind: "Focus",
+    start,
+    end: start + n * MIN,
+  });
+  old.entries = [
+    make(a.id, start - 5 * MIN, 10),
+    make(a.id, start + 10 * MIN, 7),
+    { ...make(b.id, start + 30 * MIN, 1), group: "other" },
+  ];
+  const d = restoreData(JSON.parse(JSON.stringify(old)));
+  assert.deepEqual(
+    studyHierarchy(d, d.entries, "exam", "Paper 1").subjects.map((x) => x.id),
+    [a.id],
+  );
+  const sample = (paper, project = "exam") =>
+    studyRange(d, d.entries, "2026-04-01", "2026-04-01", "2026-04-01", {
+      paper,
+      project,
+    });
+  assert.equal(sample("Paper 1").n, 12 * MIN);
+  assert.equal(sample("Paper 1").figures.sessions, 1);
+  assert.equal(total(sample("Paper 1").comparison.rows), 5 * MIN);
+  assert.equal(sample(noPaper).n, MIN);
+  assert.equal(sample("").n, 13 * MIN);
+  assert.equal(sample("Paper 1", "missing").n, 0);
+  d.entries[1].end -= MIN;
+  assert.equal(sample("Paper 1").n, 11 * MIN);
+  d.analyticsSince = start + MIN;
+  assert.equal(sample("Paper 1").n, 10 * MIN);
 });

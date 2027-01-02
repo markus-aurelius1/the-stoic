@@ -127,12 +127,12 @@ try {
   await p.context().setOffline(true);
   await p.reload();
   await button("Start focus").waitFor();
-  const intent = p.getByLabel("What will you finish?");
+  const intent = p.locator("button.intention");
   if (run("focus")) {
     await sizes(true);
     await button("Start focus").focus();
     await press("Control+k");
-    await p.getByPlaceholder("Search pages, tasks and actions…").fill("review");
+    await p.getByPlaceholder("Search pages, tasks and actions…").fill("start");
     await press("ArrowDown");
     assert.equal(
       await p.locator(".commands .selected").getAttribute("id"),
@@ -145,10 +145,11 @@ try {
         (el) => document.activeElement === el,
       ),
     );
-    await intent.focus();
+    await intent.press("Enter");
+    await dialog.waitFor();
     await press("Control+k");
-    assert.equal(await dialog.count(), 0);
-    await press("Tab");
+    assert.equal(await dialog.getAttribute("aria-label"), "Select task");
+    await close();
     await command("Change backdrop");
     await click("Adjust");
     const light = p.getByLabel("Lighting", { exact: true });
@@ -238,7 +239,7 @@ try {
     await noScroll();
     await click("Year");
     await visible("2026-01-01 – 2026-01-02");
-    await p.locator(".replay-stage .piece").first().focus();
+    await p.locator(".replay-stage .replayBook .hit").first().focus();
     await press("ArrowRight");
     await click("Next");
     await visible("2 / 5 · Subject balance");

@@ -1285,7 +1285,11 @@ export function Log() {
                   {duration(total(ranged))} tracked
                 </small>
               </div>
-              <div className="logbars" role="group" aria-label="Recent days">
+              <div
+                className="recentDates"
+                role="group"
+                aria-label="Recent days"
+              >
                 {recent.map(([k, r]) => {
                   const tip =
                     format(k, {
@@ -1306,10 +1310,8 @@ export function Log() {
                         setTo(k);
                       }}
                     >
-                      <DayMeter
-                        rows={r}
-                        max={Math.max(...recent.map(([, r]) => total(r)))}
-                      />
+                      <small>{format(k)}</small>
+                      <b>{duration(total(r))}</b>
                     </button>
                   );
                 })}
@@ -1334,17 +1336,6 @@ export function Log() {
         </>
       )}
     </div>
-  );
-}
-/** A day as one stack of subject colours. */
-function DayMeter({ rows, max }: { rows: Entry[]; max: number }) {
-  const { d } = useApp();
-  return (
-    <i style={{ height: (total(rows) / max) * 100 + "%" }}>
-      {segments(d, rows).map((s) => (
-        <i key={s.key} style={{ flexGrow: s.n, background: s.color }} />
-      ))}
-    </i>
   );
 }
 export function Timeline({

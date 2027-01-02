@@ -21,7 +21,16 @@ sealed partial class Workspace {
     }
     // Exercise the actual hit target with trusted WebView input.
     async Task EnterFocusFullscreen(){
+        // Wake the idle dock before measuring it. Wait for a real hit target.
+        await main.CoreWebView2.CallDevToolsProtocolMethodAsync("Input.dispatchMouseEvent",
+            "{\"type\":\"mouseMoved\",\"x\":84,\"y\":130}");
+        await Wait(main,@"(()=>{const b=document.querySelector('.dock [data-key=f]');
+            if(!b)return false;
+            const r=b.getBoundingClientRect();
+            return b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)) &&
+                   getComputedStyle(b.parentElement).opacity==='1'})()");
         var point=await main.ExecuteScriptAsync("(()=>{const b=document.querySelector('[aria-label=\"Full screen focus\"]');b.scrollIntoView({block:'nearest'});const r=b.getBoundingClientRect();return [Math.round(r.x+r.width/2),Math.round(r.y+r.height/2)]})()");
+        Log("Fullscreen button "+point);
         var xy=point.Trim('[',']').Split(',');
         foreach(var kind in new[]{"mouseMoved","mousePressed","mouseReleased"})
             await main.CoreWebView2.CallDevToolsProtocolMethodAsync("Input.dispatchMouseEvent",

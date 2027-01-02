@@ -1,5 +1,16 @@
 import type { Data } from "./model.ts";
+// Earlier backups store these hex codes directly. Keep their hue assignments.
 export const palette = [
+  "#51b9ee",
+  "#f6a358",
+  "#aa96ff",
+  "#53c9a0",
+  "#fa6992",
+  "#e5c351",
+  "#4dd1d4",
+  "#da80ca",
+];
+const original = [
   "#33a5f2",
   "#ac5a03",
   "#755cd6",
@@ -25,7 +36,7 @@ export const darkTheme = (theme: string) =>
 export function subjectTone(hex: string, dark: boolean) {
   const key = hex.toLowerCase();
   const slot = Math.max(
-    ...[palette, light, legacy].map((set) => set.indexOf(key)),
+    ...[palette, light, legacy, original].map((set) => set.indexOf(key)),
   );
   if (slot >= 0) return (dark ? palette : light)[slot];
   // Linear sRGB to OKLab. Scale the chromatic axes together to preserve hue.

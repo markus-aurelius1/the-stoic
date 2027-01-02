@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useId, useMemo } from "react";
 import { useApp } from "./ui.tsx";
 import { subjectName, share } from "./model.ts";
 import { workTime } from "./analysis.ts";
@@ -10,6 +10,7 @@ import { Flame } from "./Marks.tsx";
 
 /** The day at a glance, under the clock: streak, goal and sessions. */
 export function FocusToday() {
+  const ridge = useId();
   const { d, rows, today, go, open } = useApp(),
     t = useMemo(() => todayData(d, rows, today), [d, rows, today]),
     lead = t.subjects[0],
@@ -45,7 +46,29 @@ export function FocusToday() {
           </span>
           {!!t.goal && <b>{percent}%</b>}
         </span>
-        <GoalTrack rows={t.r} goal={t.goal} />
+        <div
+          className="dayHorizon"
+          data-reached={t.goal && t.n >= t.goal ? true : undefined}
+        >
+          <svg viewBox="0 0 400 32" preserveAspectRatio="none" aria-hidden>
+            <defs>
+              <path
+                id={ridge}
+                d="M0 30L32 24 47 25 73 16 82 18 104 10 125 20 131 19 163 26 186 22 193 23 214 17 228 19 245 13 259 15 285 5 307 17 322 13 343 22 353 20 375 28 400 30V32H0Z"
+              />
+            </defs>
+            <use href={"#" + ridge} fill="currentColor" opacity=".18" />
+            <path
+              d="M0 31Q24 31 61 27T112 25L146 20 183 27 203 26 212 27 241 22 264 24 282 19 302 23 313 21 354 28 400 31V32H0Z"
+              fill="currentColor"
+              opacity=".29"
+            />
+          </svg>
+          {!!t.goal && (
+            <i style={{ left: Math.min(100, (t.n / t.goal) * 100) + "%" }} />
+          )}
+          <GoalTrack rows={t.r} goal={t.goal} />
+        </div>
         <small>
           {!t.goal
             ? "Edit goals"

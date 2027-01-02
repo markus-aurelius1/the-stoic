@@ -109,6 +109,7 @@ const label = z.object({
   description: str.optional(),
 });
 const subject = label.extend({
+  paper: str.trim().max(100).optional(),
   inactive: bool.optional(),
   icon: str,
   color: z.string().regex(/^#[a-f0-9]{6}$/i),

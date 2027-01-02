@@ -40,8 +40,8 @@ import { projectOf, activeSubjects } from "./model";
 import { workTime, goalData, total, count, daily, duration } from "./analysis";
 import { TaskRow, Starter, dueToday, available } from "./planner";
 import { Allocation, Insights } from "./StudySummary.tsx";
-import { Bars, subjectColor } from "./Charts.tsx";
-import { StreakCard, GoalTrack } from "./Progress.tsx";
+import { subjectColor } from "./Charts.tsx";
+import { GoalTrack } from "./Progress.tsx";
 import { Ring } from "./Marks.tsx";
 
 export const widgets = [
@@ -100,7 +100,27 @@ export function TodayMore() {
       {show(2) && (
         <section>
           <h2>Weekly focus</h2>
-          <Bars rows={focus(inRange(rows, days[0], days[6]))} days={days} />
+          <div className="dayValues">
+            {days.map((day) => {
+              const r = focus(inRange(rows, day));
+              return (
+                <button
+                  key={day}
+                  onClick={() =>
+                    open({
+                      type: "sessions",
+                      date: day,
+                      rows: r,
+                      text: format(day),
+                    })
+                  }
+                >
+                  <small>{format(day, { weekday: "short" })}</small>
+                  <b>{duration(total(r))}</b>
+                </button>
+              );
+            })}
+          </div>
         </section>
       )}
       {show(4) && <Allocation rows={focus(inRange(rows, today))} />}
@@ -148,7 +168,12 @@ function WeekDial() {
               })
             }
           >
-            <Ring part={goal ? n / goal : 0} width={3} size={34} />
+            <i
+              className="weekMark"
+              data-met={goal && n >= goal ? true : undefined}
+              data-rest={!goal || undefined}
+              data-on={n > 0 || undefined}
+            />
             <span aria-hidden>
               {format(date, { weekday: "short" }).slice(0, 1)}
             </span>
@@ -640,6 +665,17 @@ export function Targets() {
     </Dialog>
   );
 }
+import { streakData } from "./progress";
+function GoalStreak() {
+  const { rows, d, today, go } = useApp();
+  const s = useMemo(() => streakData(d, rows, today), [d, rows, today]);
+  return (
+    <button className="streakLink" onClick={() => go("Analytics")}>
+      <b>{s.current} day streak</b>
+      <small>Best {s.best}</small>Milestones <ArrowUpRight />
+    </button>
+  );
+}
 export function Goals() {
   const { d, save, open, today, rows } = useApp(),
     s = d.settings,
@@ -755,7 +791,7 @@ export function Goals() {
           </p>
         )}
       </div>
-      <StreakCard />
+      <GoalStreak />
       <div className="goalSection">
         <div className="row wrap">
           <h2 className="spacer">Goals &amp; milestones</h2>
